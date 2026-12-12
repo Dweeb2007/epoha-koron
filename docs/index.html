@@ -253,6 +253,10 @@ section span.bad{color:#b3261e;font-weight:700}
 @keyframes rot{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}
 
 /* ===== Интерфейс в стиле Rise of Kingdoms ===== */
+#placeBar{position:fixed;z-index:9;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 10px);display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:16px;background:var(--parch);border:2px solid var(--line);box-shadow:0 6px 18px #000a;max-width:calc(100% - 16px)}#placeBar[hidden]{display:none}
+#placeBar{width:min(680px,calc(100% - 16px))}#placeBar .pbt{display:flex;flex-direction:column;min-width:0;flex:1}#placeBar .btn{flex:none}#placeBar .btn:disabled{filter:grayscale(1);opacity:.55}#placeBar .pbt b{font-size:15px;color:#6e140f}#placeBar .pbt small{font-size:12px;color:#7a5a3a}#placeBar .pbc{display:flex;gap:8px;font-weight:700;white-space:nowrap;flex:none;margin:0 4px}#placeBar .pbc .ri{width:16px;height:16px}
+body.placing #nav,body.placing #quest,body.placing #nbMap,body.placing #rcol,body.placing #guide{display:none!important}
+
 #prof{position:fixed;z-index:6;top:calc(env(safe-area-inset-top) + 4px);left:calc(env(safe-area-inset-left) + 6px);display:flex;align-items:center;gap:0;cursor:pointer}
 #prof .av{position:relative;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#5a4330,#1f160f);border:3px solid #e8a91e;box-shadow:0 3px 8px #000a,inset 0 0 0 2px #6e140f;display:grid;place-items:center;z-index:2}
 #prof .av img{width:44px;height:44px;object-fit:contain;filter:drop-shadow(0 2px 2px #0008)}
@@ -291,10 +295,12 @@ section span.bad{color:#b3261e;font-weight:700}
 <div id="prof" role="button" tabindex="0" aria-label="Профиль и меню"></div>
 <div id="top"><div class="chip pw" id="pwChip"></div><div id="resbar"></div></div>
 <div id="rcol"></div>
+<div id="placeBar" hidden></div>
 <div id="side"></div>
 <div id="quest" role="button" tabindex="0"></div>
 <nav id="nav">
   <button class="nb big" id="nbMap"><span class="ni" id="nbMapI"></span><span><span id="nbMapL">Карта</span><kbd>M</kbd></span></button>
+  <button class="nb" id="nbBuild"><span class="ni"><svg viewBox="0 0 24 24"><path d="M4 20l9-9" stroke="#e8d3a6" stroke-width="3" stroke-linecap="round"/><path d="M11 5l4-3 7 7-3 4-2-2-2 2-4-4 2-2z" fill="#e8d3a6"/></svg></span><span>Стройка<kbd>F</kbd></span></button>
   <button class="nb" id="nbArmy"><span class="ni"><svg viewBox="0 0 24 24"><path d="M4 3l9 9-2 2-9-9V3zM20 3l-9 9 2 2 9-9V3z" fill="#e8d3a6"/><path d="M3 17l4 4M21 17l-4 4M6 14l4 4M18 14l-4 4" stroke="#f4e7c9" stroke-width="2.4" stroke-linecap="round"/></svg></span><span>Армия<kbd>A</kbd></span></button>
   <button class="nb" id="nbCmd"><span class="ni"><svg viewBox="0 0 24 24"><path d="M12 2c5 0 8 3.5 8 8v6l-3 2v-6h-2v8H9v-8H7v6l-3-2v-6c0-4.5 3-8 8-8z" fill="#e8d3a6"/><path d="M10 6h4v5h-4z" fill="#6b4423"/></svg></span><span>Командиры<kbd>C</kbd></span></button>
   <button class="nb" id="nbSci"><span class="ni"><svg viewBox="0 0 24 24"><path d="M9 2h6v2h-1v5l6 10a2 2 0 0 1-2 3H6a2 2 0 0 1-2-3l6-10V4H9z" fill="#e8d3a6"/><path d="M7 15h10l2 4H5z" fill="#2fbad0"/></svg></span><span>Наука<kbd>R</kbd></span></button>
@@ -563,7 +569,7 @@ document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidd
 /* ===== Actions ===== */
 function toast(m,k=''){const box=$('toasts'),d=document.createElement('div');d.className='toast '+k;if(k==='bad')SFX.err();d.textContent=m;box.appendChild(d);while(box.children.length>3)box.firstChild.remove();setTimeout(()=>d.classList.add('out'),2300);setTimeout(()=>d.remove(),2700)}
 function startJob(i,L){const t=now();S.jobs.push({i,L,t0:t,t1:t+timeFor(S.b[i].type,L)*1000})}
-function actBuild(t,i){if(S.b[i])return;if(!freeB())return toast('Оба строителя заняты');if(built(t).length>=limit(t))return toast('Достигнут лимит зданий этого типа');const c=costFor(t,1);if(!can(c))return toast('Не хватает ресурсов','bad');pay(c);S.b[i]={type:t,l:0,sto:0,last:now()};startJob(i,1);closeSheet();toast(`Строится: ${B[t].n}`);SFX.hammer()}
+function actBuild(t,i){if(i==null||i<0||S.b[i]){const f=S.b.findIndex((b,j)=>j>0&&!b);if(f<0)return toast('Нет места для новых зданий','bad');i=f;if(!PLACE||PLACE.i!==i||!PLACE.isNew)return startPlace(t,i,true)}if(!freeB())return toast('Оба строителя заняты');if(built(t).length>=limit(t))return toast('Достигнут лимит зданий этого типа');const c=costFor(t,1);if(!can(c))return toast('Не хватает ресурсов','bad');pay(c);S.b[i]={type:t,l:0,sto:0,last:now(),x:PLACE.x,y:PLACE.y};endPlace();startJob(i,1);closeSheet();toast(`Строится: ${B[t].n}`);SFX.hammer()}
 function actUp(i){const b=S.b[i];if(!b||jobAt(i))return;const r=reqUp(i);if(r.length)return toast('Требуется: '+r.join(', '),'bad');if(!freeB())return toast('Оба строителя заняты');const c=costFor(b.type,b.l+1);if(!can(c))return toast('Не хватает ресурсов','bad');pay(c);startJob(i,b.l+1);toast(`Улучшение: ${B[b.type].n} → ${b.l+1} ур.`);SFX.hammer()}
 function actCollect(i){const b=S.b[i];if(!b)return;const v=Math.floor(b.sto);if(v<1)return;const r=B[b.type].r;S.res[r]+=v;b.sto-=v;S.st.collect++;floatAt(i,'+'+fmt(v),r);SFX.coin()}
 function actTrain(i,n){const b=S.b[i],u=B[b.type].u;if(S.train[b.type])return;n=clamp(n|0,1,trainMax(b));const c=mulC(U[u].c,n);if(!can(c))return toast('Не хватает ресурсов','bad');pay(c);const t=now();S.train[b.type]={u,n,i,t0:t,t1:t+trainTime(u,b,n)*1000};toast(`Обучение: ${n} × ${U[u].n}`);SFX.drum()}
@@ -644,7 +650,9 @@ function roof(g,cx,cy,hw,hh,rh,col){rh=Math.max(rh,hh*1.15);P(g,[cx-hw,cy,cx,cy+
 function winL(g,cx,cy,hw,hh,u,v,w,h,col){const x=cx-hw+u*hw,y=cy+u*hh-v,s=hh/hw;P(g,[x,y,x+w,y+w*s,x+w,y+w*s-h,x,y-h],col)}
 function winR(g,cx,cy,hw,hh,u,v,w,h,col){const x=cx+u*hw,y=cy+hh-u*hh-v,s=-hh/hw;P(g,[x,y,x+w,y+w*s,x+w,y+w*s-h,x,y-h],col)}
 function flag(g,x,y,h,col,tm){L(g,[x,y,x,y-h],'#5a3a1e',2);const w=Math.sin(tm/260+x)*2.5;P(g,[x,y-h,x+15,y-h+3+w,x+13,y-h+7+w*.5,x,y-h+10],col)}
-const iso=(gx,gy)=>[(gx-gy)*32,(gx+gy)*16];
+const iso=(gx,gy)=>[(gx-gy)*32,(gx+gy)*16],uniso=(wx,wy)=>[(wx/32+wy/16)/2,(wy/16-wx/32)/2];
+/* позиция здания: своя (после ручной расстановки) или место по умолчанию */
+function pos(i){const b=S.b[i],d=PL[i]||[7.5,7.5,2],sz=b&&b.type==='hall'?3:(d[2]||2);if(PLACE&&PLACE.i===i)return[PLACE.x,PLACE.y,PLACE.sz];return b&&b.x!=null?[b.x,b.y,sz]:[d[0],d[1],sz]}
 function dia(g,cx,cy,hw,hh){g.beginPath();g.moveTo(cx,cy-hh);g.lineTo(cx+hw,cy);g.lineTo(cx,cy+hh);g.lineTo(cx-hw,cy);g.closePath()}
 function fence(g,x1,y1,x2,y2){const n=Math.max(2,Math.round(Math.hypot(x2-x1,y2-y1)/9));L(g,[x1,y1-6,x2,y2-6],'#8a5a30',1.6);L(g,[x1,y1-2,x2,y2-2],'#8a5a30',1.6);for(let i=0;i<=n;i++){const x=lerp(x1,x2,i/n),y=lerp(y1,y2,i/n);L(g,[x,y,x,y-8],'#6b4423',2)}}
 
@@ -764,23 +772,25 @@ function ship(g,x,y,tm){y+=Math.sin(tm/700)*2;E(g,x,y+8,62,9,'rgba(10,40,70,.35)
  g.beginPath();g.moveTo(x-24,y-57);g.lineTo(x+24,y-57);g.quadraticCurveTo(x+28,y-36,x+22,y-16);g.lineTo(x-22,y-16);g.quadraticCurveTo(x-28,y-36,x-24,y-57);g.fillStyle='#f1e8d6';g.fill();
  for(const dx of [-17,-3,11])P(g,[x+dx,y-57,x+dx+7,y-57,x+dx+7.5,y-16,x+dx+.5,y-16],'#b8322a');
  const cols=['#b8322a','#f1e8d6','#2f5fa8','#e8a91e'];for(let q=0;q<7;q++){const sx=x-36+q*12,sy=y-3+Math.abs(q-3)*.3;E(g,sx,sy,4.8,4.8,cols[q%4]);E(g,sx,sy,1.4,1.4,'#c9ccd1')}}
-function drawPlot(g,i,tm){const[px,py,sz]=PL[i],[cx,cy]=iso(px,py),b=S.b[i],hw=sz*32*.85,hh=sz*16*.85;
+function drawPlot(g,i,tm){const[px,py,sz]=pos(i),[cx,cy]=iso(px,py),b=S.b[i],hw=sz*32*.85,hh=sz*16*.85;
  if(sel===i&&view==='city'){g.save();dia(g,cx,cy,hw*1.08,hh*1.08);g.strokeStyle=`rgba(255,226,120,${.6+.4*Math.sin(tm/200)})`;g.lineWidth=4;g.stroke();g.restore()}
  if(hov&&hov.k==='plot'&&hov.i===i&&sel!==i&&view==='city'){g.save();dia(g,cx,cy,hw*1.05,hh*1.05);g.fillStyle='rgba(255,255,255,.16)';g.fill();g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=2.5;g.stroke();g.restore()}
+ if(PLACE&&PLACE.i===i){const ok=placeOk();g.save();dia(g,cx,cy,sz*32,sz*16);g.fillStyle=ok?'rgba(80,200,90,.35)':'rgba(220,50,40,.4)';g.fill();g.strokeStyle=ok?'#7CFC8a':'#ff6a5a';g.lineWidth=3;g.stroke();g.restore();g.globalAlpha=.82;if(!b){drawB(g,PLACE.t,1,cx,cy,sz,tm);g.globalAlpha=1;return}}
+ if(!b)return;
  if(!b){g.save();dia(g,cx,cy,hw,hh);g.fillStyle='rgba(255,255,255,.14)';g.fill();g.setLineDash([6,5]);g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=2;g.stroke();g.restore();
   E(g,cx,cy,14,14,'rgba(43,29,19,.6)');L(g,[cx-7,cy,cx+7,cy],'#fff',3);L(g,[cx,cy-7,cx,cy+7],'#fff',3);
   TOP[i]=cy-hh;HB.push({i,x0:cx-hw,x1:cx+hw,y0:cy-hh-10,y1:cy+hh,d:px+py});if(hov&&hov.k==='plot'&&hov.i===i)pill(g,cx,cy-hh-8,'Построить','rgba(43,29,19,.92)','#ffe9a8',12);return}
  let top;
  if(b.l===0){box(g,cx,cy,hw*.8,hh*.8,5,'#b9ae98');top=cy-42}else top=drawB(g,b.type,b.l,cx,cy,sz,tm);
  if(jobAt(i)){const ph=[[-.72,0],[.72,0],[0,.72]],tH=Math.min(cy-top,64);for(const[u,v]of ph){const x=cx+u*hw,y=cy+v*hh;L(g,[x,y,x,y-tH],'#8a5a30',2.2)}L(g,[cx-hw*.72,cy-tH*.45,cx,cy+hh*.72-tH*.45,cx+hw*.72,cy-tH*.45],'#a8743f',3);L(g,[cx-hw*.72,cy-tH*.9,cx,cy+hh*.72-tH*.9,cx+hw*.72,cy-tH*.9],'#a8743f',3)}
- TOP[i]=top;HB.push({i,x0:cx-hw*.85,x1:cx+hw*.85,y0:top-8,y1:cy+hh,d:px+py});
+ g.globalAlpha=1;TOP[i]=top;HB.push({i,x0:cx-hw*.85,x1:cx+hw*.85,y0:top-8,y1:cy+hh,d:px+py});
 }
 function pill(g,x,y,txt,bg,fg,size=12){g.font=`700 ${size}px Rubik,system-ui,sans-serif`;const w=g.measureText(txt).width+12,h=size+8;g.beginPath();g.roundRect(x-w/2,y-h/2,w,h,h/2);g.fillStyle=bg;g.fill();g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';g.fillText(txt,x,y+.5);return w}
 function barW(g,x,y,w,h,p,col){g.beginPath();g.roundRect(x-w/2-2,y-h/2-2,w+4,h+4,(h+4)/2);g.fillStyle='rgba(43,29,19,.85)';g.fill();g.beginPath();g.roundRect(x-w/2,y-h/2,Math.max(h,w*clamp(p,0,1)),h,h/2);g.fillStyle=col;g.fill()}
 function canUpQuick(i){const b=S.b[i];return freeB()&&!reqUp(i).length&&can(costFor(b.type,b.l+1))}
 function drawOverlays(g,tm){
  const t=now();
- for(let i=0;i<PL.length;i++){const b=S.b[i];if(!b)continue;const[px,py,sz]=PL[i],[cx,cy]=iso(px,py),hw=sz*32*.82,hh=sz*16*.82,top=TOP[i];
+ for(let i=0;i<S.b.length;i++){const b=S.b[i];if(!b)continue;if(PLACE&&PLACE.i===i)continue;const[px,py,sz]=pos(i),[cx,cy]=iso(px,py),hw=sz*32*.82,hh=sz*16*.82,top=TOP[i];
   if(b.l>0){const bx=cx-hw*.62,by=cy+hh*.42;E(g,bx,by,10,10,'#e8a91e');E(g,bx,by,8,8,'#3a2617');g.fillStyle='#fff';g.font='700 11px Rubik,system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(b.l,bx,by+.5)}
   const j=jobAt(i),tr=Object.values(S.train).find(q=>q.i===i);
   const yb=cy+hh*.55+6;
@@ -791,10 +801,10 @@ function drawOverlays(g,tm){
   else if(!j&&b.l>0&&b.l<MAXL&&canUpQuick(i)){const ax=cx+hw*.62,ay=cy+hh*.1-14+Math.sin(tm/250+i)*2;E(g,ax,ay,10,10,'#3d8b3d');P(g,[ax,ay-6,ax+5.5,ay,ax+2,ay,ax+2,ay+6,ax-2,ay+6,ax-2,ay,ax-5.5,ay],'#fff')}
   if(sel===i||(hov&&hov.k==='plot'&&hov.i===i))pill(g,cx,top-(d.r&&b.sto>=Math.max(15,capOf(b)*.08)&&!j?44:12),`${d.n}${b.l?' · '+b.l+' ур.':''}`,'rgba(43,29,19,.92)','#ffe9a8',13);
  }
- if(!sheetR){const G=guideT();if(G&&G.v==='city'){const[px,py,sz]=PL[G.i],[cx,cy]=iso(px,py);let y=G.empty?cy-18:TOP[G.i]-8;const bb=BUB.find(b=>b.i===G.i);if(bb)y=bb.y-22;drawGuideArrow(g,cx,y,tm)}}
+ if(!sheetR){const G=guideT();if(G&&G.v==='city'&&G.i!=null){const[px,py,sz]=pos(G.i),[cx,cy]=iso(px,py);let y=G.empty?cy-18:TOP[G.i]-8;const bb=BUB.find(b=>b.i===G.i);if(bb)y=bb.y-22;drawGuideArrow(g,cx,y,tm)}}
  for(let k=FL.length-1;k>=0;k--){const f=FL[k],p=(t-f.t0)/1400;if(p>=1){FL.splice(k,1);continue}g.globalAlpha=1-p*p;const y=f.y-p*44;if(f.r&&IMG[f.r].complete)g.drawImage(IMG[f.r],f.x-30,y-10,20,20);g.font='700 16px Rubik,system-ui,sans-serif';g.textAlign='left';g.textBaseline='middle';g.lineWidth=4;g.strokeStyle='#2b1d13';g.strokeText(f.txt,f.x-8,y);g.fillStyle=f.r?'#fff':'#ffe28a';g.fillText(f.txt,f.x-8,y);g.globalAlpha=1}
 }
-function floatAt(i,txt,r){const[px,py]=PL[i],[cx,cy]=iso(px,py);FL.push({x:cx,y:(TOP[i]||cy-40)-10,txt,r,t0:now()})}
+function floatAt(i,txt,r){const[px,py]=pos(i),[cx,cy]=iso(px,py);FL.push({x:cx,y:(TOP[i]||cy-40)-10,txt,r,t0:now()})}
 function drawCity(tm){const g=ctx;HB.length=0;BUB.length=0;const c=cam.city,vx0=c.x-W/2/c.z-60,vx1=c.x+W/2/c.z+60,vy0=c.y-H/2/c.z-80,vy1=c.y+H/2/c.z+60;
  const Q4=(a0,b0,a1,b1,col)=>{const p1=iso(a0,b0),p2=iso(a1,b0),p3=iso(a1,b1),p4=iso(a0,b1);P(g,[...p1,...p2,...p3,...p4],col)};
  {loadCityHi();const im=CBG.hi.complete&&CBG.hi.naturalWidth?CBG.hi:CBG.lo.complete&&CBG.lo.naturalWidth?CBG.lo:null;g.fillStyle='#53501c';g.fillRect(vx0-80,vy0-80,vx1-vx0+160,vy1-vy0+160);
@@ -804,7 +814,7 @@ function drawCity(tm){const g=ctx;HB.length=0;BUB.length=0;const c=cam.city,vx0=
  const D=[];
  for(let q=0;q<15;q++){D.push([q+.49,()=>wallSeg(g,[q,0],[q+1,0],0)]);D.push([q+.49,()=>wallSeg(g,[0,q],[0,q+1],1)]);D.push([15.51+q,()=>wallSeg(g,[15,q],[15,q+1],2,q===7)]);D.push([15.51+q,()=>wallSeg(g,[q,15],[q+1,15],3,q===7)])}
  for(const[x,y]of[[0,0],[15,0],[0,15],[15,15]])D.push([x+y+.6,()=>towerAt(g,x,y)]);
- for(let i=0;i<PL.length;i++){const[px,py]=PL[i];D.push([px+py,()=>drawPlot(g,i,tm)])}
+ for(let i=0;i<S.b.length;i++){if(!S.b[i]&&!(PLACE&&PLACE.i===i))continue;const[px,py]=pos(i);D.push([PLACE&&PLACE.i===i?1e6:px+py,()=>drawPlot(g,i,tm)])}
  {const st=shipSt(),[x0,y0]=iso(DOCK+2,7.2);SHIPH=null;
   if(st==='sail'){const a=(now()-S.ship.t0)/6000;if(a<1){const[x,y]=iso(DOCK+2+a*7,7.2+a*2);D.push([DOCK+9.2+a*9,()=>{g.globalAlpha=1-a;ship(g,x,y,tm);g.globalAlpha=1}])}
    SHIPH={x0:x0-60,x1:x0+60,y0:y0-50,y1:y0+20};D.push([DOCK+9.3,()=>pill(g,x0,y0-6,'В походе · '+fmtT((S.ship.t1-now())/1000),'rgba(20,50,80,.9)','#fff',12)])}
@@ -878,15 +888,17 @@ function pick(sx,sy){const c=cam[view],wx=c.x+(sx-W/2)/c.z,wy=c.y+(sy-H/2)/c.z;
  const tx=wx/TS-.5,ty=wy/TS-.5;if(Math.abs(tx-HX)<1.1&&Math.abs(ty-HY)<1.1)return{k:'home'};let best=null,bd=.75;for(const o of S.objs){const d=Math.hypot(o.x-tx,o.y-ty);if(d<bd){bd=d;best=o}}return best?{k:'obj',id:best.id}:null}
 cv.addEventListener('mousemove',e=>{if(!started||ptr.size)return;hov=pick(e.clientX,e.clientY);cv.classList.toggle('hov',!!hov)});
 cv.addEventListener('mouseleave',()=>{hov=null;cv.classList.remove('hov')});
-cv.addEventListener('pointerdown',e=>{if(!started)return;camT=null;cv.classList.add('drag');try{cv.setPointerCapture(e.pointerId)}catch(_){}ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptr.size===1){moved=false;downT=now();sx0=e.clientX;sy0=e.clientY}else if(ptr.size===2){const[a,b]=[...ptr.values()];pinch={d:Math.max(10,Math.hypot(a.x-b.x,a.y-b.y)),z:cam[view].z};moved=true}});
+cv.addEventListener('pointerdown',e=>{if(!started)return;camT=null;cv.classList.add('drag');try{cv.setPointerCapture(e.pointerId)}catch(_){}ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptr.size===1){moved=false;downT=now();sx0=e.clientX;sy0=e.clientY;ghostDrag=false;if(PLACE&&view==='city'){const c=cam.city,[gx,gy]=uniso(c.x+(e.clientX-W/2)/c.z,c.y+(e.clientY-H/2)/c.z);ghostDrag=Math.abs(gx-PLACE.x)<PLACE.sz*.75&&Math.abs(gy-PLACE.y)<PLACE.sz*.75}}else if(ptr.size===2){const[a,b]=[...ptr.values()];pinch={d:Math.max(10,Math.hypot(a.x-b.x,a.y-b.y)),z:cam[view].z};moved=true}});
 cv.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;const c=cam[view];
- if(ptr.size===1){c.x-=(e.clientX-p.x)/c.z;c.y-=(e.clientY-p.y)/c.z;if(Math.hypot(e.clientX-sx0,e.clientY-sy0)>9)moved=true;clampCam()}
+ if(ptr.size===1&&ghostDrag&&PLACE){placeAt(c.x+(e.clientX-W/2)/c.z,c.y+(e.clientY-H/2)/c.z-PLACE.sz*8);if(Math.hypot(e.clientX-sx0,e.clientY-sy0)>9)moved=true}
+ else if(ptr.size===1){c.x-=(e.clientX-p.x)/c.z;c.y-=(e.clientY-p.y)/c.z;if(Math.hypot(e.clientX-sx0,e.clientY-sy0)>9)moved=true;clampCam()}
  p.x=e.clientX;p.y=e.clientY;
  if(ptr.size===2&&pinch){const[a,b]=[...ptr.values()];zoomAt((a.x+b.x)/2,(a.y+b.y)/2,pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d)}});
 function endPtr(e){cv.classList.remove('drag');const had=ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;if(had&&ptr.size===0&&!moved&&now()-downT<650)tap(e.clientX,e.clientY)}
 cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',e=>{ptr.delete(e.pointerId);moved=true;if(ptr.size<2)pinch=null});
 cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,cam[view].z*Math.exp(-e.deltaY*.0015))},{passive:false});
 function tap(sx,sy){const c=cam[view],wx=c.x+(sx-W/2)/c.z,wy=c.y+(sy-H/2)/c.z;
+ if(view==='city'&&PLACE){placeAt(wx,wy);return}
  if(view==='city'){
   for(const b of BUB)if(Math.hypot(wx-b.x,wy-b.y)<24){actCollect(b.i);return}
   if(SHIPH&&wx>=SHIPH.x0&&wx<=SHIPH.x1&&wy>=SHIPH.y0&&wy<=SHIPH.y1){if(shipSt()==='back')actVoyGet();else{sel=-1;openSheet('Морской поход',shShip)}return}
@@ -903,7 +915,24 @@ function tap(sx,sy){const c=cam[view],wx=c.x+(sx-W/2)/c.z,wy=c.y+(sy-H/2)/c.z;
 function openSheet(title,r){document.body.classList.add('so');sheetR=r;$('shT').textContent=title;$('sheet').classList.add('on');renderSheet();$('shB').scrollTop=0}
 function renderSheet(){if(!sheetR)return;const st=$('shB').scrollTop;$('shB').innerHTML=sheetR();$('shB').scrollTop=st;if(wantBuild){const el=$('shB').querySelector(`[data-a=build][data-t="${wantBuild}"]`);if(el){el.classList.add('hl');(el.closest('.card')||el).classList.add('want')}}if($('mInfo'))updMI()}
 function closeSheet(){wantBuild=null;document.body.classList.remove('so');$('sheet').classList.remove('on');sheetR=null;sel=-1;curObj=0}
-function openPlot(i){const b=S.b[i];sel=i;{const[px,py]=PL[i],[x,y]=iso(px,py);focusOn(x,y-30)}if(!b)openSheet('Строительство',()=>shBuild(i));else openSheet(B[b.type].n,()=>shBuilding(i))}
+/* ===== Свободная расстановка зданий ===== */
+let PLACE=null,ghostDrag=false;
+function snapC(v,sz){return sz%2?Math.floor(v)+.5:Math.round(v)}
+function placeOk(m=0){if(!PLACE)return false;const{x,y,sz}=PLACE,h=sz/2;if(x-h<0.2||y-h<0.2||x+h>14.8||y+h>14.8)return false;
+ for(let j=0;j<S.b.length;j++){if(j===PLACE.i||!S.b[j])continue;const[px,py,ps]=pos(j);if(Math.abs(x-px)<(sz+ps)/2-.01+m&&Math.abs(y-py)<(sz+ps)/2-.01+m)return false}return true}
+function placeAt(wx,wy){if(!PLACE)return;const[gx,gy]=uniso(wx,wy+PLACE.sz*8);PLACE.x=clamp(snapC(gx,PLACE.sz),PLACE.sz/2,15-PLACE.sz/2);PLACE.y=clamp(snapC(gy,PLACE.sz),PLACE.sz/2,15-PLACE.sz/2);updPlaceBar()}
+function freeSpot(sz,cx,cy){for(const m of[1,.5,0]){const r=freeSpot1(sz,cx,cy,m);if(r)return r}return null}
+function freeSpot1(sz,cx,cy,m){let best=null,bd=1e9;for(let x=sz/2;x<=15-sz/2;x+=1)for(let y=sz/2;y<=15-sz/2;y+=1){const sx=snapC(x,sz),sy=snapC(y,sz);PLACE.x=sx;PLACE.y=sy;if(!placeOk(m))continue;const d=Math.hypot(sx-cx,sy-cy);if(d<bd){bd=d;best=[sx,sy]}}return best}
+function startPlace(t,i,isNew){if(isNew){if(!freeB())return toast('Оба строителя заняты');if(built(t).length>=limit(t))return toast('Достигнут лимит зданий этого типа');if(!can(costFor(t,1)))return toast('Не хватает ресурсов','bad')}
+ closeSheet();if(view!=='city')setView('city');const sz=t==='hall'?3:2,b=S.b[i];
+ PLACE={t,i,isNew,sz,x:7.5,y:7.5,ox:b&&!isNew?pos(i)[0]:null,oy:b&&!isNew?pos(i)[1]:null};
+ if(isNew){const c=cam.city,[gx,gy]=uniso(c.x,c.y),sp=freeSpot(sz,gx,gy);if(!sp){PLACE=null;return toast('Внутри стены нет свободного места','bad')}PLACE.x=sp[0];PLACE.y=sp[1]}else{PLACE.x=PLACE.ox;PLACE.y=PLACE.oy}
+ document.body.classList.add('placing');updPlaceBar();const[x,y]=iso(PLACE.x,PLACE.y);camT={v:'city',x,y:y-20}}
+function updPlaceBar(){const el=$('placeBar');if(!PLACE){el.hidden=true;return}const ok=placeOk(),d=B[PLACE.t];el.hidden=false;
+ el.innerHTML=`<div class="pbt"><b>${d.n}</b><small>${ok?'Перетащите здание или нажмите на свободное место':'Здесь занято — выберите другое место'}</small></div>${PLACE.isNew?`<span class="pbc">${Object.entries(costFor(PLACE.t,1)).map(([k,v])=>`${ic(k)} ${fmt(v)}`).join(' ')}</span>`:''}<button class="btn ok" data-pl="ok" ${ok?'':'disabled'}>${PLACE.isNew?'Построить':'Поставить'}</button><button class="btn" data-pl="no">Отмена</button>`}
+function endPlace(){PLACE=null;ghostDrag=false;document.body.classList.remove('placing');updPlaceBar()}
+function confirmPlace(){if(!PLACE||!placeOk())return;if(PLACE.isNew){actBuild(PLACE.t,PLACE.i);return}const b=S.b[PLACE.i];b.x=PLACE.x;b.y=PLACE.y;endPlace();SFX.hammer();save();toast(`${B[b.type].n} перенесено`)}
+function openPlot(i){const b=S.b[i];if(!b)return openSheet('Строительство',()=>shBuild(-1));sel=i;{const[px,py]=pos(i),[x,y]=iso(px,py);focusOn(x,y-30)}if(!b)openSheet('Строительство',()=>shBuild(i));else openSheet(B[b.type].n,()=>shBuilding(i))}
 function openObj(id){const o=S.objs.find(x=>x.id===id);if(!o)return;curObj=id;sel=-100-id;focusOn((o.x+.5)*TS,(o.y+.5)*TS);openSheet(o.k==='barb'?`Разбойники · ${o.lvl} ур.`:`${{food:'Поле',wood:'Лес',stone:'Каменный карьер',gold:'Золотая жила'}[o.res]} · ${o.lvl} ур.`,()=>shObj(id))}
 const THC={};
 function thumb(t){if(THC[t])return THC[t];const c=document.createElement('canvas');c.width=c.height=192;const g=c.getContext('2d');g.scale(1.2,1.2);g.translate(80,t==='hall'?122:110);if(t==='hall')g.scale(.72,.72);drawB(g,t,3,0,0,t==='hall'?3:2,0);return THC[t]=c.toDataURL()}
@@ -925,11 +954,12 @@ function reqT(i){const b=S.b[i],L=b.l+1;if(L>MAXL)return[];if(b.type==='hall'){c
 const reqLink=(t,l,txt)=>`<button class="rq" data-a="goto" data-t="${t}">${txt||B[t].n+' '+l+' ур.'} ›</button>`;
 function goBuilding(t){closeSheet();if(view!=='city')setView('city');let best=-1;S.b.forEach((b,i)=>{if(b&&b.type===t&&(best<0||b.l>S.b[best].l))best=i});
  if(best>=0){setTimeout(()=>openPlot(best),60);return}
- const free=S.b.findIndex((b,i)=>!b&&i>0);if(free<0)return toast('Нет свободного места для постройки','bad');toast(`${B[t].n} ещё не построено — постройте здесь`);setTimeout(()=>{wantBuild=t;openPlot(free);const el=document.querySelector(`#shB [data-a=build][data-t="${t}"]`);if(el)(el.closest('.card')||el).scrollIntoView({block:'center',behavior:'smooth'})},60)}
+ toast(`${B[t].n} ещё не построено — постройте его`);setTimeout(()=>{wantBuild=t;openSheet('Строительство',()=>shBuild(-1));const el=document.querySelector(`#shB [data-a=build][data-t="${t}"]`);if(el)(el.closest('.card')||el).scrollIntoView({block:'center',behavior:'smooth'})},60)}
 let wantBuild=null;
 function upHTML(i){const b=S.b[i],Lv=b.l+1,c=costFor(b.type,Lv),r=reqUp(i);
  return`<section><h3>Улучшение до ${Lv} ур.</h3>${r.length?`<p class="req">Требуется: ${reqT(i).length?reqT(i).map(q=>reqLink(q.t,q.l)).join(' '):r.join(', ')}</p>`:''}${costHTML(c)}<div class="row"><span class="tm">${ic('clock')} ${fmtT(timeFor(b.type,Lv))}</span><button class="btn" data-a="up" data-i="${i}" ${r.length||!can(c)||!freeB()?'disabled':''}>Улучшить</button></div>${freeB()?'':'<p class="hint">Оба строителя заняты.</p>'}</section>`}
-function shBuilding(i){const b=S.b[i];if(!b)return'';const d=B[b.type],j=jobAt(i);let h=`<div class="hero"><img src="${thumb(b.type)}" alt=""><div><div class="lv">${b.l?`${b.l} уровень${b.l>=MAXL?' · максимум':''}`:'Строится'}</div><p>${d.d}</p>${b.l?effHTML(b):''}</div></div>`;
+function shBuilding(i){return shBuilding0(i)+(S.b[i]?`<div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn sm" data-a="move" data-i="${i}">⤧ Переместить</button></div>`:'')}
+function shBuilding0(i){const b=S.b[i];if(!b)return'';const d=B[b.type],j=jobAt(i);let h=`<div class="hero"><img src="${thumb(b.type)}" alt=""><div><div class="lv">${b.l?`${b.l} уровень${b.l>=MAXL?' · максимум':''}`:'Строится'}</div><p>${d.d}</p>${b.l?effHTML(b):''}</div></div>`;
  if(j)h+=progHTML(b.l===0?'Строительство':`Улучшение до ${j.L} ур.`,j.t0,j.t1,'job',i);else if(b.l<MAXL)h+=upHTML(i);
  if(b.l>0){
   if(d.r){const cp=capOf(b);h+=`<section><h3>Склад здания</h3><div class="bar"><i style="width:${b.sto/cp*100}%"></i></div><div class="row"><span>${ic(d.r)} <b>${fmt(b.sto)}</b> / ${fmt(cp)}</span><button class="btn ok" data-a="collect" data-i="${i}" ${b.sto<1?'disabled':''}>Собрать</button></div></section>`}
@@ -1093,7 +1123,7 @@ function guideT(){if(!PREF.tips||!S)return null;const q=Q[S.q],sp=QT[S.q];if(!q|
  const k=sp[0],city=['bub','plot','empty'].includes(k),map=k==='barb'||k==='node';
  let g=null;
  if(k==='bub'||k==='plot'){const i=S.b.findIndex(b=>b&&b.type===sp[1]&&b.l>0);if(i<0)return null;if(sp[2]==='up'&&jobAt(i))return null;if(sp[2]==='train'&&S.train[sp[1]])return null;g={v:'city',i,hl:k==='bub'?'[data-a=collect]':`[data-a=${sp[2]}]`+(sp[2]==='chest'?'[data-k=free]':'')}}
- else if(k==='empty'){if(built(sp[1]).length)return null;const i=S.b.findIndex((b,j)=>j>0&&!b);if(i<0)return null;g={v:'city',i,empty:1,hl:`[data-a=build][data-t=${sp[1]}]`}}
+ else if(k==='empty'){if(built(sp[1]).length||PLACE)return null;g={v:'city',nav:'nbBuild',hl:`[data-a=build][data-t=${sp[1]}]`}}
  else if(k==='nav')g={nav:sp[1],hl:`[data-a=${sp[2]}]:not(:disabled)`};
  else{const busy=new Set(S.mar.map(m=>m.oid));let best=null,bd=1e9;for(const o of S.objs){if(busy.has(o.id))continue;if(k==='barb'&&(o.k!=='barb'||o.lvl<sp[1]||o.lvl>sp[1]+1))continue;if(k==='node'&&(o.k!=='node'||o.by))continue;const d=dist(o)+(k==='barb'?(o.lvl-sp[1])*3:0);if(d<bd){bd=d;best=o}}if(!best)return null;g={v:'map',o:best,hl:'[data-a=march]'}}
  if(g.v&&g.v!==view)return{nav:'nbMap',hl:''};return g}
@@ -1137,7 +1167,7 @@ let ptrDownUI=false;
 document.addEventListener('pointerdown',e=>{if(e.target.type==='range')ptrDownUI=true});document.addEventListener('pointerup',()=>{ptrDownUI=false});
 function setView(v){view=v;sel=-1;camT=null;$('nbMapL').textContent=v==='city'?'Карта':'Город';$('nbMapI').innerHTML=v==='city'?ICON.mapI:ICON.cityI}
 document.addEventListener('click',e=>{const bt=e.target.closest('button');if(bt&&!bt.disabled&&started)SFX.click();const el=e.target.closest('[data-a]');if(!el||el.disabled||!S)return;const a=el.dataset.a,d=el.dataset;
- switch(a){case'build':actBuild(d.t,+d.i);break;case'up':actUp(+d.i);break;case'collect':actCollect(+d.i);break;case'train':actTrain(+d.i,+($('trN')?.value||1));break;case'speed':actSpeed(d.k,d.key);break;case'res':actRes(d.k);break;case'chest':actChest(d.k);break;case'march':actMarch(+d.o);break;case'recall':actRecall(+d.id);break;case'claim':actClaim();questSig='';break;case'reset':actReset();break;case'logout':cloudPush(true).finally(()=>{sSet(null);location.reload()});break;case'cpush':cloudPush(true).then(()=>{if(sheetR)renderSheet()});break;case'snd':setSfx(!PREF.sfx);break;case'mus':setMus(!PREF.mus);break;case'tips':PREF.tips=!PREF.tips;savePref();break;case'voy':actVoy(d.k);break;case'goto':goBuilding(d.t);break;case'bagtab':bagTab=d.k;bagSel=null;renderSheet();break;case'bagmode':bagShop=d.k==='1';bagSel=null;renderSheet();break;case'bagsel':bagSel=bagSel===d.k?null:d.k;renderSheet();break;case'use':actUse(d.k,+d.n);break;case'buy':actBuy(d.k,d.n);break;case'spd':actSpd(d.k);break;case'tome':actTome(d.k);break;case'bagback':openSheet('Сумка',shBag);break;case'shipup':actShipUp();break;case'voyget':actVoyGet();break;case'daily':if(d.claim)actDaily();else openSheet('Награда дня',shDaily);break;
+ switch(a){case'build':actBuild(d.t,+d.i);break;case'up':actUp(+d.i);break;case'collect':actCollect(+d.i);break;case'train':actTrain(+d.i,+($('trN')?.value||1));break;case'speed':actSpeed(d.k,d.key);break;case'res':actRes(d.k);break;case'chest':actChest(d.k);break;case'march':actMarch(+d.o);break;case'recall':actRecall(+d.id);break;case'claim':actClaim();questSig='';break;case'reset':actReset();break;case'logout':cloudPush(true).finally(()=>{sSet(null);location.reload()});break;case'cpush':cloudPush(true).then(()=>{if(sheetR)renderSheet()});break;case'snd':setSfx(!PREF.sfx);break;case'mus':setMus(!PREF.mus);break;case'tips':PREF.tips=!PREF.tips;savePref();break;case'voy':actVoy(d.k);break;case'move':startPlace(S.b[+d.i].type,+d.i,false);break;case'goto':goBuilding(d.t);break;case'bagtab':bagTab=d.k;bagSel=null;renderSheet();break;case'bagmode':bagShop=d.k==='1';bagSel=null;renderSheet();break;case'bagsel':bagSel=bagSel===d.k?null:d.k;renderSheet();break;case'use':actUse(d.k,+d.n);break;case'buy':actBuy(d.k,d.n);break;case'spd':actSpd(d.k);break;case'tome':actTome(d.k);break;case'bagback':openSheet('Сумка',shBag);break;case'shipup':actShipUp();break;case'voyget':actVoyGet();break;case'daily':if(d.claim)actDaily();else openSheet('Награда дня',shDaily);break;
   case'goCity':setView('city');closeSheet();return;case'closeS':closeSheet();return;case'arena':arenaStart();return;case'civ':S.civ=d.k;THC_reset();toast(`Ваш народ: ${CIVS[d.k].n}`,'ok');SFX.fanfare();break;case'civsh':openSheet('Народы',shCiv);return;case'qjob':if(view!=='city')setView('city');openPlot(+d.i);return;case'qfree':toast('Нажмите на здание или на пустой участок «+»');return;case'qres':openSheet('Наука',researchHTML);return;case'qmar':openSheet('Армия',shArmy);return}
  if(sheetR)renderSheet();uiTick()});
 $('quest').addEventListener('click',e=>{if(e.target.closest('[data-a]'))return;const q=Q[S.q];if(q)toast(q[3])});
@@ -1148,7 +1178,8 @@ $('nbMap').onclick=()=>{closeSheet();setView(view==='city'?'map':'city')};
 $('nbArmy').onclick=()=>openSheet('Армия',shArmy);
 $('nbCmd').onclick=()=>openSheet('Командиры',shCmd);
 $('nbSci').onclick=()=>openSheet('Наука',researchHTML);
-$('nbMenu').onclick=()=>openSheet('Меню',shMenu);$('nbBag').onclick=()=>openBag();
+$('nbMenu').onclick=()=>openSheet('Меню',shMenu);$('nbBag').onclick=()=>openBag();$('nbBuild').onclick=()=>{if(PLACE)return;openSheet('Строительство',()=>shBuild(-1))};
+$('placeBar').addEventListener('click',e=>{const b=e.target.closest('[data-pl]');if(!b)return;if(b.dataset.pl==='ok')confirmPlace();else{endPlace();toast('Отменено')}});
 $('nbBattle').onclick=()=>openSheet('Битва',shArenaIntro);
 $('prof').onclick=()=>openSheet('Меню',shMenu);
 $('rcol').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;SFX.click();const r=b.dataset.r;
@@ -1160,11 +1191,12 @@ addEventListener('keydown',e=>{if(!started||A)return;const t=e.target;if(t&&(t.t
  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyS','KeyD'].includes(e.code)&&!(t&&t.type==='range')){keys.add(e.code);camT=null;e.preventDefault();return}
  if(e.repeat)return;
  switch(e.code){
-  case'Escape':if(sheetR)closeSheet();else openSheet('Меню',shMenu);break;
+  case'Escape':if(PLACE){endPlace();break}if(sheetR)closeSheet();else openSheet('Меню',shMenu);break;
   case'KeyM':closeSheet();setView(view==='city'?'map':'city');break;
   case'KeyA':openSheet('Армия',shArmy);break;
   case'KeyC':openSheet('Командиры',shCmd);break;
   case'KeyI':openBag();break;
+  case'KeyF':if(!PLACE)openSheet('Строительство',()=>shBuild(-1));break;
   case'KeyR':openSheet('Наука',researchHTML);break;
   case'KeyB':openSheet('Битва',shArenaIntro);break;
   case'KeyH':closeSheet();setView('city');centerCity();break;
