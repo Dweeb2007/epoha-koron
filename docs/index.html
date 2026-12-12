@@ -698,6 +698,10 @@ function tree(g,x,y,s){E(g,x+5,y+2,10*s,4.5*s,'rgba(20,40,30,.25)');g.fillStyle=
 function pine(g,x,y,s){E(g,x+4,y+2,9*s,4*s,'rgba(20,40,30,.25)');g.fillStyle='#5a3a1e';g.fillRect(x-1.5*s,y-5*s,3*s,5*s);P(g,[x-10*s,y-4*s,x,y-22*s,x+10*s,y-4*s],'#2c5e3b');P(g,[x,y-22*s,x+10*s,y-4*s,x,y-4*s],'#214a2e');P(g,[x-7.5*s,y-15*s,x,y-33*s,x+7.5*s,y-15*s],'#346b43');P(g,[x,y-33*s,x+7.5*s,y-15*s,x,y-15*s],'#285535');P(g,[x-3.2*s,y-27.5*s,x,y-33*s,x+3.2*s,y-27.5*s],'#eef3f5')}
 
 /* ===== City view ===== */
+/* фон поселения: картинка владельца, положение в мировых координатах (центр поляны = центр города) */
+const CB={x:-1120,y:-300,w:2000,h:1000},DOCK=19.8,CBG={hi:new Image(),lo:new Image()};CBG.lo.src='img/city_bg_lo.webp';
+function loadCityHi(){if(!CBG.hi.src)CBG.hi.src='img/city_bg.webp'}
+function cityMinZ(){return Math.max(W/CB.w,H/CB.h,.3)}
 let TREES=[],SNOW=[];const HB=[],BUB=[],TOP=[],FL=[];
 function makeTrees(){TREES=[];SNOW=[];for(let gx=-9;gx<=24;gx++)for(let gy=-9;gy<=24;gy++){if(gx>=-1&&gx<=16&&gy>=-1&&gy<=16)continue;if(gx>=17)continue;const h=hsh(gx*3.1,gy*1.7);if(h>.48)TREES.push([gx+.5+(hsh(gx,gy*2)-.5)*.7,gy+.5+(hsh(gx*2,gy)-.5)*.7,.75+h*.45,h<.88]);else if(h<.12)SNOW.push([gx+.5,gy+.5,.6+h*4])}}
 function wallSeg(g,a,b,side,gate){const[x1,y1]=iso(a[0],a[1]),[x2,y2]=iso(b[0],b[1]),h=26,face=side===0||side===3?'#8a5c36':'#6e4828';
@@ -748,17 +752,15 @@ function drawOverlays(g,tm){
 function floatAt(i,txt,r){const[px,py]=PL[i],[cx,cy]=iso(px,py);FL.push({x:cx,y:(TOP[i]||cy-40)-10,txt,r,t0:now()})}
 function drawCity(tm){const g=ctx;HB.length=0;BUB.length=0;const c=cam.city,vx0=c.x-W/2/c.z-60,vx1=c.x+W/2/c.z+60,vy0=c.y-H/2/c.z-80,vy1=c.y+H/2/c.z+60;
  const Q4=(a0,b0,a1,b1,col)=>{const p1=iso(a0,b0),p2=iso(a1,b0),p3=iso(a1,b1),p4=iso(a0,b1);P(g,[...p1,...p2,...p3,...p4],col)};
- Q4(-9,-9,17.4,25,'#6d9a55');Q4(17.4,-9,18.6,25,'#cdbb8e');Q4(18.3,-9,27,25,'#3a7aa0');
- for(let q=0;q<9;q++){const gy=-6+q*3.7+((q*7)%3),gx=19.5+(q%3)*1.8,[x,y]=iso(gx,gy),o=Math.sin(tm/900+q)*6;L(g,[x-14+o,y,x-4+o,y-3,x+6+o,y],'rgba(200,230,245,.55)',2)}
- for(const sn of SNOW){const[x,y]=iso(sn[0],sn[1]);if(x<vx0||x>vx1||y<vy0||y>vy1)continue;E(g,x,y,26*sn[2],11*sn[2],'rgba(238,243,245,.9)');E(g,x+6,y+3,14*sn[2],6*sn[2],'rgba(255,255,255,.9)')}
- {const a=iso(15,7.1),b=iso(19.6,7.1),c=iso(19.6,7.9),d=iso(15,7.9);P(g,[...a,...b,...c,...d],'#8a6a45');for(let q=1;q<10;q++){const u=q/10,x1=lerp(a[0],b[0],u),y1=lerp(a[1],b[1],u),x2=lerp(d[0],c[0],u),y2=lerp(d[1],c[1],u);L(g,[x1,y1,x2,y2],'#6b4f30',1)}for(const gx of [16.5,18,19.6]){const[x,y]=iso(gx,7.9);L(g,[x,y,x,y+8],'#4a2e16',3)}}
- for(let i=0;i<15;i++)for(let j=0;j<15;j++){const road=((i===4||i===10)&&j>=4&&j<=10)||((j===4||j===10)&&i>=4&&i<=10)||(i===7&&j>10)||(j===7&&i>10);const[x,y]=iso(i+.5,j+.5);dia(g,x,y,32.5,16.5);g.fillStyle=road?((i+j)&1?'#b89d72':'#ae9369'):((i+j)&1?'#8db56a':'#86ae63');g.fill()}
+ {loadCityHi();const im=CBG.hi.complete&&CBG.hi.naturalWidth?CBG.hi:CBG.lo.complete&&CBG.lo.naturalWidth?CBG.lo:null;g.fillStyle='#53501c';g.fillRect(vx0-80,vy0-80,vx1-vx0+160,vy1-vy0+160);
+  if(im){const k=im.naturalWidth/CB.w,ax=clamp(vx0,CB.x,CB.x+CB.w),ay=clamp(vy0,CB.y,CB.y+CB.h),bx=clamp(vx1,CB.x,CB.x+CB.w),by=clamp(vy1,CB.y,CB.y+CB.h);if(bx>ax&&by>ay)g.drawImage(im,(ax-CB.x)*k,(ay-CB.y)*k,(bx-ax)*k,(by-ay)*k,ax,ay,bx-ax,by-ay)}}
+ {const a=iso(15,7.1),b=iso(DOCK,7.1),c=iso(DOCK,7.9),d=iso(15,7.9);P(g,[...a,...b,...c,...d],'#8a6a45');for(let q=1;q<Math.round((DOCK-15)*2.2);q++){const u=q/Math.round((DOCK-15)*2.2),x1=lerp(a[0],b[0],u),y1=lerp(a[1],b[1],u),x2=lerp(d[0],c[0],u),y2=lerp(d[1],c[1],u);L(g,[x1,y1,x2,y2],'#6b4f30',1)}for(let gx=16.5;gx<=DOCK;gx+=1.5){const[x,y]=iso(gx,7.9);L(g,[x,y,x,y+8],'#4a2e16',3)}}
+ for(let i=0;i<15;i++)for(let j=0;j<15;j++){const road=((i===4||i===10)&&j>=4&&j<=10)||((j===4||j===10)&&i>=4&&i<=10)||(i===7&&j>10)||(j===7&&i>10);if(!road)continue;const[x,y]=iso(i+.5,j+.5);dia(g,x,y,32.5,16.5);g.fillStyle=(i+j)&1?'rgba(184,157,114,.92)':'rgba(174,147,105,.92)';g.fill()}
  const D=[];
- for(const tr of TREES){const[x,y]=iso(tr[0],tr[1]);if(x<vx0||x>vx1||y<vy0||y>vy1+40)continue;D.push([tr[0]+tr[1],tr[3]?()=>pine(g,x,y,tr[2]):()=>tree(g,x,y,tr[2])])}
  for(let q=0;q<15;q++){D.push([q+.49,()=>wallSeg(g,[q,0],[q+1,0],0)]);D.push([q+.49,()=>wallSeg(g,[0,q],[0,q+1],1)]);D.push([15.51+q,()=>wallSeg(g,[15,q],[15,q+1],2,q===7)]);D.push([15.51+q,()=>wallSeg(g,[q,15],[q+1,15],3,q===7)])}
  for(const[x,y]of[[0,0],[15,0],[0,15],[15,15]])D.push([x+y+.6,()=>towerAt(g,x,y)]);
  for(let i=0;i<PL.length;i++){const[px,py]=PL[i];D.push([px+py,()=>drawPlot(g,i,tm)])}
- {const[x,y]=iso(21.6,7.2);D.push([28.8,()=>ship(g,x,y,tm)])}
+ {const[x,y]=iso(DOCK+2,7.2);D.push([DOCK+9.2,()=>ship(g,x,y,tm)])}
  D.sort((a,b)=>a[0]-b[0]);for(const d of D)d[1]();
  drawOverlays(g,tm);
 }
@@ -814,12 +816,12 @@ function marchPos(m,t){const p=clamp((t-m.t0)/(m.t1-m.t0),0,1);if(m.ph==='go')re
 /* ===== Camera, input ===== */
 const cam={city:{x:0,y:230,z:1},map:{x:(HX+.5)*TS,y:(HY+.5)*TS,z:1}};let camT=null;
 function focusOn(wx,wy){const c=cam[view];if(W>=1000){camT={v:view,x:wx+240/c.z,y:wy}}else if(W>=720&&H>=520)camT=null;else camT={v:view,x:wx,y:wy+H*.24/c.z}}
-function fitCams(){const fw=W/1000,fh=(H-150)/560;cam.city.z=clamp(W<H?Math.min(W/680,fh):Math.min(fw*1.05,fh*1.15),.42,1.5);cam.map.z=clamp(Math.min(W,H)/(TS*8.5),.6,1.2)}
+function fitCams(){const fw=W/1000,fh=(H-110)/520;cam.city.z=Math.max(cityMinZ(),clamp(W<H?Math.min(W/680,fh):Math.min(fw*1.05,fh*1.15),.42,1.5));cam.map.z=clamp(Math.min(W,H)/(TS*8.5),.6,1.2)}
 function centerCity(){cam.city.x=0;cam.city.y=225}
 function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.style.width=W+'px';cv.style.height=H+'px'}
 addEventListener('resize',()=>{resize();if(started){fitCams();clampCam()}});
-function clampCam(){const c=cam[view];if(view==='city'){c.x=clamp(c.x,-560,760);c.y=clamp(c.y,-60,820)}else{c.x=clamp(c.x,0,MS*TS);c.y=clamp(c.y,0,MS*TS+300)}}
-function zoomAt(sx,sy,nz){const c=cam[view],lim=view==='city'?[.4,2]:[.3,1.8];nz=clamp(nz,lim[0],lim[1]);const wx=c.x+(sx-W/2)/c.z,wy=c.y+(sy-H/2)/c.z;c.z=nz;c.x=wx-(sx-W/2)/nz;c.y=wy-(sy-H/2)/nz;clampCam()}
+function clampCam(){const c=cam[view];if(view==='city'){c.z=Math.max(c.z,cityMinZ());const hw=W/2/c.z,hh=H/2/c.z;c.x=clamp(c.x,CB.x+hw,CB.x+CB.w-hw);c.y=clamp(c.y,CB.y+hh,CB.y+CB.h-hh)}else{c.x=clamp(c.x,0,MS*TS);c.y=clamp(c.y,0,MS*TS+300)}}
+function zoomAt(sx,sy,nz){const c=cam[view],lim=view==='city'?[cityMinZ(),2]:[.3,1.8];nz=clamp(nz,lim[0],lim[1]);const wx=c.x+(sx-W/2)/c.z,wy=c.y+(sy-H/2)/c.z;c.z=nz;c.x=wx-(sx-W/2)/nz;c.y=wy-(sy-H/2)/nz;clampCam()}
 const ptr=new Map();let pinch=null,moved=false,downT=0,sx0=0,sy0=0,hov=null;
 function pick(sx,sy){const c=cam[view],wx=c.x+(sx-W/2)/c.z,wy=c.y+(sy-H/2)/c.z;
  if(view==='city'){for(const b of BUB)if(Math.hypot(wx-b.x,wy-b.y)<24)return{k:'bub',i:b.i};let best=null;for(const h of HB)if(wx>=h.x0&&wx<=h.x1&&wy>=h.y0&&wy<=h.y1&&(!best||h.d>best.d))best=h;return best?{k:'plot',i:best.i}:null}
