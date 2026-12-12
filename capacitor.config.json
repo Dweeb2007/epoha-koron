@@ -1,0 +1,8 @@
+{
+  "appId": "com.epohakoron.game",
+  "appName": "Эпоха Корон",
+  "webDir": "docs",
+  "backgroundColor": "#1d3340",
+  "ios": { "contentInset": "never", "backgroundColor": "#1d3340", "scrollEnabled": false },
+  "android": { "backgroundColor": "#1d3340" }
+}

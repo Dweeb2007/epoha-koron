@@ -1,0 +1,21 @@
+{
+  "name": "epoha-koron",
+  "version": "0.3.0",
+  "private": true,
+  "description": "Эпоха Корон — мобильная стратегия о викингах",
+  "scripts": {
+    "serve": "npx serve docs",
+    "ios": "npx cap sync ios && npx cap open ios",
+    "android": "npx cap sync android && npx cap open android",
+    "assets": "npx @capacitor/assets generate --iconBackgroundColor '#1d3340' --splashBackgroundColor '#1d3340'"
+  },
+  "dependencies": {
+    "@capacitor/core": "^8.5.0",
+    "@capacitor/ios": "^8.5.0",
+    "@capacitor/android": "^8.5.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.5.0",
+    "@capacitor/assets": "^3.0.5"
+  }
+}
