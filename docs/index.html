@@ -936,20 +936,20 @@ const mid=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
 function dayIdx(){const D=S.daily;if(!D)return 0;const diff=Math.round((mid()-D.m)/864e5);if(diff<=0)return -1;if(diff>=2)return 0;return (D.n+1)%7}
 function actDaily(){const i=dayIdx();if(i<0)return;give(DAILY[i]);S.daily={n:i,m:mid()};SFX.chest();toast('Награда дня: '+lootTxt(DAILY[i]),'ok');sideSig=''}
 /* ---- Морские походы (корабль у пристани) ---- */
-const VOY=[{k:'raid',n:'Морской поход',d:'Корабль уходит за море на 3 часа и возвращается с добычей.',t:3*3600e3,b:{food:3000,wood:3000,stone:1800,gold:600,gems:50}}];
+const VOY=[{k:'raid',n:'Морской поход',d:'Корабль уходит за море и возвращается с добычей. В каждой новой эпохе плавание дольше, но добыча намного больше.',t:3*3600e3,b:{food:3000,wood:3000,stone:1800,gold:600,gems:50}}];
 /* эпохи: каждые 5 уровней Чертога; бонус морского похода растёт с эпохой */
-const ERAS=['Эпоха Поселенцев','Эпоха Ярлов','Эпоха Камня','Эпоха Железа','Эпоха Короны'],ERAM=[1,1.5,2.2,3,4];
-const eraOf=l=>clamp(Math.ceil(l/5),1,5),era=()=>eraOf(hallL());
+const ERAS=['Эпоха Поселенцев','Эпоха Ярлов','Эпоха Камня','Эпоха Железа','Эпоха Короны'],ERAM=[1,1.5,2.2,3,4],ERAH=[3,4,5,6,7];
+const eraOf=l=>clamp(Math.ceil(l/5),1,5),era=()=>eraOf(hallL()),voyT=()=>ERAH[era()-1]*3600e3;
 let SHIPH=null;
 function shipSt(){if(!S.ship)S.ship={st:'dock'};const sp=S.ship;if(sp.st==='sail'&&now()>=sp.t1)sp.st='back';return sp.st}
 function voyLoot(v,exact){const m=ERAM[era()-1],o={};for(const k in v.b)o[k]=Math.round(v.b[k]*m*(exact?1:.9+Math.random()*.2));return o}
-function actVoy(k){if(shipSt()!=='dock')return;const v=VOY.find(x=>x.k===k)||VOY[0];if(!v)return;const t=now();S.ship={st:'sail',k,t0:t,t1:t+v.t,rw:voyLoot(v)};SFX.horn();save();toast(`Корабль ушёл: ${v.n}`);if(sheetR)renderSheet()}
+function actVoy(k){if(shipSt()!=='dock')return;const v=VOY.find(x=>x.k===k)||VOY[0];if(!v)return;const t=now();S.ship={st:'sail',k,t0:t,t1:t+voyT(),rw:voyLoot(v)};SFX.horn();save();toast(`Корабль ушёл: ${v.n}`);if(sheetR)renderSheet()}
 function actVoyGet(){if(shipSt()!=='back')return;const r=S.ship.rw||{};give(r);S.st.voy=(S.st.voy||0)+1;S.ship={st:'dock'};SFX.chest();save();toast('Добыча: '+lootTxt(r));if(sheetR)renderSheet()}
 function shShip(){const st=shipSt(),sp=S.ship,v0=VOY[0],e=era();
  if(st==='sail'){const v=VOY.find(x=>x.k===sp.k)||v0,p=clamp((now()-sp.t0)/(sp.t1-sp.t0),0,1);return`<section><h3>Корабль в походе</h3><div class="pbar"><i style="width:${(p*100).toFixed(1)}%"></i></div><p>Вернётся через <b>${fmtT((sp.t1-now())/1000)}</b>. Добыча: <b>${lootTxt(sp.rw)}</b>.</p></section>`}
  if(st==='back')return`<section><h3>Корабль вернулся!</h3><p>Добыча: <b>${lootTxt(sp.rw)}</b></p><div class="row"><span></span><button class="btn ok" data-a="voyget">Забрать добычу</button></div></section>`;
- return`<section><div class="row"><div><h3>${v0.n} · 3 часа</h3><p>${v0.d}<br>Добыча сейчас: около <b>${lootTxt(voyLoot(v0,1))}</b></p></div><button class="btn ok" data-a="voy" data-k="${v0.k}">Отплыть</button></div></section>
- <section><h3>Бонус эпохи</h3><p>С каждой новой эпохой Чертога добыча похода растёт.</p><div class="etab">${ERAS.map((n,i)=>`<div class="${i+1===e?'cur':i+1<e?'got':''}"><b>${n}</b><small>ур. ${i*5+1}–${i*5+5}</small><span>×${ERAM[i]}</span></div>`).join('')}</div></section>`}
+ return`<section><div class="row"><div><h3>${v0.n} · ${ERAH[e-1]} ч</h3><p>${v0.d}<br>Добыча сейчас: около <b>${lootTxt(voyLoot(v0,1))}</b></p></div><button class="btn ok" data-a="voy" data-k="${v0.k}">Отплыть</button></div></section>
+ <section><h3>Бонус эпохи</h3><p>С каждой новой эпохой Чертога плавание дольше, а добыча растёт сильнее.</p><div class="etab">${ERAS.map((n,i)=>`<div class="${i+1===e?'cur':i+1<e?'got':''}"><b>${n}</b><small>ур. ${i*5+1}–${i*5+5}</small><span>×${ERAM[i]}</span><small>${ERAH[i]} ч</small></div>`).join('')}</div></section>`}
 function shDaily(){const i=dayIdx(),cur=i<0?S.daily.n:i;
  return`<p class="hint">Заходите каждый день: награды растут. Если пропустить день, счёт начнётся заново.</p><div class="days">${DAILY.map((r,k)=>{const got=k<cur||(i<0&&k===cur),now=i>=0&&k===i;return`<div class="day ${got?'got':''} ${now?'now':''}"><small>День ${k+1}</small><div class="dg">${Object.keys(r).slice(0,2).map(x=>ic(x)).join('')}</div><b>${lootTxt(r)}</b>${got?'<span class="ck">✓</span>':''}</div>`}).join('')}</div><div class="row"><span class="hint">${i<0?'Сегодняшняя награда уже получена. Следующая — завтра.':''}</span>${i>=0?'<button class="btn ok" data-a="daily" data-claim="1">Забрать награду</button>':''}</div>`}
 const BSVG=`<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="62" r="40" fill="#b8322a"/><circle cx="60" cy="62" r="40" fill="none" stroke="#e8a91e" stroke-width="5"/><path d="M60 24v76M22 62h76" stroke="#8f1c16" stroke-width="5"/><circle cx="60" cy="62" r="10" fill="#c9ccd1"/><path d="M18 102L86 26" stroke="#6b4423" stroke-width="6" stroke-linecap="round"/><path d="M102 102L34 26" stroke="#6b4423" stroke-width="6" stroke-linecap="round"/><path d="M78 22c10-2 18 6 16 16l-12-4z" fill="#d6d9de"/><path d="M42 22c-10-2-18 6-16 16l12-4z" fill="#d6d9de"/></svg>`;
