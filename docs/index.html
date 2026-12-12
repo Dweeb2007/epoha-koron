@@ -234,6 +234,7 @@ kbd{display:none}
  #splash.main #spMain{align-items:flex-start;padding-top:calc(56.25vw - 28px);background:linear-gradient(#14110e00 0,#14110e00 calc(56.25vw - 70px),#14110e 56.25vw)}}
 #rotate{display:none}
 .amsg:empty{display:none}
+.pbar{height:12px;border-radius:7px;background:#0002;overflow:hidden;border:1px solid #c9a96b;margin:6px 0}.pbar i{display:block;height:100%;background:linear-gradient(90deg,#3b6fd8,#7fb1ff)}
 /* ввод с экранной клавиатурой в горизонтали: панель наверх и компактнее */
 @media (orientation:landscape) and (max-height:600px){#splash.main.kb #spMain{align-items:flex-start;padding-top:calc(env(safe-area-inset-top) + 6px)}#splash.main.kb .auth{width:min(620px,92vw);padding:8px 10px}#splash.main.kb #aTabs,#splash.main.kb #install{display:none}#splash.main.kb #authF{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;align-items:end}#splash.main.kb .fld{margin:0}#splash.main.kb #authBtn{grid-column:1/-1;min-height:38px}#splash.main.kb.up #authBtn{grid-column:auto}#splash.main.kb .amsg{grid-column:1/-1;margin:0}}
 .btn.inst{display:block;width:100%;margin-top:10px;min-height:40px;font-size:15px;background:#3b5d7a;box-shadow:0 3px 0 #22394d}.btn.inst[hidden]{display:none}
@@ -760,7 +761,12 @@ function drawCity(tm){const g=ctx;HB.length=0;BUB.length=0;const c=cam.city,vx0=
  for(let q=0;q<15;q++){D.push([q+.49,()=>wallSeg(g,[q,0],[q+1,0],0)]);D.push([q+.49,()=>wallSeg(g,[0,q],[0,q+1],1)]);D.push([15.51+q,()=>wallSeg(g,[15,q],[15,q+1],2,q===7)]);D.push([15.51+q,()=>wallSeg(g,[q,15],[q+1,15],3,q===7)])}
  for(const[x,y]of[[0,0],[15,0],[0,15],[15,15]])D.push([x+y+.6,()=>towerAt(g,x,y)]);
  for(let i=0;i<PL.length;i++){const[px,py]=PL[i];D.push([px+py,()=>drawPlot(g,i,tm)])}
- {const[x,y]=iso(DOCK+2,7.2);D.push([DOCK+9.2,()=>ship(g,x,y,tm)])}
+ {const st=shipSt(),[x0,y0]=iso(DOCK+2,7.2);SHIPH=null;
+  if(st==='sail'){const a=(now()-S.ship.t0)/6000;if(a<1){const[x,y]=iso(DOCK+2+a*7,7.2+a*2);D.push([DOCK+9.2+a*9,()=>{g.globalAlpha=1-a;ship(g,x,y,tm);g.globalAlpha=1}])}
+   SHIPH={x0:x0-60,x1:x0+60,y0:y0-50,y1:y0+20};D.push([DOCK+9.3,()=>pill(g,x0,y0-6,'В походе · '+fmtT((S.ship.t1-now())/1000),'rgba(20,50,80,.9)','#fff',12)])}
+  else{SHIPH={x0:x0-55,x1:x0+55,y0:y0-62,y1:y0+18};D.push([DOCK+9.2,()=>{ship(g,x0,y0,tm);const by=y0-74+Math.sin(tm/300)*3;
+   if(st==='back'){E(g,x0+2,by+3,17,17,'rgba(0,0,0,.25)');E(g,x0,by,17,17,'#ffe28a');g.lineWidth=2.5;g.strokeStyle='#e8a91e';g.stroke();g.fillStyle='#8a5a30';g.fillRect(x0-9,by-4,18,11);g.fillStyle='#e8a91e';g.fillRect(x0-9,by-1,18,2.5);g.fillRect(x0-1.5,by-4,3,11);pill(g,x0,by-26,'Добыча!','rgba(110,20,15,.92)','#ffe9a8',12)}
+   else if(hov&&hov.k==='ship'||!(S.st.voy>0))pill(g,x0,by+4,'⚓ Морской поход','rgba(20,50,80,.9)','#fff',12)}])}}
  D.sort((a,b)=>a[0]-b[0]);for(const d of D)d[1]();
  drawOverlays(g,tm);
 }
@@ -824,7 +830,7 @@ function clampCam(){const c=cam[view];if(view==='city'){c.z=Math.max(c.z,cityMin
 function zoomAt(sx,sy,nz){const c=cam[view],lim=view==='city'?[cityMinZ(),2]:[.3,1.8];nz=clamp(nz,lim[0],lim[1]);const wx=c.x+(sx-W/2)/c.z,wy=c.y+(sy-H/2)/c.z;c.z=nz;c.x=wx-(sx-W/2)/nz;c.y=wy-(sy-H/2)/nz;clampCam()}
 const ptr=new Map();let pinch=null,moved=false,downT=0,sx0=0,sy0=0,hov=null;
 function pick(sx,sy){const c=cam[view],wx=c.x+(sx-W/2)/c.z,wy=c.y+(sy-H/2)/c.z;
- if(view==='city'){for(const b of BUB)if(Math.hypot(wx-b.x,wy-b.y)<24)return{k:'bub',i:b.i};let best=null;for(const h of HB)if(wx>=h.x0&&wx<=h.x1&&wy>=h.y0&&wy<=h.y1&&(!best||h.d>best.d))best=h;return best?{k:'plot',i:best.i}:null}
+ if(view==='city'){for(const b of BUB)if(Math.hypot(wx-b.x,wy-b.y)<24)return{k:'bub',i:b.i};if(SHIPH&&wx>=SHIPH.x0&&wx<=SHIPH.x1&&wy>=SHIPH.y0&&wy<=SHIPH.y1)return{k:'ship'};let best=null;for(const h of HB)if(wx>=h.x0&&wx<=h.x1&&wy>=h.y0&&wy<=h.y1&&(!best||h.d>best.d))best=h;return best?{k:'plot',i:best.i}:null}
  const tx=wx/TS-.5,ty=wy/TS-.5;if(Math.abs(tx-HX)<1.1&&Math.abs(ty-HY)<1.1)return{k:'home'};let best=null,bd=.75;for(const o of S.objs){const d=Math.hypot(o.x-tx,o.y-ty);if(d<bd){bd=d;best=o}}return best?{k:'obj',id:best.id}:null}
 cv.addEventListener('mousemove',e=>{if(!started||ptr.size)return;hov=pick(e.clientX,e.clientY);cv.classList.toggle('hov',!!hov)});
 cv.addEventListener('mouseleave',()=>{hov=null;cv.classList.remove('hov')});
@@ -839,6 +845,7 @@ cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,ca
 function tap(sx,sy){const c=cam[view],wx=c.x+(sx-W/2)/c.z,wy=c.y+(sy-H/2)/c.z;
  if(view==='city'){
   for(const b of BUB)if(Math.hypot(wx-b.x,wy-b.y)<24){actCollect(b.i);return}
+  if(SHIPH&&wx>=SHIPH.x0&&wx<=SHIPH.x1&&wy>=SHIPH.y0&&wy<=SHIPH.y1){if(shipSt()==='back')actVoyGet();else{sel=-1;openSheet('Морской поход',shShip)}return}
   let best=null;for(const h of HB)if(wx>=h.x0&&wx<=h.x1&&wy>=h.y0&&wy<=h.y1&&(!best||h.d>best.d))best=h;
   if(best)openPlot(best.i);else if(sheetR)closeSheet();
  }else{
@@ -927,6 +934,19 @@ const DAILY=[{food:1500,wood:1500},{gems:30},{stone:1200,gold:300},{food:3000,wo
 const mid=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
 function dayIdx(){const D=S.daily;if(!D)return 0;const diff=Math.round((mid()-D.m)/864e5);if(diff<=0)return -1;if(diff>=2)return 0;return (D.n+1)%7}
 function actDaily(){const i=dayIdx();if(i<0)return;give(DAILY[i]);S.daily={n:i,m:mid()};SFX.chest();toast('Награда дня: '+lootTxt(DAILY[i]),'ok');sideSig=''}
+/* ---- Морские походы (корабль у пристани) ---- */
+const VOY=[{k:'near',n:'Ближний берег',d:'Короткий набег вдоль побережья.',t:3*60e3,b:{food:500,wood:500}},
+ {k:'isl',n:'Дальние острова',d:'Острова за туманом: камень, золото и немного самоцветов.',t:15*60e3,b:{food:900,wood:900,stone:500,gold:150,gems:10}},
+ {k:'far',n:'Заморские земли',d:'Долгое плавание за богатой добычей.',t:60*60e3,b:{food:2200,wood:2200,stone:1300,gold:450,gems:40}}];
+let SHIPH=null;
+function shipSt(){if(!S.ship)S.ship={st:'dock'};const sp=S.ship;if(sp.st==='sail'&&now()>=sp.t1)sp.st='back';return sp.st}
+function voyLoot(v){const m=1+(hallL()-1)*.5,o={};for(const k in v.b)o[k]=Math.round(v.b[k]*(k==='gems'?1+(hallL()-1)*.2:m)*(.85+Math.random()*.3));return o}
+function actVoy(k){if(shipSt()!=='dock')return;const v=VOY.find(x=>x.k===k);if(!v)return;const t=now();S.ship={st:'sail',k,t0:t,t1:t+v.t,rw:voyLoot(v)};SFX.horn();save();toast(`Корабль ушёл: ${v.n}`);if(sheetR)renderSheet()}
+function actVoyGet(){if(shipSt()!=='back')return;const r=S.ship.rw||{};give(r);S.st.voy=(S.st.voy||0)+1;S.ship={st:'dock'};SFX.chest();save();toast('Добыча: '+lootTxt(r));if(sheetR)renderSheet()}
+function shShip(){const st=shipSt(),sp=S.ship;
+ if(st==='sail'){const v=VOY.find(x=>x.k===sp.k),p=clamp((now()-sp.t0)/(sp.t1-sp.t0),0,1);return`<section><h3>${v.n}</h3><p>${v.d}</p><div class="pbar"><i style="width:${(p*100).toFixed(1)}%"></i></div><p>Вернётся через <b>${fmtT((sp.t1-now())/1000)}</b>. Ожидаемая добыча: <b>${lootTxt(sp.rw)}</b>.</p></section>`}
+ if(st==='back')return`<section><h3>Корабль вернулся!</h3><p>Добыча: <b>${lootTxt(sp.rw)}</b></p><div class="row"><span></span><button class="btn ok" data-a="voyget">Забрать добычу</button></div></section>`;
+ return`<p class="hint">Отправьте корабль в плавание. Чем дольше поход, тем богаче добыча. Добыча растёт с уровнем Чертога.</p>${VOY.map(v=>{return`<section><div class="row"><div><h3>${v.n} · ${fmtT(v.t/1000)}</h3><p>${v.d}<br>Добыча: около <b>${lootTxt(Object.fromEntries(Object.entries(v.b).map(([k,x])=>[k,Math.round(x*(k==='gems'?1+(hallL()-1)*.2:1+(hallL()-1)*.5))])))}</b></p></div><button class="btn ok" data-a="voy" data-k="${v.k}">Отплыть</button></div></section>`}).join('')}`}
 function shDaily(){const i=dayIdx(),cur=i<0?S.daily.n:i;
  return`<p class="hint">Заходите каждый день: награды растут. Если пропустить день, счёт начнётся заново.</p><div class="days">${DAILY.map((r,k)=>{const got=k<cur||(i<0&&k===cur),now=i>=0&&k===i;return`<div class="day ${got?'got':''} ${now?'now':''}"><small>День ${k+1}</small><div class="dg">${Object.keys(r).slice(0,2).map(x=>ic(x)).join('')}</div><b>${lootTxt(r)}</b>${got?'<span class="ck">✓</span>':''}</div>`}).join('')}</div><div class="row"><span class="hint">${i<0?'Сегодняшняя награда уже получена. Следующая — завтра.':''}</span>${i>=0?'<button class="btn ok" data-a="daily" data-claim="1">Забрать награду</button>':''}</div>`}
 const BSVG=`<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="62" r="40" fill="#b8322a"/><circle cx="60" cy="62" r="40" fill="none" stroke="#e8a91e" stroke-width="5"/><path d="M60 24v76M22 62h76" stroke="#8f1c16" stroke-width="5"/><circle cx="60" cy="62" r="10" fill="#c9ccd1"/><path d="M18 102L86 26" stroke="#6b4423" stroke-width="6" stroke-linecap="round"/><path d="M102 102L34 26" stroke="#6b4423" stroke-width="6" stroke-linecap="round"/><path d="M78 22c10-2 18 6 16 16l-12-4z" fill="#d6d9de"/><path d="M42 22c-10-2-18 6-16 16l12-4z" fill="#d6d9de"/></svg>`;
@@ -972,7 +992,7 @@ let ptrDownUI=false;
 document.addEventListener('pointerdown',e=>{if(e.target.type==='range')ptrDownUI=true});document.addEventListener('pointerup',()=>{ptrDownUI=false});
 function setView(v){view=v;sel=-1;camT=null;$('nbMapL').textContent=v==='city'?'Карта':'Город';$('nbMapI').innerHTML=v==='city'?ICON.mapI:ICON.cityI}
 document.addEventListener('click',e=>{const bt=e.target.closest('button');if(bt&&!bt.disabled&&started)SFX.click();const el=e.target.closest('[data-a]');if(!el||el.disabled||!S)return;const a=el.dataset.a,d=el.dataset;
- switch(a){case'build':actBuild(d.t,+d.i);break;case'up':actUp(+d.i);break;case'collect':actCollect(+d.i);break;case'train':actTrain(+d.i,+($('trN')?.value||1));break;case'speed':actSpeed(d.k,d.key);break;case'res':actRes(d.k);break;case'chest':actChest(d.k);break;case'march':actMarch(+d.o);break;case'recall':actRecall(+d.id);break;case'claim':actClaim();questSig='';break;case'reset':actReset();break;case'logout':cloudPush(true).finally(()=>{sSet(null);location.reload()});break;case'cpush':cloudPush(true).then(()=>{if(sheetR)renderSheet()});break;case'snd':setSfx(!PREF.sfx);break;case'mus':setMus(!PREF.mus);break;case'tips':PREF.tips=!PREF.tips;savePref();break;case'daily':if(d.claim)actDaily();else openSheet('Награда дня',shDaily);break;
+ switch(a){case'build':actBuild(d.t,+d.i);break;case'up':actUp(+d.i);break;case'collect':actCollect(+d.i);break;case'train':actTrain(+d.i,+($('trN')?.value||1));break;case'speed':actSpeed(d.k,d.key);break;case'res':actRes(d.k);break;case'chest':actChest(d.k);break;case'march':actMarch(+d.o);break;case'recall':actRecall(+d.id);break;case'claim':actClaim();questSig='';break;case'reset':actReset();break;case'logout':cloudPush(true).finally(()=>{sSet(null);location.reload()});break;case'cpush':cloudPush(true).then(()=>{if(sheetR)renderSheet()});break;case'snd':setSfx(!PREF.sfx);break;case'mus':setMus(!PREF.mus);break;case'tips':PREF.tips=!PREF.tips;savePref();break;case'voy':actVoy(d.k);break;case'voyget':actVoyGet();break;case'daily':if(d.claim)actDaily();else openSheet('Награда дня',shDaily);break;
   case'goCity':setView('city');closeSheet();return;case'closeS':closeSheet();return;case'arena':arenaStart();return;case'civ':S.civ=d.k;THC_reset();toast(`Ваш народ: ${CIVS[d.k].n}`,'ok');SFX.fanfare();break;case'civsh':openSheet('Народы',shCiv);return;case'qjob':if(view!=='city')setView('city');openPlot(+d.i);return;case'qfree':toast('Нажмите на здание или на пустой участок «+»');return;case'qres':openSheet('Наука',researchHTML);return;case'qmar':openSheet('Армия',shArmy);return}
  if(sheetR)renderSheet();uiTick()});
 $('quest').addEventListener('click',e=>{if(e.target.closest('[data-a]'))return;const q=Q[S.q];if(q)toast(q[3])});
@@ -1277,7 +1297,7 @@ function civEmblem(k,sz=52){return`<span class="civem" style="width:${sz}px;heig
 function shCiv(){const cur=S.civ;return`<p class="hint">Народ даёт бонус поселению и особую карту в «Битве». Цвет знамён тоже меняется. В прототипе народ можно сменить в любой момент через Меню.</p>${Object.keys(CIVS).map(k=>{const c=CIVS[k],u=CARD[c.u];return`<div class="card ${cur===k?'cur':''}">${civEmblem(k)}<div class="grow"><b>${c.n}</b>${cur===k?' <span class="pill">ваш народ</span>':''}<p>${civLines(k).join("<br>")}</p><p>Особая карта: <b>${u.n}</b> (${u.c} зол.)</p></div>${cur===k?'':`<button class="btn sm" data-a="civ" data-k="${k}">Выбрать</button>`}</div>`}).join('')}`}
 
 initArena();
-window.__game={arenaStart,get A(){return A},bubScreen:()=>BUB.map(b=>{const c=cam.city;return[(b.x-c.x)*c.z+W/2,(b.y-c.y)*c.z+H/2]}),power,get S(){return S},tick,uiTick,actBuild,actUp,actTrain,actMarch,openObj,openPlot,setView};
+window.__game={shipScr:()=>{if(!SHIPH)return null;const c=cam.city;return[((SHIPH.x0+SHIPH.x1)/2-c.x)*c.z+W/2,(SHIPH.y0*.4+SHIPH.y1*.6-c.y)*c.z+H/2]},arenaStart,get A(){return A},bubScreen:()=>BUB.map(b=>{const c=cam.city;return[(b.x-c.x)*c.z+W/2,(b.y-c.y)*c.z+H/2]}),power,get S(){return S},tick,uiTick,actBuild,actUp,actTrain,actMarch,openObj,openPlot,setView};
 }
 
 if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{})})}
