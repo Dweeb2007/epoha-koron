@@ -236,6 +236,17 @@ kbd{display:none}
 .amsg:empty{display:none}
 .etab{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.etab div{border:2px solid #c9a96b;border-radius:10px;padding:6px 4px;text-align:center;background:#fff8e6;display:flex;flex-direction:column;gap:2px}.etab b{font-size:11px;line-height:1.15;overflow-wrap:anywhere;hyphens:auto}.etab small{font-size:11px;opacity:.75}.etab span{font:400 16px 'Russo One',Rubik,sans-serif;color:#6e140f}.etab .cur{border-color:#2f7a2b;background:#eef8e6;box-shadow:0 0 0 2px #2f7a2b55}.etab .got{opacity:.6}
 section span.bad{color:#b3261e;font-weight:700}
+.nbadge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:#e53935;color:#fff;font:700 11px/18px Rubik,sans-serif;font-style:normal;text-align:center;border:2px solid #fff;padding:0 3px}.nbadge[hidden]{display:none}.nb .ni{position:relative}
+.navc{flex:none;width:30px;align-self:center;height:44px;border-radius:10px 0 0 10px;border:2px solid #e8a91e;border-right:0;background:#2b1d13e6;display:grid;place-items:center;padding:0;margin-right:4px;cursor:pointer}.navc svg{width:18px;height:18px;transition:transform .2s}
+body.navc #nav .nb:not(#nbMap):not(#nbBuild){display:none}body.navc .navc svg{transform:rotate(180deg)}body.navc #nav{background:none}
+.mlist{display:flex;flex-direction:column;gap:6px}.mrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 10px;border-radius:12px;border:1px solid #c9a96b;background:#fff8e6;position:relative}.mrow.new{background:#fff;border-color:#e8a91e;box-shadow:0 0 0 2px #ffd24a55}.mrow .mt{flex:1;min-width:0}.mrow b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mrow small{color:#7a5a3a;font-size:12px}.mdot{width:10px;height:10px;border-radius:50%;background:#e53935;flex:none}
+.mic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none}.mic svg{width:22px;height:22px}.mic.battle{background:#8f1c16}.mic.trip{background:#1f4f9e}.mic.sys{background:#6b4423}
+.mbody p{margin:0 0 6px}.matt{margin-top:8px;padding:8px 10px;border-radius:10px;background:#fff3c9;border:1px dashed #e8a91e}
+.prof2{display:flex;gap:14px;align-items:center;margin-bottom:10px}.pav{width:84px;height:84px;border-radius:50%;border:4px solid #e8a91e;background:radial-gradient(circle at 40% 35%,#5a4330,#1f160f);display:grid;place-items:center;flex:none;box-shadow:0 4px 10px #0006}.pav img{width:60px;height:60px;object-fit:contain}.pin h2{margin:0;font:400 24px 'Russo One',Rubik,sans-serif;color:#6e140f}.pin p{margin:2px 0}.pin .pw{display:flex;align-items:center;gap:4px;font-size:15px}.pin .pw .ri{width:18px;height:18px}
+.pinp{flex:1;min-height:40px;border-radius:10px;border:2px solid #c9a96b;padding:0 10px;font:500 15px Rubik,sans-serif;background:#fffdf6}
+.pbrow{display:grid;grid-template-columns:90px 1fr 70px;gap:8px;align-items:center;margin:4px 0}.pbrow b{text-align:right}.pbar2{height:10px;border-radius:6px;background:#0001;overflow:hidden}.pbar2 i{display:block;height:100%;background:linear-gradient(90deg,#b8322a,#e8a91e)}
+.plist{margin:0;padding-left:18px;line-height:1.5}.pstats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}.pstats div{background:#fff8e6;border:1px solid #dcc596;border-radius:10px;padding:6px 8px}.pstats small{display:block;color:#7a5a3a;font-size:12px}.pstats b{font-size:16px}
+
 .card.want{border-color:#e8a91e!important;box-shadow:0 0 0 3px #ffd24a99}
 .rq{display:inline-flex;align-items:center;gap:2px;border:0;border-bottom:2px dashed #b3261e;background:#b3261e14;color:#b3261e;font:700 14px Rubik,sans-serif;padding:2px 6px;border-radius:6px 6px 0 0;cursor:pointer}.rq:hover,.rq:active{background:#b3261e29}
 .btabs{display:flex;gap:6px;margin-bottom:8px}.bt2{flex:1;min-height:38px;border-radius:10px;border:2px solid #c9a96b;background:#fff8e6;font-weight:700;color:#5a3a1e;display:flex;align-items:center;justify-content:center;gap:4px}.bt2.on{background:linear-gradient(#c0392b,#8f1c16);color:#fff;border-color:#8f1c16}.bt2 .ri{width:16px;height:16px}
@@ -304,6 +315,7 @@ body.placing #nav,body.placing #nbBuild,body.placing #quest,body.placing #nbMap,
 <div id="side"></div>
 <div id="quest" role="button" tabindex="0"></div>
 <nav id="nav">
+  <button class="navc" id="navTog" aria-label="Свернуть меню"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke="#ffe9a8" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <button class="nb big" id="nbMap"><span class="ni" id="nbMapI"></span><span><span id="nbMapL">Карта</span><kbd>M</kbd></span></button>
   <button class="nb" id="nbBuild" aria-label="Стройка"><span class="ni"><svg viewBox="0 0 32 32"><path d="M7 27l12-12" stroke="#5a3a1e" stroke-width="5" stroke-linecap="round"/><path d="M7 27l12-12" stroke="#c48a4a" stroke-width="3" stroke-linecap="round"/><path d="M14.5 9.5l6-6 9 9-6 6z" fill="#9aa2a8"/><path d="M14.5 9.5l6-6 2 2-6 6z" fill="#d6dbe0"/><path d="M23.5 18.5l-9-9" stroke="#5f666c" stroke-width="1.2"/></svg></span><span>Стройка<kbd>F</kbd></span></button>
   <button class="nb" id="nbArmy"><span class="ni"><svg viewBox="0 0 24 24"><path d="M4 3l9 9-2 2-9-9V3zM20 3l-9 9 2 2 9-9V3z" fill="#e8d3a6"/><path d="M3 17l4 4M21 17l-4 4M6 14l4 4M18 14l-4 4" stroke="#f4e7c9" stroke-width="2.4" stroke-linecap="round"/></svg></span><span>Армия<kbd>A</kbd></span></button>
@@ -311,6 +323,7 @@ body.placing #nav,body.placing #nbBuild,body.placing #quest,body.placing #nbMap,
   <button class="nb" id="nbSci"><span class="ni"><svg viewBox="0 0 24 24"><path d="M9 2h6v2h-1v5l6 10a2 2 0 0 1-2 3H6a2 2 0 0 1-2-3l6-10V4H9z" fill="#e8d3a6"/><path d="M7 15h10l2 4H5z" fill="#2fbad0"/></svg></span><span>Наука<kbd>R</kbd></span></button>
   <button class="nb" id="nbBattle"><span class="ni" style="background:radial-gradient(circle at 35% 30%,#4a7fd6,#1f4f9e)"><svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z" fill="#e8d3a6"/><path d="M8 16L16 7M16 16L8 7" stroke="#8f1c16" stroke-width="2.4" stroke-linecap="round"/></svg></span><span>Битва<kbd>B</kbd></span></button>
   <button class="nb" id="nbBag"><span class="ni"><svg viewBox="0 0 24 24"><path d="M8 7V5a4 4 0 0 1 8 0v2" stroke="#e8d3a6" stroke-width="2.2" fill="none"/><path d="M4 7h16l-1.5 14h-13z" fill="#e8d3a6"/><path d="M9 12h6" stroke="#6b4423" stroke-width="2" stroke-linecap="round"/></svg></span><span>Сумка<kbd>I</kbd></span></button>
+  <button class="nb" id="nbMail"><span class="ni"><svg viewBox="0 0 24 24"><path d="M3 6h18v12H3z" fill="#e8d3a6"/><path d="M3 6l9 7 9-7" stroke="#6b4423" stroke-width="2" fill="none"/></svg><i class="nbadge" id="mailBadge" hidden></i></span><span>Почта<kbd>P</kbd></span></button>
   <button class="nb" id="nbMenu"><span class="ni"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke="#e8d3a6" stroke-width="2.6" stroke-linecap="round"/></svg></span><span>Меню<kbd>Esc</kbd></span></button>
 </nav>
 <div id="sheet"><div class="sc" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="sh"><h2 id="shT"></h2><button class="x" id="shX" aria-label="Закрыть">×</button></div><div id="shB"></div></div></div>
@@ -626,7 +639,7 @@ function upMarch(m,t){
    let xp=Math.round(50*Math.pow(o.lvl,1.3));
    if(r.win){m.loot=barbLoot(o.lvl);if(Math.random()<.4){const it=rollItems(1,era());giveItems(it);m.items=it}S.st.wins++;S.st.maxWin=Math.max(S.st.maxWin,o.lvl);removeObj(o)}else xp=Math.round(xp*.3);
    addXp(m.c,xp);
-   S.rep.unshift({t:m.t1,win:r.win,L:o.lvl,dead,wnd,loot:m.loot,items:m.items,xp,c:m.c});if(S.rep.length>12)S.rep.length=12;
+   S.rep.unshift({t:m.t1,win:r.win,L:o.lvl,dead,wnd,loot:m.loot,items:m.items,xp,c:m.c});if(S.rep.length>12)S.rep.length=12;mailAdd('battle',`${r.win?'Победа':'Поражение'}: разбойники ${o.lvl} ур.`,`<p>Командир: <b>${C[m.c].n}</b> (+${xp} опыта).</p><p>Погибло: ${sum(dead)}, ранено: ${sum(wnd)} — раненые вернутся в строй.</p>${r.win?`<p>Добыча (привезут домой): <b>${lootTxt(m.loot)}</b>${m.items?`<br>Найдено: <b>${itTxt(m.items)}</b>`:''}</p>`:'<p>Отряд отступил. Наберите больше войск или возьмите командира посильнее.</p>'}`);
    if(r.win)SFX.win();else SFX.lose();if(!showBattle(S.rep[0]))toast(r.win?`Победа над разбойниками ${o.lvl} ур.!`:`Поражение: разбойники ${o.lvl} ур. оказались сильнее`,r.win?'ok':'bad');
    if(sum(m.tr)<1){S.mar.splice(S.mar.indexOf(m),1);dirty=1;return}
    m.ph='back';m.t0=m.t1;m.t1=m.t0+m.d;dirty=1;return upMarch(m,t);
@@ -634,7 +647,7 @@ function upMarch(m,t){
  }
  if(m.ph==='work'){if(o){o.amount-=m.amt;o.by=0;if(o.amount<50)removeObj(o)}m.loot={[m.res]:Math.round(m.amt)};addXp(m.c,Math.round(m.amt/40));m.ph='back';m.t0=m.t1;m.t1=m.t0+m.d;dirty=1;return upMarch(m,t)}
  if(m.ph==='back'){for(const u of UT)S.tr[u]+=m.tr[u];
-  if(m.loot){give(m.loot);if(m.kind==='gat')S.st.gathered+=Object.values(m.loot).reduce((a,b)=>a+b,0);toast(`${C[m.c].n} вернулся: ${lootTxt(m.loot)}`,'ok');SFX.coin()}else toast(`${C[m.c].n} вернулся домой`);
+  if(m.loot){give(m.loot);if(m.kind==='gat'){S.st.gathered+=Object.values(m.loot).reduce((a,b)=>a+b,0);mailAdd('trip',`Сбор завершён: ${lootTxt(m.loot)}`,`<p>${C[m.c].n} вернулся со сбора ресурсов.</p><p>Привезено: <b>${lootTxt(m.loot)}</b>.</p>`)}toast(`${C[m.c].n} вернулся: ${lootTxt(m.loot)}`,'ok');SFX.coin()}else toast(`${C[m.c].n} вернулся домой`);
   S.mar.splice(S.mar.indexOf(m),1);dirty=1}
 }
 function tick(){if(!S)return;const t=now();
@@ -1097,6 +1110,36 @@ function actTome(k){const t=IT[pickFor];if(!t||!takeItem(pickFor))return;addXp(k
 function actBuy(id,n){const t=IT[id];n=+n||1;const c=t.p*n;if(S.gems<c)return toast('Не хватает самоцветов','bad');S.gems-=c;addItem(id,n);SFX.coin();toast(`Куплено: ${t.n}${n>1?' ×'+n:''}`,'ok');save();renderSheet()}
 function openBag(tab){if(tab)bagTab=tab;bagShop=false;openSheet('Сумка',shBag)}
 
+/* ===== Почта ===== */
+const MCAT={battle:'Бои',trip:'Походы',sys:'Система'};
+function mailAdd(cat,title,body,att){S.mail=S.mail||[];S.mail.unshift({id:(S.nid++),t:now(),cat,title,body,att:att||null,read:false,got:false});if(S.mail.length>60)S.mail.length=60;mailSig=''}
+const mailUnread=()=>(S.mail||[]).filter(m=>!m.read).length;
+function agoTxt(t){const s=(now()-t)/1000;if(s<60)return'только что';if(s<3600)return Math.floor(s/60)+' мин назад';if(s<86400)return Math.floor(s/3600)+' ч назад';return Math.floor(s/86400)+' дн назад'}
+const MICO={battle:`<svg ${X}><path d="M4 3l9 9-2 2-9-9V3zM20 3l-9 9 2 2 9-9V3z" fill="#e8d3a6"/><path d="M3 17l4 4M21 17l-4 4" stroke="#f4e7c9" stroke-width="2.4" stroke-linecap="round"/></svg>`,trip:`<svg ${X}><path d="M12 2v14M12 3l8 10h-8zM12 5l-6 9h6z" fill="#e8d3a6"/><path d="M3 18c3 2 15 2 18 0l-2 4H5z" fill="#c48a4a"/></svg>`,sys:`<svg ${X}><path d="M3 6h18v12H3z" fill="#e8d3a6"/><path d="M3 6l9 7 9-7" stroke="#8f1c16" stroke-width="2" fill="none"/></svg>`};
+let mailTab='all',mailOpen=null,mailSig='';
+function shMail(){const all=S.mail||[];
+ if(mailOpen){const m=all.find(x=>x.id===mailOpen);if(m){m.read=true;const a=m.att;return`<div class="row" style="justify-content:flex-start;gap:8px;margin-bottom:6px"><button class="btn sm" data-a="mback">‹ Назад</button><small class="hint">${MCAT[m.cat]} · ${agoTxt(m.t)}</small></div><section><h3>${m.title}</h3><div class="mbody">${m.body}</div>${a?`<div class="matt"><b>Вложение:</b> ${[a.r?lootTxt(a.r):'',a.i?itTxt(a.i):''].filter(Boolean).join('; ')}</div>`:''}</section><div class="row" style="justify-content:flex-end;gap:6px">${a&&!m.got?`<button class="btn ok" data-a="mget" data-k="${m.id}">Забрать</button>`:a?'<span class="hint">Получено ✓</span>':''}<button class="btn" data-a="mdel" data-k="${m.id}">Удалить</button></div>`}mailOpen=null}
+ const list=all.filter(m=>mailTab==='all'||m.cat===mailTab),cnt=c=>all.filter(m=>!m.read&&(c==='all'||m.cat===c)).length;
+ return`<div class="ctabs">${[['all','Все'],...Object.entries(MCAT)].map(([k,n])=>`<button class="ct ${k===mailTab?'on':''}" data-a="mtab" data-k="${k}">${n}${cnt(k)?`<i>${cnt(k)}</i>`:''}</button>`).join('')}</div>
+ ${list.length?`<div class="mlist">${list.map(m=>`<button class="mrow ${m.read?'':'new'}" data-a="mopen" data-k="${m.id}"><span class="mic ${m.cat}">${MICO[m.cat]}</span><span class="mt"><b>${m.title}</b><small>${agoTxt(m.t)}${m.att&&!m.got?' · 🎁 есть вложение':''}</small></span>${m.read?'':'<i class="mdot"></i>'}</button>`).join('')}</div>`:'<p class="hint">Писем нет.</p>'}
+ ${all.length?`<div class="row" style="justify-content:flex-end;gap:6px;margin-top:8px"><button class="btn sm" data-a="mreadall">Прочитать все</button><button class="btn sm" data-a="mclean">Удалить прочитанные</button></div>`:''}`}
+function mailGet(id){const m=(S.mail||[]).find(x=>x.id===+id);if(!m||!m.att||m.got)return;if(m.att.r)give(m.att.r);if(m.att.i)giveItems(m.att.i);m.got=true;SFX.chest();toast('Получено из письма','ok');save();renderSheet()}
+function mailInit(s){if(!s.mail){s.mail=[];const S0=S;S=s;mailAdd('sys','Добро пожаловать, правитель!',`<p>Ваше поселение основано. Стройте, собирайте ресурсы, обучайте войска и отправляйте корабль в морские походы.</p><p>Примите скромный дар для начала пути.</p>`,{r:{food:2000,wood:2000},i:{u15:1,xp500:1}});S=S0}}
+/* ===== Профиль правителя ===== */
+function powerParts(){let b=0;for(const x of S.b)if(x)b+=x.l*x.l*(x.type==='hall'?60:15);const tr={...S.tr};for(const m of S.mar)for(const u of UT)tr[u]+=m.tr[u];const t=tr.inf*2+tr.arc*2+tr.cav*3;let te=0;for(const k in S.tech)te+=S.tech[k]*150;let c=0;for(const k in S.cmds)c+=S.cmds[k].l*50;return[['Здания',b],['Войска',t],['Наука',te],['Командиры',c]]}
+function shProfile(){const civ=S.civ||'vik',nm=(SESS&&SESS.name)||'Ярл',st=S.st,pp=powerParts(),tot=pp.reduce((a,b)=>a+b[1],0)||1,e=era();
+ const on=['prod','gath','atk','def'].filter(boostOn);
+ return`<div class="prof2"><div class="pav"><img src="img/civ/${civ}_gerb.webp" alt=""></div><div class="pin"><h2>${esc(nm)}</h2><p>${CIVS[civ].n} · ${ERAS[e-1]} · Чертог ${hallL()} ур.</p><p class="pw">${ic('power')} Мощь <b>${fmt(power())}</b></p></div></div>
+ <section><h3>Имя правителя</h3><div class="row"><input id="pName" class="pinp" maxlength="20" value="${esc(nm)}" aria-label="Имя правителя"><button class="btn" data-a="pname">Сохранить</button></div></section>
+ <section><h3>Из чего складывается мощь</h3>${pp.map(([n,v])=>`<div class="pbrow"><span>${n}</span><div class="pbar2"><i style="width:${(v/tot*100).toFixed(1)}%"></i></div><b>${fmt(v)}</b></div>`).join('')}</section>
+ <section><h3>Бонусы народа · ${CIVS[civ].n}</h3><ul class="plist">${civLines(civ).map(l=>`<li>${l}</li>`).join('')}</ul><div class="row" style="justify-content:flex-end"><button class="btn sm" data-a="civsh">Сменить народ</button></div></section>
+ ${on.length?`<section><h3>Действующие усиления</h3><ul class="plist">${on.map(k=>`<li>${IT[k].n} — <span data-end="${S.boost[k]}">${fmtT((S.boost[k]-now())/1000)}</span></li>`).join('')}</ul></section>`:''}
+ <section><h3>Летопись</h3><div class="pstats">${[['Побед над разбойниками',st.wins],['Сильнейший лагерь',st.maxWin?st.maxWin+' ур.':'—'],['Собрано на карте',fmt(st.gathered||0)],['Обучено воинов',fmt(st.trained)],['Исследований',st.research],['Открыто сундуков',st.chests],['Морских походов',st.voy||0],['Корабль',shipL()+' ур.']].map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('')}</div></section>`}
+async function actPName(){const v=($('pName')?.value||'').trim();if(v.length<2)return toast('Имя от 2 символов','bad');if(!SESS)return;
+ SESS.name=v;sSet(SESS);profSig='';toast('Имя сохранено','ok');
+ try{const t=await token();if(t)await fetch(SB_URL+'/auth/v1/user',{method:'PUT',headers:{apikey:SB_KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({data:{name:v}})})}catch(e){}
+ if(sheetR)renderSheet()}
+
 /* ---- Морские походы (корабль у пристани) ---- */
 const VOY=[{k:'raid',n:'Морской поход',d:'Корабль уходит за море и возвращается с добычей. В каждой новой эпохе плавание дольше, но добыча намного больше.',t:3*3600e3,b:{food:3000,wood:3000,stone:1800,gold:600,gems:50}}];
 /* эпохи: каждые 5 уровней Чертога; бонус морского похода растёт с эпохой */
@@ -1110,7 +1153,7 @@ let SHIPH=null;
 function shipSt(){if(!S.ship)S.ship={st:'dock',l:1};const sp=S.ship;if(sp.st==='sail'&&now()>=sp.t1)sp.st='back';return sp.st}
 function voyLoot(v,exact){const m=ERAM[era()-1]*shipM(),o={};for(const k in v.b)o[k]=Math.round(v.b[k]*m*(exact?1:.9+Math.random()*.2));return o}
 function actVoy(k){if(shipSt()!=='dock')return;const v=VOY.find(x=>x.k===k)||VOY[0];if(!v)return;const t=now();S.ship={st:'sail',l:shipL(),k,t0:t,t1:t+voyT(),rw:voyLoot(v),ri:rollItems(1+era(),era())};SFX.horn();save();toast(`Корабль ушёл: ${v.n}`);if(sheetR)renderSheet()}
-function actVoyGet(){if(shipSt()!=='back')return;const r=S.ship.rw||{},ri=S.ship.ri||{};give(r);giveItems(ri);S.st.voy=(S.st.voy||0)+1;S.ship={st:'dock',l:shipL()};SFX.chest();save();toast('Добыча: '+lootTxt(r)+(Object.keys(ri).length?'; предметы: '+itTxt(ri):''));if(sheetR)renderSheet()}
+function actVoyGet(){if(shipSt()!=='back')return;const r=S.ship.rw||{},ri=S.ship.ri||{};give(r);giveItems(ri);mailAdd('trip','Корабль вернулся из похода',`<p>Добыча: <b>${lootTxt(r)}</b>${Object.keys(ri).length?`<br>Предметы: <b>${itTxt(ri)}</b>`:''}.</p><p>Всё уже на складе.</p>`);S.st.voy=(S.st.voy||0)+1;S.ship={st:'dock',l:shipL()};SFX.chest();save();toast('Добыча: '+lootTxt(r)+(Object.keys(ri).length?'; предметы: '+itTxt(ri):''));if(sheetR)renderSheet()}
 function shShip(){const st=shipSt(),sp=S.ship,v0=VOY[0],e=era();
  if(st==='sail'){const v=VOY.find(x=>x.k===sp.k)||v0,p=clamp((now()-sp.t0)/(sp.t1-sp.t0),0,1);return`<section><h3>Корабль в походе</h3><div class="pbar"><i style="width:${(p*100).toFixed(1)}%"></i></div><p>Вернётся через <b>${fmtT((sp.t1-now())/1000)}</b>. Добыча: <b>${lootTxt(sp.rw)}</b>.</p></section>`}
  if(st==='back')return`<section><h3>Корабль вернулся!</h3><p>Добыча: <b>${lootTxt(sp.rw)}</b>${sp.ri&&Object.keys(sp.ri).length?`<br>Предметы: <b>${itTxt(sp.ri)}</b>`:''}</p><div class="row"><span></span><button class="btn ok" data-a="voyget">Забрать добычу</button></div></section>`;
@@ -1161,6 +1204,7 @@ function rcolHTML(){const d=dayIdx()>=0,st=shipSt();
  <button class="rb ${st==='back'?'hot':''}" data-r="ship"><span class="ri2">${SVGI.wind('#f1e8d6')}</span>${st==='back'?'<i class="dot"></i>':''}${st==='sail'?`<small data-end="${S.ship.t1}">${fmtT((S.ship.t1-now())/1000)}</small>`:'Поход'}</button>
  <button class="rb" data-r="battle"><span class="ri2" style="background:radial-gradient(circle at 35% 30%,#4a7fd6,#1f4f9e)">${BATI}</span>Битва</button>`}
 function uiTick(){if(!S)return;const t=now();
+ {const mu=mailUnread(),ms=''+mu;if(ms!==mailSig){mailSig=ms;const bd=$('mailBadge');bd.hidden=!mu;bd.textContent=mu>9?'9+':mu}}
  {const ps=(S.civ||'')+'|'+hallL()+'|'+(SESS&&SESS.name);if(ps!==profSig){profSig=ps;$('prof').innerHTML=profHTML()}
   const rs=(dayIdx()>=0)+'|'+shipSt();if(rs!==rcolSig){rcolSig=rs;$('rcol').innerHTML=rcolHTML()}}
  for(const k of RES)$('r_'+k).textContent=fmt(S.res[k]);$('r_gems').textContent=fmt(S.gems);$('r_pw').textContent=fmt(power());
@@ -1176,7 +1220,7 @@ let ptrDownUI=false;
 document.addEventListener('pointerdown',e=>{if(e.target.type==='range')ptrDownUI=true});document.addEventListener('pointerup',()=>{ptrDownUI=false});
 function setView(v){view=v;sel=-1;camT=null;$('nbMapL').textContent=v==='city'?'Карта':'Город';$('nbMapI').innerHTML=v==='city'?ICON.mapI:ICON.cityI}
 document.addEventListener('click',e=>{const bt=e.target.closest('button');if(bt&&!bt.disabled&&started)SFX.click();const el=e.target.closest('[data-a]');if(!el||el.disabled||!S)return;const a=el.dataset.a,d=el.dataset;
- switch(a){case'build':actBuild(d.t,+d.i);break;case'up':actUp(+d.i);break;case'collect':actCollect(+d.i);break;case'train':actTrain(+d.i,+($('trN')?.value||1));break;case'speed':actSpeed(d.k,d.key);break;case'res':actRes(d.k);break;case'chest':actChest(d.k);break;case'march':actMarch(+d.o);break;case'recall':actRecall(+d.id);break;case'claim':actClaim();questSig='';break;case'logout':cloudPush(true).finally(()=>{sSet(null);location.reload()});break;case'cpush':cloudPush(true).then(()=>{if(sheetR)renderSheet()});break;case'snd':setSfx(!PREF.sfx);break;case'mus':setMus(!PREF.mus);break;case'tips':PREF.tips=!PREF.tips;savePref();break;case'voy':actVoy(d.k);break;case'move':startPlace(S.b[+d.i].type,+d.i,false);break;case'goto':goBuilding(d.t);break;case'bagtab':bagTab=d.k;bagSel=null;renderSheet();break;case'bagmode':bagShop=d.k==='1';bagSel=null;renderSheet();break;case'bagsel':bagSel=bagSel===d.k?null:d.k;renderSheet();break;case'use':actUse(d.k,+d.n);break;case'buy':actBuy(d.k,d.n);break;case'spd':actSpd(d.k);break;case'tome':actTome(d.k);break;case'bagback':openSheet('Сумка',shBag);break;case'shipup':actShipUp();break;case'voyget':actVoyGet();break;case'daily':if(d.claim)actDaily();else openSheet('Награда дня',shDaily);break;
+ switch(a){case'build':actBuild(d.t,+d.i);break;case'up':actUp(+d.i);break;case'collect':actCollect(+d.i);break;case'train':actTrain(+d.i,+($('trN')?.value||1));break;case'speed':actSpeed(d.k,d.key);break;case'res':actRes(d.k);break;case'chest':actChest(d.k);break;case'march':actMarch(+d.o);break;case'recall':actRecall(+d.id);break;case'claim':actClaim();questSig='';break;case'logout':cloudPush(true).finally(()=>{sSet(null);location.reload()});break;case'cpush':cloudPush(true).then(()=>{if(sheetR)renderSheet()});break;case'snd':setSfx(!PREF.sfx);break;case'mus':setMus(!PREF.mus);break;case'tips':PREF.tips=!PREF.tips;savePref();break;case'voy':actVoy(d.k);break;case'mtab':mailTab=d.k;renderSheet();break;case'mopen':mailOpen=+d.k;renderSheet();$('shB').scrollTop=0;mailSig='';break;case'mback':mailOpen=null;renderSheet();break;case'mget':mailGet(d.k);break;case'mdel':S.mail=S.mail.filter(x=>x.id!==+d.k);mailOpen=null;save();renderSheet();mailSig='';break;case'mreadall':S.mail.forEach(x=>x.read=true);save();renderSheet();mailSig='';break;case'mclean':S.mail=S.mail.filter(x=>!x.read||(x.att&&!x.got));save();renderSheet();mailSig='';break;case'pname':actPName();break;case'move':startPlace(S.b[+d.i].type,+d.i,false);break;case'goto':goBuilding(d.t);break;case'bagtab':bagTab=d.k;bagSel=null;renderSheet();break;case'bagmode':bagShop=d.k==='1';bagSel=null;renderSheet();break;case'bagsel':bagSel=bagSel===d.k?null:d.k;renderSheet();break;case'use':actUse(d.k,+d.n);break;case'buy':actBuy(d.k,d.n);break;case'spd':actSpd(d.k);break;case'tome':actTome(d.k);break;case'bagback':openSheet('Сумка',shBag);break;case'shipup':actShipUp();break;case'voyget':actVoyGet();break;case'daily':if(d.claim)actDaily();else openSheet('Награда дня',shDaily);break;
   case'goCity':setView('city');closeSheet();return;case'closeS':closeSheet();return;case'arena':arenaStart();return;case'civ':S.civ=d.k;THC_reset();toast(`Ваш народ: ${CIVS[d.k].n}`,'ok');SFX.fanfare();break;case'civsh':openSheet('Народы',shCiv);return;case'qjob':if(view!=='city')setView('city');openPlot(+d.i);return;case'qfree':toast('Нажмите на здание или на пустой участок «+»');return;case'qres':openSheet('Наука',researchHTML);return;case'qmar':openSheet('Армия',shArmy);return}
  if(sheetR)renderSheet();uiTick()});
 $('quest').addEventListener('click',e=>{if(e.target.closest('[data-a]'))return;const q=Q[S.q];if(q)toast(q[3])});
@@ -1187,10 +1231,11 @@ $('nbMap').onclick=()=>{closeSheet();setView(view==='city'?'map':'city')};
 $('nbArmy').onclick=()=>openSheet('Армия',shArmy);
 $('nbCmd').onclick=()=>openSheet('Командиры',shCmd);
 $('nbSci').onclick=()=>openSheet('Наука',researchHTML);
-$('nbMenu').onclick=()=>openSheet('Меню',shMenu);$('nbBag').onclick=()=>openBag();$('nbBuild').onclick=()=>{if(PLACE)return;openSheet('Строительство',()=>shBuild(-1))};
+$('nbMenu').onclick=()=>openSheet('Меню',shMenu);$('nbBag').onclick=()=>openBag();$('nbMail').onclick=()=>{mailOpen=null;openSheet('Почта',shMail)};
+$('navTog').onclick=()=>{document.body.classList.toggle('navc');try{localStorage.setItem('epoha-navc',document.body.classList.contains('navc')?'1':'')}catch(e){}};try{if(localStorage.getItem('epoha-navc'))document.body.classList.add('navc')}catch(e){}$('nbBuild').onclick=()=>{if(PLACE)return;openSheet('Строительство',()=>shBuild(-1))};
 $('placeBar').addEventListener('click',e=>{const b=e.target.closest('[data-pl]');if(!b)return;if(b.dataset.pl==='ok')confirmPlace();else{endPlace();toast('Отменено')}});
 $('nbBattle').onclick=()=>openSheet('Битва',shArenaIntro);
-$('prof').onclick=()=>openSheet('Меню',shMenu);
+$('prof').onclick=()=>openSheet('Профиль',shProfile);
 $('rcol').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;SFX.click();const r=b.dataset.r;
  if(r==='daily')openSheet('Награда дня',shDaily);else if(r==='shop'){bagShop=true;bagSel=null;openSheet('Сумка',shBag)}
  else if(r==='battle')openSheet('Битва',shArenaIntro);
@@ -1205,6 +1250,7 @@ addEventListener('keydown',e=>{if(!started||A)return;const t=e.target;if(t&&(t.t
   case'KeyA':openSheet('Армия',shArmy);break;
   case'KeyC':openSheet('Командиры',shCmd);break;
   case'KeyI':openBag();break;
+  case'KeyP':mailOpen=null;openSheet('Почта',shMail);break;
   case'KeyF':if(!PLACE)openSheet('Строительство',()=>shBuild(-1));break;
   case'KeyR':openSheet('Наука',researchHTML);break;
   case'KeyB':openSheet('Битва',shArenaIntro);break;
@@ -1309,7 +1355,7 @@ function goFull(){if(isApp()||!isMobile)return;const d=document.documentElement,
 let starting=0;
 async function startGame(){if(starting||started)return;starting=1;goFull();ac();startMusic();try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}
  const pb=$('play');if(pb){pb.disabled=true;pb.textContent='Загружаем прогресс…'}
- S=(await pickState())||newState();fixObjs(S);invInit(S);S.uid=SESS&&SESS.id;save();if(S.civ&&!CIVS[S.civ])delete S.civ;if(!S.civ)showCivPick();else enterGame()}
+ S=(await pickState())||newState();fixObjs(S);invInit(S);mailInit(S);S.uid=SESS&&SESS.id;save();if(S.civ&&!CIVS[S.civ])delete S.civ;if(!S.civ)showCivPick();else enterGame()}
 $('play').onclick=()=>{if(SESS)startGame();else showLogin()};
 (async()=>{const x=sGet();if(!x||!x.rt)return;SESS=x;showSigned();
  if(x.exp-60>Date.now()/1000)return;
