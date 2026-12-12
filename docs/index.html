@@ -442,7 +442,10 @@ function power(){let p=0;for(const b of S.b)if(b)p+=b.l*b.l*(b.type==='hall'?60:
 
 /* ===== Map ===== */
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function freeTile(s,x,y){return x>=1&&y>=1&&x<=MS-2&&y<=MS-2&&Math.hypot(x-HX,y-HY)>=2.2&&!s.objs.some(o=>Math.abs(o.x-x)<2&&Math.abs(o.y-y)<2)}
+/* карта мира: суша '.', горы '^', вода '~' (по картинке img/world_map.webp, клетки 40×40) */
+const LAND=["~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~^^~~~^^^~^^~~~~~~^~^^^^^~~~~~~~~~", "~~~~~~^^^^~^^^^^^^^~~~~^^^^^^^^^^~~^~~~~", "~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^~~~", "~~.~^^..^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^~~", "~~^^.^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^~~~", "~~^^^^^^^^^^^^^^^^^^^^^^^^^.^...^^^~~~~~", "~~~.^^^^^..^^^^^^^^^^^^^^^^....^^^^^~~~~", "~~~~....^^...^^^^^^^^^^^^^....^^^^^^^.~~", "~~.~~...^^^.....^...^^^......^^^^^^^^...", "~~~~...^^^^..................^^^^^^^^^^~", "~~.^^^^^^...............~~.....^^^^^^^^~", "~...^^^^^^.............~~~.....^^^^^...~", "~~..^..^^^.....................^^^^^^.~~", "~~~~...^^^^......................^...~~~", "~~~~..^^^^^......................^^...~~", "~~~~..^..^^^.......................^...~", "~~~~...................................~", "~~~.................................^..~", "~...~.................................~~", "~.~~~~................................~~", "~~~~~......^.........................~~~", "~~~~.......^.........................~~~", "~~~.....^^^..........................~~~", "~~~.....^^^...........................~~", "~~~.....^^...............~~...........~~", "~~~~~~..................~~............~~", "~~~~~~................................~~", "~~~~~...............................~~~~", "~.~~~~..............................~~~~", "~..~~~..............................~~~~", "~~~~................................~~~~", "~~~.................................~~~~", "~~~~~~~...~.......................~.~~~~", "~~~~~~...~~.....~................~~~~~~~", "~~~~~~....~~~~.~~~..............~~~~~~~~", "~~~~~~..~~~~~~~~~~..........~..~~~~~~~~~", "~~~~~~~~~~~~~~~~~.........~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~...~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"];
+function isLand(x,y){return !!(LAND[y]&&LAND[y][x]==='.')}
+function freeTile(s,x,y){return x>=1&&y>=1&&x<=MS-2&&y<=MS-2&&isLand(x,y)&&Math.hypot(x-HX,y-HY)>=2.2&&!s.objs.some(o=>Math.abs(o.x-x)<2&&Math.abs(o.y-y)<2)}
 function mkObj(s,kind,x,y,r,lvl,res){const d=Math.hypot(x-HX,y-HY);
  if(kind==='barb')return{id:s.nid++,k:'barb',x,y,lvl:lvl||clamp(Math.round(d/2.2+(r()-.5)*2),1,15)};
  if(!res){const q=r();res=q<.32?'food':q<.64?'wood':q<.88?'stone':'gold'}
@@ -452,6 +455,7 @@ function genMap(s){const r=rng(s.seed);
  [[23,19,1],[18,23,1],[22,23,2]].forEach(([x,y,l])=>{if(freeTile(s,x,y))s.objs.push(mkObj(s,'barb',x,y,r,l))});
  [[17,18,'food'],[24,21,'wood'],[19,16,'stone']].forEach(([x,y,res])=>{if(freeTile(s,x,y))s.objs.push(mkObj(s,'node',x,y,r,1,res))});
  for(let i=0;i<36;i++)spawn(s,'barb',r);for(let i=0;i<30;i++)spawn(s,'node',r)}
+function fixObjs(s){if(!s||!s.objs)return;const busy=new Set((s.mar||[]).map(m=>m.oid));const bad=s.objs.filter(o=>!isLand(o.x,o.y)&&!busy.has(o.id)&&!o.by);if(!bad.length)return;s.objs=s.objs.filter(o=>!bad.includes(o));const r=Math.random;for(const o of bad)spawn(s,o.k,r)}
 function removeObj(o){const i=S.objs.indexOf(o);if(i<0)return;S.objs.splice(i,1);spawn(S,o.k,Math.random)}
 function hsh(x,y){const s=Math.sin(x*127.1+y*311.7+(S?S.seed%10000:0)*.37)*43758.5453;return s-Math.floor(s)}
 function noise(x,y){const a=Math.floor(x/5),b=Math.floor(y/5),fx=x/5-a,fy=y/5-b,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy);return lerp(lerp(hsh(a,b),hsh(a+1,b),u),lerp(hsh(a,b+1),hsh(a+1,b+1),u),v)}
@@ -777,16 +781,14 @@ function drawHome(g,x,y,tm){E(g,x+5,y+20,46,16,'rgba(0,0,0,.28)');P(g,[x,y-12,x+
  flag(g,x-32,y+8,30,civCol(),tm)}
 const OTH={};
 function objThumb(kind,res){const key=kind+(res||'');if(OTH[key])return OTH[key];const c=document.createElement('canvas');c.width=c.height=192;const g=c.getContext('2d');g.scale(2.6,2.6);if(kind==='barb')drawBarb(g,37,38,0);else if(kind==='home')drawHome(g,37,34,0);else drawNode(g,37,34,res,0);return OTH[key]=c.toDataURL()}
-function drawMap(tm){const g=ctx,c=cam.map,z=c.z,t=now();
+const MAPI={hi:new Image(),lo:new Image()};MAPI.lo.src='img/world_map_lo.webp';
+function loadMapHi(){if(!MAPI.hi.src)MAPI.hi.src='img/world_map.webp'}
+function drawMap(tm){const g=ctx,c=cam.map,z=c.z,t=now();loadMapHi();
  const x0=Math.max(0,Math.floor((c.x-W/2/z)/TS)-1),x1=Math.min(MS-1,Math.ceil((c.x+W/2/z)/TS)+1),y0=Math.max(0,Math.floor((c.y-H/2/z)/TS)-1),y1=Math.min(MS-1,Math.ceil((c.y+H/2/z)/TS)+1);
  const occ=new Set(S.objs.map(o=>o.x*100+o.y));for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)occ.add((HX+dx)*100+HY+dy);
- for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){const n=noise(x,y);g.fillStyle=(x+y)&1?'#7aa35a':'#76a057';g.fillRect(x*TS,y*TS,TS+.5,TS+.5)}
- for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){const n=noise(x,y),h=hsh(x*.7,y*1.9);if(n>.64)E(g,x*TS+TS/2+(h-.5)*10,y*TS+TS/2,TS*.82,TS*.7,'#5a8a4c');else if(n<.26){E(g,x*TS+TS/2+(h-.5)*12,y*TS+TS/2,TS*.85,TS*.72,'#e3eaed');E(g,x*TS+TS/2-6,y*TS+TS/2-5,TS*.55,TS*.45,'#f2f6f7')}}
- for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){if(occ.has(x*100+y))continue;const n=noise(x,y),h=hsh(x*1.3,y*2.1),cx=x*TS+TS/2,cy=y*TS+TS/2;
-  if(n>.68){pine(g,cx-12+h*8,cy+6,.75);pine(g,cx+10-h*6,cy+14,.85);if(h>.5)pine(g,cx+2,cy-6,.7)}
-  else if(n<.24){if(h>.55)pine(g,cx+h*10-5,cy+10,.65);else if(h>.3){E(g,cx+h*10-5,cy+4,8,4.5,'#8d958f');E(g,cx+h*10-6,cy+1,6,3,'#f4f7f8')}}
-  else if(h>.93)tree(g,cx,cy+10,.6)}
- g.strokeStyle='#5f8fa6';g.lineWidth=10;g.strokeRect(-5,-5,MS*TS+10,MS*TS+10);
+ const MW=MS*TS,vx0=c.x-W/2/z,vy0=c.y-H/2/z,vw=W/z,vh=H/z;g.fillStyle='#054258';g.fillRect(vx0-4,vy0-4,vw+8,vh+8);
+ const im=MAPI.hi.complete&&MAPI.hi.naturalWidth?MAPI.hi:MAPI.lo.complete&&MAPI.lo.naturalWidth?MAPI.lo:null;
+ if(im){const k=im.naturalWidth/MW,ax=clamp(vx0,0,MW),ay=clamp(vy0,0,MW),bx=clamp(vx0+vw,0,MW),by=clamp(vy0+vh,0,MW);if(bx>ax&&by>ay)g.drawImage(im,ax*k,ay*k,(bx-ax)*k,(by-ay)*k,ax,ay,bx-ax,by-ay)}
  const hx=(HX+.5)*TS,hy=(HY+.5)*TS;
  for(const m of S.mar){const[mx,my]=marchPos(m,t);g.save();g.setLineDash([8,7]);g.lineDashOffset=-tm/40;L(g,[hx,hy,(m.x+.5)*TS,(m.y+.5)*TS],C[m.c].col,3);g.restore()}
  for(const o of S.objs){if(o.x<x0-1||o.x>x1+1||o.y<y0-1||o.y>y1+1)continue;const cx=(o.x+.5)*TS,cy=(o.y+.5)*TS;
@@ -817,7 +819,7 @@ function centerCity(){cam.city.x=0;cam.city.y=225}
 function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.style.width=W+'px';cv.style.height=H+'px'}
 addEventListener('resize',()=>{resize();if(started){fitCams();clampCam()}});
 function clampCam(){const c=cam[view];if(view==='city'){c.x=clamp(c.x,-560,760);c.y=clamp(c.y,-60,820)}else{c.x=clamp(c.x,0,MS*TS);c.y=clamp(c.y,0,MS*TS+300)}}
-function zoomAt(sx,sy,nz){const c=cam[view],lim=view==='city'?[.4,2]:[.45,1.8];nz=clamp(nz,lim[0],lim[1]);const wx=c.x+(sx-W/2)/c.z,wy=c.y+(sy-H/2)/c.z;c.z=nz;c.x=wx-(sx-W/2)/nz;c.y=wy-(sy-H/2)/nz;clampCam()}
+function zoomAt(sx,sy,nz){const c=cam[view],lim=view==='city'?[.4,2]:[.3,1.8];nz=clamp(nz,lim[0],lim[1]);const wx=c.x+(sx-W/2)/c.z,wy=c.y+(sy-H/2)/c.z;c.z=nz;c.x=wx-(sx-W/2)/nz;c.y=wy-(sy-H/2)/nz;clampCam()}
 const ptr=new Map();let pinch=null,moved=false,downT=0,sx0=0,sy0=0,hov=null;
 function pick(sx,sy){const c=cam[view],wx=c.x+(sx-W/2)/c.z,wy=c.y+(sy-H/2)/c.z;
  if(view==='city'){for(const b of BUB)if(Math.hypot(wx-b.x,wy-b.y)<24)return{k:'bub',i:b.i};let best=null;for(const h of HB)if(wx>=h.x0&&wx<=h.x1&&wy>=h.y0&&wy<=h.y1&&(!best||h.d>best.d))best=h;return best?{k:'plot',i:best.i}:null}
@@ -1093,7 +1095,7 @@ function goFull(){if(isApp()||!isMobile)return;const d=document.documentElement,
 let starting=0;
 async function startGame(){if(starting||started)return;starting=1;goFull();ac();startMusic();try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}
  const pb=$('play');if(pb){pb.disabled=true;pb.textContent='Загружаем прогресс…'}
- S=(await pickState())||newState();S.uid=SESS&&SESS.id;save();if(S.civ&&!CIVS[S.civ])delete S.civ;if(!S.civ)showCivPick();else enterGame()}
+ S=(await pickState())||newState();fixObjs(S);S.uid=SESS&&SESS.id;save();if(S.civ&&!CIVS[S.civ])delete S.civ;if(!S.civ)showCivPick();else enterGame()}
 $('play').onclick=()=>{if(SESS)startGame();else showLogin()};
 (async()=>{const x=sGet();if(!x||!x.rt)return;SESS=x;showSigned();
  if(x.exp-60>Date.now()/1000)return;
