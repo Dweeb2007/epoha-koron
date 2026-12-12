@@ -189,7 +189,7 @@ kbd{display:none}
 .ar-score small{display:block;font:500 11px Rubik,sans-serif;opacity:.85;text-align:center}
 .ar-score .cr{display:flex;flex-direction:column;align-items:center}
 #splash{overflow:auto}
-#splash.picking{background:linear-gradient(rgba(12,16,20,.45),rgba(12,16,20,.7)),url(img/civ/civ_bg_desktop.webp) center/cover fixed #2a2418}
+#splash.picking{display:grid;place-items:center;padding:8px;background:linear-gradient(rgba(12,16,20,.45),rgba(12,16,20,.7)),url(img/civ/civ_bg_desktop.webp) center/cover fixed #2a2418}
 @media (orientation:portrait){#splash.picking{background-image:linear-gradient(rgba(12,16,20,.45),rgba(12,16,20,.7)),url(img/civ/civ_bg_mobile.webp)}}
 .cart{display:block;width:calc(100% + 16px);margin:0 -8px;aspect-ratio:4/3.4;overflow:hidden;border-bottom:3px solid var(--c);background:#3a3024}
 .cart img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;transition:transform .3s}
@@ -208,6 +208,30 @@ kbd{display:none}
 .cpk .cb{font-size:12.5px;line-height:1.3;color:#5a4330;flex:1;display:flex;flex-direction:column;gap:2px}.cpk .cb .mil{font-weight:700;color:#8f1c16}
 .cpk .cu{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;padding:4px 8px;border-radius:10px;background:#fff6df;border:1px solid #dcc596}
 .cpk .cu .aic{width:26px;height:26px;border-width:1.5px}.cpk .cu .aic svg{width:16px;height:16px}
+#splash.main{display:block;padding:0;background:#15181b url(img/main_bg.webp) center top/cover no-repeat}
+#splash.main #spMain{width:100%;min-height:100%;max-width:none;display:flex;align-items:flex-end;justify-content:center;padding:24px 16px calc(env(safe-area-inset-bottom) + 24px);background:linear-gradient(rgba(0,0,0,0) 45%,rgba(10,12,14,.75) 100%)}
+#splash.main .hero{display:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.auth{width:min(380px,100%);margin-bottom:2vh;padding:16px;border-radius:18px;background:rgba(24,20,16,.82);border:2px solid #c9a96b;box-shadow:0 12px 30px #000a;backdrop-filter:blur(4px);color:#f4e7c9;text-align:center}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:#0006;margin-bottom:12px}
+.tab{min-height:40px;border:0;border-radius:9px;background:none;color:#d8c8a4;font-weight:700;font-size:15px}
+.tab.on{background:linear-gradient(#d63d32,#a3211a);color:#fff}
+.fld{display:block;text-align:left;margin-bottom:10px}.fld[hidden]{display:none}
+.fld span{display:block;font-size:13px;font-weight:500;margin-bottom:4px;color:#e8d6ae}
+.fld input{width:100%;min-height:44px;padding:0 12px;border-radius:10px;border:2px solid #8a6a45;background:#fffaf0;color:#2b1d13;font:16px Rubik,system-ui,sans-serif;-webkit-user-select:text;user-select:text}
+.fld input:focus{outline:none;border-color:#ffd24a;box-shadow:0 0 0 3px #ffd24a55}
+#authBtn{width:100%;min-height:50px;font-size:17px;padding:0}
+.amsg{min-height:1.2em;margin:8px 0 0;font-size:13.5px;color:#ffe9a8}.amsg.bad{color:#ff9a8a}
+.or{display:flex;align-items:center;gap:10px;margin:12px 0;color:#bfae8c;font-size:13px}.or::before,.or::after{content:"";flex:1;height:1px;background:#c9a96b66}
+.guest{width:100%;min-height:48px;font-size:16px}
+.auth small{display:block;margin-top:10px;font-size:12px;color:#cdbf9f}
+@media (orientation:landscape) and (max-height:600px){#splash.main{background-size:auto 100%;background-position:left center;background-color:#15130f}#splash.main #spMain{align-items:flex-end;justify-content:flex-end;padding:10px 3vw;background:linear-gradient(90deg,rgba(0,0,0,0) 50%,rgba(10,12,14,.6))}
+ .auth{width:280px;margin:0;padding:10px 12px}.tabs{margin-bottom:8px}.tab{min-height:34px;font-size:14px}.fld{margin-bottom:6px}.fld span{display:none}.fld input{min-height:38px}#authBtn{min-height:40px;font-size:15px}.or{margin:6px 0}.guest{min-height:40px;font-size:15px}.auth small{display:none}.amsg{font-size:12px;margin-top:4px}}
+@media (orientation:portrait){#splash.main{background-size:100% auto;background-position:center top}
+ #splash.main #spMain{align-items:flex-start;padding-top:calc(56.25vw - 28px);background:linear-gradient(#14110e00 0,#14110e00 calc(56.25vw - 70px),#14110e 56.25vw)}}
+#rotate{display:none}
+@media (orientation:landscape) and (max-height:540px) and (pointer:coarse){#rotate{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#14110e;color:#f4e7c9;text-align:center;padding:20px}#rotate svg{width:88px;height:88px;animation:rot 2s ease-in-out infinite}#rotate b{font:400 22px 'Russo One',Rubik,sans-serif;color:#ffe9a8}#rotate span{font-size:14px;opacity:.8}}
+@keyframes rot{0%,30%{transform:rotate(90deg)}60%,100%{transform:rotate(0)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -228,28 +252,23 @@ kbd{display:none}
 <div id="guide" hidden aria-hidden="true"><svg viewBox="0 0 36 40"><path d="M11 2h14v16h9L18 38 2 18h9z" fill="#ffd24a" stroke="#6e140f" stroke-width="3" stroke-linejoin="round"/></svg></div>
 <div id="arena" hidden><div class="ar-top"><button class="x" data-ar="exit" aria-label="Сдаться и выйти">×</button><div class="ar-score"><span class="cr cr1"><small id="arCiv1"></small><span>♛ <b id="arCr1">0</b></span></span><span id="arTime">3:00</span><span class="cr cr0"><small id="arCiv0"></small><span>♛ <b id="arCr0">0</b></span></span></div><span class="ar-tr"></span></div><canvas id="arCv"></canvas><div class="ar-bot"><div class="ar-gold"><i class="ri"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#d48f12"/><circle cx="12" cy="12" r="7.4" fill="#ffd24a"/><path d="M12 7.5v9M9 10.2h6M9 13.8h6" stroke="#c48a12" stroke-width="1.6"/></svg></i><b id="arGoldN">5</b><div class="gbar"><i id="arGoldBar"></i></div></div><div id="arCards"></div></div><div id="arEnd" hidden></div></div>
 <div id="toasts" aria-live="polite"></div>
-<div id="splash"><div class="sp" id="spMain">
-  <svg viewBox="0 0 260 190" aria-hidden="true">
-    <path d="M0 128L42 70l22 24 34-56 40 52 26-28 44 48 52-34v52H0z" fill="#3f6475"/>
-    <path d="M98 38l-11 18 7-2 4 6 5-6 6 3zM42 70l-9 13 6-1 3 5 4-5 5 2zM234 76l-12 9 7 0 3 4 4-4 6 1z" fill="#eef3f5"/>
-    <path d="M0 134h260v56H0z" fill="#2c6b8e"/>
-    <ellipse cx="130" cy="166" rx="100" ry="9" fill="#0003"/>
-    <path d="M130 150V34" stroke="#4a2e16" stroke-width="5"/><path d="M78 40h104" stroke="#4a2e16" stroke-width="5" stroke-linecap="round"/>
-    <path d="M84 42h92l-6 74H90z" fill="#f1e8d6"/><path d="M96 42h15l-2 74H98zm27 0h15v74h-15zm27 0h15l-3 74h-14z" fill="#b8322a"/>
-    <path d="M36 128Q58 160 130 160Q202 160 224 128L214 138Q192 150 130 150Q68 150 46 138Z" fill="#6b4423"/>
-    <path d="M46 138Q68 150 130 150Q192 150 214 138" stroke="#4a2e16" stroke-width="3" fill="none"/>
-    <path d="M224 128Q240 104 228 86Q220 76 210 86" stroke="#6b4423" stroke-width="8" fill="none" stroke-linecap="round"/>
-    <path d="M36 128Q22 106 32 90Q40 82 46 92" stroke="#6b4423" stroke-width="7" fill="none" stroke-linecap="round"/>
-    <circle cx="211" cy="85" r="5" fill="#6b4423"/><circle cx="210" cy="84" r="1.6" fill="#ffd24a"/>
-    <g><circle cx="70" cy="145" r="7" fill="#b8322a"/><circle cx="87" cy="147" r="7" fill="#f1e8d6"/><circle cx="104" cy="148" r="7" fill="#2f5fa8"/><circle cx="121" cy="149" r="7" fill="#e8a91e"/><circle cx="138" cy="149" r="7" fill="#b8322a"/><circle cx="155" cy="148" r="7" fill="#f1e8d6"/><circle cx="172" cy="147" r="7" fill="#2f5fa8"/><circle cx="189" cy="145" r="7" fill="#e8a91e"/></g>
-    <g fill="#c9ccd1"><circle cx="70" cy="145" r="2"/><circle cx="87" cy="147" r="2"/><circle cx="104" cy="148" r="2"/><circle cx="121" cy="149" r="2"/><circle cx="138" cy="149" r="2"/><circle cx="155" cy="148" r="2"/><circle cx="172" cy="147" r="2"/><circle cx="189" cy="145" r="2"/></g>
-    <path d="M0 160q16-7 32 0t32 0 32 0 32 0 32 0 32 0 32 0 32 0 32 0V190H0z" fill="#2c6b8e"/>
-    <path d="M10 170q12-5 24 0M70 176q12-5 24 0M150 172q12-5 24 0M210 178q12-5 24 0" stroke="#7fb6d1" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-  </svg>
-  <h1>Эпоха Корон</h1>
-  <p>Поднимите поселение у фьорда, соберите дружину, найдите легендарных ярлов и покорите северные земли.</p>
-  <button class="btn big" id="play">Начать игру</button>
-  <small>Прототип · время ускорено · прогресс сохраняется в этом браузере</small>
+<div id="rotate" aria-live="polite"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="20" y="8" width="24" height="44" rx="5" fill="none" stroke="#ffe9a8" stroke-width="3"/><circle cx="32" cy="46" r="2" fill="#ffe9a8"/><path d="M50 22a20 20 0 0 1 2 16" stroke="#e8a91e" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M48 36l4 3 3-4" stroke="#e8a91e" stroke-width="3" fill="none" stroke-linecap="round"/></svg><b>Поверните телефон вертикально</b><span>Игра создана для вертикального экрана</span></div>
+<div id="splash" class="main"><div class="sp" id="spMain">
+  <div class="hero" role="img" aria-label="Эпоха Короны: золотая корона над крепостью"></div>
+  <h1 class="sr">Эпоха Короны</h1>
+  <div class="auth">
+    <div class="tabs" role="tablist"><button type="button" class="tab on" data-tab="in" role="tab">Вход</button><button type="button" class="tab" data-tab="up" role="tab">Регистрация</button></div>
+    <form id="authF" novalidate>
+      <label class="fld up-only" hidden><span>Имя правителя</span><input id="aName" autocomplete="nickname" maxlength="20" placeholder="Например, Рагнар"></label>
+      <label class="fld"><span>Email</span><input id="aEmail" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com"></label>
+      <label class="fld"><span>Пароль</span><input id="aPass" type="password" autocomplete="current-password" minlength="6" placeholder="не меньше 6 символов"></label>
+      <button class="btn big" type="submit" id="authBtn">Войти</button>
+      <p id="authMsg" class="amsg" role="status"></p>
+    </form>
+    <div class="or"><span>или</span></div>
+    <button class="btn ok guest" id="play">Играть как гость</button>
+    <small>Гость играет без аккаунта: прогресс хранится только на этом устройстве.</small>
+  </div>
 </div><div id="civPick" hidden></div></div>
 <script>
 {
@@ -980,9 +999,16 @@ resize();
 try{if(load())$('play').textContent='Продолжить'}catch(e){}
 function enterGame(){makeTrees();buildTop();setView('city');fitCams();centerCity();$('splash').remove();started=1;tick();uiTick();setInterval(uiTick,250);setInterval(save,3000);requestAnimationFrame(frame);if(dayIdx()>=0)setTimeout(()=>{if(!sheetR)openSheet('Награда дня',shDaily)},700)}
 function showCivPick(){$('spMain').hidden=true;const cp=$('civPick');cp.hidden=false;
- $('splash').classList.add('picking');cp.innerHTML=`<h2>Выберите цивилизацию</h2><p>Народ даёт бонус поселению, особый отряд в «Битве» и цвет знамён.</p><div class="cgrid">${Object.keys(CIVS).map(k=>{const c=CIVS[k],u=CARD[c.u];return`<button class="cpk" data-pick="${k}" style="--c:${c.col}"><span class="cart"><img src="img/civ/${k}_art.webp" alt="" loading="lazy" width="400" height="500"></span><span class="cgerb"><img src="img/civ/${k}_gerb.webp" alt="" width="64" height="64"></span><b>${c.n}</b><span class="cb">${civLines(k).map((l,i)=>`<span class="${i?"":"mil"}">${l}</span>`).join("")}</span><span class="cu"><i class="aic" style="background:${u.col}">${cIco(u)}</i>${u.n}</span></button>`}).join('')}</div>`;
+ $('splash').classList.remove('main');$('splash').classList.add('picking');cp.innerHTML=`<h2>Выберите цивилизацию</h2><p>Народ даёт бонус поселению, особый отряд в «Битве» и цвет знамён.</p><div class="cgrid">${Object.keys(CIVS).map(k=>{const c=CIVS[k],u=CARD[c.u];return`<button class="cpk" data-pick="${k}" style="--c:${c.col}"><span class="cart"><img src="img/civ/${k}_art.webp" alt="" loading="lazy" width="400" height="500"></span><span class="cgerb"><img src="img/civ/${k}_gerb.webp" alt="" width="64" height="64"></span><b>${c.n}</b><span class="cb">${civLines(k).map((l,i)=>`<span class="${i?"":"mil"}">${l}</span>`).join("")}</span><span class="cu"><i class="aic" style="background:${u.col}">${cIco(u)}</i>${u.n}</span></button>`}).join('')}</div>`;
  cp.onclick=e=>{const b=e.target.closest('[data-pick]');if(!b)return;S.civ=b.dataset.pick;SFX.fanfare();save();enterGame()}}
-$('play').onclick=()=>{ac();startMusic();S=load()||newState();if(S.civ&&!CIVS[S.civ])delete S.civ;if(!S.civ)showCivPick();else enterGame()};
+let authMode='in';
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{authMode=t.dataset.tab;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));document.querySelectorAll('.up-only').forEach(x=>x.hidden=authMode!=='up');$('authBtn').textContent=authMode==='up'?'Создать аккаунт':'Войти';$('aPass').autocomplete=authMode==='up'?'new-password':'current-password';$('authMsg').textContent=''});
+$('authF').addEventListener('submit',e=>{e.preventDefault();const m=$('authMsg'),em=$('aEmail').value.trim(),pw=$('aPass').value,nm=$('aName').value.trim();m.className='amsg bad';
+ if(authMode==='up'&&nm.length<2){m.textContent='Введите имя правителя (от 2 символов).';return}
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){m.textContent='Проверьте email.';return}
+ if(pw.length<6){m.textContent='Пароль должен быть не короче 6 символов.';return}
+ m.className='amsg';m.textContent='Аккаунты заработают, когда подключим игровой сервер. Пока можно играть как гость — прогресс потом можно будет перенести.'});
+$('play').onclick=()=>{ac();startMusic();try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('portrait').catch(()=>{})}catch(e){}S=load()||newState();if(S.civ&&!CIVS[S.civ])delete S.civ;if(!S.civ)showCivPick();else enterGame()};
 addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 /* ===== Arena: Clash-style battle mode ===== */
 const AW=360,AH=600,RIV=300,BRG=[78,282];
