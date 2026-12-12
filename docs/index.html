@@ -234,6 +234,8 @@ kbd{display:none}
  #splash.main #spMain{align-items:flex-start;padding-top:calc(56.25vw - 28px);background:linear-gradient(#14110e00 0,#14110e00 calc(56.25vw - 70px),#14110e 56.25vw)}}
 #rotate{display:none}
 .amsg:empty{display:none}
+/* ввод с экранной клавиатурой в горизонтали: панель наверх и компактнее */
+@media (orientation:landscape) and (max-height:600px){#splash.main.kb #spMain{align-items:flex-start;padding-top:calc(env(safe-area-inset-top) + 6px)}#splash.main.kb .auth{width:min(620px,92vw);padding:8px 10px}#splash.main.kb #aTabs,#splash.main.kb #install{display:none}#splash.main.kb #authF{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;align-items:end}#splash.main.kb .fld{margin:0}#splash.main.kb #authBtn{grid-column:1/-1;min-height:38px}#splash.main.kb.up #authBtn{grid-column:auto}#splash.main.kb .amsg{grid-column:1/-1;margin:0}}
 .btn.inst{display:block;width:100%;margin-top:10px;min-height:40px;font-size:15px;background:#3b5d7a;box-shadow:0 3px 0 #22394d}.btn.inst[hidden]{display:none}
 #instHelp{position:fixed;inset:0;z-index:120;display:grid;place-items:center;background:#000b;padding:16px}#instHelp[hidden]{display:none}.ihb{background:var(--parch);color:#3a2817;border:3px solid var(--line);border-radius:18px;padding:16px 18px;max-width:420px;width:100%;max-height:100%;overflow:auto}.ihb h3{margin:0 0 8px;font:400 20px 'Russo One',Rubik,sans-serif;color:#6e140f}.ihb ol{margin:0 0 12px;padding-left:20px;line-height:1.45}.ihb p{margin:0 0 10px}.ihb .btn{width:100%}
 @media (orientation:landscape) and (max-height:600px){.btn.inst{margin-top:6px;min-height:34px;font-size:13px}}
@@ -1083,6 +1085,11 @@ $('install').onclick=async()=>{if(instEv){instEv.prompt();try{await instEv.userC
  $('instHelp').hidden=false};
 $('instOk').onclick=()=>{$('instHelp').hidden=true};
 function goFull(){if(isApp()||!isMobile)return;const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f)try{const r=f.call(d,{navigationUI:'hide'});r&&r.then&&r.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}catch(e){}}
+/* клавиатура на телефоне: поднимаем панель входа */
+(()=>{const sp=$('splash'),f=$('authF');let tm=0;const on=()=>matchMedia('(pointer:coarse)').matches;
+ f.addEventListener('focusin',e=>{if(!on()||!e.target.matches('input'))return;clearTimeout(tm);sp.classList.add('kb');sp.classList.toggle('up',authMode==='up');requestAnimationFrame(()=>{sp.scrollTop=0;window.scrollTo(0,0)})});
+ f.addEventListener('focusout',()=>{clearTimeout(tm);tm=setTimeout(()=>{if(!f.contains(document.activeElement)){sp.classList.remove('kb');window.scrollTo(0,0)}},250)});
+ if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(sp.classList.contains('kb'))window.scrollTo(0,0)})})();
 let starting=0;
 async function startGame(){if(starting||started)return;starting=1;goFull();ac();startMusic();try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}
  const pb=$('play');if(pb){pb.disabled=true;pb.textContent='Загружаем прогресс…'}
