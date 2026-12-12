@@ -155,6 +155,11 @@ kbd{display:none}
 .bt{text-align:center}.bt svg{width:120px;height:120px;animation:pop .5s cubic-bezier(.3,1.6,.5,1)}.bt.loss svg{filter:grayscale(.7)}
 .bt h3{font-size:20px;margin:6px 0 2px}.bt.win h3{color:#2f7a2b}.bt .mi{justify-content:center;margin:10px 0}
 @keyframes pop{from{transform:scale(.3) rotate(-20deg);opacity:0}}
+#guide{position:fixed;z-index:6;width:36px;height:40px;pointer-events:none;animation:bob .5s ease-in-out infinite alternate;filter:drop-shadow(0 3px 3px #0008)}
+#guide[hidden]{display:none}
+@keyframes bob{to{transform:translateY(-10px)}}
+.btn.hl{animation:hl 1s ease-in-out infinite;outline:3px solid #ffd24a;outline-offset:2px}
+@keyframes hl{50%{box-shadow:0 0 0 6px #ffd24a66,0 3px 0 #6e140f}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -171,6 +176,7 @@ kbd{display:none}
   <button class="nb" id="nbMenu"><span class="ni"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke="#e8d3a6" stroke-width="2.6" stroke-linecap="round"/></svg></span><span>Меню<kbd>Esc</kbd></span></button>
 </nav>
 <div id="sheet"><div class="sc" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="sh"><h2 id="shT"></h2><button class="x" id="shX" aria-label="Закрыть">×</button></div><div id="shB"></div></div></div>
+<div id="guide" hidden aria-hidden="true"><svg viewBox="0 0 36 40"><path d="M11 2h14v16h9L18 38 2 18h9z" fill="#ffd24a" stroke="#6e140f" stroke-width="3" stroke-linejoin="round"/></svg></div>
 <div id="toasts" aria-live="polite"></div>
 <div id="splash"><div class="sp">
   <svg viewBox="0 0 260 190" aria-hidden="true">
@@ -388,7 +394,7 @@ function battle(A,E,am,dm,es){
 
 
 /* ===== Audio: synthesized SFX + generative Nordic music ===== */
-let AC=null,MG=null,SG=null,musT=null;const PREF={sfx:true,mus:true};
+let AC=null,MG=null,SG=null,musT=null;const PREF={sfx:true,mus:true,tips:true};
 try{Object.assign(PREF,JSON.parse(localStorage.getItem('epoha-audio')||'{}'))}catch(e){}
 const savePref=()=>{try{localStorage.setItem('epoha-audio',JSON.stringify(PREF))}catch(e){}};
 function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.gain.value=PREF.mus?.16:0;SG=AC.createGain();SG.gain.value=PREF.sfx?.55:0;
@@ -410,6 +416,7 @@ const SFX={
  win:()=>play('win',()=>{SFX._h();[523,659,784,1047].forEach((f,i)=>{osc(SG,f,.5,'sawtooth',.06,.5+i*.14);osc(SG,f/2,.5,'triangle',.1,.5+i*.14)})}),
  lose:()=>play('lose',()=>[440,392,330,262].forEach((f,i)=>osc(SG,f,.45,'triangle',.14,i*.22))),
  level:()=>play('level',()=>[523,784,1047].forEach((f,i)=>osc(SG,f,.3,'square',.06,i*.08))),
+ clash:()=>play('clash',()=>{for(let k=0;k<9;k++){const w=k*.3+Math.random()*.12;nzb(.06,.7,3200+Math.random()*2500,w,6);osc(SG,900+Math.random()*700,.12,'square',.04,w)}osc(SG,80,.5,'sine',.4,0,-30)}),
  err:()=>play('err',()=>osc(SG,140,.2,'square',.08,0,-40)),
 };
 SFX._h=()=>{lastS.horn=0;SFX.horn()};
@@ -454,7 +461,7 @@ function actMarch(oid){const o=S.objs.find(x=>x.id===oid);if(!o)return;
  S.mar.push({id:S.nid++,c:k,tr,kind:o.k==='barb'?'atk':'gat',oid,x:o.x,y:o.y,ph:'go',t0:t,t1:t+d,d,loot:null});
  if(o.k==='node')o.by=1;closeSheet();toast(`${C[k].n} выступает в поход`);SFX.horn();
 }
-function actRecall(id){const m=S.mar.find(x=>x.id===id);if(!m||m.ph==='back')return;const t=now(),o=S.objs.find(x=>x.id===m.oid);
+function actRecall(id){const m=S.mar.find(x=>x.id===id);if(!m||m.ph==='back'||m.ph==='fight')return;const t=now(),o=S.objs.find(x=>x.id===m.oid);
  if(m.ph==='go'){const p=clamp((t-m.t0)/(m.t1-m.t0),0,1);m.ph='back';m.t0=t-(1-p)*m.d;m.t1=m.t0+m.d;if(o&&m.kind==='gat')o.by=0}
  else{const p=clamp((t-m.t0)/(m.t1-m.t0),0,1),got=m.amt*p;if(o){o.amount-=got;o.by=0;if(o.amount<50)removeObj(o)}m.loot={[m.res]:Math.round(got)};m.ph='back';m.t0=t;m.t1=t+m.d}
  toast(`${C[m.c].n} возвращается`)}
@@ -467,7 +474,12 @@ function upMarch(m,t){
  const o=S.objs.find(x=>x.id===m.oid);
  if(m.ph==='go'){
   if(!o){m.ph='back';m.t0=m.t1;m.t1=m.t0+m.d;return upMarch(m,t)}
-  if(m.kind==='atk'){
+  if(m.kind==='atk'){m.ph='fight';m.t0=m.t1;m.t1=m.t0+3200;dirty=1;if(t-m.t0<1500)SFX.clash();return upMarch(m,t)}
+  m.amt=Math.min(loadCap(m.tr,m.c),o.amount);m.res=o.res;m.ph='work';m.t0=m.t1;m.t1=m.t0+m.amt/gRate(m.tr,m.c)*1000;dirty=1;return upMarch(m,t);
+ }
+ if(m.ph==='fight'){
+  if(!o){m.ph='back';m.t0=m.t1;m.t1=m.t0+m.d;return upMarch(m,t)}
+  {
    const r=battle(m.tr,barbArmy(o.lvl),u=>aMul(m.c,u),u=>dMul(m.c,u),bStr(o.lvl));
    const dead={},wnd={};for(const u of UT){const l=Math.round(r.lA[u]);dead[u]=Math.round(l*.35);wnd[u]=l-dead[u];m.tr[u]=Math.max(0,m.tr[u]-dead[u])}
    let xp=Math.round(50*Math.pow(o.lvl,1.3));
@@ -478,7 +490,6 @@ function upMarch(m,t){
    if(sum(m.tr)<1){S.mar.splice(S.mar.indexOf(m),1);dirty=1;return}
    m.ph='back';m.t0=m.t1;m.t1=m.t0+m.d;dirty=1;return upMarch(m,t);
   }
-  m.amt=Math.min(loadCap(m.tr,m.c),o.amount);m.res=o.res;m.ph='work';m.t0=m.t1;m.t1=m.t0+m.amt/gRate(m.tr,m.c)*1000;dirty=1;return upMarch(m,t);
  }
  if(m.ph==='work'){if(o){o.amount-=m.amt;o.by=0;if(o.amount<50)removeObj(o)}m.loot={[m.res]:Math.round(m.amt)};addXp(m.c,Math.round(m.amt/40));m.ph='back';m.t0=m.t1;m.t1=m.t0+m.d;dirty=1;return upMarch(m,t)}
  if(m.ph==='back'){for(const u of UT)S.tr[u]+=m.tr[u];
@@ -646,6 +657,7 @@ function drawOverlays(g,tm){
   else if(!j&&b.l>0&&b.l<MAXL&&canUpQuick(i)){const ax=cx+hw*.62,ay=cy+hh*.1-14+Math.sin(tm/250+i)*2;E(g,ax,ay,10,10,'#3d8b3d');P(g,[ax,ay-6,ax+5.5,ay,ax+2,ay,ax+2,ay+6,ax-2,ay+6,ax-2,ay,ax-5.5,ay],'#fff')}
   if(sel===i||(hov&&hov.k==='plot'&&hov.i===i))pill(g,cx,top-(d.r&&b.sto>=Math.max(15,capOf(b)*.08)&&!j?44:12),`${d.n}${b.l?' · '+b.l+' ур.':''}`,'rgba(43,29,19,.92)','#ffe9a8',13);
  }
+ if(!sheetR){const G=guideT();if(G&&G.v==='city'){const[px,py,sz]=PL[G.i],[cx,cy]=iso(px,py);let y=G.empty?cy-18:TOP[G.i]-8;const bb=BUB.find(b=>b.i===G.i);if(bb)y=bb.y-22;drawGuideArrow(g,cx,y,tm)}}
  for(let k=FL.length-1;k>=0;k--){const f=FL[k],p=(t-f.t0)/1400;if(p>=1){FL.splice(k,1);continue}g.globalAlpha=1-p*p;const y=f.y-p*44;if(f.r&&IMG[f.r].complete)g.drawImage(IMG[f.r],f.x-30,y-10,20,20);g.font='700 16px Rubik,system-ui,sans-serif';g.textAlign='left';g.textBaseline='middle';g.lineWidth=4;g.strokeStyle='#2b1d13';g.strokeText(f.txt,f.x-8,y);g.fillStyle=f.r?'#fff':'#ffe28a';g.fillText(f.txt,f.x-8,y);g.globalAlpha=1}
 }
 function floatAt(i,txt,r){const[px,py]=PL[i],[cx,cy]=iso(px,py);FL.push({x:cx,y:(TOP[i]||cy-40)-10,txt,r,t0:now()})}
@@ -701,12 +713,20 @@ function drawMap(tm){const g=ctx,c=cam.map,z=c.z,t=now();
   if(sel===-100-o.id){g.beginPath();g.arc(cx,cy+4,32,0,Math.PI*2);g.strokeStyle=`rgba(255,226,120,${.6+.4*Math.sin(tm/200)})`;g.lineWidth=4;g.stroke()}
   if(o.k==='barb'){drawBarb(g,cx,cy-4,tm);const w=pill(g,cx+8,cy+28,'Разбойники','rgba(43,29,19,.85)','#fff',11);E(g,cx+8-w/2-6,cy+28,11,11,'#b3261e');g.fillStyle='#fff';g.font='700 11px Rubik,system-ui,sans-serif';g.fillText(o.lvl,cx+8-w/2-6,cy+28.5)}
   else{drawNode(g,cx,cy-4,o.res,tm);pill(g,cx,cy+27,`${o.lvl} · ${fmt(o.amount)}`,'rgba(43,29,19,.85)',o.by?'#ffd24a':'#fff',11);if(o.by)flag(g,cx+16,cy-6,16,'#3b6fd8',tm)}}
+ if(!sheetR){const G=guideT();if(G&&G.v==='map')drawGuideArrow(g,(G.o.x+.5)*TS,(G.o.y+.5)*TS-36,tm)}
  drawHome(g,hx,hy-6,tm);pill(g,hx,hy+38,`Ваше поселение · ${fmt(power())}`,'rgba(110,20,15,.92)','#ffe9a8',12);
  for(const m of S.mar){const[mx,my]=marchPos(m,t),x=(mx+.5)*TS,y=(my+.5)*TS;E(g,x+2,y+3,13,13,'rgba(0,0,0,.3)');E(g,x,y,13,13,'#fff');E(g,x,y,11,11,C[m.c].col);g.fillStyle='#fff';g.font='400 12px "Russo One",Rubik,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(C[m.c].n[0],x,y+1);
   if(m.ph==='work'){const p=clamp((t-m.t0)/(m.t1-m.t0),0,1);g.beginPath();g.arc(x,y,16,-Math.PI/2,-Math.PI/2+p*Math.PI*2);g.strokeStyle='#ffd24a';g.lineWidth=3;g.stroke()}
-  pill(g,x,y-24,fmtT((m.t1-t)/1000),'rgba(43,29,19,.85)','#fff',11)}
+  pill(g,x,y-24,m.ph==='fight'?'Бой!':fmtT((m.t1-t)/1000),m.ph==='fight'?'rgba(143,28,22,.95)':'rgba(43,29,19,.85)','#fff',11)}
+ for(const m of S.mar){if(m.ph!=='fight')continue;const cx=(m.x+.5)*TS,cy=(m.y+.5)*TS-4,[mx,my]=marchPos(m,t),ax=(mx+.5)*TS,ay=(my+.5)*TS,f=tm/1000;
+  for(let k=0;k<6;k++){const ph=(f*1.3+k/6)%1;E(g,cx+Math.sin(k*2.3)*18,cy+12-ph*30,6+ph*14,5+ph*10,`rgba(120,110,100,${.45*(1-ph)})`)}
+  for(let k=0;k<4;k++){const fl=1+Math.sin(tm/70+k)*.25;E(g,cx-12+k*8,cy+2-k%2*6,4*fl,7*fl,'#ff8a2a');E(g,cx-12+k*8,cy+1-k%2*6,2*fl,4*fl,'#ffe28a')}
+  for(let k=0;k<5;k++){const ph=(f*2.2+k/5)%1,sx=lerp(ax,cx,ph)+Math.sin(k*5)*8,sy=lerp(ay,cy,ph)-Math.sin(ph*Math.PI)*22+Math.cos(k*3)*6,dx=(cx-ax),dy=(cy-ay),dl=Math.hypot(dx,dy)||1;L(g,[sx,sy,sx-dx/dl*9,sy-dy/dl*9+Math.cos(ph*Math.PI)*4],'#3a2414',1.6)}
+  for(let k=0;k<7;k++){const a=hsh(k,Math.floor(tm/110))*Math.PI*2,r=6+hsh(k+9,Math.floor(tm/110))*20,x=lerp(ax,cx,.5)+Math.cos(a)*r,y=lerp(ay,cy,.5)+Math.sin(a)*r*.6;L(g,[x,y,x+Math.cos(a)*5,y+Math.sin(a)*5],'#ffe9a0',2)}
+  const pu=1+Math.sin(tm/120)*.12,bx=lerp(ax,cx,.5),by=lerp(ay,cy,.5)-26;E(g,bx,by,15*pu,15*pu,'rgba(143,28,22,.92)');L(g,[bx-7*pu,by+7*pu,bx+7*pu,by-7*pu],'#fff',2.6);L(g,[bx+7*pu,by+7*pu,bx-7*pu,by-7*pu],'#fff',2.6);
+  const bar=clamp((t-m.t0)/(m.t1-m.t0),0,1);barW(g,cx,cy+42,50,6,bar,'#ff7b6b')}
 }
-function marchPos(m,t){const p=clamp((t-m.t0)/(m.t1-m.t0),0,1);if(m.ph==='go')return[lerp(HX,m.x,p),lerp(HY,m.y,p)];if(m.ph==='work')return[m.x,m.y];return[lerp(m.x,HX,p),lerp(m.y,HY,p)]}
+function marchPos(m,t){const p=clamp((t-m.t0)/(m.t1-m.t0),0,1);if(m.ph==='go')return[lerp(HX,m.x,p),lerp(HY,m.y,p)];if(m.ph==='work')return[m.x,m.y];if(m.ph==='fight'){const d=Math.max(.01,Math.hypot(m.x-HX,m.y-HY)),k=.62/d;return[m.x+(HX-m.x)*k,m.y+(HY-m.y)*k]}return[lerp(m.x,HX,p),lerp(m.y,HY,p)]}
 
 /* ===== Camera, input ===== */
 const cam={city:{x:0,y:230,z:1},map:{x:(HX+.5)*TS,y:(HY+.5)*TS,z:1}};let camT=null;
@@ -791,13 +811,13 @@ function hallHTML(){const n=hallL()+1;if(n>MAXL)return'<section><h3>Город</
  const un=[];for(const t of BORDER)if((B[t].h||1)===n)un.push(B[t].n);if(n===4)un.push('вторая Ферма и Лесопилка');if(n===7)un.push('третья Ферма');if(n===3||n===6)un.push('ещё один отряд для походов');
  return`<section><h3>Что откроет ${n} уровень</h3><p>${un.length?un.join(', ')+'; ':''}все здания можно будет улучшить до ${n} ур.; лимит отряда +100.</p></section>`}
 function shArmy(){let h=`<section><h3>Войска в городе</h3><div class="troops">${UT.map(u=>`<div class="tc"><div class="ut">${UNI[u]}</div><b>${fmt(S.tr[u])}</b><span>${U[u].n}</span></div>`).join('')}</div></section>`;
- h+=`<section><h3>Походы ${S.mar.length}/${slots()}</h3>${S.mar.length?S.mar.map(m=>{const o=S.objs.find(x=>x.id===m.oid);const what=m.ph==='go'?(m.kind==='atk'?`Идёт на разбойников ${o?o.lvl+' ур.':''}`:'Идёт к ресурсам'):m.ph==='work'?'Собирает ресурсы':'Возвращается';return`<div class="card">${port(m.c)}<div class="grow"><b>${C[m.c].n}</b><p>${what} · ${fmt(sum(m.tr))} воинов</p><span class="tm">${ic('clock')} <b data-end="${m.t1}">${fmtT((m.t1-now())/1000)}</b></span></div>${m.ph!=='back'?`<button class="btn sm" data-a="recall" data-id="${m.id}">Вернуть</button>`:''}</div>`}).join(''):'<p class="hint">Нет активных походов. Откройте карту и нажмите на лагерь разбойников или ресурсы.</p>'}</section>`;
+ h+=`<section><h3>Походы ${S.mar.length}/${slots()}</h3>${S.mar.length?S.mar.map(m=>{const o=S.objs.find(x=>x.id===m.oid);const what=m.ph==='go'?(m.kind==='atk'?`Идёт на разбойников ${o?o.lvl+' ур.':''}`:'Идёт к ресурсам'):m.ph==='work'?'Собирает ресурсы':m.ph==='fight'?'Сражается!':'Возвращается';return`<div class="card">${port(m.c)}<div class="grow"><b>${C[m.c].n}</b><p>${what} · ${fmt(sum(m.tr))} воинов</p><span class="tm">${ic('clock')} <b data-end="${m.t1}">${fmtT((m.t1-now())/1000)}</b></span></div>${m.ph!=='back'&&m.ph!=='fight'?`<button class="btn sm" data-a="recall" data-id="${m.id}">Вернуть</button>`:''}</div>`}).join(''):'<p class="hint">Нет активных походов. Откройте карту и нажмите на лагерь разбойников или ресурсы.</p>'}</section>`;
  h+=`<section><h3>Отчёты о боях</h3>${S.rep.length?S.rep.map(r=>`<div class="card rep ${r.win?'win':'loss'}"><div class="grow"><b>${r.win?'Победа':'Поражение'} · разбойники ${r.L} ур.</b><p>${C[r.c].n}: +${r.xp} опыта. Погибло ${sum(r.dead)}, ранено ${sum(r.wnd)} (вернутся в строй).</p>${r.loot?`<p>Добыча: ${lootTxt(r.loot)}</p>`:''}</div></div>`).join(''):'<p class="hint">Пока сражений не было.</p>'}</section>`;return h}
 function shCmd(){const busy=busyC();return Object.keys(C).map(k=>{const c=C[k],s=S.cmds[k];
  if(!s)return`<div class="card locked">${port(k)}<div class="grow"><b>${c.n}</b> · <small>${c.ti}</small><p>${c.d}. Можно найти в сундуках Медового зала${c.rare?' (только в золотом)':''}.</p></div></div>`;
  const need=xpNeed(s.l),mult=c.sp==='all'?.7:c.sp==='gather'?2:1;
  return`<div class="card">${port(k)}<div class="grow"><b>${c.n}</b> · <small>${c.ti}</small> <span class="pill">${s.l} ур.</span><p>${c.d}: <b>+${Math.round(cb(k)*100*mult)}%</b></p><div class="bar"><i style="width:${s.l>=20?100:s.x/need*100}%"></i></div><p>${s.l>=20?'Максимальный уровень':`Опыт ${fmt(s.x)} / ${fmt(need)}`}</p></div><span class="st">${busy.has(k)?'В походе':'Свободен'}</span></div>`}).join('')+'<p class="hint">Командиры получают опыт в сражениях и при сборе ресурсов. Новых можно найти в Медовом зале.</p>'}
-function shMenu(){return`<section><h3>О прототипе</h3><p>«Эпоха Корон» — рабочее название. Это первая играбельная версия: город, ресурсы, стройка, войска, наука, командиры и карта с разбойниками. Время ускорено, чтобы прогресс был заметен сразу.</p></section><section><h3>Управление</h3><p>Перетаскивайте поле мышью или пальцем, масштаб — колёсиком, клавишами + и − или двумя пальцами. Стрелки двигают камеру. Клавиши: M — карта, A — армия, C — командиры, R — наука, H — к поселению, Пробел — забрать награду задания, Esc — меню. Нажмите на здание, чтобы улучшить его, или на участок «+», чтобы построить новое. Пузырьки над зданиями — готовые ресурсы.</p></section><section><h3>Звук</h3><div class="row" style="justify-content:flex-start"><button class="btn ${PREF.sfx?'ok':''}" data-a="snd">Звуки: ${PREF.sfx?'вкл':'выкл'}</button><button class="btn ${PREF.mus?'ok':''}" data-a="mus">Музыка: ${PREF.mus?'вкл':'выкл'}</button></div></section><section><h3>Прогресс</h3><p>Сохраняется автоматически в этом браузере. Мощь: <b>${fmt(power())}</b>, побед над разбойниками: <b>${S.st.wins}</b>.</p><div class="row"><span></span><button class="btn" data-a="reset">${resetArm?'Точно? Нажмите ещё раз':'Начать заново'}</button></div></section>`}
+function shMenu(){return`<section><h3>О прототипе</h3><p>«Эпоха Корон» — рабочее название. Это первая играбельная версия: город, ресурсы, стройка, войска, наука, командиры и карта с разбойниками. Время ускорено, чтобы прогресс был заметен сразу.</p></section><section><h3>Управление</h3><p>Перетаскивайте поле мышью или пальцем, масштаб — колёсиком, клавишами + и − или двумя пальцами. Стрелки двигают камеру. Клавиши: M — карта, A — армия, C — командиры, R — наука, H — к поселению, Пробел — забрать награду задания, Esc — меню. Нажмите на здание, чтобы улучшить его, или на участок «+», чтобы построить новое. Пузырьки над зданиями — готовые ресурсы.</p></section><section><h3>Звук и подсказки</h3><div class="row" style="justify-content:flex-start"><button class="btn ${PREF.sfx?'ok':''}" data-a="snd">Звуки: ${PREF.sfx?'вкл':'выкл'}</button><button class="btn ${PREF.mus?'ok':''}" data-a="mus">Музыка: ${PREF.mus?'вкл':'выкл'}</button><button class="btn ${PREF.tips?'ok':''}" data-a="tips">Подсказки: ${PREF.tips?'вкл':'выкл'}</button></div></section><section><h3>Прогресс</h3><p>Сохраняется автоматически в этом браузере. Мощь: <b>${fmt(power())}</b>, побед над разбойниками: <b>${S.st.wins}</b>.</p><div class="row"><span></span><button class="btn" data-a="reset">${resetArm?'Точно? Нажмите ещё раз':'Начать заново'}</button></div></section>`}
 function shHome(){return`<div class="hero"><img src="${objThumb('home')}" alt=""><div><div class="lv">Ваше поселение</div><p>Мощь: <b>${fmt(power())}</b> · Чертог ${hallL()} ур.</p><p>Войск в городе: <b>${fmt(sum(S.tr))}</b> · походов ${S.mar.length}/${slots()}</p></div></div><div class="row"><span></span><button class="btn" data-a="goCity">Войти в поселение</button></div>`}
 function shObj(id){const o=S.objs.find(x=>x.id===id);if(!o)return'<p class="hint">Цели больше нет на карте.</p>';let h;
  if(o.k==='barb'){const E2=barbArmy(o.lvl),ep=armyPow(E2,()=>bStr(o.lvl),()=>bStr(o.lvl));h=`<div class="hero"><img src="${objThumb('barb')}" alt=""><div><div class="lv">Лагерь разбойников</div><p>Сила: <b>${fmt(ep)}</b> · ${fmt(sum(E2))} воинов</p><p>Добыча: ${lootTxt(barbLootAvg(o.lvl))}</p><p>Расстояние: ${dist(o).toFixed(1)} клеток</p></div></div>`}
@@ -827,6 +847,24 @@ function shDaily(){const i=dayIdx(),cur=i<0?S.daily.n:i;
 const BSVG=`<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="62" r="40" fill="#b8322a"/><circle cx="60" cy="62" r="40" fill="none" stroke="#e8a91e" stroke-width="5"/><path d="M60 24v76M22 62h76" stroke="#8f1c16" stroke-width="5"/><circle cx="60" cy="62" r="10" fill="#c9ccd1"/><path d="M18 102L86 26" stroke="#6b4423" stroke-width="6" stroke-linecap="round"/><path d="M102 102L34 26" stroke="#6b4423" stroke-width="6" stroke-linecap="round"/><path d="M78 22c10-2 18 6 16 16l-12-4z" fill="#d6d9de"/><path d="M42 22c-10-2-18 6-16 16l12-4z" fill="#d6d9de"/></svg>`;
 function showBattle(r){if(!r||sheetR||!started)return false;openSheet(r.win?'Победа!':'Поражение',()=>`<div class="bt ${r.win?'win':'loss'}">${BSVG}<h3>${r.win?'Лагерь разбойников разгромлен':'Дружина отступила'}</h3><p>${C[r.c].n} · разбойники ${r.L} ур.</p><div class="mi"><span>Погибло: <b>${sum(r.dead)}</b></span><span>Ранено: <b>${sum(r.wnd)}</b> (вернутся)</span><span>Опыт: <b>+${r.xp}</b></span></div>${r.loot?`<p class="res-msg">Добыча едет домой: ${lootTxt(r.loot)}</p>`:'<p class="hint">Соберите отряд сильнее или прокачайте командира и попробуйте снова.</p>'}<div class="row"><span></span><button class="btn" data-a="closeS">Дальше</button></div></div>`);return true}
 
+
+/* ===== Tutorial guide arrow ===== */
+const QT=[['bub','farm'],['plot','hall','up'],['plot','farm','up'],['plot','barracks','train'],['empty','academy'],['nav','nbSci','res'],['plot','tavern','chest'],['barb',1],['empty','quarry'],['node'],['plot','barracks','up'],['plot','hall','up'],['empty','range'],['barb',4],['empty','stable'],['plot','hall','up'],null,['barb',8],['plot','hall','up'],['plot','hall','up']];
+function guideT(){if(!PREF.tips||!S)return null;const q=Q[S.q],sp=QT[S.q];if(!q||!sp||q[1]())return null;
+ const k=sp[0],city=['bub','plot','empty'].includes(k),map=k==='barb'||k==='node';
+ let g=null;
+ if(k==='bub'||k==='plot'){const i=S.b.findIndex(b=>b&&b.type===sp[1]&&b.l>0);if(i<0)return null;if(sp[2]==='up'&&jobAt(i))return null;if(sp[2]==='train'&&S.train[sp[1]])return null;g={v:'city',i,hl:k==='bub'?'[data-a=collect]':`[data-a=${sp[2]}]`+(sp[2]==='chest'?'[data-k=free]':'')}}
+ else if(k==='empty'){if(built(sp[1]).length)return null;const i=S.b.findIndex((b,j)=>j>0&&!b);if(i<0)return null;g={v:'city',i,empty:1,hl:`[data-a=build][data-t=${sp[1]}]`}}
+ else if(k==='nav')g={nav:sp[1],hl:`[data-a=${sp[2]}]:not(:disabled)`};
+ else{const busy=new Set(S.mar.map(m=>m.oid));let best=null,bd=1e9;for(const o of S.objs){if(busy.has(o.id))continue;if(k==='barb'&&(o.k!=='barb'||o.lvl<sp[1]||o.lvl>sp[1]+1))continue;if(k==='node'&&(o.k!=='node'||o.by))continue;const d=dist(o)+(k==='barb'?(o.lvl-sp[1])*3:0);if(d<bd){bd=d;best=o}}if(!best)return null;g={v:'map',o:best,hl:'[data-a=march]'}}
+ if(g.v&&g.v!==view)return{nav:'nbMap',hl:''};return g}
+function drawGuideArrow(g,x,y,tm){const b=Math.abs(Math.sin(tm/230))*-10;y+=b;g.save();g.lineJoin='round';const a=[x-9,y-34,x+9,y-34,x+9,y-18,x+18,y-18,x,y,x-18,y-18,x-9,y-18];g.beginPath();g.moveTo(a[0],a[1]);for(let i=2;i<a.length;i+=2)g.lineTo(a[i],a[i+1]);g.closePath();g.lineWidth=5;g.strokeStyle='#6e140f';g.stroke();g.fillStyle='#ffd24a';g.fill();g.restore()}
+let gHl='';
+function updGuide(){const el=$('guide'),G=started&&!sheetR?guideT():null;
+ if(G&&G.nav){const r=$(G.nav).querySelector('.ni').getBoundingClientRect();el.style.left=(r.left+r.width/2-18)+'px';el.style.top=(r.top-46)+'px';el.hidden=false}else el.hidden=true;
+ document.querySelectorAll('#shB .hl').forEach(b=>b.classList.remove('hl'));
+ if(sheetR){const G2=guideT();if(G2&&G2.hl){const b=document.querySelector('#shB '+G2.hl);if(b)b.classList.add('hl')}}}
+
 /* ===== HUD ===== */
 let sideSig='',questSig='';
 function buildTop(){$('resbar').innerHTML=RES.map(k=>`<div class="chip">${ic(k)}<span id="r_${k}"></span></div>`).join('')+`<div class="chip">${ic('gems')}<span id="r_gems"></span></div>`;$('pwChip').innerHTML=`${ic('power')}<span id="r_pw"></span>`}
@@ -841,13 +879,14 @@ function uiTick(){if(!S)return;const t=now();
  document.querySelectorAll('[data-end]').forEach(el=>{const e=+el.dataset.end;el.textContent=fmtT((e-t)/1000);if(e<=t&&!el.dataset.fired){el.dataset.fired=1;dirty=1}});
  document.querySelectorAll('[data-s]').forEach(el=>{const s=+el.dataset.s,e=+el.dataset.e;el.style.width=clamp((t-s)/(e-s),0,1)*100+'%'});
  document.querySelectorAll('[data-gem]').forEach(el=>{el.innerHTML=gemLabel(+el.dataset.gem)});
+ updGuide();
  if(dirty&&sheetR){const ae=document.activeElement;if(!(ae&&ae.type==='range'&&ptrDownUI)){dirty=0;renderSheet()}}else dirty=0;
 }
 let ptrDownUI=false;
 document.addEventListener('pointerdown',e=>{if(e.target.type==='range')ptrDownUI=true});document.addEventListener('pointerup',()=>{ptrDownUI=false});
 function setView(v){view=v;sel=-1;camT=null;$('nbMapL').textContent=v==='city'?'Карта':'Город';$('nbMapI').innerHTML=v==='city'?ICON.mapI:ICON.cityI}
 document.addEventListener('click',e=>{const bt=e.target.closest('button');if(bt&&!bt.disabled&&started)SFX.click();const el=e.target.closest('[data-a]');if(!el||el.disabled||!S)return;const a=el.dataset.a,d=el.dataset;
- switch(a){case'build':actBuild(d.t,+d.i);break;case'up':actUp(+d.i);break;case'collect':actCollect(+d.i);break;case'train':actTrain(+d.i,+($('trN')?.value||1));break;case'speed':actSpeed(d.k,d.key);break;case'res':actRes(d.k);break;case'chest':actChest(d.k);break;case'march':actMarch(+d.o);break;case'recall':actRecall(+d.id);break;case'claim':actClaim();questSig='';break;case'reset':actReset();break;case'snd':setSfx(!PREF.sfx);break;case'mus':setMus(!PREF.mus);break;case'daily':if(d.claim)actDaily();else openSheet('Награда дня',shDaily);break;
+ switch(a){case'build':actBuild(d.t,+d.i);break;case'up':actUp(+d.i);break;case'collect':actCollect(+d.i);break;case'train':actTrain(+d.i,+($('trN')?.value||1));break;case'speed':actSpeed(d.k,d.key);break;case'res':actRes(d.k);break;case'chest':actChest(d.k);break;case'march':actMarch(+d.o);break;case'recall':actRecall(+d.id);break;case'claim':actClaim();questSig='';break;case'reset':actReset();break;case'snd':setSfx(!PREF.sfx);break;case'mus':setMus(!PREF.mus);break;case'tips':PREF.tips=!PREF.tips;savePref();break;case'daily':if(d.claim)actDaily();else openSheet('Награда дня',shDaily);break;
   case'goCity':setView('city');closeSheet();return;case'closeS':closeSheet();return;case'qjob':if(view!=='city')setView('city');openPlot(+d.i);return;case'qfree':toast('Нажмите на здание или на пустой участок «+»');return;case'qres':openSheet('Наука',researchHTML);return;case'qmar':openSheet('Армия',shArmy);return}
  if(sheetR)renderSheet();uiTick()});
 $('quest').addEventListener('click',e=>{if(e.target.closest('[data-a]'))return;const q=Q[S.q];if(q)toast(q[3])});
