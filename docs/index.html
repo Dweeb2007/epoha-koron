@@ -233,6 +233,9 @@ kbd{display:none}
 @media (orientation:portrait){#splash.main{background-size:100% auto;background-position:center top}
  #splash.main #spMain{align-items:flex-start;padding-top:calc(56.25vw - 28px);background:linear-gradient(#14110e00 0,#14110e00 calc(56.25vw - 70px),#14110e 56.25vw)}}
 #rotate{display:none}
+.btn.inst{display:block;width:100%;margin-top:10px;min-height:40px;font-size:15px;background:#3b5d7a;box-shadow:0 3px 0 #22394d}.btn.inst[hidden]{display:none}
+#instHelp{position:fixed;inset:0;z-index:120;display:grid;place-items:center;background:#000b;padding:16px}#instHelp[hidden]{display:none}.ihb{background:var(--parch);color:#3a2817;border:3px solid var(--line);border-radius:18px;padding:16px 18px;max-width:420px;width:100%;max-height:100%;overflow:auto}.ihb h3{margin:0 0 8px;font:400 20px 'Russo One',Rubik,sans-serif;color:#6e140f}.ihb ol{margin:0 0 12px;padding-left:20px;line-height:1.45}.ihb p{margin:0 0 10px}.ihb .btn{width:100%}
+@media (orientation:landscape) and (max-height:600px){.btn.inst{margin-top:6px;min-height:34px;font-size:13px}}
 @media (orientation:portrait) and (max-width:540px) and (pointer:coarse){#rotate{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#14110e;color:#f4e7c9;text-align:center;padding:20px}#rotate svg{width:88px;height:88px;animation:rot 2s ease-in-out infinite}#rotate b{font:400 22px 'Russo One',Rubik,sans-serif;color:#ffe9a8}#rotate span{font-size:14px;opacity:.8}}
 @keyframes rot{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -273,8 +276,9 @@ kbd{display:none}
       <button class="btn ok big" id="play">Играть</button>
       <button type="button" class="btn lnk" id="logout">Выйти из аккаунта</button>
     </div>
+    <button type="button" class="btn inst" id="install" hidden>📲 Установить на телефон</button>
   </div>
-</div><div id="civPick" hidden></div></div>
+</div><div id="civPick" hidden></div><div id="instHelp" hidden><div class="ihb"><h3>Установить игру</h3><div id="instTxt"></div><button type="button" class="btn ok" id="instOk">Понятно</button></div></div></div>
 <script>
 {
 'use strict';
@@ -1063,8 +1067,23 @@ async function pickState(){let loc=load();if(loc&&loc.uid&&SESS&&loc.uid!==SESS.
  try{cl=await cloudPull();if(!okState(cl))cl=null}catch(e){cloudErr='нет связи'}
  if(cl&&(!loc||(cl.ts||0)>=(loc.ts||0)))return cl;
  if(loc){cloudDirty=1;return loc}return null}
+/* ---- Установка на главный экран ---- */
+let instEv=null;
+const isApp=()=>matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isMobile=matchMedia('(pointer:coarse)').matches;
+function updInst(){const b=$('install');if(b)b.hidden=isApp()||!(isMobile||instEv)}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;updInst()});
+addEventListener('appinstalled',()=>{instEv=null;updInst()});
+updInst();
+$('install').onclick=async()=>{if(instEv){instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;updInst();return}
+ $('instTxt').innerHTML=isIOS?`<p>На iPhone игра ставится через Safari:</p><ol><li>Откройте игру в <b>Safari</b>.</li><li>Нажмите кнопку <b>«Поделиться»</b> (квадрат со стрелкой вверх).</li><li>Выберите <b>«На экран „Домой“»</b> и нажмите <b>«Добавить»</b>.</li><li>Запускайте игру значком <b>«Эпоха Корон»</b> на главном экране.</li></ol>`
+ :`<ol><li>Откройте игру в <b>Chrome</b>.</li><li>Нажмите меню <b>⋮</b> справа вверху.</li><li>Выберите <b>«Установить приложение»</b> или <b>«Добавить на главный экран»</b>.</li><li>Запускайте игру значком <b>«Эпоха Корон»</b>.</li></ol>`;
+ $('instHelp').hidden=false};
+$('instOk').onclick=()=>{$('instHelp').hidden=true};
+function goFull(){if(isApp()||!isMobile)return;const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f)try{const r=f.call(d,{navigationUI:'hide'});r&&r.then&&r.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}catch(e){}}
 let starting=0;
-async function startGame(){if(starting||started)return;starting=1;ac();startMusic();try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}
+async function startGame(){if(starting||started)return;starting=1;goFull();ac();startMusic();try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}
  const pb=$('play');if(pb){pb.disabled=true;pb.textContent='Загружаем прогресс…'}
  S=(await pickState())||newState();S.uid=SESS&&SESS.id;save();if(S.civ&&!CIVS[S.civ])delete S.civ;if(!S.civ)showCivPick();else enterGame()}
 $('play').onclick=()=>{if(SESS)startGame();else showLogin()};
