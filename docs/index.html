@@ -890,7 +890,7 @@ function shCmd(){const busy=busyC();return Object.keys(C).map(k=>{const c=C[k],s
  if(!s)return`<div class="card locked">${port(k)}<div class="grow"><b>${c.n}</b> · <small>${c.ti}</small><p>${c.d}. Можно найти в сундуках Медового зала${c.rare?' (только в золотом)':''}.</p></div></div>`;
  const need=xpNeed(s.l),mult=c.sp==='all'?.7:c.sp==='gather'?2:1;
  return`<div class="card">${port(k)}<div class="grow"><b>${c.n}</b> · <small>${c.ti}</small> <span class="pill">${s.l} ур.</span><p>${c.d}: <b>+${Math.round(cb(k)*100*mult)}%</b></p><div class="bar"><i style="width:${s.l>=20?100:s.x/need*100}%"></i></div><p>${s.l>=20?'Максимальный уровень':`Опыт ${fmt(s.x)} / ${fmt(need)}`}</p></div><span class="st">${busy.has(k)?'В походе':'Свободен'}</span></div>`}).join('')+'<p class="hint">Командиры получают опыт в сражениях и при сборе ресурсов. Новых можно найти в Медовом зале.</p>'}
-function shMenu(){return`<section><h3>О прототипе</h3><p>«Эпоха Корон» — рабочее название. Это первая играбельная версия: город, ресурсы, стройка, войска, наука, командиры и карта с разбойниками. Время ускорено, чтобы прогресс был заметен сразу.</p></section><section><h3>Управление</h3><p>Перетаскивайте поле мышью или пальцем, масштаб — колёсиком, клавишами + и − или двумя пальцами. Стрелки двигают камеру. Клавиши: M — карта, A — армия, C — командиры, R — наука, H — к поселению, Пробел — забрать награду задания, Esc — меню. Нажмите на здание, чтобы улучшить его, или на участок «+», чтобы построить новое. Пузырьки над зданиями — готовые ресурсы.</p></section><section><h3>Народ</h3><div class="row" style="justify-content:flex-start">${civEmblem(S.civ||'vik',44)}<b style="flex:1">${CIVS[S.civ||'vik'].n}</b><button class="btn sm" data-a="civsh">Сменить</button></div></section><section><h3>Звук и подсказки</h3><div class="row" style="justify-content:flex-start"><button class="btn ${PREF.sfx?'ok':''}" data-a="snd">Звуки: ${PREF.sfx?'вкл':'выкл'}</button><button class="btn ${PREF.mus?'ok':''}" data-a="mus">Музыка: ${PREF.mus?'вкл':'выкл'}</button><button class="btn ${PREF.tips?'ok':''}" data-a="tips">Подсказки: ${PREF.tips?'вкл':'выкл'}</button></div></section><section><h3>Прогресс</h3><p>Сохраняется автоматически в этом браузере. Мощь: <b>${fmt(power())}</b>, побед над разбойниками: <b>${S.st.wins}</b>.</p><div class="row"><span></span><button class="btn" data-a="reset">${resetArm?'Точно? Нажмите ещё раз':'Начать заново'}</button></div></section>`}
+function shMenu(){return`<section><h3>О прототипе</h3><p>«Эпоха Корон» — рабочее название. Это первая играбельная версия: город, ресурсы, стройка, войска, наука, командиры и карта с разбойниками. Время ускорено, чтобы прогресс был заметен сразу.</p></section><section><h3>Управление</h3><p>Перетаскивайте поле мышью или пальцем, масштаб — колёсиком, клавишами + и − или двумя пальцами. Стрелки двигают камеру. Клавиши: M — карта, A — армия, C — командиры, R — наука, H — к поселению, Пробел — забрать награду задания, Esc — меню. Нажмите на здание, чтобы улучшить его, или на участок «+», чтобы построить новое. Пузырьки над зданиями — готовые ресурсы.</p></section><section><h3>Народ</h3><div class="row" style="justify-content:flex-start">${civEmblem(S.civ||'vik',44)}<b style="flex:1">${CIVS[S.civ||'vik'].n}</b><button class="btn sm" data-a="civsh">Сменить</button></div></section><section><h3>Звук и подсказки</h3><div class="row" style="justify-content:flex-start"><button class="btn ${PREF.sfx?'ok':''}" data-a="snd">Звуки: ${PREF.sfx?'вкл':'выкл'}</button><button class="btn ${PREF.mus?'ok':''}" data-a="mus">Музыка: ${PREF.mus?'вкл':'выкл'}</button><button class="btn ${PREF.tips?'ok':''}" data-a="tips">Подсказки: ${PREF.tips?'вкл':'выкл'}</button></div></section><section><h3>Аккаунт</h3><p>${SESS?`Вы вошли как <b>${esc(SESS.name||SESS.email)}</b>${SESS.name?` (${esc(SESS.email||'')})`:''}.`:''} Прогресс сохраняется в облаке и открывается на любом устройстве. Облако: <b>${cloudStat()}</b>.</p><div class="row"><button class="btn sm" data-a="cpush">Сохранить сейчас</button><button class="btn sm" data-a="logout">Выйти из аккаунта</button></div></section><section><h3>Прогресс</h3><p>Мощь: <b>${fmt(power())}</b>, побед над разбойниками: <b>${S.st.wins}</b>.</p><div class="row"><span></span><button class="btn" data-a="reset">${resetArm?'Точно? Нажмите ещё раз':'Начать заново'}</button></div></section>`}
 function shHome(){return`<div class="hero"><img src="${objThumb('home')}" alt=""><div><div class="lv">Ваше поселение</div><p>Мощь: <b>${fmt(power())}</b> · Чертог ${hallL()} ур.</p><p>Войск в городе: <b>${fmt(sum(S.tr))}</b> · походов ${S.mar.length}/${slots()}</p></div></div><div class="row"><span></span><button class="btn" data-a="goCity">Войти в поселение</button></div>`}
 function shObj(id){const o=S.objs.find(x=>x.id===id);if(!o)return'<p class="hint">Цели больше нет на карте.</p>';let h;
  if(o.k==='barb'){const E2=barbArmy(o.lvl),ep=armyPow(E2,()=>bStr(o.lvl),()=>bStr(o.lvl));h=`<div class="hero"><img src="${objThumb('barb')}" alt=""><div><div class="lv">Лагерь разбойников</div><p>Сила: <b>${fmt(ep)}</b> · ${fmt(sum(E2))} воинов</p><p>Добыча: ${lootTxt(barbLootAvg(o.lvl))}</p><p>Расстояние: ${dist(o).toFixed(1)} клеток</p></div></div>`}
@@ -960,7 +960,7 @@ let ptrDownUI=false;
 document.addEventListener('pointerdown',e=>{if(e.target.type==='range')ptrDownUI=true});document.addEventListener('pointerup',()=>{ptrDownUI=false});
 function setView(v){view=v;sel=-1;camT=null;$('nbMapL').textContent=v==='city'?'Карта':'Город';$('nbMapI').innerHTML=v==='city'?ICON.mapI:ICON.cityI}
 document.addEventListener('click',e=>{const bt=e.target.closest('button');if(bt&&!bt.disabled&&started)SFX.click();const el=e.target.closest('[data-a]');if(!el||el.disabled||!S)return;const a=el.dataset.a,d=el.dataset;
- switch(a){case'build':actBuild(d.t,+d.i);break;case'up':actUp(+d.i);break;case'collect':actCollect(+d.i);break;case'train':actTrain(+d.i,+($('trN')?.value||1));break;case'speed':actSpeed(d.k,d.key);break;case'res':actRes(d.k);break;case'chest':actChest(d.k);break;case'march':actMarch(+d.o);break;case'recall':actRecall(+d.id);break;case'claim':actClaim();questSig='';break;case'reset':actReset();break;case'snd':setSfx(!PREF.sfx);break;case'mus':setMus(!PREF.mus);break;case'tips':PREF.tips=!PREF.tips;savePref();break;case'daily':if(d.claim)actDaily();else openSheet('Награда дня',shDaily);break;
+ switch(a){case'build':actBuild(d.t,+d.i);break;case'up':actUp(+d.i);break;case'collect':actCollect(+d.i);break;case'train':actTrain(+d.i,+($('trN')?.value||1));break;case'speed':actSpeed(d.k,d.key);break;case'res':actRes(d.k);break;case'chest':actChest(d.k);break;case'march':actMarch(+d.o);break;case'recall':actRecall(+d.id);break;case'claim':actClaim();questSig='';break;case'reset':actReset();break;case'logout':cloudPush(true).finally(()=>{sSet(null);location.reload()});break;case'cpush':cloudPush(true).then(()=>{if(sheetR)renderSheet()});break;case'snd':setSfx(!PREF.sfx);break;case'mus':setMus(!PREF.mus);break;case'tips':PREF.tips=!PREF.tips;savePref();break;case'daily':if(d.claim)actDaily();else openSheet('Награда дня',shDaily);break;
   case'goCity':setView('city');closeSheet();return;case'closeS':closeSheet();return;case'arena':arenaStart();return;case'civ':S.civ=d.k;THC_reset();toast(`Ваш народ: ${CIVS[d.k].n}`,'ok');SFX.fanfare();break;case'civsh':openSheet('Народы',shCiv);return;case'qjob':if(view!=='city')setView('city');openPlot(+d.i);return;case'qfree':toast('Нажмите на здание или на пустой участок «+»');return;case'qres':openSheet('Наука',researchHTML);return;case'qmar':openSheet('Армия',shArmy);return}
  if(sheetR)renderSheet();uiTick()});
 $('quest').addEventListener('click',e=>{if(e.target.closest('[data-a]'))return;const q=Q[S.q];if(q)toast(q[3])});
@@ -992,7 +992,7 @@ addEventListener('keydown',e=>{if(!started||A)return;const t=e.target;if(t&&(t.t
 addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>keys.clear());
 
 /* ===== Persistence & loop ===== */
-function save(){if(!S)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){if(!S)return;S.ts=Date.now();if(SESS&&SESS.id)S.uid=SESS.id;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}cloudDirty=1}
 function load(){try{const j=localStorage.getItem(KEY);if(j){const s=JSON.parse(j);if(s&&s.v===1&&Array.isArray(s.b))return s}}catch(e){}return null}
 function render(){const tm=performance.now();ctx.setTransform(DPR,0,0,DPR,0,0);
  if(view==='city'){const gr=ctx.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#2f5c74');gr.addColorStop(1,'#4b7a46');ctx.fillStyle=gr}else ctx.fillStyle='#1d3340';ctx.fillRect(0,0,W,H);
@@ -1037,7 +1037,35 @@ $('authF').addEventListener('submit',async e=>{e.preventDefault();const m=$('aut
  catch(err){m.className='amsg bad';m.textContent='Нет связи с сервером. Проверьте интернет.'}
  finally{btn.disabled=false}});
 $('logout').onclick=async()=>{const t=SESS&&SESS.at;sSet(null);showLogin();if(t)try{await sbAuth('logout',{},t)}catch(e){}};
-function startGame(){ac();startMusic();try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('portrait').catch(()=>{})}catch(e){}S=load()||newState();if(S.civ&&!CIVS[S.civ])delete S.civ;if(!S.civ)showCivPick();else enterGame()}
+/* ---- Облачное сохранение ---- */
+let cloudDirty=0,cloudAt=0,cloudErr='',cloudBusy=0;
+function esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function cloudStat(){if(cloudErr)return cloudErr;if(!cloudAt)return'ещё не сохранялось';const d=new Date(cloudAt);return'сохранено в '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+async function token(){if(!SESS)return null;if(SESS.exp-60>Date.now()/1000)return SESS.at;
+ const r=await sbAuth('token?grant_type=refresh_token',{refresh_token:SESS.rt});if(r.ok){keep(r.j);return SESS.at}
+ if(r.status>=400&&r.status<500){cloudErr='войдите заново';}return null}
+async function sbRest(method,q,body,extra,keepalive){const t=await token();if(!t)throw new Error('no token');
+ const h=Object.assign({apikey:SB_KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'},extra||{});
+ const r=await fetch(SB_URL+'/rest/v1/'+q,{method,headers:h,body:body?JSON.stringify(body):undefined,keepalive:!!keepalive,signal:keepalive||!window.AbortSignal||!AbortSignal.timeout?undefined:AbortSignal.timeout(9000)});
+ if(!r.ok)throw new Error('http '+r.status);const tx=await r.text();return tx?JSON.parse(tx):null}
+async function cloudPull(){const rows=await sbRest('GET','saves?select=data,updated_at&limit=1');return rows&&rows[0]&&rows[0].data||null}
+async function cloudPush(force,keepalive){if(!S||!SESS||!SESS.id)return;if(!force&&!cloudDirty)return;if(cloudBusy&&!keepalive)return;
+ cloudBusy=1;cloudDirty=0;S.ts=S.ts||Date.now();S.uid=SESS.id;
+ try{await sbRest('POST','saves?on_conflict=user_id',{user_id:SESS.id,data:S,updated_at:new Date().toISOString()},{Prefer:'resolution=merge-duplicates,return=minimal'},keepalive);cloudAt=Date.now();cloudErr=''}
+ catch(e){cloudDirty=1;if(!cloudErr||cloudErr==='нет связи')cloudErr=navigator.onLine===false?'нет связи':'не удалось, повторим'}
+ finally{cloudBusy=0}}
+setInterval(()=>{if(started)cloudPush()},20000);
+addEventListener('pagehide',()=>{if(started&&SESS){save();cloudPush(true,true)}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&started&&SESS){save();cloudPush(true,true)}});
+function okState(s){return s&&s.v===1&&Array.isArray(s.b)}
+async function pickState(){let loc=load();if(loc&&loc.uid&&SESS&&loc.uid!==SESS.id)loc=null;let cl=null;
+ try{cl=await cloudPull();if(!okState(cl))cl=null}catch(e){cloudErr='нет связи'}
+ if(cl&&(!loc||(cl.ts||0)>=(loc.ts||0)))return cl;
+ if(loc){cloudDirty=1;return loc}return null}
+let starting=0;
+async function startGame(){if(starting||started)return;starting=1;ac();startMusic();try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('portrait').catch(()=>{})}catch(e){}
+ const pb=$('play');if(pb){pb.disabled=true;pb.textContent='Загружаем прогресс…'}
+ S=(await pickState())||newState();S.uid=SESS&&SESS.id;save();if(S.civ&&!CIVS[S.civ])delete S.civ;if(!S.civ)showCivPick();else enterGame()}
 $('play').onclick=()=>{if(SESS)startGame();else showLogin()};
 (async()=>{const x=sGet();if(!x||!x.rt)return;SESS=x;showSigned();
  if(x.exp-60>Date.now()/1000)return;
