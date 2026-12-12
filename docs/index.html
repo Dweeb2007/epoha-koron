@@ -893,14 +893,15 @@ function pick(sx,sy){const c=cam[view],wx=c.x+(sx-W/2)/c.z,wy=c.y+(sy-H/2)/c.z;
  const tx=wx/TS-.5,ty=wy/TS-.5;if(Math.abs(tx-HX)<1.1&&Math.abs(ty-HY)<1.1)return{k:'home'};let best=null,bd=.75;for(const o of S.objs){const d=Math.hypot(o.x-tx,o.y-ty);if(d<bd){bd=d;best=o}}return best?{k:'obj',id:best.id}:null}
 cv.addEventListener('mousemove',e=>{if(!started||ptr.size)return;hov=pick(e.clientX,e.clientY);cv.classList.toggle('hov',!!hov)});
 cv.addEventListener('mouseleave',()=>{hov=null;cv.classList.remove('hov')});
-cv.addEventListener('pointerdown',e=>{if(!started)return;camT=null;cv.classList.add('drag');try{cv.setPointerCapture(e.pointerId)}catch(_){}ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptr.size===1){moved=false;downT=now();sx0=e.clientX;sy0=e.clientY;ghostDrag=false;if(PLACE&&view==='city'){const c=cam.city,[gx,gy]=uniso(c.x+(e.clientX-W/2)/c.z,c.y+(e.clientY-H/2)/c.z);ghostDrag=Math.abs(gx-PLACE.x)<PLACE.sz*.75&&Math.abs(gy-PLACE.y)<PLACE.sz*.75}}else if(ptr.size===2){const[a,b]=[...ptr.values()];pinch={d:Math.max(10,Math.hypot(a.x-b.x,a.y-b.y)),z:cam[view].z};moved=true}});
+cv.addEventListener('pointerdown',e=>{if(!started)return;camT=null;cv.classList.add('drag');try{cv.setPointerCapture(e.pointerId)}catch(_){}ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});clearTimeout(lpT);lpFired=false;if(ptr.size===1&&view==='city'&&!PLACE){const ex=e.clientX,ey=e.clientY;lpT=setTimeout(()=>{if(moved||ptr.size!==1||PLACE)return;const c=cam.city,wx=c.x+(ex-W/2)/c.z,wy=c.y+(ey-H/2)/c.z;let best=null;for(const h of HB)if(wx>=h.x0&&wx<=h.x1&&wy>=h.y0&&wy<=h.y1&&(!best||h.d>best.d))best=h;if(!best||!S.b[best.i])return;lpFired=true;if(sheetR)closeSheet();startPlace(S.b[best.i].type,best.i,false,true);ghostDrag=true;try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}SFX.click()},550)}if(ptr.size===1){moved=false;downT=now();sx0=e.clientX;sy0=e.clientY;ghostDrag=false;if(PLACE&&view==='city'){const c=cam.city,[gx,gy]=uniso(c.x+(e.clientX-W/2)/c.z,c.y+(e.clientY-H/2)/c.z);ghostDrag=Math.abs(gx-PLACE.x)<PLACE.sz*.75&&Math.abs(gy-PLACE.y)<PLACE.sz*.75}}else if(ptr.size===2){const[a,b]=[...ptr.values()];pinch={d:Math.max(10,Math.hypot(a.x-b.x,a.y-b.y)),z:cam[view].z};moved=true}});
 cv.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;const c=cam[view];
  if(ptr.size===1&&ghostDrag&&PLACE){placeAt(c.x+(e.clientX-W/2)/c.z,c.y+(e.clientY-H/2)/c.z-PLACE.sz*8);if(Math.hypot(e.clientX-sx0,e.clientY-sy0)>9)moved=true}
- else if(ptr.size===1){c.x-=(e.clientX-p.x)/c.z;c.y-=(e.clientY-p.y)/c.z;if(Math.hypot(e.clientX-sx0,e.clientY-sy0)>9)moved=true;clampCam()}
+ else if(ptr.size===1){if(Math.hypot(e.clientX-sx0,e.clientY-sy0)>9)clearTimeout(lpT);c.x-=(e.clientX-p.x)/c.z;c.y-=(e.clientY-p.y)/c.z;if(Math.hypot(e.clientX-sx0,e.clientY-sy0)>9)moved=true;clampCam()}
  p.x=e.clientX;p.y=e.clientY;
  if(ptr.size===2&&pinch){const[a,b]=[...ptr.values()];zoomAt((a.x+b.x)/2,(a.y+b.y)/2,pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d)}});
-function endPtr(e){cv.classList.remove('drag');const had=ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;if(had&&ptr.size===0&&!moved&&now()-downT<650)tap(e.clientX,e.clientY)}
-cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',e=>{ptr.delete(e.pointerId);moved=true;if(ptr.size<2)pinch=null});
+let lpT=0,lpFired=false;
+function endPtr(e){cv.classList.remove('drag');clearTimeout(lpT);const had=ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;if(lpFired){lpFired=false;ghostDrag=false;return}if(had&&ptr.size===0&&!moved&&now()-downT<650)tap(e.clientX,e.clientY)}
+cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',e=>{clearTimeout(lpT);ptr.delete(e.pointerId);moved=true;if(ptr.size<2)pinch=null});
 cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,cam[view].z*Math.exp(-e.deltaY*.0015))},{passive:false});
 function tap(sx,sy){const c=cam[view],wx=c.x+(sx-W/2)/c.z,wy=c.y+(sy-H/2)/c.z;
  if(view==='city'&&PLACE){placeAt(wx,wy);return}
@@ -928,11 +929,11 @@ function placeOk(m=0){if(!PLACE)return false;const{x,y,sz}=PLACE,h=sz/2;if(x-h<0
 function placeAt(wx,wy){if(!PLACE)return;const[gx,gy]=uniso(wx,wy+PLACE.sz*8);PLACE.x=clamp(snapC(gx,PLACE.sz),PLACE.sz/2,15-PLACE.sz/2);PLACE.y=clamp(snapC(gy,PLACE.sz),PLACE.sz/2,15-PLACE.sz/2);updPlaceBar()}
 function freeSpot(sz,cx,cy){for(const m of[1,.5,0]){const r=freeSpot1(sz,cx,cy,m);if(r)return r}return null}
 function freeSpot1(sz,cx,cy,m){let best=null,bd=1e9;for(let x=sz/2;x<=15-sz/2;x+=1)for(let y=sz/2;y<=15-sz/2;y+=1){const sx=snapC(x,sz),sy=snapC(y,sz);PLACE.x=sx;PLACE.y=sy;if(!placeOk(m))continue;const d=Math.hypot(sx-cx,sy-cy);if(d<bd){bd=d;best=[sx,sy]}}return best}
-function startPlace(t,i,isNew){if(isNew){if(!freeB())return toast('Оба строителя заняты');if(built(t).length>=limit(t))return toast('Достигнут лимит зданий этого типа');if(!can(costFor(t,1)))return toast('Не хватает ресурсов','bad')}
+function startPlace(t,i,isNew,noCam){if(isNew){if(!freeB())return toast('Оба строителя заняты');if(built(t).length>=limit(t))return toast('Достигнут лимит зданий этого типа');if(!can(costFor(t,1)))return toast('Не хватает ресурсов','bad')}
  closeSheet();if(view!=='city')setView('city');const sz=t==='hall'?3:2,b=S.b[i];
  PLACE={t,i,isNew,sz,x:7.5,y:7.5,ox:b&&!isNew?pos(i)[0]:null,oy:b&&!isNew?pos(i)[1]:null};
  if(isNew){const c=cam.city,[gx,gy]=uniso(c.x,c.y),sp=freeSpot(sz,gx,gy);if(!sp){PLACE=null;return toast('Внутри стены нет свободного места','bad')}PLACE.x=sp[0];PLACE.y=sp[1]}else{PLACE.x=PLACE.ox;PLACE.y=PLACE.oy}
- document.body.classList.add('placing');updPlaceBar();const[x,y]=iso(PLACE.x,PLACE.y);camT={v:'city',x,y:y-20}}
+ document.body.classList.add('placing');updPlaceBar();if(!noCam){const[x,y]=iso(PLACE.x,PLACE.y);camT={v:'city',x,y:y-20}}}
 function updPlaceBar(){const el=$('placeBar');if(!PLACE){el.hidden=true;return}const ok=placeOk(),d=B[PLACE.t];el.hidden=false;
  const c=PLACE.isNew?costFor(PLACE.t,1):null;
  el.innerHTML=`<div class="pinfo"><b>${d.n}${PLACE.isNew?'':' · перенос'}</b>${c?`<span class="pbc">${Object.entries(c).map(([k,v])=>`<span class="${have(k)>=v?'':'bad'}">${ic(k)} ${fmt(v)}</span>`).join('')}</span><span class="tm">${ic('clock')} ${fmtT(timeFor(PLACE.t,1))}</span>`:''}${ok?'':'<small>Место занято</small>'}</div><div class="pbtns"><button class="pbb ok" data-pl="ok" aria-label="${PLACE.isNew?'Построить':'Поставить'}" ${ok?'':'disabled'}><svg viewBox="0 0 24 24"><path d="M4 12l5 5 11-11" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="pbb no" data-pl="no" aria-label="Отмена"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg></button></div>`;posPlaceBar()}
@@ -966,7 +967,7 @@ function goBuilding(t){closeSheet();if(view!=='city')setView('city');let best=-1
 let wantBuild=null;
 function upHTML(i){const b=S.b[i],Lv=b.l+1,c=costFor(b.type,Lv),r=reqUp(i);
  return`<section><h3>Улучшение до ${Lv} ур.</h3>${r.length?`<p class="req">Требуется: ${reqT(i).length?reqT(i).map(q=>reqLink(q.t,q.l)).join(' '):r.join(', ')}</p>`:''}${costHTML(c)}<div class="row"><span class="tm">${ic('clock')} ${fmtT(timeFor(b.type,Lv))}</span><button class="btn" data-a="up" data-i="${i}" ${r.length||!can(c)||!freeB()?'disabled':''}>Улучшить</button></div>${freeB()?'':'<p class="hint">Оба строителя заняты.</p>'}</section>`}
-function shBuilding(i){return shBuilding0(i)+(S.b[i]?`<div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn sm" data-a="move" data-i="${i}">⤧ Переместить</button></div>`:'')}
+function shBuilding(i){return shBuilding0(i)+(S.b[i]?`<div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn sm" data-a="move" data-i="${i}">⤧ Переместить</button></div><p class="hint" style="text-align:right;margin:4px 0 0">Или нажмите на здание в городе и подержите.</p>`:'')}
 function shBuilding0(i){const b=S.b[i];if(!b)return'';const d=B[b.type],j=jobAt(i);let h=`<div class="hero"><img src="${thumb(b.type)}" alt=""><div><div class="lv">${b.l?`${b.l} уровень${b.l>=MAXL?' · максимум':''}`:'Строится'}</div><p>${d.d}</p>${b.l?effHTML(b):''}</div></div>`;
  if(j)h+=progHTML(b.l===0?'Строительство':`Улучшение до ${j.L} ур.`,j.t0,j.t1,'job',i);else if(b.l<MAXL)h+=upHTML(i);
  if(b.l>0){
@@ -1488,7 +1489,7 @@ function civEmblem(k,sz=52){return`<span class="civem" style="width:${sz}px;heig
 function shCiv(){const cur=S.civ;return`<p class="hint">Народ даёт бонус поселению и особую карту в «Битве». Цвет знамён тоже меняется. В прототипе народ можно сменить в любой момент через Меню.</p>${Object.keys(CIVS).map(k=>{const c=CIVS[k],u=CARD[c.u];return`<div class="card ${cur===k?'cur':''}">${civEmblem(k)}<div class="grow"><b>${c.n}</b>${cur===k?' <span class="pill">ваш народ</span>':''}<p>${civLines(k).join("<br>")}</p><p>Особая карта: <b>${u.n}</b> (${u.c} зол.)</p></div>${cur===k?'':`<button class="btn sm" data-a="civ" data-k="${k}">Выбрать</button>`}</div>`}).join('')}`}
 
 initArena();
-window.__game={shipScr:()=>{if(!SHIPH)return null;const c=cam.city;return[((SHIPH.x0+SHIPH.x1)/2-c.x)*c.z+W/2,(SHIPH.y0*.4+SHIPH.y1*.6-c.y)*c.z+H/2]},arenaStart,get A(){return A},bubScreen:()=>BUB.map(b=>{const c=cam.city;return[(b.x-c.x)*c.z+W/2,(b.y-c.y)*c.z+H/2]}),power,get S(){return S},tick,uiTick,actBuild,actUp,actTrain,actMarch,openObj,openPlot,setView};
+window.__game={bScr:i=>{const[x,y]=iso(pos(i)[0],pos(i)[1]),c=cam.city;return[(x-c.x)*c.z+W/2,(y-20-c.y)*c.z+H/2]},get PLACE(){return PLACE},shipScr:()=>{if(!SHIPH)return null;const c=cam.city;return[((SHIPH.x0+SHIPH.x1)/2-c.x)*c.z+W/2,(SHIPH.y0*.4+SHIPH.y1*.6-c.y)*c.z+H/2]},arenaStart,get A(){return A},bubScreen:()=>BUB.map(b=>{const c=cam.city;return[(b.x-c.x)*c.z+W/2,(b.y-c.y)*c.z+H/2]}),power,get S(){return S},tick,uiTick,actBuild,actUp,actTrain,actMarch,openObj,openPlot,setView};
 }
 
 if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{})})}
