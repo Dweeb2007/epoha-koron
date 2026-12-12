@@ -253,9 +253,14 @@ section span.bad{color:#b3261e;font-weight:700}
 @keyframes rot{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}
 
 /* ===== Интерфейс в стиле Rise of Kingdoms ===== */
-#placeBar{position:fixed;z-index:9;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 10px);display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:16px;background:var(--parch);border:2px solid var(--line);box-shadow:0 6px 18px #000a;max-width:calc(100% - 16px)}#placeBar[hidden]{display:none}
-#placeBar{width:min(680px,calc(100% - 16px))}#placeBar .pbt{display:flex;flex-direction:column;min-width:0;flex:1}#placeBar .btn{flex:none}#placeBar .btn:disabled{filter:grayscale(1);opacity:.55}#placeBar .pbt b{font-size:15px;color:#6e140f}#placeBar .pbt small{font-size:12px;color:#7a5a3a}#placeBar .pbc{display:flex;gap:8px;font-weight:700;white-space:nowrap;flex:none;margin:0 4px}#placeBar .pbc .ri{width:16px;height:16px}
-body.placing #nav,body.placing #quest,body.placing #nbMap,body.placing #rcol,body.placing #guide{display:none!important}
+#placeBar{position:fixed;z-index:9;left:0;top:0;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}#placeBar[hidden]{display:none}
+#placeBar .pinfo{pointer-events:auto;background:#2b1d13ee;border:2px solid #e8a91e;border-radius:12px;padding:5px 10px;color:#fff;text-align:center;box-shadow:0 4px 12px #0009;white-space:nowrap}
+#placeBar .pinfo b{display:block;font-size:14px;color:#ffe9a8}#placeBar .pinfo .pbc{display:flex;gap:8px;justify-content:center;font-weight:700;font-size:13px}#placeBar .pinfo .pbc .ri{width:15px;height:15px}#placeBar .pinfo .pbc .bad{color:#ff8a7a}#placeBar .pinfo small{display:block;font-size:11px;color:#ffb0a6}#placeBar .pinfo .tm{font-size:12px;color:#f4e7c9cc}
+#placeBar .pbtns{display:flex;gap:14px;pointer-events:auto}#placeBar .pbb{width:48px;height:48px;border-radius:50%;border:3px solid #fff;display:grid;place-items:center;box-shadow:0 4px 10px #000a;cursor:pointer}#placeBar .pbb svg{width:26px;height:26px}#placeBar .pbb.ok{background:radial-gradient(circle at 35% 30%,#5cc85f,#2a7a2d)}#placeBar .pbb.no{background:radial-gradient(circle at 35% 30%,#e0574b,#8f1c16)}#placeBar .pbb:disabled{filter:grayscale(1);opacity:.55;cursor:default}
+#nbBuild{position:fixed;left:calc(env(safe-area-inset-left) + 16px);bottom:calc(env(safe-area-inset-bottom) + 100px);z-index:6;max-width:none;width:62px;min-height:0}
+#nbBuild .ni{width:54px;height:54px;border:3px solid #e8a91e;background:radial-gradient(circle at 35% 30%,#8a6a45,#3a2617)}#nbBuild .ni svg{width:32px;height:32px}
+@media (orientation:landscape) and (max-height:500px){#nbBuild{bottom:calc(env(safe-area-inset-bottom) + 86px);left:calc(env(safe-area-inset-left) + 12px)}#nbBuild .ni{width:46px;height:46px}#nbBuild .ni svg{width:28px;height:28px}}
+body.placing #nav,body.placing #nbBuild,body.placing #quest,body.placing #nbMap,body.placing #rcol,body.placing #guide{display:none!important}
 
 #prof{position:fixed;z-index:6;top:calc(env(safe-area-inset-top) + 4px);left:calc(env(safe-area-inset-left) + 6px);display:flex;align-items:center;gap:0;cursor:pointer}
 #prof .av{position:relative;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#5a4330,#1f160f);border:3px solid #e8a91e;box-shadow:0 3px 8px #000a,inset 0 0 0 2px #6e140f;display:grid;place-items:center;z-index:2}
@@ -300,7 +305,7 @@ body.placing #nav,body.placing #quest,body.placing #nbMap,body.placing #rcol,bod
 <div id="quest" role="button" tabindex="0"></div>
 <nav id="nav">
   <button class="nb big" id="nbMap"><span class="ni" id="nbMapI"></span><span><span id="nbMapL">Карта</span><kbd>M</kbd></span></button>
-  <button class="nb" id="nbBuild"><span class="ni"><svg viewBox="0 0 24 24"><path d="M4 20l9-9" stroke="#e8d3a6" stroke-width="3" stroke-linecap="round"/><path d="M11 5l4-3 7 7-3 4-2-2-2 2-4-4 2-2z" fill="#e8d3a6"/></svg></span><span>Стройка<kbd>F</kbd></span></button>
+  <button class="nb" id="nbBuild" aria-label="Стройка"><span class="ni"><svg viewBox="0 0 32 32"><path d="M7 27l12-12" stroke="#5a3a1e" stroke-width="5" stroke-linecap="round"/><path d="M7 27l12-12" stroke="#c48a4a" stroke-width="3" stroke-linecap="round"/><path d="M14.5 9.5l6-6 9 9-6 6z" fill="#9aa2a8"/><path d="M14.5 9.5l6-6 2 2-6 6z" fill="#d6dbe0"/><path d="M23.5 18.5l-9-9" stroke="#5f666c" stroke-width="1.2"/></svg></span><span>Стройка<kbd>F</kbd></span></button>
   <button class="nb" id="nbArmy"><span class="ni"><svg viewBox="0 0 24 24"><path d="M4 3l9 9-2 2-9-9V3zM20 3l-9 9 2 2 9-9V3z" fill="#e8d3a6"/><path d="M3 17l4 4M21 17l-4 4M6 14l4 4M18 14l-4 4" stroke="#f4e7c9" stroke-width="2.4" stroke-linecap="round"/></svg></span><span>Армия<kbd>A</kbd></span></button>
   <button class="nb" id="nbCmd"><span class="ni"><svg viewBox="0 0 24 24"><path d="M12 2c5 0 8 3.5 8 8v6l-3 2v-6h-2v8H9v-8H7v6l-3-2v-6c0-4.5 3-8 8-8z" fill="#e8d3a6"/><path d="M10 6h4v5h-4z" fill="#6b4423"/></svg></span><span>Командиры<kbd>C</kbd></span></button>
   <button class="nb" id="nbSci"><span class="ni"><svg viewBox="0 0 24 24"><path d="M9 2h6v2h-1v5l6 10a2 2 0 0 1-2 3H6a2 2 0 0 1-2-3l6-10V4H9z" fill="#e8d3a6"/><path d="M7 15h10l2 4H5z" fill="#2fbad0"/></svg></span><span>Наука<kbd>R</kbd></span></button>
@@ -929,7 +934,10 @@ function startPlace(t,i,isNew){if(isNew){if(!freeB())return toast('Оба стр
  if(isNew){const c=cam.city,[gx,gy]=uniso(c.x,c.y),sp=freeSpot(sz,gx,gy);if(!sp){PLACE=null;return toast('Внутри стены нет свободного места','bad')}PLACE.x=sp[0];PLACE.y=sp[1]}else{PLACE.x=PLACE.ox;PLACE.y=PLACE.oy}
  document.body.classList.add('placing');updPlaceBar();const[x,y]=iso(PLACE.x,PLACE.y);camT={v:'city',x,y:y-20}}
 function updPlaceBar(){const el=$('placeBar');if(!PLACE){el.hidden=true;return}const ok=placeOk(),d=B[PLACE.t];el.hidden=false;
- el.innerHTML=`<div class="pbt"><b>${d.n}</b><small>${ok?'Перетащите здание или нажмите на свободное место':'Здесь занято — выберите другое место'}</small></div>${PLACE.isNew?`<span class="pbc">${Object.entries(costFor(PLACE.t,1)).map(([k,v])=>`${ic(k)} ${fmt(v)}`).join(' ')}</span>`:''}<button class="btn ok" data-pl="ok" ${ok?'':'disabled'}>${PLACE.isNew?'Построить':'Поставить'}</button><button class="btn" data-pl="no">Отмена</button>`}
+ const c=PLACE.isNew?costFor(PLACE.t,1):null;
+ el.innerHTML=`<div class="pinfo"><b>${d.n}${PLACE.isNew?'':' · перенос'}</b>${c?`<span class="pbc">${Object.entries(c).map(([k,v])=>`<span class="${have(k)>=v?'':'bad'}">${ic(k)} ${fmt(v)}</span>`).join('')}</span><span class="tm">${ic('clock')} ${fmtT(timeFor(PLACE.t,1))}</span>`:''}${ok?'':'<small>Место занято</small>'}</div><div class="pbtns"><button class="pbb ok" data-pl="ok" aria-label="${PLACE.isNew?'Построить':'Поставить'}" ${ok?'':'disabled'}><svg viewBox="0 0 24 24"><path d="M4 12l5 5 11-11" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="pbb no" data-pl="no" aria-label="Отмена"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg></button></div>`;posPlaceBar()}
+function posPlaceBar(){if(!PLACE||view!=='city')return;const el=$('placeBar'),c=cam.city,[wx,wy]=iso(PLACE.x,PLACE.y),sx=(wx-c.x)*c.z+W/2,sy=(wy-PLACE.sz*16-(PLACE.t==='hall'?95:70)-c.y)*c.z+H/2;
+ const w=el.offsetWidth||160,h=el.offsetHeight||110;el.style.left=clamp(sx,w/2+6,W-w/2-6)+'px';el.style.top=clamp(sy,h+6,H-6)+'px'}
 function endPlace(){PLACE=null;ghostDrag=false;document.body.classList.remove('placing');updPlaceBar()}
 function confirmPlace(){if(!PLACE||!placeOk())return;if(PLACE.isNew){actBuild(PLACE.t,PLACE.i);return}const b=S.b[PLACE.i];b.x=PLACE.x;b.y=PLACE.y;endPlace();SFX.hammer();save();toast(`${B[b.type].n} перенесено`)}
 function openPlot(i){const b=S.b[i];if(!b)return openSheet('Строительство',()=>shBuild(-1));sel=i;{const[px,py]=pos(i),[x,y]=iso(px,py);focusOn(x,y-30)}if(!b)openSheet('Строительство',()=>shBuild(i));else openSheet(B[b.type].n,()=>shBuilding(i))}
@@ -1212,7 +1220,7 @@ function load(){try{const j=localStorage.getItem(KEY);if(j){const s=JSON.parse(j
 function render(){const tm=performance.now();ctx.setTransform(DPR,0,0,DPR,0,0);
  if(view==='city'){const gr=ctx.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#2f5c74');gr.addColorStop(1,'#4b7a46');ctx.fillStyle=gr}else ctx.fillStyle='#1d3340';ctx.fillRect(0,0,W,H);
  const c=cam[view];if(keys.size){const sp=14/c.z;if(keys.has('ArrowUp')||keys.has('KeyW'))c.y-=sp;if(keys.has('ArrowDown')||keys.has('KeyS'))c.y+=sp;if(keys.has('ArrowLeft'))c.x-=sp;if(keys.has('ArrowRight')||keys.has('KeyD'))c.x+=sp;clampCam()}if(camT&&camT.v===view){c.x+=(camT.x-c.x)*.16;c.y+=(camT.y-c.y)*.16;clampCam();if(Math.hypot(camT.x-c.x,camT.y-c.y)<1)camT=null}ctx.setTransform(DPR*c.z,0,0,DPR*c.z,DPR*(W/2-c.x*c.z),DPR*(H/2-c.y*c.z));
- if(view==='city')drawCity(tm);else drawMap(tm)}
+ if(view==='city')drawCity(tm);else drawMap(tm);if(PLACE)posPlaceBar()}
 function frame(){try{tick();if(A)arenaFrame();else render()}catch(err){console.error(err)}requestAnimationFrame(frame)}
 resize();
 function enterGame(){makeTrees();buildTop();setView('city');fitCams();centerCity();$('splash').remove();started=1;tick();uiTick();setInterval(uiTick,250);setInterval(save,3000);requestAnimationFrame(frame);if(dayIdx()>=0)setTimeout(()=>{if(!sheetR)openSheet('Награда дня',shDaily)},700)}
