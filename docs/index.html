@@ -183,18 +183,26 @@ kbd{display:none}
 .aend{background:var(--parch);border:3px solid var(--line);border-radius:20px;padding:20px;max-width:380px;width:100%;text-align:center;animation:pop .4s cubic-bezier(.3,1.6,.5,1)}
 .aend h2{margin:0;font:400 34px 'Russo One',Rubik,sans-serif;color:#6e140f}.aend.win h2{color:#2f7a2b}
 .crw{font-size:30px;margin:6px 0 10px;font-weight:700}
-.civem{position:relative;display:grid;place-items:center;flex:none}.civem svg{position:absolute;inset:0;width:100%;height:100%}.civem b{position:relative;color:#fff;font:400 20px 'Russo One',Rubik,sans-serif;text-shadow:0 1px 2px #0008;margin-top:-4px}
+.civem{display:inline-grid;place-items:center;flex:none}.civem img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 3px #0006)}
 .card.cur{border:2px solid #3d8b3d;background:#f1fae9}
 .acard.uq{border-color:#e8a91e;background:linear-gradient(#fff3c9,#f4e7c9)}
 .ar-score small{display:block;font:500 11px Rubik,sans-serif;opacity:.85;text-align:center}
 .ar-score .cr{display:flex;flex-direction:column;align-items:center}
 #splash{overflow:auto}
+#splash.picking{background:linear-gradient(rgba(12,16,20,.45),rgba(12,16,20,.7)),url(img/civ/civ_bg_desktop.webp) center/cover fixed #2a2418}
+@media (orientation:portrait){#splash.picking{background-image:linear-gradient(rgba(12,16,20,.45),rgba(12,16,20,.7)),url(img/civ/civ_bg_mobile.webp)}}
+.cart{display:block;width:calc(100% + 16px);margin:0 -8px;aspect-ratio:4/3.4;overflow:hidden;border-bottom:3px solid var(--c);background:#3a3024}
+.cart img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;transition:transform .3s}
+.cpk:hover .cart img{transform:scale(1.05)}
+.cgerb{width:58px;height:58px;margin-top:-34px;position:relative;z-index:1}.cgerb img{width:100%;height:100%;filter:drop-shadow(0 3px 4px #0008)}
 #civPick{width:min(980px,100%);padding:calc(env(safe-area-inset-top) + 12px) 4px calc(env(safe-area-inset-bottom) + 20px);color:#fff;text-align:center;align-self:start}
 #civPick[hidden],#spMain[hidden]{display:none}
 #civPick h2{margin:6px 0 4px;font:400 clamp(26px,7vw,40px)/1.1 'Russo One',Rubik,sans-serif;color:#ffe9a8;text-shadow:0 3px 0 #8f1c16,0 6px 14px #0008}
 #civPick>p{margin:0 auto 14px;max-width:44ch;font-size:15px;text-shadow:0 1px 3px #000a}
-.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.cpk{display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 8px;border-radius:16px;border:3px solid var(--c);background:linear-gradient(#f9efd8,#ecdcb6);color:var(--ink);text-align:center;cursor:pointer;box-shadow:0 6px 14px #0006;min-height:44px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;padding:0 8px}
+#splash.picking{padding:8px}
+@media (max-width:520px){.cgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0}.cpk{padding:0 6px 10px}.cart{width:calc(100% + 12px);margin:0 -6px}.cpk b{font-size:15px}.cpk .cb{font-size:12px}.cpk .cu{font-size:11.5px;padding:3px 6px}.cgerb{width:48px;height:48px;margin-top:-28px}}
+.cpk{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:5px;padding:0 8px 12px;border-radius:16px;border:3px solid var(--c);background:linear-gradient(#f9efd8,#ecdcb6);color:var(--ink);text-align:center;cursor:pointer;box-shadow:0 6px 14px #0006;min-height:44px}
 .cpk:hover,.cpk:focus-visible{transform:translateY(-3px);box-shadow:0 0 0 3px #ffd24a,0 8px 18px #0007}
 .cpk b{font:400 17px/1.1 'Russo One',Rubik,sans-serif}
 .cpk .cb{font-size:12.5px;line-height:1.3;color:#5a4330;flex:1}
@@ -972,7 +980,7 @@ resize();
 try{if(load())$('play').textContent='Продолжить'}catch(e){}
 function enterGame(){makeTrees();buildTop();setView('city');fitCams();centerCity();$('splash').remove();started=1;tick();uiTick();setInterval(uiTick,250);setInterval(save,3000);requestAnimationFrame(frame);if(dayIdx()>=0)setTimeout(()=>{if(!sheetR)openSheet('Награда дня',shDaily)},700)}
 function showCivPick(){$('spMain').hidden=true;const cp=$('civPick');cp.hidden=false;
- cp.innerHTML=`<h2>Выберите цивилизацию</h2><p>Народ даёт бонус поселению, особый отряд в «Битве» и цвет знамён.</p><div class="cgrid">${Object.keys(CIVS).map(k=>{const c=CIVS[k],u=CARD[c.u];return`<button class="cpk" data-pick="${k}" style="--c:${c.col}">${civEmblem(k,56)}<b>${c.n}</b><span class="cb">${c.d}</span><span class="cu"><i class="aic" style="background:${u.col}">${cIco(u)}</i>${u.n}</span></button>`}).join('')}</div>`;
+ $('splash').classList.add('picking');cp.innerHTML=`<h2>Выберите цивилизацию</h2><p>Народ даёт бонус поселению, особый отряд в «Битве» и цвет знамён.</p><div class="cgrid">${Object.keys(CIVS).map(k=>{const c=CIVS[k],u=CARD[c.u];return`<button class="cpk" data-pick="${k}" style="--c:${c.col}"><span class="cart"><img src="img/civ/${k}_art.webp" alt="" loading="lazy" width="400" height="500"></span><span class="cgerb"><img src="img/civ/${k}_gerb.webp" alt="" width="64" height="64"></span><b>${c.n}</b><span class="cb">${c.d}</span><span class="cu"><i class="aic" style="background:${u.col}">${cIco(u)}</i>${u.n}</span></button>`}).join('')}</div>`;
  cp.onclick=e=>{const b=e.target.closest('[data-pick]');if(!b)return;S.civ=b.dataset.pick;SFX.fanfare();save();enterGame()}}
 $('play').onclick=()=>{ac();startMusic();S=load()||newState();if(S.civ&&!CIVS[S.civ])delete S.civ;if(!S.civ)showCivPick();else enterGame()};
 addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
@@ -1138,7 +1146,7 @@ function initArena(){AC2=$('arCv');AG=AC2.getContext('2d');
  $('arena').addEventListener('click',e=>{const b=e.target.closest('[data-ar]');if(!b)return;const a=b.dataset.ar;if(a==='exit'){if(A&&!A.over){A.crowns=[0,3];aEnd();return}arenaExit()}else if(a==='again')arenaStart()});
  addEventListener('keydown',e=>{if(!A||A.over)return;const k=+e.key;if(k>=1&&k<=6){A.sel=A.sel===k-1?-1:k-1;aCards()}},true)}
 function shArenaIntro(){const ar=S.arena||{tr:0,w:0,l:0},cv=CIVS[S.civ||'vik'],u=CARD[cv.u];return`<div class="bt">${BSVG}<h3>Битва на мостах</h3><p>Золото копится само. Выбирайте карту и ставьте отряды на своей стороне реки — дальше они сами бегут в атаку. Разрушьте башни и Чертог врага за 3 минуты. В последнюю минуту золото течёт вдвое быстрее.</p><p>Ваш народ: <b>${cv.n}</b> · особая карта: <b>${u.n}</b>. Противник каждый раз — случайный народ.</p><div class="mi" style="justify-content:center"><span>Кубки: <b>${ar.tr}</b></span><span>Побед: <b>${ar.w}</b></span><span>Поражений: <b>${ar.l}</b></span></div><p class="hint">Тактика и Доспехи из Святилища рун усиливают ваши отряды. С каждой победой враг становится сильнее.</p><div class="row" style="justify-content:center"><button class="btn big" data-a="arena">В бой!</button></div></div>`}
-function civEmblem(k,sz=52){const c=CIVS[k];return`<span class="civem" style="--c:${c.col};width:${sz}px;height:${sz}px"><svg viewBox="0 0 40 46"><path d="M20 2l17 6v14c0 11-8 19-17 22C11 41 3 33 3 22V8z" fill="${c.col}" stroke="#e8a91e" stroke-width="2.5"/><path d="M20 2v42c9-3 17-11 17-22V8z" fill="#0002"/></svg><b>${c.e}</b></span>`}
+function civEmblem(k,sz=52){return`<span class="civem" style="width:${sz}px;height:${sz}px"><img src="img/civ/${k}_gerb.webp" alt="Герб: ${CIVS[k].n}" width="${sz}" height="${sz}"></span>`}
 function shCiv(){const cur=S.civ;return`<p class="hint">Народ даёт бонус поселению и особую карту в «Битве». Цвет знамён тоже меняется. В прототипе народ можно сменить в любой момент через Меню.</p>${Object.keys(CIVS).map(k=>{const c=CIVS[k],u=CARD[c.u];return`<div class="card ${cur===k?'cur':''}">${civEmblem(k)}<div class="grow"><b>${c.n}</b>${cur===k?' <span class="pill">ваш народ</span>':''}<p>${c.d}</p><p>Особая карта: <b>${u.n}</b> (${u.c} зол.)</p></div>${cur===k?'':`<button class="btn sm" data-a="civ" data-k="${k}">Выбрать</button>`}</div>`}).join('')}`}
 
 initArena();
