@@ -958,7 +958,7 @@ function render(){const tm=performance.now();ctx.setTransform(DPR,0,0,DPR,0,0);
 function frame(){try{tick();if(A)arenaFrame();else render()}catch(err){console.error(err)}requestAnimationFrame(frame)}
 resize();
 try{if(load())$('play').textContent='Продолжить'}catch(e){}
-$('play').onclick=()=>{ac();startMusic();S=load()||newState();makeTrees();buildTop();setView('city');fitCams();centerCity();$('splash').remove();started=1;tick();uiTick();setInterval(uiTick,250);setInterval(save,3000);requestAnimationFrame(frame);if(!S.civ){civFirst=1;setTimeout(()=>openSheet('Выберите свой народ',shCiv),500)}else if(dayIdx()>=0)setTimeout(()=>{if(!sheetR)openSheet('Награда дня',shDaily)},700)};
+$('play').onclick=()=>{ac();startMusic();S=load()||newState();if(S.civ&&!CIVS[S.civ])delete S.civ;makeTrees();buildTop();setView('city');fitCams();centerCity();$('splash').remove();started=1;tick();uiTick();setInterval(uiTick,250);setInterval(save,3000);requestAnimationFrame(frame);if(!S.civ){civFirst=1;setTimeout(()=>openSheet('Выберите свой народ',shCiv),500)}else if(dayIdx()>=0)setTimeout(()=>{if(!sheetR)openSheet('Награда дня',shDaily)},700)};
 addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 /* ===== Arena: Clash-style battle mode ===== */
 const AW=360,AH=600,RIV=300,BRG=[78,282];
@@ -967,7 +967,6 @@ const CIVS={
  eng:{n:'Англичане',col:'#c8102e',e:'А',d:'+15% к добыче еды',b:{food:.15},u:'lbw'},
  fra:{n:'Франки',col:'#2b4fa8',e:'Ф',d:'Стройка на 15% быстрее',b:{build:.15},u:'kni'},
  hre:{n:'Германцы',col:'#c9a11a',e:'Г',d:'Исследования на 20% быстрее',b:{research:.2},u:'lsk'},
- rus:{n:'Русь',col:'#7a1f2b',e:'Р',d:'+10% к добыче дерева и золота',b:{wood:.1,gold:.1},u:'str'},
  mon:{n:'Монголы',col:'#3a7d44',e:'М',d:'Походы по карте на 25% быстрее',b:{march:.25},u:'hor'},
  chn:{n:'Китайцы',col:'#d0402e',e:'К',d:'+15% к добыче камня, стройка на 5% быстрее',b:{stone:.15,build:.05},u:'fla'},
  del:{n:'Делийский султанат',col:'#e07b1f',e:'Д',d:'Исследования на 25% быстрее',b:{research:.25},u:'ele'},
@@ -989,7 +988,6 @@ const CARD={
  lbw:{n:'Длинные луки',c:4,cnt:2,hp:140,dmg:38,rng:150,spd:34,cd:1.2,r:8,proj:1,col:'#4f7a2e',sh:'arc',u:1},
  kni:{n:'Рыцарь',c:5,cnt:1,hp:1150,dmg:130,rng:18,spd:54,cd:1.2,r:13,col:'#9aa2a8',sh:'cav',u:1},
  lsk:{n:'Ландскнехты',c:4,cnt:2,hp:380,dmg:95,rng:17,spd:40,cd:1.1,r:10,col:'#e0b43a',sh:'inf',u:1},
- str:{n:'Стрельцы',c:4,cnt:2,hp:230,dmg:72,rng:120,spd:34,cd:1.6,r:9,proj:1,gun:1,col:'#8a2a35',sh:'gun',u:1},
  hor:{n:'Конные лучники',c:4,cnt:2,hp:300,dmg:30,rng:100,spd:66,cd:1,r:11,proj:1,col:'#6b8f3c',sh:'cav',u:1},
  fla:{n:'Огненные копья',c:3,cnt:3,hp:220,dmg:56,rng:32,spd:40,cd:1.3,r:9,col:'#e0552a',sh:'fla',u:1},
  ele:{n:'Боевой слон',c:6,cnt:1,hp:2400,dmg:150,rng:22,spd:22,cd:1.6,r:18,col:'#8d8f94',sh:'ele',u:1},
