@@ -221,12 +221,14 @@ kbd{display:none}
 .fld input{width:100%;min-height:44px;padding:0 12px;border-radius:10px;border:2px solid #8a6a45;background:#fffaf0;color:#2b1d13;font:16px Rubik,system-ui,sans-serif;-webkit-user-select:text;user-select:text}
 .fld input:focus{outline:none;border-color:#ffd24a;box-shadow:0 0 0 3px #ffd24a55}
 #authBtn{width:100%;min-height:50px;font-size:17px;padding:0}
+#signed .who{margin:2px 0 10px;text-align:center;color:#f3e6c4}#signed .who b{color:#ffd76a}#play{width:100%;min-height:52px;font-size:18px}.btn.lnk{display:block;margin:8px auto 0;background:none;border:0;box-shadow:none;color:#d9c89f;text-decoration:underline;min-height:36px;font-size:14px}
+.auth.in #aTabs,.auth.in #authF{display:none}
 .amsg{min-height:1.2em;margin:8px 0 0;font-size:13.5px;color:#ffe9a8}.amsg.bad{color:#ff9a8a}
 .or{display:flex;align-items:center;gap:10px;margin:12px 0;color:#bfae8c;font-size:13px}.or::before,.or::after{content:"";flex:1;height:1px;background:#c9a96b66}
 .guest{width:100%;min-height:48px;font-size:16px}
 .auth small{display:block;margin-top:10px;font-size:12px;color:#cdbf9f}
 @media (orientation:landscape) and (max-height:600px){#splash.main{background-size:auto 100%;background-position:left center;background-color:#15130f}#splash.main #spMain{align-items:flex-end;justify-content:flex-end;padding:10px 3vw;background:linear-gradient(90deg,rgba(0,0,0,0) 50%,rgba(10,12,14,.6))}
- .auth{width:280px;margin:0;padding:10px 12px}.tabs{margin-bottom:8px}.tab{min-height:34px;font-size:14px}.fld{margin-bottom:6px}.fld span{display:none}.fld input{min-height:38px}#authBtn{min-height:40px;font-size:15px}.or{margin:6px 0}.guest{min-height:40px;font-size:15px}.auth small{display:none}.amsg{font-size:12px;margin-top:4px}}
+ .auth{width:280px;margin:0;padding:10px 12px}.tabs{margin-bottom:8px}.tab{min-height:34px;font-size:14px}.fld{margin-bottom:6px}.fld span{display:none}.fld input{min-height:38px}#authBtn{min-height:40px;font-size:15px}#play{min-height:42px;font-size:16px}.auth small{display:none}.amsg{font-size:12px;margin-top:4px}}
 @media (orientation:portrait){#splash.main{background-size:100% auto;background-position:center top}
  #splash.main #spMain{align-items:flex-start;padding-top:calc(56.25vw - 28px);background:linear-gradient(#14110e00 0,#14110e00 calc(56.25vw - 70px),#14110e 56.25vw)}}
 #rotate{display:none}
@@ -257,7 +259,7 @@ kbd{display:none}
   <div class="hero" role="img" aria-label="Эпоха Короны: золотая корона над крепостью"></div>
   <h1 class="sr">Эпоха Короны</h1>
   <div class="auth">
-    <div class="tabs" role="tablist"><button type="button" class="tab on" data-tab="in" role="tab">Вход</button><button type="button" class="tab" data-tab="up" role="tab">Регистрация</button></div>
+    <div class="tabs" id="aTabs" role="tablist"><button type="button" class="tab on" data-tab="in" role="tab">Вход</button><button type="button" class="tab" data-tab="up" role="tab">Регистрация</button></div>
     <form id="authF" novalidate>
       <label class="fld up-only" hidden><span>Имя правителя</span><input id="aName" autocomplete="nickname" maxlength="20" placeholder="Например, Рагнар"></label>
       <label class="fld"><span>Email</span><input id="aEmail" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com"></label>
@@ -265,9 +267,11 @@ kbd{display:none}
       <button class="btn big" type="submit" id="authBtn">Войти</button>
       <p id="authMsg" class="amsg" role="status"></p>
     </form>
-    <div class="or"><span>или</span></div>
-    <button class="btn ok guest" id="play">Играть как гость</button>
-    <small>Гость играет без аккаунта: прогресс хранится только на этом устройстве.</small>
+    <div id="signed" hidden>
+      <p class="who">Вы вошли как <b id="sName"></b></p>
+      <button class="btn ok big" id="play">Играть</button>
+      <button type="button" class="btn lnk" id="logout">Выйти из аккаунта</button>
+    </div>
   </div>
 </div><div id="civPick" hidden></div></div>
 <script>
@@ -996,19 +1000,48 @@ function render(){const tm=performance.now();ctx.setTransform(DPR,0,0,DPR,0,0);
  if(view==='city')drawCity(tm);else drawMap(tm)}
 function frame(){try{tick();if(A)arenaFrame();else render()}catch(err){console.error(err)}requestAnimationFrame(frame)}
 resize();
-try{if(load())$('play').textContent='Продолжить'}catch(e){}
 function enterGame(){makeTrees();buildTop();setView('city');fitCams();centerCity();$('splash').remove();started=1;tick();uiTick();setInterval(uiTick,250);setInterval(save,3000);requestAnimationFrame(frame);if(dayIdx()>=0)setTimeout(()=>{if(!sheetR)openSheet('Награда дня',shDaily)},700)}
 function showCivPick(){$('spMain').hidden=true;const cp=$('civPick');cp.hidden=false;
  $('splash').classList.remove('main');$('splash').classList.add('picking');cp.innerHTML=`<h2>Выберите цивилизацию</h2><p>Народ даёт бонус поселению, особый отряд в «Битве» и цвет знамён.</p><div class="cgrid">${Object.keys(CIVS).map(k=>{const c=CIVS[k],u=CARD[c.u];return`<button class="cpk" data-pick="${k}" style="--c:${c.col}"><span class="cart"><img src="img/civ/${k}_art.webp" alt="" loading="lazy" width="400" height="500"></span><span class="cgerb"><img src="img/civ/${k}_gerb.webp" alt="" width="64" height="64"></span><b>${c.n}</b><span class="cb">${civLines(k).map((l,i)=>`<span class="${i?"":"mil"}">${l}</span>`).join("")}</span><span class="cu"><i class="aic" style="background:${u.col}">${cIco(u)}</i>${u.n}</span></button>`}).join('')}</div>`;
  cp.onclick=e=>{const b=e.target.closest('[data-pick]');if(!b)return;S.civ=b.dataset.pick;SFX.fanfare();save();enterGame()}}
 let authMode='in';
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{authMode=t.dataset.tab;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));document.querySelectorAll('.up-only').forEach(x=>x.hidden=authMode!=='up');$('authBtn').textContent=authMode==='up'?'Создать аккаунт':'Войти';$('aPass').autocomplete=authMode==='up'?'new-password':'current-password';$('authMsg').textContent=''});
-$('authF').addEventListener('submit',e=>{e.preventDefault();const m=$('authMsg'),em=$('aEmail').value.trim(),pw=$('aPass').value,nm=$('aName').value.trim();m.className='amsg bad';
+/* ---- Аккаунты (Supabase Auth) ---- */
+const SB_URL='https://qbmgppgibffqimfaqcrf.supabase.co',SB_KEY='sb_publishable_CmILbfYqJrjom8irS3nVSA_0fobAkh4',AKEY='epoha-auth';
+let SESS=null;
+function sGet(){try{return JSON.parse(localStorage.getItem(AKEY)||'null')}catch(e){return null}}
+function sSet(x){SESS=x;try{x?localStorage.setItem(AKEY,JSON.stringify(x)):localStorage.removeItem(AKEY)}catch(e){}}
+async function sbAuth(path,body,tok){const h={'Content-Type':'application/json',apikey:SB_KEY};if(tok)h.Authorization='Bearer '+tok;
+ const r=await fetch(SB_URL+'/auth/v1/'+path,{method:'POST',headers:h,body:JSON.stringify(body||{})});let j={};try{j=await r.json()}catch(e){}return{ok:r.ok,status:r.status,j}}
+function keep(j){if(!j||!j.access_token)return null;const x={at:j.access_token,rt:j.refresh_token,exp:Date.now()/1000+(j.expires_in||3600),id:j.user&&j.user.id,email:j.user&&j.user.email,name:(j.user&&j.user.user_metadata&&j.user.user_metadata.name)||''};sSet(x);return x}
+function authErr(r){const c=(r.j&&(r.j.error_code||r.j.code))||'',t=((r.j&&(r.j.msg||r.j.error_description||r.j.message))||'')+'';
+ if(c==='invalid_credentials'||/invalid login/i.test(t))return'Неверный email или пароль.';
+ if(c==='user_already_exists'||/already registered/i.test(t))return'Этот email уже зарегистрирован — войдите.';
+ if(c==='signup_disabled'||/signups? not allowed/i.test(t))return'Регистрация сейчас закрыта: игра в закрытом тесте.';
+ if(c==='email_not_confirmed')return'Подтвердите email по ссылке из письма.';
+ if(c==='weak_password')return'Пароль слишком простой.';
+ if(r.status===429)return'Слишком много попыток. Подождите минуту.';
+ return'Не получилось: '+(t||('ошибка '+r.status))}
+function showSigned(){const a=document.querySelector('.auth');a.classList.add('in');$('signed').hidden=false;$('sName').textContent=SESS.name||SESS.email||'правитель'}
+function showLogin(){const a=document.querySelector('.auth');a.classList.remove('in');$('signed').hidden=true}
+$('authF').addEventListener('submit',async e=>{e.preventDefault();const m=$('authMsg'),em=$('aEmail').value.trim(),pw=$('aPass').value,nm=$('aName').value.trim();m.className='amsg bad';
  if(authMode==='up'&&nm.length<2){m.textContent='Введите имя правителя (от 2 символов).';return}
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){m.textContent='Проверьте email.';return}
  if(pw.length<6){m.textContent='Пароль должен быть не короче 6 символов.';return}
- m.className='amsg';m.textContent='Аккаунты заработают, когда подключим игровой сервер. Пока можно играть как гость — прогресс потом можно будет перенести.'});
-$('play').onclick=()=>{ac();startMusic();try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('portrait').catch(()=>{})}catch(e){}S=load()||newState();if(S.civ&&!CIVS[S.civ])delete S.civ;if(!S.civ)showCivPick();else enterGame()};
+ const btn=$('authBtn');btn.disabled=true;m.className='amsg';m.textContent=authMode==='up'?'Создаём аккаунт…':'Входим…';
+ try{const r=authMode==='up'?await sbAuth('signup',{email:em,password:pw,data:{name:nm}}):await sbAuth('token?grant_type=password',{email:em,password:pw});
+  if(!r.ok){m.className='amsg bad';m.textContent=authErr(r);return}
+  const x=keep(r.j.session||r.j);
+  if(!x){m.textContent='Аккаунт создан. Подтвердите email по ссылке из письма, потом войдите.';return}
+  $('aPass').value='';m.textContent='';showSigned();startGame()}
+ catch(err){m.className='amsg bad';m.textContent='Нет связи с сервером. Проверьте интернет.'}
+ finally{btn.disabled=false}});
+$('logout').onclick=async()=>{const t=SESS&&SESS.at;sSet(null);showLogin();if(t)try{await sbAuth('logout',{},t)}catch(e){}};
+function startGame(){ac();startMusic();try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('portrait').catch(()=>{})}catch(e){}S=load()||newState();if(S.civ&&!CIVS[S.civ])delete S.civ;if(!S.civ)showCivPick();else enterGame()}
+$('play').onclick=()=>{if(SESS)startGame();else showLogin()};
+(async()=>{const x=sGet();if(!x||!x.rt)return;SESS=x;showSigned();
+ if(x.exp-60>Date.now()/1000)return;
+ try{const r=await sbAuth('token?grant_type=refresh_token',{refresh_token:x.rt});if(r.ok)keep(r.j);else if(r.status>=400&&r.status<500){sSet(null);if(!started)showLogin()}}catch(e){/* офлайн — играем с сохранённой сессией */}})();
 addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 /* ===== Arena: Clash-style battle mode ===== */
 const AW=360,AH=600,RIV=300,BRG=[78,282];
