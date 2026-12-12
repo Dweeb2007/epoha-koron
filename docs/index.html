@@ -1278,7 +1278,7 @@ initArena();
 window.__game={arenaStart,get A(){return A},bubScreen:()=>BUB.map(b=>{const c=cam.city;return[(b.x-c.x)*c.z+W/2,(b.y-c.y)*c.z+H/2]}),power,get S(){return S},tick,uiTick,actBuild,actUp,actTrain,actMarch,openObj,openPlot,setView};
 }
 
-if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{})})}
 </script>
 </body>
 </html>
