@@ -1,0 +1,1245 @@
+1	Quests
+2	Map
+3	Build
+4	Army
+5	Commanders
+6	Research
+7	Battle
+8	Bag
+9	Mail
+10	Menu
+11	Rune Sanctuary
+12	Rotate your phone to landscape
+13	The game is made for a horizontal screen
+14	Age of Crowns
+15	Log in
+16	Sign up
+17	Ruler name
+18	Password
+19	Log in
+20	You are signed in as
+21	Play
+22	Log out
+23	📲 Install on phone
+24	Install the game
+25	Got it
+26	Game field
+27	Profile and menu
+28	Open chat
+29	Collapse menu
+30	Close
+31	Surrender and exit
+32	Age of Crowns: a golden crown above a fortress
+33	For example, Ragnar
+34	at least 6 characters
+36	Language
+37	Food
+38	Wood
+39	Stone
+40	Gold
+41	Gems
+42	food
+43	wood
+44	stone
+45	gold
+46	gems
+47	{0}d {1}h
+48	{0}h {1}m
+49	{0}m {1}s
+50	{0}s
+51	Jarl's Hall
+52	The heart of the settlement. The Hall's level limits the level of all other buildings.
+53	Farm
+54	Grows food for troops and construction.
+55	Lumber Mill
+56	Produces wood.
+57	Quarry
+58	Quarries stone for sturdy buildings.
+59	Gold Mine
+60	Mines gold — cavalry and research need it.
+61	Warriors' Lodge
+62	Trains infantry — shield-bearers with axes.
+63	Archery Range
+64	Trains archers with a strong attack.
+65	Stable
+66	Trains cavalry — a fast strike force.
+67	Priests and skalds study knowledge that strengthens the economy and the army.
+68	Mead Hall
+69	A place to feast, open chests and find new commanders.
+70	Infirmary
+71	Healers tend the badly wounded: warriors who would otherwise have died on a march end up here and can be healed for less than training new ones.
+72	Storehouse
+73	Increases storage in Farms, Lumber Mills, the Quarry and the Mine, and protects part of your resources from plunder.
+74	Watchtower
+75	Scouts set out from here. The taller the tower, the faster the scouting and the richer the finds.
+76	Clan House
+77	A gathering place for allies. Clan help speeds up construction and research.
+78	Siege Workshop
+79	Craftsmen build siege engines. They are weaker in battle than other troops, but carry more resources from the map than anyone.
+80	War Hall
+81	The war council meets here. Each level increases march size.
+82	Marketplace
+83	Merchants exchange one resource for another. The higher the level, the lower the fee.
+84	City Wall
+85	The wall and corner towers around the settlement. Each level gives +0.5% troop defense, and in a new era the wall is rebuilt.
+86	City Gate
+87	The main entrance to the settlement. Each level gives +0.5% troop attack. The gate cannot be higher than the wall.
+88	Infantry
+89	Archers
+90	Cavalry
+91	Siege
+92	Crafts
+93	Unlocks the economy and stone gathering on the map.
+94	Agriculture
+95	Forestry
+96	Trackers
+97	Harvest
+98	Architecture
+99	Woodcutters
+100	Ore Mining
+101	Unlocks gold gathering on the map.
+102	Minting
+103	Chronicles
+104	Stonemasons
+105	Seafaring
+106	Prospectors
+107	Granaries
+108	Pickaxes
+109	Fair Currents
+110	Pack Saddles
+111	Jewelcraft
+112	The scout starts finding gems.
+113	Three-Field System
+114	Sawmills
+115	Distant Voyages
+116	Mowers
+117	Engineering
+118	Timber Rafting
+119	Harbor Warehouses
+120	Schools of Sages
+121	Royal Mints
+122	Work Guilds
+123	Open Pits
+124	Deep Mines
+125	Wagon Trains
+126	Drag Sleds
+127	Golden Age
+128	to production of all resources
+129	Drill
+130	Spoils
+131	March Camp
+132	Patrols
+133	Marching Pace
+134	Banners
+135	Great Camp
+136	Battle Sagas
+137	Hardiness
+138	Battle Formation
+139	Tactics
+140	Field Medics
+141	Guides
+142	War Council
+143	Standards
+144	Spoils of War
+145	Field Hospitals
+146	United Strike
+147	Field Fortifications
+148	Sharp Blades
+149	Iron-Bound Shields
+150	Damascus Steel
+151	Plate Armor
+152	Fletching
+153	Quilted Jackets
+154	Bodkin Points
+155	Tall Shields
+156	Horse Training
+157	Horse Armor
+158	Shock Charge
+159	Plate Barding
+160	Precise Aiming
+161	Sturdy Frames
+162	Counterweights
+163	Iron Plating
+164	Longships
+165	Raids
+166	Common Fields
+167	Yew Bows
+168	Masons' Guilds
+169	Code of Chivalry
+170	Universities
+171	Imperial Arsenals
+172	Nomadic Herds
+173	Yam Relay
+174	Grand Canal
+175	Gunpowder Workshops
+176	Stepwells
+177	School of Commanders
+178	House of Wisdom
+179	Furusiyya
+180	Grand Bazaar
+181	Devshirme
+182	Gold Fields
+183	Poisoned Arrows
+184	Cisterns
+185	Greek Fire
+186	Rice Terraces
+187	Bushido
+188	Bondi
+189	Hirdman
+190	Huscarl
+191	Berserker
+192	Einherjar
+193	Hunter
+194	Archer
+195	Marksman
+196	Jarl's Marksman
+197	Konung's Marksman
+198	Horseman
+199	Mounted Patrol
+200	Mounted Hirdman
+201	Mounted Huscarl
+202	Konung's Horseman
+203	Battering Ram
+204	Covered Ram
+205	Bolt Thrower
+206	Stone Thrower
+207	Konung's Stone Thrower
+208	Militiaman
+209	Spearman
+210	Sergeant
+211	Man-at-Arms
+212	Crown Guard
+213	Bowman
+214	Yeoman
+215	Longbowman
+216	Royal Longbowman
+217	Squire
+218	Hobelar
+219	Mounted Man-at-Arms
+220	Knight
+221	Knight Banneret
+222	Springald
+223	Mangonel
+224	Trebuchet
+225	Warwolf
+226	Halberdier
+227	King's Guard
+228	Crossbowman
+229	Heavy Crossbowman
+230	Free Archer
+231	Royal Crossbowman
+232	Mounted Sergeant
+233	Chevalier
+234	Gendarme
+235	Paladin
+236	Perrier
+237	Couillard
+238	Bombard
+239	Royal Bombard
+240	Knecht
+241	Pikeman
+242	Landsknecht
+243	Doppelsöldner
+244	Town Marksman
+245	Jäger
+246	Imperial Marksman
+247	Mounted Knecht
+248	Ministerialis
+249	Reiter
+250	Imperial Knight
+251	Great Crossbow
+252	Imperial Bombard
+253	Arat
+254	Spear Bearer
+255	Shield Bearer
+256	Turghaut
+257	Khan's Guard
+258	Ulus Archer
+259	Khorchin
+260	Mergen
+261	Khan's Archer
+262	Horse Herder
+263	Nökör
+264	Baghatur
+265	Mangudai
+266	Kheshig
+267	Light Stone Thrower
+268	Triple-Bow Bolt Thrower
+269	Khan's Trebuchet
+270	Swordsman
+271	Outpost Guard
+272	Imperial Guard
+273	Outpost Marksman
+274	Zhuge Nu
+275	Fire Lancers
+276	Courier
+277	Horse Archer
+278	Iron Cavalry
+279	Imperial Cavalry
+280	Fire Arrow Cart
+281	Fire Lance Cart
+282	Nest of Bees
+283	Dragon Cannon
+284	Golden Dragon
+285	Paik
+286	Ghazi
+287	Sultan's Swordsman
+288	Throne Guard
+289	Dhanuk
+290	Fortress Archer
+291	Bow Master
+292	Sultan's Marksman
+293	Sawar
+294	Ghulam
+295	War Elephant
+296	Royal Elephant
+297	Manjaniq
+298	Sultan's Trebuchet
+299	Caliph's Guard
+300	Guard of Baghdad
+301	Desert Archer
+302	Camel Archer
+303	Camel Guard
+304	Rider
+305	Bedouin
+306	Faris
+307	Mamluk
+308	Naphtha Thrower
+309	Naphtha Cart
+310	Caliph's Trebuchet
+311	Azap
+312	Yaya
+313	Sekban
+314	Janissary
+315	Solak
+316	Tüfekçi
+317	Crack Tüfekçi
+318	Akinji
+319	Timariot
+320	Sipahi
+321	Silahdar
+322	Guard of the Porte
+323	Prangi
+324	Darbzen
+325	Great Bombard
+326	Sultan's Bombard
+327	Sofa
+328	Mansa's Shield Bearer
+329	Mansa's Guard
+330	Savanna Archer
+331	Donso
+332	Javelin Thrower
+333	Javelin Master
+334	Mounted Spearman
+335	Mandekalu
+336	Farari
+337	Mansa's Horseman
+338	Mansa's Trebuchet
+339	Skoutatos
+340	Menavlatos
+341	Varangian
+342	Varangian Guard
+343	Psilos
+344	Toxotes
+345	Crack Toxotes
+346	Siphonator
+347	Basileus' Archer
+348	Trapezites
+349	Koursor
+350	Stratiotes
+351	Cataphract
+352	Klibanarios
+353	Fire Onager
+354	Cheiroballistra
+355	Siphon
+356	Helepolis
+357	Basileus' Helepolis
+358	Ashigaru
+359	Yari Spearman
+360	Naginata Warrior
+361	Samurai
+362	Hatamoto
+363	Yumi Ashigaru
+364	Yumi Master
+365	Teppo Gunner
+366	Shogun's Marksman
+367	Mounted Samurai
+368	Daimyo's Horseman
+369	Shogun's Guard
+370	Tate Shields
+371	Bamboo Shield
+372	Ozutsu
+373	Cannon
+374	Shogun's Cannon
+375	Halfdan
+376	Shield of the North
+377	Infantry attack and defense
+378	Sigrid
+379	Storm of the Fjords
+380	Cavalry attack and march speed
+381	Eyvind
+382	Keen Eye
+383	Archer attack
+384	Thorolf
+385	Master of Roads
+386	Gathering speed and load
+387	Freydis
+388	Daughter of Thunder
+389	Attack of all troops
+390	Collect the harvest from the Farm
+391	Tap the wheat bubble above the Farm
+392	Upgrade Jarl's Hall to level 2
+393	Tap Jarl's Hall in the center of the settlement, then “Upgrade”
+394	Upgrade the Farm to level 2
+395	Tap the Farm, then “Upgrade”
+396	Train 40 warriors
+397	Open the Warriors' Lodge and tap “Train”
+398	Open a chest in the Mead Hall
+399	Tap the Mead Hall — the wooden chest is free
+400	Upgrade the City Wall to level 2
+401	Tap the wall or a corner tower around the settlement, then “Upgrade”
+402	Upgrade Jarl's Hall to level 3
+403	Hall level 3 requires City Wall level 2
+404	Defeat bandits on the map
+405	Tap “Map” and choose a level 1 bandit camp
+406	Build an Archery Range
+407	Tap “Build” and choose the Archery Range
+408	Gather 10,000 resources on the map
+409	On the map tap a field, forest or quarry, then “Gather”
+410	Upgrade Jarl's Hall to level 4
+411	Hall level 4 requires City Wall level 3
+412	Build a Rune Sanctuary
+413	Unlocks at Hall level 4. Tap “Build”
+414	Research any technology
+415	Open the Rune Sanctuary or the “Research” button below
+416	Build a Quarry
+417	Unlocks at Hall level 4. Stone is needed from building level 6
+418	Build a Stable
+419	Build an Infirmary
+420	Tap “Build”, then the “Military” tab. The Infirmary saves the badly wounded
+421	Upgrade Jarl's Hall to level 5
+422	Requires City Wall level 4 and Infirmary level 4
+423	Defeat level 4 bandits
+424	Gather a bigger army and take a strong commander
+425	Upgrade Jarl's Hall to level 8
+426	Each level's requirements are shown in the Hall window
+427	Defeat level 8 bandits
+428	Research Tactics and Armor, level up your commanders
+429	Upgrade Jarl's Hall to level 16
+430	T3 troops unlock at level 16
+431	Upgrade Jarl's Hall to level 25
+432	The top level — the road to T5 troops
+433	max level
+434	{0} level {1}
+435	Hall
+436	No room for new buildings
+437	Both builders are busy
+438	Building limit of this type reached
+439	Not enough resources
+440	Building: {0}
+441	Required:
+442	Upgrade: {0} → level {1}
+443	Wait for the current research to finish first
+444	Meet the requirements first
+445	Research: {0}
+446	Not enough gems
+447	{0} reaches level {1}!
+448	New commander: {0}, {1}!
+449	{0} gains {1} XP
+450	In the chest:
+451	Choose a commander
+452	Add troops to the march
+453	March limit: {0}
+454	No free marches
+455	{0} sets out on a march
+456	{0} is returning
+457	Reward:
+458	A new game has started
+459	{0}: level {1} bandits
+460	Victory
+461	Defeat
+462	Commander:
+463	(+{0} XP).
+464	Dead: {0}{1}, wounded: {2} — the wounded will return to duty.
+465	, in the Infirmary: {0}
+466	Loot (on its way home):
+467	Found:
+468	The march retreated. Gather more troops or take a stronger commander.
+469	Victory over level {0} bandits!
+470	Defeat: the level {0} bandits were stronger
+471	Gathering complete: {0}
+472	{0} has returned from gathering resources.
+473	Brought back:
+474	{0} has returned: {1}
+475	{0} has returned home
+476	{0}: level {1}!
+477	Lv. {0}
+478	New era: the city has grown and there is more room for buildings
+479	{0}: all troops are now “{1}” (T{2})
+480	Researched: {0}{1}
+481	lv.
+482	Build
+483	On a march
+484	Loot!
+485	⚓ Sea voyage
+486	Bandits
+487	Your settlement · {0}
+488	Battle!
+489	Sea voyage
+490	Your settlement
+491	No free space inside the wall
+492	moving
+493	This spot is taken
+494	Place
+495	Cancel
+496	{0} moved
+497	Economy
+498	Military
+499	Other
+500	{0} Free builders: {1}
+501	One more — Hall {0}
+502	Built
+503	Hall level {0}
+504	Requires Jarl's Hall level {0}
+505	All buildings of this kind are already built
+506	Construction
+507	Bandits · Lv. {0}
+508	{0} · Lv. {1}
+509	Field
+510	Forest
+511	Stone quarry
+512	Gold vein
+513	Speed up {0} {1}
+514	Free
+515	Items
+516	One more — Hall level {0}
+517	Built {0}/{1}
+518	Both builders are busy — wait for construction to finish or speed it up.
+519	Production:
+520	{0}/h
+521	{0} · capacity {1}
+522	→ {0}/h
+523	Batch size:
+524	{0} · training speed +{1}%
+525	Simultaneous marches:
+526	march limit ≈
+527	Research speed:
+528	{0} · unlocks new technologies
+529	A free chest every 5 minutes.
+530	Beds for the wounded:
+531	{0} · healing costs 40% of a warrior's price
+532	Building storage:
+533	{0} · {1} of each resource protected
+534	Scout finds:
+535	{0} · scouting {1}% faster
+536	Construction and research faster by
+537	March size:
+538	Exchange fee:
+539	{0} is not built yet — build it
+540	Production per hour
+541	Capacity
+542	Batch size
+543	March limit
+544	Simultaneous marches
+545	Research speed, %
+546	Troop defense, %
+547	Troop attack, %
+548	Beds for the wounded
+549	Building storage, %
+550	Scout finds, %
+551	Construction and research, %
+552	March size, %
+553	Fee, %
+554	Power
+555	Get more
+556	Start
+557	Level {0}
+558	Upgrade
+559	Both builders are busy.
+560	Level {0}{1}
+561	max
+562	Under construction
+563	Upgrading to level {0}
+564	Building storage
+565	Collect
+566	No wounded
+567	Healing: {0} warriors
+568	Warriors healed: {0}
+569	Wounded
+570	Beds taken:
+571	of {0}{1}
+572	awaiting healing: {0}
+573	Heal all
+574	No wounded. After a battle, warriors who would otherwise have died come here. When the beds run out, the rest die.
+575	Nothing to exchange
+576	Too little to exchange
+577	Exchange: gave {0}, received {1}
+578	Resource exchange
+579	Fee {0}%. Stone is worth 1.33 times as much as food and wood, gold twice as much.
+580	Give
+581	Get
+582	Amount
+583	Exchange
+584	Construction
+585	Training
+586	Train
+587	Training
+588	Trained
+589	Strong against:
+590	Load:
+591	per engine (infantry: {0}) · weaker in battle than the others
+592	Attack
+593	Defense
+594	Health
+595	In the city:
+596	next tier:
+597	Amount:
+598	to food production
+599	to wood production
+600	to stone production
+601	to gold production
+602	to building storage
+603	to construction speed
+604	to research speed
+605	to gathering speed on the map
+606	to troop load
+607	to sea voyage loot
+608	to scout finds
+609	to troop training speed
+610	to march speed
+611	to attack of all troops
+612	to defense of all troops
+613	to health of all troops
+614	to infantry attack
+615	to infantry defense
+616	to infantry health
+617	to archer attack
+618	to archer defense
+619	to archer health
+620	to cavalry attack
+621	to cavalry defense
+622	to cavalry health
+623	to siege engine attack
+624	to siege engine defense
+625	to siege engine health
+626	to loot from bandits
+627	to commander XP
+628	to march size
+629	to food gathering speed on the map
+630	to wood gathering speed on the map
+631	to stone gathering speed on the map
+632	to gold gathering speed on the map
+633	attack
+634	defense
+635	health
+636	+{0} {1} at a time
+637	march
+638	marches
+639	−{0}% deaths on marches
+640	−{0}% sea voyage time
+641	−{0}% scouting time
+642	researched
+643	key
+644	not researched
+645	Special technology · {0} · {1}/{2}
+646	Economy
+647	Military
+648	key technology
+649	one level
+650	{0} · level {1}/{2}
+651	now {0}
+652	Upgrades the “{0}” troop type to T{1}: “{2}” → “{3}”. All {4} change at once.
+653	engines, both those already built and new ones
+654	warriors, both those already trained and new ones
+655	Your “{0}” troops are already T{1}: “{2}”.
+656	★ Special unit of the {0}: +{1}% {2} compared with a regular T{3} unit.
+657	T5 troops unlock when the city has a level {0} building of every kind (now {1} of {2}; one Farm and one Lumber Mill are enough) and the “Economy” branch is fully researched ({3} of {4} levels).
+658	Active
+659	Gives
+660	Now:
+661	No bonus yet
+662	After research:
+663	At level {0}: {1}
+664	Fully researched
+665	Requires:
+666	All building kinds at level {0}: {1} left ›
+667	All of “Economy”: {0} levels left ›
+668	Another research is in progress
+669	Research
+670	Sanctuary level {0} · research +{1}%
+671	Build a Rune Sanctuary first
+672	Researching:
+673	Speed up ›
+674	Researching: {0}{1}
+675	Research
+676	Two branches: economy and military. The higher the Sanctuary, the more technologies are unlocked and the faster research goes.
+677	Levels researched:
+678	Open the tree
+679	Chests
+680	Wooden chest
+681	Resources, commander XP, sometimes a new commander.
+682	Open
+683	Golden chest
+684	A high chance of a new commander, including the legendary Freydis.
+685	City
+686	The Hall has reached its maximum level.
+687	second
+688	third
+689	one more march
+690	a new era — buildings and walls look richer and the city grows
+691	What level {0} unlocks
+692	{0}all buildings can be upgraded to level {1}; march limit +40.
+693	Troops in the city
+694	Marches {0}/{1}
+695	Marching on bandits {0}
+696	Heading to resources
+697	Gathering resources
+698	Fighting!
+699	Returning
+700	{0} · {1} warriors
+701	Recall
+702	No active marches. Open the map and tap a bandit camp or resources.
+703	Battle reports
+704	{0} · level {1} bandits
+705	{0}: +{1} XP. Dead {2}{3}, wounded {4} (they will return to duty).
+706	, in the Infirmary {0}
+707	Loot: {0}{1}
+708	items:
+709	No battles yet.
+710	{0}. Can be found in Mead Hall chests{1}.
+711	(golden chest only)
+712	Maximum level
+713	XP {0} / {1}
+714	Available
+715	Commanders gain XP in battles and while gathering resources. New ones can be found in the Mead Hall.
+716	About the prototype
+717	“Age of Crowns” is a working title. This is the first playable version: city, resources, construction, troops, research, commanders and a map with bandits. Time is sped up so that progress is visible right away.
+718	Controls
+719	Drag the field with a mouse or finger; zoom with the wheel, the + and − keys or two fingers. Arrow keys move the camera. Keys: M — map, A — army, C — commanders, R — research, H — to the settlement, Space — claim the quest reward, Esc — menu. Tap a building to upgrade it, or a “+” plot to build a new one. Bubbles above buildings are resources ready to collect.
+720	Civilization
+721	Change
+722	Sound and hints
+723	Sounds: {0}
+724	on
+725	off
+726	Music: {0}
+727	Hints: {0}
+728	Account
+729	{0} Progress is saved in the cloud and opens on any device. Cloud:
+730	Save now
+731	Progress
+732	Power:
+733	, victories over bandits:
+734	Troops in the city:
+735	marches {0}/{1}
+736	Enter the settlement
+737	The target is no longer on the map.
+738	Bandit camp
+739	Strength:
+740	{0} warriors
+741	Loot: {0}
+742	Distance: {0} tiles
+743	Reserve:
+744	of {0}
+745	Your march is already working here.
+746	To gather {0} on the map, research “{1}” in the Rune Sanctuary.
+747	gold
+748	stone
+750	All commanders are on marches.
+751	There are no troops in the city. Train them in the Warriors' Lodge, Archery Range, Stable or Siege Workshop.
+752	March
+753	Lv. {0} · {1}
+754	Siege engines are weaker in battle than other troops and slow the march down, so by default they are not sent against bandits.
+755	Siege engines carry 2–3 times more load, so they go gathering first. A march with them moves slower.
+756	Attack
+757	Gather
+758	March:
+759	{0} Travel time:
+760	Your strength:
+761	Enemy:
+762	Easy victory
+763	Even fight — losses are possible
+764	High risk of defeat
+765	Will carry:
+766	Gathering:
+767	Daily reward:
+768	Food 1,000
+769	Food 10,000
+770	Food 50,000
+771	Food 150,000
+772	Food 500,000
+773	Food 1,500,000
+774	Wood 1,000
+775	Wood 10,000
+776	Wood 50,000
+777	Wood 150,000
+778	Wood 500,000
+779	Wood 1,500,000
+780	Stone 750
+781	Stone 7,500
+782	Stone 37,500
+783	Stone 112,500
+784	Stone 375,000
+785	Gold 300
+786	Gold 3,000
+787	Gold 15,000
+788	Gold 50,000
+789	Gold 200,000
+790	Speedup 1 min
+791	Speedup 5 min
+792	Speedup 15 min
+793	Speedup 60 min
+794	Speedup 3 h
+795	Speedup 8 h
+796	Speedup 24 h
+797	Construction −5 min
+798	Construction −60 min
+799	Research −5 min
+800	Research −60 min
+801	Research −8 h
+802	Training −5 min
+803	Training −60 min
+804	Bountiful Harvest
+805	+25% resource production in the city for 8 h.
+806	Swift Hands
+807	+50% gathering speed on the map for 8 h.
+808	Berserker's Fury
+809	+10% troop attack for 8 h.
+810	Shield Wall
+811	+10% troop defense for 8 h.
+812	Saga Scroll
+813	+500 XP for a commander of your choice.
+814	Book of Sagas
+815	+2,000 XP for a commander of your choice.
+816	Fair Wind
+817	The ship on a voyage returns 1 hour earlier.
+818	Skald's Chest
+819	Contains 3 random items.
+820	Resources
+821	Speedups
+822	Boosts
+823	Any
+824	h
+825	m
+826	8h
+827	Gives {0}.
+828	Shortens {0} by {1}.
+829	any queue (construction, research, training)
+830	min
+831	{0} → level {1}
+832	Research: {0}
+833	My items
+834	Shop {0}
+835	Active: {0}
+836	Nothing here yet. Items come from sea voyages, victories over bandits and daily rewards — or buy them in the shop.
+837	Price: {0} gems · you have {1}
+838	You have: {0}
+839	Buy for {0}
+840	×10 for {0}
+841	Use
+842	All ({0})
+843	Received:
+844	{0}: active for 8 h
+845	No queues to speed up ({0})
+846	Speed up
+847	No commanders
+848	Who gets the XP?
+849	The ship is not on a voyage right now
+850	Fair Wind: the ship will return an hour earlier
+851	{0} · items left:
+852	. Choose a queue — each tap spends 1 item.
+853	Left:
+854	All queues are already finished.
+855	To the bag
+856	{0} (+{1} XP) · left:
+857	XP: {0} / {1}
+858	Give
+859	Bought: {0}{1}
+860	Battle report
+861	March report
+862	System
+863	Personal
+864	Alliance
+865	Sent
+866	Personal
+867	Reports
+868	Sent
+869	No personal messages yet. To write to a player, tap their name in the chat.
+870	No reports yet. Battles with bandits, resource gathering and sea voyages will appear here.
+871	You are not in an alliance yet. Letters from allies and the leader's announcements will appear here.
+872	No system mail.
+873	You haven't sent anything yet.
+874	just now
+875	min ago
+876	h ago
+877	d ago
+878	‹ Back
+879	Attachment:
+880	Claim
+881	Claimed ✓
+882	Delete
+883	🎁 has an attachment
+884	Read all
+885	Delete read
+886	Received from mail
+887	Welcome, ruler!
+888	Your settlement has been founded. Build, gather resources, train troops and send your ship on sea voyages.
+889	Accept a modest gift to start your journey.
+890	Buildings
+891	Troops
+892	Jarl
+893	{0} · {1} · Hall level {2}
+894	{0} Power
+895	Save
+896	What power is made of
+897	Civilization bonuses · {0}
+898	Change civilization
+899	Active boosts
+900	Chronicle
+901	Victories over bandits
+902	Strongest camp
+903	Gathered on the map
+904	Warriors trained
+905	Research completed
+906	Chests opened
+907	Sea voyages
+908	Ship
+909	Name must be at least 2 characters
+910	Name saved
+911	Starter Pack
+912	Once per account. ×10 value.
+913	Patron (30 days)
+914	300 gems right away and 100 more every day for 30 days — 3,300 in total.
+915	Builder's Pack
+916	Once a week. Construction speedups and materials.
+917	Warlord's Pack
+918	Once a week. Commander XP and army boosts.
+919	Gifts: {0}
+920	Age of Settlers
+921	Age of Jarls
+922	Age of Stone
+923	Age of Iron
+924	Unlocks in era {0} (Hall {1}+). One time only.
+925	{0} gems
+926	🧪 Test mode: test vouchers instead of real payment. Enter a voucher code and the amount will be added to your test balance.
+927	Test balance:
+928	Voucher code
+929	Redeem voucher
+930	Special
+931	Vouchers (admin)
+932	×2 first purchase
+933	+{0} bonus
+934	Patron is active
+935	Days left:
+936	. Today: {0}
+937	claimed ✓
+938	100 gems are waiting
+939	Claim 100
+940	Era {0}
+941	Purchased
+942	This week ✓
+943	Active
+944	🧪 Payment from the test balance (now {0}).
+945	You will get:
+946	and 100 gems a day for 30 days
+947	Total
+948	🧾 Test balance: {0}
+949	Insufficient funds — redeem a test voucher in the shop.
+950	Processing payment…
+951	Pay
+952	Insufficient funds on the test balance
+953	Purchase: {0}
+954	Thank you for supporting the game!
+955	Credited:
+956	Charged to the test balance: {0}. Remaining: {1}.
+957	Purchase complete: +{0} gems
+958	Shop
+959	Patron: +100 gems
+960	Enter a voucher code
+961	Voucher accepted: +{0} to the test balance
+962	Test voucher {0}
+963	Added to the test balance:
+964	Balance:
+965	Voucher not found or already used
+966	Log in to your account again
+967	Could not check the voucher — no connection
+968	Could not load vouchers
+969	Loading vouchers…
+970	Create a test voucher
+971	Amount, $
+972	For whom (optional)
+973	Create
+974	Issued vouchers
+975	used
+976	unused
+977	Copy
+978	No vouchers yet.
+979	Amount from $1 to $1000
+980	Voucher {0} for {1} created
+981	Could not create the voucher
+982	Voucher deleted
+983	Could not delete
+984	Collect resources in the city
+985	Build or upgrade buildings
+986	Train warriors
+987	Defeat bandits
+988	Return from gathering on the map
+989	Start a research
+990	Send the ship on a voyage
+991	Play “Battle”
+992	Daily quest complete: {0} (+{1} activity)
+993	Daily{0}
+994	Main{0}
+995	Main quest · {0}/{1}
+996	Claim reward
+997	Show me what to do
+998	All main quests are complete!
+999	The Ruler's Path
+1000	{0} points
+1001	Activity: {0}
+1002	Resets in
+1003	Already claimed
+1004	Requires {0} activity points. In the chest: {1}
+1005	Activity chest:
+1006	World
+1007	Friends
+1008	Player
+1009	Enter at least 2 letters of the name
+1010	You
+1011	You →
+1012	You are not in an alliance yet
+1013	Tap to open the chat
+1014	No messages yet — be the first to write!
+1015	No connection to the chat server.
+1016	Message to all players…
+1017	Alliance chat will appear when you join an alliance or create your own. Alliances are the game's next step.
+1018	Start the conversation.
+1019	Personal message…
+1020	No personal chats. Tap a player's name in the “World” chat and choose “Message”.
+1021	Pin to the bottom line
+1022	Close chat
+1023	Wait a couple of seconds
+1024	Could not send
+1025	Log in to your account
+1026	Not so fast — wait a couple of seconds
+1027	Power {0} · Hall {1}
+1028	Loading friends…
+1029	Find a player by name…
+1030	Found ({0})
+1031	✓ friend
+1032	request
+1033	No one found.
+1034	Friend requests
+1035	Accept
+1036	Friends ({0})
+1037	No friends yet. Tap a player's name in the chat and choose “Add friend”.
+1038	Sent requests
+1039	Cancel
+1040	You are now friends!
+1041	Friend request sent
+1042	Could not send the request
+1043	Done
+1044	Failed
+1045	Ruler
+1046	Loading…
+1047	{0} · Hall level {1}
+1048	This is you.
+1049	✓ Friends
+1050	Request sent
+1051	Accept friend request
+1052	Add friend
+1053	Message
+1054	Remove friend
+1055	To: {0}
+1056	Message text…
+1057	Send
+1058	Write a message
+1059	Message sent
+1060	From
+1061	To
+1062	Reply
+1063	Pinned to the bottom chat line
+1064	The ship sails overseas and returns with loot. In each new era the voyage is longer, but the loot is much greater.
+1065	The ship is already at max level
+1066	Requires the next Hall era (level {0})
+1067	Ship upgraded to level {0}: loot +{1}%
+1068	The ship has sailed: {0}
+1069	The ship has returned from its voyage
+1070	Items:
+1071	Everything is already in storage.
+1072	; items:
+1073	Ship on a voyage
+1074	Returns in
+1075	. Loot:
+1076	The ship has returned!
+1077	Claim loot
+1078	Loot now: about
+1079	Set sail
+1080	Era bonus
+1081	With each new Hall era the voyage is longer and the loot grows more. The multiplier in the table is for the first level of the era; after that the loot grows with every Hall level.
+1082	Lv. {0}–{1}
+1083	{0} h
+1084	The ship has reached its maximum level.
+1085	Next level: loot
+1086	(now +{0}%).
+1087	Ship · level {0} of {1}
+1088	Each level gives +15% loot. In each era the ship can be raised by 2 levels.
+1089	Come back every day: the rewards grow. If you miss a day, the count starts over.
+1090	Day {0}
+1091	Today's reward has already been claimed. The next one is tomorrow.
+1092	Victory!
+1093	The bandit camp is destroyed
+1094	The warband retreated
+1095	Dead:
+1096	In the Infirmary:
+1097	Wounded:
+1098	(will return)
+1099	XP:
+1100	Loot on its way home: {0}{1}
+1101	Gather a stronger march or level up your commander and try again.
+1102	Continue
+1103	Builder {0}
+1104	Build
+1105	Ready to research
+1106	Ready to train
+1107	Healing: {0}
+1108	Wounded: {0}
+1109	Heal
+1110	Marches
+1111	{0} of {1}
+1112	To the map
+1113	Scout
+1114	Scouting
+1115	Ready to scout
+1116	Queues
+1117	Builders
+1118	{0} of 2 free
+1119	Busy · next free in {0}
+1120	Free
+1121	{0} of {1} free
+1122	Busy · next free in {0}
+1123	Healing · {0}
+1124	Wounded awaiting healing: {0}
+1125	All armies are on marches
+1126	Scouting · {0}
+1127	Free — tap to send
+1128	The scout is already on the way
+1129	Scout sent ({0})
+1130	The scout has returned
+1131	The scout explored the surroundings and brought back:
+1132	The scout has returned:
+1133	{0}Reward
+1134	{0}Shop
+1135	Voyage
+1136	Activity {0}/100
+1137	Reward: {0}
+1138	All quests are complete!
+1139	Keep developing your kingdom.
+1140	Payment
+1141	Code copied:
+1142	{0}: build this building first
+1143	Daily reward
+1144	Your civilization: {0}
+1145	Civilizations
+1146	Cancelled
+1147	Profile
+1148	Choose a civilization
+1149	A civilization gives a settlement bonus, a special unit in “Battle” and the color of your banners.
+1150	Create account
+1151	Wrong email or password.
+1152	This email is already registered — log in.
+1153	Sign-up is closed for now: the game is in closed testing.
+1154	Confirm your email using the link in the message.
+1155	The password is too simple.
+1156	Too many attempts. Wait a minute.
+1157	Failed:
+1158	error
+1159	ruler
+1160	Enter a ruler name (at least 2 characters).
+1161	Check the email.
+1162	The password must be at least 6 characters long.
+1163	Creating account…
+1164	Logging in…
+1165	Account created. Confirm your email using the link in the message, then log in.
+1166	No connection to the server. Check your internet.
+1167	not saved yet
+1168	saved at
+1169	log in again
+1170	The game is open on another device
+1171	To keep your progress safe, you can play in only one place at a time. The game is paused here.
+1172	Play here
+1173	no connection
+1174	failed, will retry
+1175	On iPhone the game is installed through Safari:
+1176	Open the game in
+1177	Tap
+1178	“Share”
+1179	(a square with an arrow pointing up).
+1180	Choose
+1181	“Add to Home Screen”
+1182	and tap
+1183	“Add”
+1184	Launch the game with the
+1185	“Age of Crowns”
+1186	icon on your home screen.
+1187	Tap the menu
+1188	at the top right.
+1189	“Install app”
+1190	or
+1191	“Add to Home screen”
+1192	Loading progress…
+1193	Vikings
+1194	English
+1195	French
+1196	Germans
+1197	Mongols
+1198	Chinese
+1199	Delhi Sultanate
+1200	Abbasids
+1201	Ottomans
+1202	Mali
+1203	Byzantium
+1204	Japanese
+1205	to construction speed
+1206	to research speed
+1207	Infantry
+1208	Archer
+1209	Cavalry
+1210	Siege and gunpowder
+1211	Fire Volley
+1212	Longbows
+1213	Landsknechts
+1214	Horse Archers
+1215	Camel Archers
+1216	Janissaries
+1217	Javelin Throwers
+1218	Samurai
+1219	{0}, cost {1}
+1220	Draw
+1221	{0} vs: {1}
+1222	Crowns are equal — victory is decided by damage dealt to towers.
+1223	Trophies:
+1224	wins {0}, losses {1}
+1225	Fight again
+1226	To the settlement
+1227	Choose a card on the right first
+1228	Choose a card below first
+1229	Units can only be placed on your side of the river
+1230	Not enough gold
+1231	Battle of the Bridges
+1232	Gold builds up on its own. Pick a card and place units on your side of the river — then they charge on their own. Destroy the enemy's towers and Hall within 3 minutes. In the last minute gold flows twice as fast.
+1233	Your civilization:
+1234	special card:
+1235	. The opponent is a random civilization every time.
+1236	Wins:
+1237	Losses:
+1238	Tactics and Armor from the Rune Sanctuary strengthen your units. With each victory the enemy gets stronger.
+1239	To battle!
+1240	Emblem: {0}
+1241	A civilization gives a settlement bonus and a special card in “Battle”. The banner color changes too. In the prototype you can change your civilization at any time through the Menu.
+1242	your civilization
+1243	Special card:
+1244	({0} gold)
+1245	Choose
+1246	All marches are out ({0}). New marches unlock at Hall levels 5, 11, 17 and 22 and in the Rune Sanctuary.
+1247	{1} {0} +5%
