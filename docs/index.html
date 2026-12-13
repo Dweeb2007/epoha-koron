@@ -382,7 +382,8 @@ body.placing #nav,body.placing #nbBuild,body.placing #quest,body.placing #nbMap,
 img.rimg{display:block;object-fit:contain;filter:drop-shadow(0 1px 1px #0006);pointer-events:none}.ri img.rimg{width:100%;height:100%}
 .nb .ni img.nimg{width:82%;height:82%;object-fit:contain;filter:drop-shadow(0 2px 2px #000a);pointer-events:none}.nb.big .ni img.nimg{width:78%;height:78%}
 img.bimg{object-fit:contain;filter:drop-shadow(0 2px 2px #000a);pointer-events:none}.rb .ri2 img.bimg{width:86%;height:86%}.dqi img.bimg{width:88%;height:88%}.qci img.bimg{width:80%;height:80%}
-#kicked{position:fixed;inset:0;z-index:999;background:#000c;display:grid;place-items:center;padding:20px}#kicked>div{max-width:420px;background:#f6ecd4;border:3px solid #c9a96b;border-radius:16px;padding:20px;text-align:center;color:#3a2817}#kicked b{font-size:20px;display:block;margin-bottom:8px}#kicked .btn{margin-top:12px}</style>
+#kicked{position:fixed;inset:0;z-index:999;background:#000c;display:grid;place-items:center;padding:20px}#kicked>div{max-width:420px;background:#f6ecd4;border:3px solid #c9a96b;border-radius:16px;padding:20px;text-align:center;color:#3a2817}#kicked b{font-size:20px;display:block;margin-bottom:8px}#kicked .btn{margin-top:12px}
+img.iimg{object-fit:contain;filter:drop-shadow(0 2px 2px #0008);pointer-events:none}.itm .iic img.iimg,.itm .iic img.rimg{width:46px;height:46px}.iic.big img.iimg,.iic.big img.rimg{width:64px;height:64px}img.iimg.q-build{filter:drop-shadow(0 2px 2px #0008) hue-rotate(-15deg) saturate(1.3)}img.iimg.q-res{filter:drop-shadow(0 2px 2px #0008) hue-rotate(160deg)}img.iimg.q-train{filter:drop-shadow(0 2px 2px #0008) hue-rotate(-40deg) saturate(1.4)}</style>
 </head>
 <body>
 <canvas id="cv" aria-label="Игровое поле"></canvas>
@@ -1220,7 +1221,8 @@ const IT={
 };
 const ITC=[['res','Ресурсы'],['speed','Ускорения'],['boost','Усиления'],['other','Прочее']];
 const QN={all:'Любое',build:'Стройка',res:'Наука',train:'Обучение'};
-function itIcon(id){const t=IT[id];if(t.c==='res'){const k=Object.keys(t.r)[0];return ICON[k]}
+const ITIMG=id=>{const t=IT[id];if(t.c==='speed')return'speed';if(t.c==='boost')return{prod:'prod',gath:'gath',atk:'atk',def:'def'}[t.bk];if(id==='xp500')return'scroll';if(id==='xp2k')return'book';if(id==='wind')return'wind';if(id==='chest')return'chest'};
+function itIcon(id){const t=IT[id];if(t.c==='res'){const k=Object.keys(t.r)[0];return ICON[k]}const n=ITIMG(id);if(n)return`<img class="iimg${t.c==='speed'&&t.q!=='all'?' q-'+t.q:''}" src="img/ui/it_${n}.webp?v=1" alt="" draggable="false">`;
  if(t.c==='speed')return SVGI.speed({all:'#ffd24a',build:'#e8a91e',res:'#2fbad0',train:'#ff7b6b'}[t.q]);
  if(t.c==='boost')return SVGI.boost(t.col);if(t.xp)return SVGI.tome(id==='xp2k'?'#7b3fb0':'#3b6fd8');if(id==='wind')return SVGI.wind('#f1e8d6');return SVGI.chest('#b8322a')}
 function itTag(id){const t=IT[id];if(t.c==='res')return fmt(Object.values(t.r)[0]);if(t.ms&&t.c==='speed')return t.ms>=HR?(t.ms/HR)+'ч':(t.ms/MN)+'м';if(t.c==='boost')return'8ч';if(t.xp)return fmt(t.xp);return''}
