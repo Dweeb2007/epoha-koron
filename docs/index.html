@@ -763,7 +763,16 @@ const maxLvl=t=>built(t).reduce((m,b)=>Math.max(m,b.l),0);
 function limit(t){const h=hallL();if(t==='farm')return h>=7?3:h>=4?2:1;if(t==='lumber')return h>=4?2:1;return h>=(B[t].h||1)?1:0}
 function nextUnlock(t){const c=built(t).length;if(t==='farm')return c===0?1:c===1?4:7;if(t==='lumber')return c===0?1:4;return B[t].h||1}
 function costFor(t,L){const c=B[t].c,m=Math.pow(1.75,L-1),o={};let s=0;for(const k in c){o[k]=Math.round(c[k]*m/10)*10;s+=o[k]}if(L>=4&&!o.stone)o.stone=Math.round(s*.3/10)*10;if(L>=6)o.gold=(o.gold||0)+Math.round(s*.08/10)*10;return o}
-const timeFor=(t,L)=>B[t].t*Math.pow(1.6,L-1)/(1+tfx('build')+civB('build'));
+/* Время стройки по образцу RoK. HT25 — секунды на каждый уровень Ратуши RoK по шкале 1–25.
+   Наш уровень L заменяет их уровни до L*25/MAXL, и стройка длится столько же, сколько у них все эти уровни вместе.
+   При MAXL=25 время уровня совпадёт с RoK один в один. Уровни 1–2 остаются быстрыми, чтобы новичок не застревал.
+   BTF — доля от времени Чертога для остальных зданий. */
+const HT25=[0,0,2,300,1200,3600,7200,18000,36000,54000,79200,108000,144000,180000,216000,252000,345600,417600,504000,604800,712800,950400,1479600,2070000,3110400,10915200];
+const HTC=HT25.reduce((a,v,i)=>(a.push((i?a[i-1]:0)+v),a),[]);
+const htCum=g=>{g=clamp(g,0,25);const f=Math.floor(g);return HTC[f]+(g-f)*(HT25[f+1]||0)};
+const BTF={hall:1,wall:.45,gate:.35,academy:.35,barracks:.3,range:.3,stable:.3,tavern:.25,mine:.25,quarry:.22,farm:.2,lumber:.2};
+const baseTime=(t,L)=>L<=2?B[t].t*Math.pow(1.6,L-1):(htCum(L*25/MAXL)-htCum((L-1)*25/MAXL))*(BTF[t]||.3);
+const timeFor=(t,L)=>baseTime(t,L)/(1+tfx('build')+civB('build'));
 const have=k=>k==='gems'?S.gems:S.res[k];
 const can=c=>Object.keys(c).every(k=>have(k)>=c[k]);
 function pay(c){for(const k in c){if(k==='gems')S.gems-=c[k];else S.res[k]-=c[k]}}
@@ -1304,8 +1313,9 @@ function openObj(id){const o=S.objs.find(x=>x.id===id);if(!o)return;curObj=id;se
 const THC={};
 function thumb(t){if(THC[t])return THC[t];const c=document.createElement('canvas');c.width=c.height=192;const g=c.getContext('2d');g.scale(1.2,1.2);g.translate(80,t==='hall'?122:110);if(t==='hall')g.scale(.72,.72);drawB(g,t,3,0,0,t==='hall'?3:2,0);return THC[t]=c.toDataURL()}
 const costHTML=c=>`<div class="cost">${Object.keys(c).map(k=>`<span class="${have(k)>=c[k]?'':'no'}">${ic(k)}${fmt(c[k])}</span>`).join('')}</div>`;
-const gemLabel=t1=>{const g=gemCost((t1-now())/1000);return g?`Ускорить ${ic('gems')} ${g}`:'Бесплатно'};
-const progHTML=(label,t0,t1,kind,key)=>`<section><h3>${label}</h3><div class="bar"><i data-s="${t0}" data-e="${t1}" style="width:${clamp((now()-t0)/(t1-t0),0,1)*100}%"></i></div><div class="row"><span class="tm">${ic('clock')} <b data-end="${t1}">${fmtT((t1-now())/1000)}</b></span><button class="btn g" data-a="speed" data-k="${kind}" data-key="${key}"><span data-gem="${t1}">${gemLabel(t1)}</span></button></div></section>`;
+const gfmt=n=>n<1e5?n.toLocaleString('ru-RU'):fmt(n);
+const gemLabel=t1=>{const g=gemCost((t1-now())/1000);return g?`Ускорить ${ic('gems')} ${gfmt(g)}`:'Бесплатно'};
+const progHTML=(label,t0,t1,kind,key)=>`<section><h3>${label}</h3><div class="bar"><i data-s="${t0}" data-e="${t1}" style="width:${clamp((now()-t0)/(t1-t0),0,1)*100}%"></i></div><div class="row"><span class="tm">${ic('clock')} <b data-end="${t1}">${fmtT((t1-now())/1000)}</b></span><span class="tbtn"><button class="btn" data-a="qspd">Предметы</button><button class="btn g" data-a="speed" data-k="${kind}" data-key="${key}"><span data-gem="${t1}">${gemLabel(t1)}</span></button></span></div></section>`;
 const port=k=>`<div class="port" style="--c:${C[k].col}">${C[k].n[0]}</div>`;
 function shBuild(i){return [...BORDER].sort((a,b)=>(built(b).length<limit(b))-(built(a).length<limit(a))).map(t=>{const d=B[t],lim=limit(t),n=built(t).length,c=costFor(t,1),okSlot=n<lim;
  const right=okSlot?`<button class="btn" data-a="build" data-t="${t}" data-i="${i}" ${can(c)&&freeB()?'':'disabled'}>Построить</button>`:`<span class="lock">${lim>0&&n>=lim&&nextUnlock(t)>hallL()?`Ещё одно — Чертог ${nextUnlock(t)} ур.`:lim>0?`Построено ${n}/${lim}`:`Чертог ${nextUnlock(t)} ур.`}</span>`;
@@ -2162,7 +2172,7 @@ function civEmblem(k,sz=52){return`<span class="civem" style="width:${sz}px;heig
 function shCiv(){const cur=S.civ;return`<p class="hint">Народ даёт бонус поселению и особую карту в «Битве». Цвет знамён тоже меняется. В прототипе народ можно сменить в любой момент через Меню.</p>${Object.keys(CIVS).map(k=>{const c=CIVS[k],u=CARD[c.u];return`<div class="card ${cur===k?'cur':''}">${civEmblem(k)}<div class="grow"><b>${c.n}</b>${cur===k?' <span class="pill">ваш народ</span>':''}<p>${civLines(k).join("<br>")}</p><p>Особая карта: <b>${u.n}</b> (${u.c} зол.)</p></div>${cur===k?'':`<button class="btn sm" data-a="civ" data-k="${k}">Выбрать</button>`}</div>`}).join('')}`}
 
 initArena();
-window.__game={actCollect,openObj,setView,tGate,scaleL,applyTiers,openTech,closeTech,techMig,techTime,techCost,techNeed,tfx,T,U,UB,uStat,UNAME,CIVS,civSg,fxTxt,TMUL,armyPow,aMul,dMul,battle,barbArmy,bStr,get techOpen(){return techOpen},bScr:i=>{const[x,y]=iso(pos(i)[0],pos(i)[1]),c=cam.city;return[(x-c.x)*c.z+W/2,(y-20-c.y)*c.z+H/2]},get PLACE(){return PLACE},shipScr:()=>{if(!SHIPH)return null;const c=cam.city;return[((SHIPH.x0+SHIPH.x1)/2-c.x)*c.z+W/2,(SHIPH.y0*.4+SHIPH.y1*.6-c.y)*c.z+H/2]},arenaStart,get A(){return A},bubScreen:()=>BUB.map(b=>{const c=cam.city;return[(b.x-c.x)*c.z+W/2,(b.y-c.y)*c.z+H/2]}),power,get S(){return S},tick,uiTick,actBuild,actUp,actTrain,actMarch,openObj,openPlot,setView};
+window.__game={actCollect,tGate,scaleL,timeFor,baseTime,applyTiers,openTech,closeTech,techMig,techTime,techCost,techNeed,tfx,T,U,UB,uStat,UNAME,CIVS,civSg,fxTxt,TMUL,armyPow,aMul,dMul,battle,barbArmy,bStr,get techOpen(){return techOpen},bScr:i=>{const[x,y]=iso(pos(i)[0],pos(i)[1]),c=cam.city;return[(x-c.x)*c.z+W/2,(y-20-c.y)*c.z+H/2]},get PLACE(){return PLACE},shipScr:()=>{if(!SHIPH)return null;const c=cam.city;return[((SHIPH.x0+SHIPH.x1)/2-c.x)*c.z+W/2,(SHIPH.y0*.4+SHIPH.y1*.6-c.y)*c.z+H/2]},arenaStart,get A(){return A},bubScreen:()=>BUB.map(b=>{const c=cam.city;return[(b.x-c.x)*c.z+W/2,(b.y-c.y)*c.z+H/2]}),power,get S(){return S},tick,uiTick,actBuild,actUp,actTrain,actMarch,openObj,openPlot,setView};
 }
 
 if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{})})}
