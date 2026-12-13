@@ -236,6 +236,12 @@ kbd{display:none}
 .amsg:empty{display:none}
 .etab{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.etab div{border:2px solid #c9a96b;border-radius:10px;padding:6px 4px;text-align:center;background:#fff8e6;display:flex;flex-direction:column;gap:2px}.etab b{font-size:11px;line-height:1.15;overflow-wrap:anywhere;hyphens:auto}.etab small{font-size:11px;opacity:.75}.etab span{font:400 16px 'Russo One',Rubik,sans-serif;color:#6e140f}.etab .cur{border-color:#2f7a2b;background:#eef8e6;box-shadow:0 0 0 2px #2f7a2b55}.etab .got{opacity:.6}
 section span.bad{color:#b3261e;font-weight:700}
+.ptest{background:#fff3c9;border:1px dashed #e8a91e;border-radius:10px;padding:6px 10px;font-size:12.5px;color:#6b4423;margin-bottom:8px}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}.gcard{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 8px 10px;border-radius:14px;border:2px solid #c9a96b;background:radial-gradient(circle at 50% 30%,#fffaf0,#ead7ac)}.gcard .gico svg{width:46px;height:46px}.gcard b{font:400 22px 'Russo One',Rubik,sans-serif;color:#1f4f9e}.gcard small{font-size:12px;color:#2f7a2b;font-weight:700}.gcard .btn{width:100%;margin-top:6px}.x2{position:absolute;top:-8px;left:50%;transform:translateX(-50%);background:#e53935;color:#fff;font:700 10.5px Rubik,sans-serif;border-radius:8px;padding:1px 7px;white-space:nowrap}
+.pack{background:#fff8e6;border:1px solid #dcc596;border-radius:12px;padding:8px 12px;margin-bottom:8px;border-left:6px solid var(--pc)!important}.pack h3{margin:0 0 2px}.pack p{margin:2px 0}.pcard.on{border-radius:12px;padding:8px 12px;margin-bottom:8px}.pack h3{color:var(--pc)!important}.pack .pcon{font-weight:700;font-size:13px;color:#3a2817}.pack.lock,.pack.done,.pack.week{opacity:.6}
+.pcard.on{background:linear-gradient(#f3e8ff,#fff8e6);border:2px solid #7b3fb0}
+.paybox{background:#fff;border:2px solid #c9a96b;border-radius:14px;padding:10px}.psum{font:400 26px 'Russo One',Rubik,sans-serif;color:#2f7a2b}.pmeth{display:flex;gap:6px;margin:8px 0}.pmeth span{flex:1;text-align:center;border:1px solid #c9a96b;border-radius:8px;padding:6px 4px;font-size:13px;font-weight:700;color:#7a5a3a}.pmeth .on{border-color:#2f7a2b;color:#2f7a2b;background:#eef8e6}
+
 .nbadge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:#e53935;color:#fff;font:700 11px/18px Rubik,sans-serif;font-style:normal;text-align:center;border:2px solid #fff;padding:0 3px}.nbadge[hidden]{display:none}.nb .ni{position:relative}
 .navc{flex:none;width:30px;align-self:center;height:44px;border-radius:10px 0 0 10px;border:2px solid #e8a91e;border-right:0;background:#2b1d13e6;display:grid;place-items:center;padding:0;margin-right:4px;cursor:pointer}.navc svg{width:18px;height:18px;transition:transform .2s}
 body.navc #nav .nb:not(#nbMap):not(#nbBuild){display:none}body.navc .navc svg{transform:rotate(180deg)}body.navc #nav{background:none}
@@ -1143,6 +1149,42 @@ async function actPName(){const v=($('pName')?.value||'').trim();if(v.length<2)r
  try{const t=await token();if(t)await fetch(SB_URL+'/auth/v1/user',{method:'PUT',headers:{apikey:SB_KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({data:{name:v}})})}catch(e){}
  if(sheetR)renderSheet()}
 
+/* ===== Донат-магазин (тестовый режим: оплата имитируется) ===== */
+const PAY_TEST=true;
+const GEMP=[{id:'g1',g:100,p:39},{id:'g2',g:300,b:30,p:99},{id:'g3',g:650,b:100,p:199},{id:'g4',g:1700,b:300,p:499},{id:'g5',g:3600,b:800,p:999},{id:'g6',g:7500,b:2000,p:1999}];
+const SPECP=[
+ {id:'starter',n:'Набор новичка',d:'Один раз на аккаунт. Выгода ×10.',p:99,once:true,gems:500,r:{food:20000,wood:20000,stone:8000},i:{u60:3,xp2k:1,chest:2},col:'#2f7a2b'},
+ {id:'mcard',n:'Покровитель (30 дней)',d:'Сразу 300 самоцветов и ещё по 100 каждый день 30 дней — всего 3 300.',p:199,gems:300,card:true,col:'#7b3fb0'},
+ {id:'builder',n:'Набор строителя',d:'Раз в неделю. Ускорения стройки и материалы.',p:149,week:true,gems:150,r:{wood:30000,stone:15000},i:{b60:5,u60:2},col:'#c48a12'},
+ {id:'war',n:'Набор воеводы',d:'Раз в неделю. Опыт командирам и усиления армии.',p:249,week:true,gems:250,i:{xp2k:3,atk:2,def:2,t60:3},col:'#8f1c16'},
+ ...[2,3,4,5].map(e=>({id:'era'+e,n:`Дары: ${['Эпоха Поселенцев','Эпоха Ярлов','Эпоха Камня','Эпоха Железа','Эпоха Короны'][e-1]}`,d:`Открывается в эпохе ${e} (Чертог ${e*5-4}+). Один раз.`,p:[0,0,299,499,799,1199][e],once:true,era:e,gems:400*e,r:{food:30000*e,wood:30000*e,stone:15000*e,gold:5000*e},i:{u3h:e,chest:e},col:'#1f6f8f'}))];
+const PACKS=Object.fromEntries([...GEMP.map(x=>[x.id,{...x,n:`${fmt(x.g)} самоцветов`}]),...SPECP.map(x=>[x.id,x])]);
+const hryv=p=>`${p} ₴`;
+function payInit(s){if(!s.pay)s.pay={bought:{},hist:[],spent:0}}
+const dayKey=(t=now())=>new Date(t).toDateString(),weekKey=(t=now())=>{const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.toDateString()};
+function packState(id){const k=PACKS[id],b=S.pay.bought[id];if(k.era&&era()<k.era)return'lock';if(k.once&&b)return'done';if(k.week&&b&&b.w===weekKey())return'week';if(k.card&&S.pay.card&&S.pay.card.until>now())return'active';return'buy'}
+const firstX2=id=>id[0]==='g'&&!S.pay.bought[id];
+function cardClaimable(){const c=S.pay&&S.pay.card;return!!(c&&c.until>now()&&c.last!==dayKey())}
+let donTab='spec',payPack=null,payBusy=false;
+function shDon(){const tabs=`<div class="ptest">🧪 Тестовый режим: покупки бесплатные — деньги не списываются. Настоящая оплата подключится позже.</div><div class="ctabs">${[['spec','Особые'],['gems','Самоцветы'],['items','Предметы']].map(([k,n])=>`<button class="ct ${k===donTab?'on':''}" data-a="dtab" data-k="${k}">${n}</button>`).join('')}</div>`;
+ if(donTab==='items'){bagShop=true;return tabs+'<div class="itemsShop">'+shBag().replace(/<div class="btabs">[\s\S]*?<\/div>/,'')+'</div>'}
+ if(donTab==='gems')return tabs+`<div class="ggrid">${GEMP.map(x=>`<div class="gcard">${firstX2(x.id)?'<span class="x2">×2 первая покупка</span>':''}<div class="gico">${ICON.gems}</div><b>${fmt(x.g)}</b>${x.b?`<small>+${fmt(x.b)} бонус</small>`:'<small>&nbsp;</small>'}<button class="btn ok" data-a="pbuy" data-k="${x.id}">${hryv(x.p)}</button></div>`).join('')}</div>`;
+ const c=S.pay.card;let cardBox='';if(c&&c.until>now()){const left=Math.ceil((c.until-now())/864e5);cardBox=`<section class="pcard on"><div class="row"><div><h3>Покровитель активен</h3><p>Осталось дней: <b>${left}</b>. Сегодня: ${c.last===dayKey()?'получено ✓':'<b>100 самоцветов ждут</b>'}</p></div>${c.last!==dayKey()?'<button class="btn ok" data-a="cardget">Забрать 100</button>':''}</div></section>`}
+ return tabs+cardBox+SPECP.map(k=>{const st=packState(k.id),con=[k.gems?`${fmt(k.gems)} самоцветов`:'',k.r?lootTxt(k.r):'',k.i?itTxt(k.i):''].filter(Boolean).join(' · ');
+  return`<section class="pack ${st}" style="--pc:${k.col}"><div class="row"><div class="grow"><h3>${k.n}</h3><p>${k.d}</p><p class="pcon">${con}</p></div>${st==='buy'?`<button class="btn ok" data-a="pbuy" data-k="${k.id}">${hryv(k.p)}</button>`:`<span class="lock">${{lock:`Эпоха ${k.era}`,done:'Куплено',week:'На этой неделе ✓',active:'Активен'}[st]}</span>`}</div></section>`}).join('')}
+function shPay(){const k=PACKS[payPack];if(!k)return'';const g=(k.g||k.gems||0)+(k.b||0)+(firstX2(k.id)?k.g:0);
+ return`<div class="ptest">🧪 Тестовая оплата — деньги не списываются.</div><section><h3>${k.n}</h3>${k.d?`<p>${k.d}</p>`:''}<p>Вы получите: <b>${[g?fmt(g)+' самоцветов':'',k.r?lootTxt(k.r):'',k.i?itTxt(k.i):''].filter(Boolean).join(', ')}</b>${k.card?' и по 100 самоцветов в день 30 дней':''}</p></section>
+ <section class="paybox"><div class="row"><span>К оплате</span><b class="psum">${hryv(k.p)}</b></div><div class="pmeth"><span class="on">💳 Карта</span><span>Apple Pay</span><span>Google Pay</span></div>
+ <button class="btn ok big" data-a="pconfirm" ${payBusy?'disabled':''} style="width:100%">${payBusy?'Обработка платежа…':'Оплатить '+hryv(k.p)+' (тест)'}</button></section><div class="row"><span></span><button class="btn sm" data-a="pcancel">Отмена</button></div>`}
+function actPay(){if(payBusy)return;const k=PACKS[payPack];if(!k||packState(k.id)!=='buy')return;payBusy=true;renderSheet();
+ setTimeout(()=>{payBusy=false;const x2=firstX2(k.id),g=(k.g||k.gems||0)+(k.b||0)+(x2?k.g:0);S.gems+=g;if(k.r)give(k.r);if(k.i)giveItems(k.i);
+  if(k.card){const t=now(),c=S.pay.card;S.pay.card={until:Math.max(t,c&&c.until||0)+30*864e5,last:dayKey()}}
+  S.pay.bought[k.id]={t:now(),w:weekKey()};S.pay.spent+=k.p;S.pay.hist.unshift({id:k.id,p:k.p,t:now(),test:PAY_TEST});if(S.pay.hist.length>50)S.pay.hist.length=50;
+  mailAdd('sys',`Покупка: ${k.n}`,`<p>Спасибо за поддержку игры!</p><p>Начислено: <b>${[g?fmt(g)+' самоцветов':'',k.r?lootTxt(k.r):'',k.i?itTxt(k.i):''].filter(Boolean).join(', ')}</b>.</p><p class="hint">Сумма: ${hryv(k.p)}${PAY_TEST?' — тестовая покупка, оплата не списывалась':''}.</p>`);
+  SFX.chest();toast(`Покупка прошла: +${fmt(g)} самоцветов`,'ok');save();payPack=null;openSheet('Магазин',shDon)},1100)}
+function actCardGet(){if(!cardClaimable())return;S.pay.card.last=dayKey();S.gems+=100;SFX.coin();toast('Покровитель: +100 самоцветов','ok');save();renderSheet();rcolSig=''}
+function openShop(tab){if(tab)donTab=tab;openSheet('Магазин',shDon)}
+
 /* ---- Морские походы (корабль у пристани) ---- */
 const VOY=[{k:'raid',n:'Морской поход',d:'Корабль уходит за море и возвращается с добычей. В каждой новой эпохе плавание дольше, но добыча намного больше.',t:3*3600e3,b:{food:3000,wood:3000,stone:1800,gold:600,gems:50}}];
 /* эпохи: каждые 5 уровней Чертога; бонус морского похода растёт с эпохой */
@@ -1192,7 +1234,7 @@ function updGuide(){const el=$('guide'),G=started&&!sheetR?guideT():null;
 
 /* ===== HUD ===== */
 let sideSig='',questSig='';
-function buildTop(){$('resbar').innerHTML=RES.map(k=>`<div class="chip">${ic(k)}<span id="r_${k}"></span></div>`).join('')+`<div class="chip">${ic('gems')}<span id="r_gems"></span><button class="gplus" id="gPlus" aria-label="Магазин">+</button></div>`;$('gPlus').onclick=()=>{bagShop=true;bagSel=null;openSheet('Сумка',shBag)};$('pwChip').innerHTML=''}
+function buildTop(){$('resbar').innerHTML=RES.map(k=>`<div class="chip">${ic(k)}<span id="r_${k}"></span></div>`).join('')+`<div class="chip">${ic('gems')}<span id="r_gems"></span><button class="gplus" id="gPlus" aria-label="Магазин">+</button></div>`;$('gPlus').onclick=()=>openShop('gems');$('pwChip').innerHTML=''}
 function sideHTML(){let h='';for(let s=0;s<2;s++){const j=S.jobs[s];h+=j?`<button class="q busy" data-a="qjob" data-i="${j.i}"><span class="qic">${ICON.hammer}</span><span><b>${B[S.b[j.i].type].n}</b><small data-end="${j.t1}">${fmtT((j.t1-now())/1000)}</small></span></button>`:`<button class="q" data-a="qfree"><span class="qic idle">${ICON.hammer}</span><span><b>Строитель ${s+1}</b><small>Свободен</small></span></button>`}
  if(S.rs)h+=`<button class="q busy" data-a="qres"><span class="qic" style="background:#2fbad0">${ICON.flask}</span><span><b>${T[S.rs.k].n}</b><small data-end="${S.rs.t1}">${fmtT((S.rs.t1-now())/1000)}</small></span></button>`;
  for(const m of S.mar)h+=`<button class="q busy" data-a="qmar"><span class="qic" style="background:${C[m.c].col}">${ICON.flag}</span><span><b>${C[m.c].n}</b><small data-end="${m.t1}">${fmtT((m.t1-now())/1000)}</small></span></button>`;
@@ -1203,13 +1245,13 @@ let profSig='',rcolSig='';
 function profHTML(){const civ=S.civ||'vik',nm=(SESS&&SESS.name)||'Ярл';return`<div class="av"><img src="img/civ/${civ}_gerb.webp" alt=""><span class="lv">${hallL()} ур.</span></div><div class="pi"><b>${esc(nm)}</b><span>${ic('power')}<span id="r_pw"></span></span></div>`}
 function rcolHTML(){const d=dayIdx()>=0,st=shipSt();
  return`<button class="rb ${d?'hot':''}" data-r="daily"><span class="ri2">${ICON.gift}</span>${d?'<i class="dot"></i>':''}Награда</button>
- <button class="rb" data-r="shop"><span class="ri2">${SHOPI}</span>Магазин</button>
+ <button class="rb ${cardClaimable()?'hot':''}" data-r="shop"><span class="ri2">${SHOPI}</span>${cardClaimable()?'<i class="dot"></i>':''}Магазин</button>
  <button class="rb ${st==='back'?'hot':''}" data-r="ship"><span class="ri2">${SVGI.wind('#f1e8d6')}</span>${st==='back'?'<i class="dot"></i>':''}${st==='sail'?`<small data-end="${S.ship.t1}">${fmtT((S.ship.t1-now())/1000)}</small>`:'Поход'}</button>
  <button class="rb" data-r="battle"><span class="ri2" style="background:radial-gradient(circle at 35% 30%,#4a7fd6,#1f4f9e)">${BATI}</span>Битва</button>`}
 function uiTick(){if(!S)return;const t=now();
  {const mu=mailUnread(),ms=''+mu;if(ms!==mailSig){mailSig=ms;const bd=$('mailBadge');bd.hidden=!mu;bd.textContent=mu>9?'9+':mu}}
  {const ps=(S.civ||'')+'|'+hallL()+'|'+(SESS&&SESS.name);if(ps!==profSig){profSig=ps;$('prof').innerHTML=profHTML()}
-  const rs=(dayIdx()>=0)+'|'+shipSt();if(rs!==rcolSig){rcolSig=rs;$('rcol').innerHTML=rcolHTML()}}
+  const rs=(dayIdx()>=0)+'|'+shipSt()+'|'+cardClaimable();if(rs!==rcolSig){rcolSig=rs;$('rcol').innerHTML=rcolHTML()}}
  for(const k of RES)$('r_'+k).textContent=fmt(S.res[k]);$('r_gems').textContent=fmt(S.gems);$('r_pw').textContent=fmt(power());
  const sig=S.jobs.map(j=>j.i+':'+j.L).join()+'|'+(S.rs?S.rs.k+S.rs.L:'')+'|'+S.mar.map(m=>m.id+m.ph).join()+'|'+(dayIdx()>=0);if(sig!==sideSig){sideSig=sig;$('side').innerHTML=sideHTML()}
  const q=Q[S.q],done=q&&q[1](),qs=S.q+':'+done;if(qs!==questSig){questSig=qs;const el=$('quest');el.classList.toggle('done',!!done);el.innerHTML=q?`<div class="qi">${done?'✓':'!'}</div><div class="qt"><small>Главное задание · ${S.q+1}/${Q.length}</small><b>${q[0]}</b><span class="qr">Награда: ${lootTxt(q[2])}</span></div>${done?'<button class="btn ok sm" data-a="claim">Забрать</button>':''}`:'<div class="qi">✓</div><div class="qt"><b>Все задания выполнены!</b><span class="qr">Продолжайте развивать королевство.</span></div>'}
@@ -1223,7 +1265,7 @@ let ptrDownUI=false;
 document.addEventListener('pointerdown',e=>{if(e.target.type==='range')ptrDownUI=true});document.addEventListener('pointerup',()=>{ptrDownUI=false});
 function setView(v){view=v;sel=-1;camT=null;$('nbMapL').textContent=v==='city'?'Карта':'Город';$('nbMapI').innerHTML=v==='city'?ICON.mapI:ICON.cityI}
 document.addEventListener('click',e=>{const bt=e.target.closest('button');if(bt&&!bt.disabled&&started)SFX.click();const el=e.target.closest('[data-a]');if(!el||el.disabled||!S)return;const a=el.dataset.a,d=el.dataset;
- switch(a){case'build':actBuild(d.t,+d.i);break;case'up':actUp(+d.i);break;case'collect':actCollect(+d.i);break;case'train':actTrain(+d.i,+($('trN')?.value||1));break;case'speed':actSpeed(d.k,d.key);break;case'res':actRes(d.k);break;case'chest':actChest(d.k);break;case'march':actMarch(+d.o);break;case'recall':actRecall(+d.id);break;case'claim':actClaim();questSig='';break;case'logout':cloudPush(true).finally(()=>{sSet(null);location.reload()});break;case'cpush':cloudPush(true).then(()=>{if(sheetR)renderSheet()});break;case'snd':setSfx(!PREF.sfx);break;case'mus':setMus(!PREF.mus);break;case'tips':PREF.tips=!PREF.tips;savePref();break;case'voy':actVoy(d.k);break;case'mtab':mailTab=d.k;renderSheet();break;case'mopen':mailOpen=+d.k;renderSheet();$('shB').scrollTop=0;mailSig='';break;case'mback':mailOpen=null;renderSheet();break;case'mget':mailGet(d.k);break;case'mdel':S.mail=S.mail.filter(x=>x.id!==+d.k);mailOpen=null;save();renderSheet();mailSig='';break;case'mreadall':S.mail.forEach(x=>{if(mTab(x)===mailTab)x.read=true});save();renderSheet();mailSig='';break;case'mclean':S.mail=S.mail.filter(x=>mTab(x)!==mailTab||!x.read||(x.att&&!x.got));save();renderSheet();mailSig='';break;case'pname':actPName();break;case'move':startPlace(S.b[+d.i].type,+d.i,false);break;case'goto':goBuilding(d.t);break;case'bagtab':bagTab=d.k;bagSel=null;renderSheet();break;case'bagmode':bagShop=d.k==='1';bagSel=null;renderSheet();break;case'bagsel':bagSel=bagSel===d.k?null:d.k;renderSheet();break;case'use':actUse(d.k,+d.n);break;case'buy':actBuy(d.k,d.n);break;case'spd':actSpd(d.k);break;case'tome':actTome(d.k);break;case'bagback':openSheet('Сумка',shBag);break;case'shipup':actShipUp();break;case'voyget':actVoyGet();break;case'daily':if(d.claim)actDaily();else openSheet('Награда дня',shDaily);break;
+ switch(a){case'build':actBuild(d.t,+d.i);break;case'up':actUp(+d.i);break;case'collect':actCollect(+d.i);break;case'train':actTrain(+d.i,+($('trN')?.value||1));break;case'speed':actSpeed(d.k,d.key);break;case'res':actRes(d.k);break;case'chest':actChest(d.k);break;case'march':actMarch(+d.o);break;case'recall':actRecall(+d.id);break;case'claim':actClaim();questSig='';break;case'logout':cloudPush(true).finally(()=>{sSet(null);location.reload()});break;case'cpush':cloudPush(true).then(()=>{if(sheetR)renderSheet()});break;case'snd':setSfx(!PREF.sfx);break;case'mus':setMus(!PREF.mus);break;case'tips':PREF.tips=!PREF.tips;savePref();break;case'voy':actVoy(d.k);break;case'dtab':donTab=d.k;bagSel=null;renderSheet();break;case'pbuy':if(packState(d.k)!=='buy')break;payPack=d.k;openSheet('Оплата',shPay);break;case'pconfirm':actPay();break;case'pcancel':payPack=null;openSheet('Магазин',shDon);break;case'cardget':actCardGet();break;case'mtab':mailTab=d.k;renderSheet();break;case'mopen':mailOpen=+d.k;renderSheet();$('shB').scrollTop=0;mailSig='';break;case'mback':mailOpen=null;renderSheet();break;case'mget':mailGet(d.k);break;case'mdel':S.mail=S.mail.filter(x=>x.id!==+d.k);mailOpen=null;save();renderSheet();mailSig='';break;case'mreadall':S.mail.forEach(x=>{if(mTab(x)===mailTab)x.read=true});save();renderSheet();mailSig='';break;case'mclean':S.mail=S.mail.filter(x=>mTab(x)!==mailTab||!x.read||(x.att&&!x.got));save();renderSheet();mailSig='';break;case'pname':actPName();break;case'move':startPlace(S.b[+d.i].type,+d.i,false);break;case'goto':goBuilding(d.t);break;case'bagtab':bagTab=d.k;bagSel=null;renderSheet();break;case'bagmode':bagShop=d.k==='1';bagSel=null;renderSheet();break;case'bagsel':bagSel=bagSel===d.k?null:d.k;renderSheet();break;case'use':actUse(d.k,+d.n);break;case'buy':actBuy(d.k,d.n);break;case'spd':actSpd(d.k);break;case'tome':actTome(d.k);break;case'bagback':openSheet('Сумка',shBag);break;case'shipup':actShipUp();break;case'voyget':actVoyGet();break;case'daily':if(d.claim)actDaily();else openSheet('Награда дня',shDaily);break;
   case'goCity':setView('city');closeSheet();return;case'closeS':closeSheet();return;case'arena':arenaStart();return;case'civ':S.civ=d.k;THC_reset();toast(`Ваш народ: ${CIVS[d.k].n}`,'ok');SFX.fanfare();break;case'civsh':openSheet('Народы',shCiv);return;case'qjob':if(view!=='city')setView('city');openPlot(+d.i);return;case'qfree':toast('Нажмите на здание или на пустой участок «+»');return;case'qres':openSheet('Наука',researchHTML);return;case'qmar':openSheet('Армия',shArmy);return}
  if(sheetR)renderSheet();uiTick()});
 $('quest').addEventListener('click',e=>{if(e.target.closest('[data-a]'))return;const q=Q[S.q];if(q)toast(q[3])});
@@ -1240,7 +1282,7 @@ $('placeBar').addEventListener('click',e=>{const b=e.target.closest('[data-pl]')
 $('nbBattle').onclick=()=>openSheet('Битва',shArenaIntro);
 $('prof').onclick=()=>openSheet('Профиль',shProfile);
 $('rcol').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;SFX.click();const r=b.dataset.r;
- if(r==='daily')openSheet('Награда дня',shDaily);else if(r==='shop'){bagShop=true;bagSel=null;openSheet('Сумка',shBag)}
+ if(r==='daily')openSheet('Награда дня',shDaily);else if(r==='shop')openShop()
  else if(r==='battle')openSheet('Битва',shArenaIntro);
  else if(r==='ship'){if(view!=='city')setView('city');const[x,y]=iso(DOCK+2,7.2);focusOn(x,y-30);if(shipSt()==='back')actVoyGet();else openSheet('Морской поход',shShip)}});
 const keys=new Set();
@@ -1358,7 +1400,7 @@ function goFull(){if(isApp()||!isMobile)return;const d=document.documentElement,
 let starting=0;
 async function startGame(){if(starting||started)return;starting=1;goFull();ac();startMusic();try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}
  const pb=$('play');if(pb){pb.disabled=true;pb.textContent='Загружаем прогресс…'}
- S=(await pickState())||newState();fixObjs(S);invInit(S);mailInit(S);S.uid=SESS&&SESS.id;save();if(S.civ&&!CIVS[S.civ])delete S.civ;if(!S.civ)showCivPick();else enterGame()}
+ S=(await pickState())||newState();fixObjs(S);invInit(S);mailInit(S);payInit(S);S.uid=SESS&&SESS.id;save();if(S.civ&&!CIVS[S.civ])delete S.civ;if(!S.civ)showCivPick();else enterGame()}
 $('play').onclick=()=>{if(SESS)startGame();else showLogin()};
 (async()=>{const x=sGet();if(!x||!x.rt)return;SESS=x;showSigned();
  if(x.exp-60>Date.now()/1000)return;
