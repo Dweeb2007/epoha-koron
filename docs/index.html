@@ -237,6 +237,7 @@ kbd{display:none}
 .etab{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.etab div{border:2px solid #c9a96b;border-radius:10px;padding:6px 4px;text-align:center;background:#fff8e6;display:flex;flex-direction:column;gap:2px}.etab b{font-size:11px;line-height:1.15;overflow-wrap:anywhere;hyphens:auto}.etab small{font-size:11px;opacity:.75}.etab span{font:400 16px 'Russo One',Rubik,sans-serif;color:#6e140f}.etab .cur{border-color:#2f7a2b;background:#eef8e6;box-shadow:0 0 0 2px #2f7a2b55}.etab .got{opacity:.6}
 section span.bad{color:#b3261e;font-weight:700}
 #nav{pointer-events:none}#nav>*{pointer-events:auto}
+img[src*="img/b/"]{transform:scale(1.45);transform-origin:50% 62%}
 @media (pointer:coarse){input,textarea,select{font-size:16px!important}}
 #chatLine{position:fixed;z-index:6;left:calc(env(safe-area-inset-left) + 100px);bottom:calc(env(safe-area-inset-bottom) + 8px);width:min(360px,calc(100% - 500px));min-width:190px;display:flex;align-items:stretch;gap:8px;padding:5px 10px;border-radius:12px;border:1px solid #e8a91e88;background:#1d140dd9;color:#f4e7c9;font:500 12.5px Rubik,sans-serif;text-align:left;overflow:hidden;cursor:pointer;box-shadow:0 3px 8px #0007}
 .cltag{flex:none;align-self:center;font:700 11px Rubik,sans-serif;color:#ffd24a;background:#3a2617;border:1px solid #e8a91e66;border-radius:7px;padding:2px 6px;white-space:nowrap}.cll{display:flex;flex-direction:column;min-width:0;flex:1}.cll>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}.cll b{color:#ffd24a}
@@ -768,7 +769,16 @@ function lh(g,cx,cy,a,b,wh,rh,wc,rc,o={}){
 }
 function runestone(g,x,y,s=1){E(g,x+3,y+1,9*s,3.5*s,'rgba(0,0,0,.25)');P(g,[x-7*s,y,x-8*s,y-20*s,x-3*s,y-29*s,x+5*s,y-27*s,x+8*s,y-17*s,x+7*s,y],'#9aa2a8');P(g,[x+1*s,y,x+1*s,y-28*s,x+5*s,y-27*s,x+8*s,y-17*s,x+7*s,y],'#7d868d');L(g,[x-4*s,y-6*s,x-1*s,y-11*s,x-4*s,y-16*s,x-1*s,y-21*s],'#c8392e',1.6*s);L(g,[x-5*s,y-24*s,x-1*s,y-24*s],'#c8392e',1.4*s)}
 function barrel(g,x,y){g.fillStyle='#7a4a2a';g.fillRect(x-5,y-11,10,11);E(g,x,y,5,2.4,'#6a3e22');E(g,x,y-11,5,2.4,'#a8743f');L(g,[x-5,y-4,x+5,y-4],'#3a2414',1.4);L(g,[x-5,y-8,x+5,y-8],'#3a2414',1.4)}
+/* ===== Картинки зданий народа (img/b/<civ>/<type>_<эпоха>.webp, 384×384, якорь — передний угол основания) ===== */
+const BSPR={},BTOP={academy:234,barracks:396,clan:325,farm:355,gate:453,hall:194,hospital:345,lumber:328,mine:285,quarry:431,range:486,siege:383,stable:423,store:382,tavern:283,trade:383,wall:581,warhall:307,watch:112,wtower:248};
+const BCIVS=new Set(['vik']);
+function bspr(t,e){const c=BCIVS.has(S&&S.civ)?S.civ:'vik',k=c+'/'+t+'_'+e;let im=BSPR[k];if(!im){im=BSPR[k]=new Image();im.src=`img/b/${k}.webp`}return im.complete&&im.naturalWidth?im:null}
+const bEra=()=>eraOf(hallL());
+function thumbSrc(t){const c=BCIVS.has(S&&S.civ)?S.civ:'vik';return BTOP[t]?`img/b/${c}/${t}_${bEra()}.webp`:thumb(t)}
+/* рисует спрайт так, что точка (512,915) исходника ложится в (ax,ay); масштаб k — мировых единиц на пиксель исходника */
+function drawSpr(g,im,ax,ay,k,flip){const sc=k*1024/im.naturalWidth;g.save();g.translate(ax,ay);if(flip)g.scale(-1,1);g.drawImage(im,-512*k,-915*k,1024*k,1024*k);g.restore()}
 function drawB(g,t,l,cx,cy,s,tm){
+ {const im=bspr(t,bEra());if(im){const k=t==='hall'?s*64*.96/854:s*64*.98/695,ay=cy+s*16*.96;E(g,cx+4,cy+4,s*30,s*14,'rgba(20,40,30,.18)');drawSpr(g,im,cx,ay,k);return ay-(915-(BTOP[t]||300))*k}}
  const hw=s*32*.82,hh=s*16*.82,k=1+Math.min(l,10)*.045;
  E(g,cx+6,cy+3,hw*1.02,hh*1.05,'rgba(20,40,30,.22)');
  switch(t){
@@ -847,6 +857,15 @@ function loadCityHi(){if(!CBG.hi.src)CBG.hi.src='img/city_bg.webp'}
 function cityMinZ(){return Math.max(W/CB.w,H/CB.h,.3)}
 let TREES=[],SNOW=[];const HB=[],BUB=[],TOP=[],FL=[];
 function makeTrees(){TREES=[];SNOW=[];for(let gx=-9;gx<=24;gx++)for(let gy=-9;gy<=24;gy++){if(gx>=-1&&gx<=16&&gy>=-1&&gy<=16)continue;if(gx>=17)continue;const h=hsh(gx*3.1,gy*1.7);if(h>.48)TREES.push([gx+.5+(hsh(gx,gy*2)-.5)*.7,gy+.5+(hsh(gx*2,gy)-.5)*.7,.75+h*.45,h<.88]);else if(h<.12)SNOW.push([gx+.5,gy+.5,.6+h*4])}}
+/* стена из картинок: отрезки вдоль gx (как нарисовано) и вдоль gy (зеркально), башни по углам, ворота посередине двух передних сторон */
+const WK=128*.98/695,WSEG=2.5;
+function cityWallsSpr(g,D){const e=bEra(),w=bspr('wall',e),tw=bspr('wtower',e),gt=bspr('gate',e);
+ const segX=(gy,a,b,depthAdd)=>{for(let x=a+WSEG;;x+=WSEG){const xe=Math.min(x,b),[ax,ay]=iso(xe,gy);D.push([xe+gy-.6+depthAdd,()=>drawSpr(g,w,ax,ay,WK)]);if(xe>=b)break}};
+ const segY=(gx,a,b,depthAdd)=>{for(let y=a+WSEG;;y+=WSEG){const ye=Math.min(y,b),[ax,ay]=iso(gx,ye);D.push([gx+ye-.6+depthAdd,()=>drawSpr(g,w,ax,ay,WK,true)]);if(ye>=b)break}};
+ segX(0,1,14,0);segY(0,1,14,0);
+ segX(15,1,6.6,0);segX(15,9,14,0);segY(15,1,6.6,0);segY(15,9,14,0);
+ {const[ax,ay]=iso(9,15.5);D.push([24.4,()=>drawSpr(g,gt,ax,ay,WK)])}{const[ax,ay]=iso(15.5,9);D.push([24.4,()=>drawSpr(g,gt,ax,ay,WK,true)])}
+ for(const[x,y]of[[0,0],[15,0],[0,15],[15,15]]){const[ax,ay]=iso(x+1,y+1);D.push([x+y+1.2,()=>drawSpr(g,tw,ax,ay,WK)])}}
 function wallSeg(g,a,b,side,gate){const[x1,y1]=iso(a[0],a[1]),[x2,y2]=iso(b[0],b[1]),h=26,face=side===0||side===3?'#8a5c36':'#6e4828';
  P(g,[x1,y1,x2,y2,x2,y2-h,x1,y1-h],face);
  const n=4;for(let q=0;q<n;q++){const xa=lerp(x1,x2,q/n),ya=lerp(y1,y2,q/n),xb=lerp(x1,x2,(q+1)/n),yb=lerp(y1,y2,(q+1)/n);P(g,[xa,ya-h+.5,(xa+xb)/2,(ya+yb)/2-h-7,xb,yb-h+.5],face);L(g,[xb,yb,xb,yb-h],sh(face,-.28),1)}
@@ -902,8 +921,9 @@ function drawCity(tm){const g=ctx;HB.length=0;BUB.length=0;const c=cam.city,vx0=
  {const a=iso(15,7.1),b=iso(DOCK,7.1),c=iso(DOCK,7.9),d=iso(15,7.9);P(g,[...a,...b,...c,...d],'#8a6a45');for(let q=1;q<Math.round((DOCK-15)*2.2);q++){const u=q/Math.round((DOCK-15)*2.2),x1=lerp(a[0],b[0],u),y1=lerp(a[1],b[1],u),x2=lerp(d[0],c[0],u),y2=lerp(d[1],c[1],u);L(g,[x1,y1,x2,y2],'#6b4f30',1)}for(let gx=16.5;gx<=DOCK;gx+=1.5){const[x,y]=iso(gx,7.9);L(g,[x,y,x,y+8],'#4a2e16',3)}}
  for(let i=0;i<15;i++)for(let j=0;j<15;j++){const road=((i===4||i===10)&&j>=4&&j<=10)||((j===4||j===10)&&i>=4&&i<=10)||(i===7&&j>10)||(j===7&&i>10);if(!road)continue;const[x,y]=iso(i+.5,j+.5);dia(g,x,y,32.5,16.5);g.fillStyle=(i+j)&1?'rgba(184,157,114,.92)':'rgba(174,147,105,.92)';g.fill()}
  const D=[];
+ if(bspr('wall',bEra())&&bspr('wtower',bEra())&&bspr('gate',bEra()))cityWallsSpr(g,D);else{
  for(let q=0;q<15;q++){D.push([q+.49,()=>wallSeg(g,[q,0],[q+1,0],0)]);D.push([q+.49,()=>wallSeg(g,[0,q],[0,q+1],1)]);D.push([15.51+q,()=>wallSeg(g,[15,q],[15,q+1],2,q===7)]);D.push([15.51+q,()=>wallSeg(g,[q,15],[q+1,15],3,q===7)])}
- for(const[x,y]of[[0,0],[15,0],[0,15],[15,15]])D.push([x+y+.6,()=>towerAt(g,x,y)]);
+ for(const[x,y]of[[0,0],[15,0],[0,15],[15,15]])D.push([x+y+.6,()=>towerAt(g,x,y)])}
  for(let i=0;i<S.b.length;i++){if(!S.b[i]&&!(PLACE&&PLACE.i===i))continue;const[px,py]=pos(i);D.push([PLACE&&PLACE.i===i?1e6:px+py,()=>drawPlot(g,i,tm)])}
  {const st=shipSt(),[x0,y0]=iso(DOCK+2,7.2);SHIPH=null;
   if(st==='sail'){const a=(now()-S.ship.t0)/6000;if(a<1){const[x,y]=iso(DOCK+2+a*7,7.2+a*2);D.push([DOCK+9.2+a*9,()=>{g.globalAlpha=1-a;ship(g,x,y,tm);g.globalAlpha=1}])}
@@ -1039,7 +1059,7 @@ function closeBuildBar(){document.body.classList.remove('bbar');$('buildBar').hi
 function renderBuildBar(){const el=$('buildBar');el.hidden=false;const cat=BCAT.find(x=>x[0]===bbTab);
  el.innerHTML=`<div class="bbtabs">${BCAT.map(([k,n,ts])=>{const av=ts.filter(t=>built(t).length<limit(t)).length;return`<button class="bbt ${k===bbTab?'on':''}" data-bb="tab" data-k="${k}">${n}${av?`<i>${av}</i>`:''}</button>`}).join('')}<span class="bbinfo">${freeB()?`${ICON.hammer} Свободно строителей: ${2-S.jobs.length}`:'Оба строителя заняты'}</span><button class="bbx" data-bb="close" aria-label="Закрыть">×</button></div>
  <div class="bbrow">${cat[2].map(t=>{const lim=limit(t),n=built(t).length,ok=n<lim,c=costFor(t,1),aff=can(c);
-  return`<button class="bbc ${ok?'':'locked'} ${bbWant===t?'want':''}" data-bb="pick" data-bt="${t}"><span class="bbn">${B[t].n}</span><img src="${thumb(t)}" alt=""><span class="bbq">${lim?`${n}/${lim}`:''}</span>${ok?`<span class="bbcost">${Object.keys(c).map(k=>`<em class="${have(k)>=c[k]?'':'no'}">${ic(k)}${fmt(c[k])}</em>`).join('')}</span>`:`<span class="bblock">${lim>0&&n>=lim&&nextUnlock(t)>hallL()?`Ещё одно — Чертог ${nextUnlock(t)}`:lim>0?'Построено':`Чертог ${nextUnlock(t)} ур.`}</span>`}</button>`}).join('')}</div>`}
+  return`<button class="bbc ${ok?'':'locked'} ${bbWant===t?'want':''}" data-bb="pick" data-bt="${t}"><span class="bbn">${B[t].n}</span><img src="${thumbSrc(t)}" alt=""><span class="bbq">${lim?`${n}/${lim}`:''}</span>${ok?`<span class="bbcost">${Object.keys(c).map(k=>`<em class="${have(k)>=c[k]?'':'no'}">${ic(k)}${fmt(c[k])}</em>`).join('')}</span>`:`<span class="bblock">${lim>0&&n>=lim&&nextUnlock(t)>hallL()?`Ещё одно — Чертог ${nextUnlock(t)}`:lim>0?'Построено':`Чертог ${nextUnlock(t)} ур.`}</span>`}</button>`}).join('')}</div>`}
 function bbPick(t){const lim=limit(t),n=built(t).length;if(n>=lim){const u=nextUnlock(t);if(u>hallL())return toast(`Нужен Чертог ярла ${u} ур.`,'bad');return toast('Все такие здания уже построены')}
  if(!freeB())return toast('Оба строителя заняты','bad');if(!can(costFor(t,1)))return toast('Не хватает ресурсов','bad');closeBuildBar();actBuild(t,-1)}
 function openPlot(i){const b=S.b[i];if(!b)return openBuildBar();sel=i;{const[px,py]=pos(i),[x,y]=iso(px,py);focusOn(x,y-30)}if(!b)openSheet('Строительство',()=>shBuild(i));else openSheet(B[b.type].n,()=>shBuilding(i))}
@@ -1052,7 +1072,7 @@ const progHTML=(label,t0,t1,kind,key)=>`<section><h3>${label}</h3><div class="ba
 const port=k=>`<div class="port" style="--c:${C[k].col}">${C[k].n[0]}</div>`;
 function shBuild(i){return [...BORDER].sort((a,b)=>(built(b).length<limit(b))-(built(a).length<limit(a))).map(t=>{const d=B[t],lim=limit(t),n=built(t).length,c=costFor(t,1),okSlot=n<lim;
  const right=okSlot?`<button class="btn" data-a="build" data-t="${t}" data-i="${i}" ${can(c)&&freeB()?'':'disabled'}>Построить</button>`:`<span class="lock">${lim>0&&n>=lim&&nextUnlock(t)>hallL()?`Ещё одно — Чертог ${nextUnlock(t)} ур.`:lim>0?`Построено ${n}/${lim}`:`Чертог ${nextUnlock(t)} ур.`}</span>`;
- return`<div class="card ${okSlot?'':'locked'}"><img src="${thumb(t)}" alt=""><div class="grow"><b>${d.n}</b><p>${d.d}</p>${okSlot?costHTML(c)+`<span class="tm">${ic('clock')} ${fmtT(timeFor(t,1))}</span>`:''}</div>${right}</div>`}).join('')+(freeB()?'':'<p class="req">Оба строителя заняты — дождитесь окончания стройки или ускорьте её.</p>')}
+ return`<div class="card ${okSlot?'':'locked'}"><img src="${thumbSrc(t)}" alt=""><div class="grow"><b>${d.n}</b><p>${d.d}</p>${okSlot?costHTML(c)+`<span class="tm">${ic('clock')} ${fmtT(timeFor(t,1))}</span>`:''}</div>${right}</div>`}).join('')+(freeB()?'':'<p class="req">Оба строителя заняты — дождитесь окончания стройки или ускорьте её.</p>')}
 function effHTML(b){const d=B[b.type],nx=b.l<MAXL&&b.l>0;
  if(d.r){const r=rate(b);return`<p class="eff">Добыча: <b>${fmt(r)}/мин</b>${nx?` → ${fmt(rate({...b,l:b.l+1}))}/мин`:''} · вместимость ${fmt(capOf(b))}</p>`}
  if(d.u)return`<p class="eff">Отряд за раз: <b>${trainMax(b)}</b>${nx?` → ${trainMax({l:b.l+1})}`:''} · скорость обучения +${(b.l-1)*12}%</p>`;
@@ -1075,12 +1095,12 @@ function upStats(b){const d=B[b.type],L=b.l,n=L+1,o=[],add=(k,a,c,u='')=>o.push(
 function upHTML(i){const b=S.b[i],Lv=b.l+1,c=costFor(b.type,Lv),rq=reqT(i),r=reqUp(i);
  const st=upStats(b).map(([k,a,c2])=>`<div class="usr"><span>${k}</span><b>${fmt(a)}${c2>a?` <em>+ ${fmt(c2-a)}</em>`:''}</b></div>`).join('');
  const cost=`<div class="ucost">${Object.keys(c).map(k=>{const ok=have(k)>=c[k];return`<span class="${ok?'':'no'}">${ic(k)} ${fmt(c[k])}${ok?'':`<button class="uget" data-a="getres" data-k="${k}" aria-label="Получить ещё">+</button>`}</span>`}).join('')}</div>`;
- const req=rq.length?`<div class="ureq">${rq.map(q=>`<div class="urq"><img src="${thumb(q.t)}" alt=""><button class="btn ok sm" data-a="goto" data-t="${q.t}">Начать</button><small>${B[q.t].n}<br>Уровень ${q.l}</small></div>`).join('')}</div>`:'';
+ const req=rq.length?`<div class="ureq">${rq.map(q=>`<div class="urq"><img src="${thumbSrc(q.t)}" alt=""><button class="btn ok sm" data-a="goto" data-t="${q.t}">Начать</button><small>${B[q.t].n}<br>Уровень ${q.l}</small></div>`).join('')}</div>`:'';
  const bad=r.length&&!rq.length?`<p class="req">${r.join(', ')}</p>`:'';
  return`<section class="upbox"><h3 class="uh">Уровень ${b.l} <span class="uar">➜</span> ${Lv}</h3><div class="ustats">${st}</div>${cost}${req}${bad}
  <div class="row" style="margin-top:8px"><span class="tm">${ic('clock')} ${fmtT(timeFor(b.type,Lv))}</span><button class="btn ok" data-a="up" data-i="${i}" ${r.length||!can(c)||!freeB()?'disabled':''}>Улучшить</button></div>${freeB()?'':'<p class="hint">Оба строителя заняты.</p>'}</section>`}
 function shBuilding(i){return shBuilding0(i)}
-function shBuilding0(i){const b=S.b[i];if(!b)return'';const d=B[b.type],j=jobAt(i);let h=`<div class="hero"><img src="${thumb(b.type)}" alt=""><div><div class="lv">${b.l?`${b.l} уровень${b.l>=MAXL?' · максимум':''}`:'Строится'}</div><p>${d.d}</p>${b.l?effHTML(b):''}</div></div>`;
+function shBuilding0(i){const b=S.b[i];if(!b)return'';const d=B[b.type],j=jobAt(i);let h=`<div class="hero"><img src="${thumbSrc(b.type)}" alt=""><div><div class="lv">${b.l?`${b.l} уровень${b.l>=MAXL?' · максимум':''}`:'Строится'}</div><p>${d.d}</p>${b.l?effHTML(b):''}</div></div>`;
  if(j)h+=progHTML(b.l===0?'Строительство':`Улучшение до ${j.L} ур.`,j.t0,j.t1,'job',i);else if(b.l<MAXL)h+=upHTML(i);
  if(b.l>0){
   if(d.r){const cp=capOf(b);h+=`<section><h3>Склад здания</h3><div class="bar"><i style="width:${b.sto/cp*100}%"></i></div><div class="row"><span>${ic(d.r)} <b>${fmt(b.sto)}</b> / ${fmt(cp)}</span><button class="btn ok" data-a="collect" data-i="${i}" ${b.sto<1?'disabled':''}>Собрать</button></div></section>`}
