@@ -107,6 +107,10 @@ input[type=range]{width:100%;height:36px;accent-color:#b3261e;margin:0}
 .tc{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;background:#fffaf0;border:1px solid #dcc596;border-radius:14px}
 .tc b{font-size:18px}.tc span{font-size:12.5px;color:#6a5038}
 .ut{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#6e140f}
+.ut.up{width:60px;height:60px;border-radius:14px;overflow:hidden;background:radial-gradient(circle at 40% 30%,#7a5636,#3a2617);border:2px solid #b9a27a}.ut.up img{width:100%;height:100%;object-fit:cover;display:block}
+.upic{width:88px;height:88px;flex:none;border-radius:14px;object-fit:contain;background:radial-gradient(circle at 40% 30%,#7a5636,#3a2617);border:2px solid #b9a27a}
+.uhead{display:flex;gap:12px;align-items:center}.uhead .grow{flex:1;min-width:0}.uhead h3{margin-top:0}
+@media (orientation:landscape) and (max-height:500px){.upic{width:66px;height:66px;border-radius:12px}.ut.up{width:52px;height:52px}}
 .ut svg,
 .ut img.rimg{width:26px;height:26px}
 .port{width:52px;height:52px;flex:none;border-radius:50%;display:grid;place-items:center;font:400 22px 'Russo One',sans-serif;color:#fff;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--c) 70%,#fff),var(--c) 60%,color-mix(in srgb,var(--c) 70%,#000));border:3px solid #e8a91e;box-shadow:0 2px 4px #0005}
@@ -1360,7 +1364,7 @@ function shBuilding0(i){const b=S.b[i];if(!b)return'';const d=B[b.type],j=jobAt(
   if(b.type==='hall')h+=hallHTML();
  }return h}
 function trainHTML(i){const b=S.b[i],u=B[b.type].u,ud=U[u],q=S.train[b.type];
- const tr=ud.tier||1;let h=`<section><h3>${ud.uq?'★ ':''}${ud.n} <span class="pill">T${tr} · ${UB[u].n.toLowerCase()}</span></h3><div class="stats"><span>Атака <b>${Math.round(ud.atk)}</b></span><span>Защита <b>${Math.round(ud.def)}</b></span><span>Здоровье <b>${Math.round(ud.hp)}</b></span><span>Сильнее против: <b>${UB[ud.vs].n.toLowerCase()}</b></span></div><p>В городе: <b>${fmt(S.tr[u])}</b>${tr<5?` · следующий уровень: <button class="lnk" data-a="topen" data-k="${u}_t${tr+1}">${uName(u,tr+1)} (T${tr+1})</button>`:''}</p>`;
+ const tr=ud.tier||1,pp=uPort(u,tr);let h=`<section><div class="uhead">${pp?`<img class="upic" src="${pp}" alt="" draggable="false">`:''}<div class="grow"><h3>${ud.uq?'★ ':''}${ud.n} <span class="pill">T${tr} · ${UB[u].n.toLowerCase()}</span></h3><div class="stats"><span>Атака <b>${Math.round(ud.atk)}</b></span><span>Защита <b>${Math.round(ud.def)}</b></span><span>Здоровье <b>${Math.round(ud.hp)}</b></span><span>Сильнее против: <b>${UB[ud.vs].n.toLowerCase()}</b></span></div></div></div><p>В городе: <b>${fmt(S.tr[u])}</b>${tr<5?` · следующий уровень: <button class="lnk" data-a="topen" data-k="${u}_t${tr+1}">${uName(u,tr+1)} (T${tr+1})</button>`:''}</p>`;
  if(q)h+=progHTML(`Обучается: ${q.n}`,q.t0,q.t1,'train',b.type);
  else{const mx=trainMax(b),v=clamp(Math.min(Math.round(mx/2),Math.floor(maxAff(ud.c)*.6)),1,mx);h+=`<label class="rng"><span>Количество: <b id="trV">${v}</b></span><input type="range" id="trN" min="1" max="${mx}" value="${v}" data-u="${u}" data-i="${i}"></label><div id="trC">${costHTML(mulC(ud.c,v))}<span class="tm">${ic('clock')} ${fmtT(trainTime(u,b,v))}</span></div><div class="row"><span></span><button class="btn" data-a="train" data-i="${i}">Обучить</button></div>`}
  return h+'</section>'}
@@ -1384,8 +1388,11 @@ const TSVG={
  tent:`<svg viewBox="0 0 24 24"><path d="M2 20L12 4l10 16z" fill="#e8d3a6"/><path d="M12 4l10 16h-6z" fill="#c9b07a"/><path d="M9 20l3-7 3 7z" fill="#5a3a22"/><path d="M12 4V1.500l4 1.500-4 1.500" fill="#d8463b"/></svg>`,
  key:`<svg viewBox="0 0 12 12"><circle cx="4" cy="6" r="2.300" fill="none" stroke="#fff" stroke-width="1.500"/><path d="M6.300 6H11M9 6v2M10.700 6v1.500" stroke="#fff" stroke-width="1.500" stroke-linecap="round"/></svg>`,
 };
-const UPORT=new Set(); /* портреты войск: 'inf_3' и т.д., когда появятся картинки img/ui/unit_<род>_<уровень>.webp */
-function uIcon(u,t){return UPORT.has(u+'_'+t)?`<img class="uport" src="img/ui/unit_${u}_${t}.webp?v=1" alt="" draggable="false">`:`<span class="tu">${UNI[u]}<em>T${t}</em></span>`}
+/* портреты войск: народы, для которых есть картинки img/ui/unit_<народ>_<род>_<уровень>.webp (портрет) и uniti_… (значок: голова и плечи).
+   У остальных народов пока рисуются значки рода войск. */
+const UPC=new Set(['vik','eng']);
+const uPort=(u,t,ico,c)=>{c=c||civK();return UPC.has(c)?`img/ui/unit${ico?'i':''}_${c}_${u}_${t}.webp?v=1`:null};
+function uIcon(u,t){const p=uPort(u,t,1);return p?`<img class="uport" src="${p}" alt="" draggable="false">`:`<span class="tu">${UNI[u]}<em>T${t}</em></span>`}
 function tIcon(k){const d=T[k];if(d.tier)return uIcon(d.u,d.tier);let h;
  if(d.civ)h=`<img src="img/civ/${d.civ}_gerb.webp" alt="" draggable="false">`;
  else if(d.ic)h=`<img src="img/ui/${d.ic}.webp?v=1" alt="" draggable="false">`;else if(d.sv)h=TSVG[d.sv];
@@ -1400,7 +1407,7 @@ function tNodeHTML(k,x,y,w,h){const d=T[k],L=tech(k),done=L>=d.mx,nd=done?[]:tec
  return`<button class="tn ${done?'t-dn':nd.length?'t-lk':'t-op'}${cur?' t-cur':''}${d.tier?' t-unit':''}${d.gate?' t-gate':''}${d.civ?' t-civ':''}${uq?' t-uq':''}${Math.max(...tName(k).split(/[\s-]/).map(x=>x.length))>=13?' t-long':''}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px" data-a="tsel" data-k="${k}"><span class="tic">${tIcon(k)}</span><span class="tt"><b>${tName(k)}</b><small>${sub}</small></span>${d.mx>1?`<i class="tbar"><i style="width:${L/d.mx*100}%"></i></i>`:''}${done?`<i class="tmk ok">${TSVG.ok}</i>`:nd.length?`<i class="tmk">${TSVG.lock}</i>`:''}</button>`}
 function tPopHTML(k){const d=T[k],L=tech(k),Lv=L+1,done=L>=d.mx,cur=!!(S.rs&&S.rs.k===k),nd=done||cur?[]:techNeed(k,Lv),cv=civK(),uq=d.tier&&isUq(d.u,d.tier);
  const sub=d.tier?`T${d.tier} · ${UB[d.u].n.toLowerCase()} · ${CIVS[cv].n}`:d.civ?`Особая технология · ${CIVS[cv].n} · ${L}/${d.mx}`:d.mx===1?`${d.tr==='eco'?'Хозяйство':'Военное дело'} · ${d.gate?'ключевая технология':'один уровень'}`:`${d.tr==='eco'?'Хозяйство':'Военное дело'} · уровень ${L}/${d.mx}`;
- let h=`<div class="tpc" role="dialog" aria-label="${tName(k)}"><div class="tph"><span class="tic">${tIcon(k)}</span><div class="grow"><b>${uq?'<i class="star">★</i> ':''}${tName(k)}</b><small>${sub}</small></div><button class="x sm" data-a="tsel" data-k="" aria-label="Закрыть">×</button></div>`;
+ let h=`<div class="tpc" role="dialog" aria-label="${tName(k)}"><div class="tph">${d.tier&&uPort(d.u,d.tier)?`<img class="upic" src="${uPort(d.u,d.tier)}" alt="" draggable="false">`:`<span class="tic">${tIcon(k)}</span>`}<div class="grow"><b>${uq?'<i class="star">★</i> ':''}${tName(k)}</b><small>${sub}</small></div><button class="x sm" data-a="tsel" data-k="" aria-label="Закрыть">×</button></div>`;
  if(d.tier){const u=d.u,ct=tierOf(u),a=uStat(u,d.tier),c0=uStat(u,ct),up=d.tier>ct,st=(n,x,y)=>`<span>${n} <b>${Math.round(x)}</b>${up?` <em>сейчас ${Math.round(y)}</em>`:''}</span>`;
   h+=`<p>${up?`Переводит род войск «${UB[u].n}» на уровень T${d.tier}: «${uName(u,ct)}» → «${tName(k)}». Меняются сразу все воины, и уже обученные, и новые.`:`Ваш род войск «${UB[u].n}» уже на уровне T${ct}: «${uName(u,ct)}».`}</p><div class="stats">${st('Атака',a.atk,c0.atk)}${st('Защита',a.def,c0.def)}${st('Здоровье',a.hp,c0.hp)}<span>Сильнее против: <b>${UB[UB[u].vs].n.toLowerCase()}</b></span></div>`;
   if(uq)h+=`<p class="tuq">★ Особый отряд народа «${CIVS[cv].n}»: +${pc(UQB-1)}% к ${SNA[CIVS[cv].m[1]]} по сравнению с обычным отрядом T${d.tier}.</p>`}
@@ -1440,7 +1447,7 @@ function tavernHTML(){const free=now()>=S.tav;return`<section><h3>Сундуки
 function hallHTML(){const n=hallL()+1;if(n>MAXL)return'<section><h3>Город</h3><p>Чертог достиг максимального уровня прототипа.</p></section>';
  const un=[];for(const t of BORDER)if((B[t].h||1)===n)un.push(B[t].n);if(n===4)un.push('вторая Ферма и Лесопилка');if(n===7)un.push('третья Ферма');if(n===3||n===6)un.push('ещё один отряд для походов');
  return`<section><h3>Что откроет ${n} уровень</h3><p>${un.length?un.join(', ')+'; ':''}все здания можно будет улучшить до ${n} ур.; лимит отряда +100.</p></section>`}
-function shArmy(){let h=`<section><h3>Войска в городе</h3><div class="troops">${UT.map(u=>`<div class="tc"><div class="ut">${UNI[u]}</div><b>${fmt(S.tr[u])}</b><span>${U[u].n} · T${U[u].tier||1}</span></div>`).join('')}</div></section>`;
+function shArmy(){let h=`<section><h3>Войска в городе</h3><div class="troops">${UT.map(u=>`<div class="tc">${uPort(u,U[u].tier||1,1)?`<div class="ut up"><img src="${uPort(u,U[u].tier||1,1)}" alt="" draggable="false"></div>`:`<div class="ut">${UNI[u]}</div>`}<b>${fmt(S.tr[u])}</b><span>${U[u].n} · T${U[u].tier||1}</span></div>`).join('')}</div></section>`;
  h+=`<section><h3>Походы ${S.mar.length}/${slots()}</h3>${S.mar.length?S.mar.map(m=>{const o=S.objs.find(x=>x.id===m.oid);const what=m.ph==='go'?(m.kind==='atk'?`Идёт на разбойников ${o?o.lvl+' ур.':''}`:'Идёт к ресурсам'):m.ph==='work'?'Собирает ресурсы':m.ph==='fight'?'Сражается!':'Возвращается';return`<div class="card">${port(m.c)}<div class="grow"><b>${C[m.c].n}</b><p>${what} · ${fmt(sum(m.tr))} воинов</p><span class="tm">${ic('clock')} <b data-end="${m.t1}">${fmtT((m.t1-now())/1000)}</b></span></div>${m.ph!=='back'&&m.ph!=='fight'?`<button class="btn sm" data-a="recall" data-id="${m.id}">Вернуть</button>`:''}</div>`}).join(''):'<p class="hint">Нет активных походов. Откройте карту и нажмите на лагерь разбойников или ресурсы.</p>'}</section>`;
  h+=`<section><h3>Отчёты о боях</h3>${S.rep.length?S.rep.map(r=>`<div class="card rep ${r.win?'win':'loss'}"><div class="grow"><b>${r.win?'Победа':'Поражение'} · разбойники ${r.L} ур.</b><p>${C[r.c].n}: +${r.xp} опыта. Погибло ${sum(r.dead)}, ранено ${sum(r.wnd)} (вернутся в строй).</p>${r.loot?`<p>Добыча: ${lootTxt(r.loot)}${r.items?' · предметы: '+itTxt(r.items):''}</p>`:''}</div></div>`).join(''):'<p class="hint">Пока сражений не было.</p>'}</section>`;return h}
 function shCmd(){const busy=busyC();return Object.keys(C).map(k=>{const c=C[k],s=S.cmds[k];
