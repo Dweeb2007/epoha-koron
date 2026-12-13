@@ -381,7 +381,8 @@ body.placing #nav,body.placing #nbBuild,body.placing #quest,body.placing #nbMap,
 
 img.rimg{display:block;object-fit:contain;filter:drop-shadow(0 1px 1px #0006);pointer-events:none}.ri img.rimg{width:100%;height:100%}
 .nb .ni img.nimg{width:82%;height:82%;object-fit:contain;filter:drop-shadow(0 2px 2px #000a);pointer-events:none}.nb.big .ni img.nimg{width:78%;height:78%}
-img.bimg{object-fit:contain;filter:drop-shadow(0 2px 2px #000a);pointer-events:none}.rb .ri2 img.bimg{width:86%;height:86%}.dqi img.bimg{width:88%;height:88%}.qci img.bimg{width:80%;height:80%}</style>
+img.bimg{object-fit:contain;filter:drop-shadow(0 2px 2px #000a);pointer-events:none}.rb .ri2 img.bimg{width:86%;height:86%}.dqi img.bimg{width:88%;height:88%}.qci img.bimg{width:80%;height:80%}
+#kicked{position:fixed;inset:0;z-index:999;background:#000c;display:grid;place-items:center;padding:20px}#kicked>div{max-width:420px;background:#f6ecd4;border:3px solid #c9a96b;border-radius:16px;padding:20px;text-align:center;color:#3a2817}#kicked b{font-size:20px;display:block;margin-bottom:8px}#kicked .btn{margin-top:12px}</style>
 </head>
 <body>
 <canvas id="cv" aria-label="Игровое поле"></canvas>
@@ -1597,7 +1598,7 @@ addEventListener('keydown',e=>{if(!started||A)return;const t=e.target;if(t&&(t.t
 addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>keys.clear());
 
 /* ===== Persistence & loop ===== */
-function save(){if(!S)return;S.ts=Date.now();if(SESS&&SESS.id)S.uid=SESS.id;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}cloudDirty=1}
+function save(){if(!S||KICKED)return;S.ts=Date.now();if(SESS&&SESS.id)S.uid=SESS.id;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}cloudDirty=1}
 function load(){try{const j=localStorage.getItem(KEY);if(j){const s=JSON.parse(j);if(s&&s.v===1&&Array.isArray(s.b))return s}}catch(e){}return null}
 function render(){const tm=performance.now();ctx.setTransform(DPR,0,0,DPR,0,0);
  if(view==='city'){const gr=ctx.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#2f5c74');gr.addColorStop(1,'#4b7a46');ctx.fillStyle=gr}else ctx.fillStyle='#1d3340';ctx.fillRect(0,0,W,H);
@@ -1654,14 +1655,20 @@ async function sbRest(method,q,body,extra,keepalive){const t=await token();if(!t
  const r=await fetch(SB_URL+'/rest/v1/'+q,{method,headers:h,body:body?JSON.stringify(body):undefined,keepalive:!!keepalive,signal:keepalive||!window.AbortSignal||!AbortSignal.timeout?undefined:AbortSignal.timeout(9000)});
  if(!r.ok){let tx='';try{tx=await r.text()}catch(e){}throw new Error('http '+r.status+' '+tx)}const tx=await r.text();return tx?JSON.parse(tx):null}
 async function cloudPull(){const rows=await sbRest('GET','saves?select=data,updated_at&limit=1');return rows&&rows[0]&&rows[0].data||null}
-async function cloudPush(force,keepalive){if(!S||!SESS||!SESS.id)return;if(!force&&!cloudDirty)return;if(cloudBusy&&!keepalive)return;
- cloudBusy=1;cloudDirty=0;S.ts=S.ts||Date.now();S.uid=SESS.id;
+/* одна игра — одно устройство: кто зашёл последним, тот и играет; остальные получают окно «открыто на другом устройстве» */
+const DEV=Math.random().toString(36).slice(2,10);let KICKED=0;
+async function otherDev(){try{const r=await sbRest('GET','saves?select=dev:data->>dev&limit=1');const d=r&&r[0]&&r[0].dev;return d&&d!==DEV}catch(e){return false}}
+function kick(){if(KICKED)return;KICKED=1;cloudDirty=0;const o=document.createElement('div');o.id='kicked';o.innerHTML='<div><b>Игра открыта на другом устройстве</b><p>Чтобы прогресс не потерялся, играть можно только в одном месте. Здесь игра остановлена.</p><button class="btn" id="kickBtn">Играть здесь</button></div>';document.body.appendChild(o);$('kickBtn').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}location.reload()}}
+async function cloudPush(force,keepalive,claim){if(!S||!SESS||!SESS.id||KICKED)return;if(!force&&!cloudDirty)return;if(cloudBusy&&!keepalive)return;
+ cloudBusy=1;
+ if(!claim&&!keepalive&&await otherDev()){cloudBusy=0;return kick()}
+ cloudDirty=0;S.ts=S.ts||Date.now();S.uid=SESS.id;S.dev=DEV;
  try{await sbRest('POST','saves?on_conflict=user_id',{user_id:SESS.id,data:S,updated_at:new Date().toISOString()},{Prefer:'resolution=merge-duplicates,return=minimal'},keepalive);cloudAt=Date.now();cloudErr=''}
  catch(e){cloudDirty=1;if(!cloudErr||cloudErr==='нет связи')cloudErr=navigator.onLine===false?'нет связи':'не удалось, повторим'}
  finally{cloudBusy=0}}
 setInterval(()=>{if(started)cloudPush()},20000);
-addEventListener('pagehide',()=>{if(started&&SESS){save();cloudPush(true,true)}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&started&&SESS){save();cloudPush(true,true)}});
+addEventListener('pagehide',()=>{if(started&&SESS&&!KICKED){save();cloudPush(true,true)}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&started&&SESS&&!KICKED)otherDev().then(o=>o&&kick());if(document.hidden&&started&&SESS&&!KICKED){save();cloudPush(true,true)}});
 function okState(s){return s&&s.v===1&&Array.isArray(s.b)}
 async function pickState(){let loc=load();if(loc&&loc.uid&&SESS&&loc.uid!==SESS.id)loc=null;let cl=null;
  try{cl=await cloudPull();if(!okState(cl))cl=null}catch(e){cloudErr='нет связи'}
@@ -1690,7 +1697,7 @@ function goFull(){if(isApp()||!isMobile)return;const d=document.documentElement,
 let starting=0;
 async function startGame(){if(starting||started)return;starting=1;goFull();ac();startMusic();try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}
  const pb=$('play');if(pb){pb.disabled=true;pb.textContent='Загружаем прогресс…'}
- S=(await pickState())||newState();fixObjs(S);invInit(S);mailInit(S);payInit(S);wallIdx();gateIdx();checkAdmin();startNet();S.uid=SESS&&SESS.id;save();if(S.civ&&!CIVS[S.civ])delete S.civ;if(!S.civ)showCivPick();else enterGame()}
+ S=(await pickState())||newState();fixObjs(S);invInit(S);mailInit(S);payInit(S);wallIdx();gateIdx();checkAdmin();startNet();S.uid=SESS&&SESS.id;save();if(SESS)cloudPush(true,false,true);if(S.civ&&!CIVS[S.civ])delete S.civ;if(!S.civ)showCivPick();else enterGame()}
 $('play').onclick=()=>{if(SESS)startGame();else showLogin()};
 (async()=>{const x=sGet();if(!x||!x.rt)return;SESS=x;showSigned();
  if(x.exp-60>Date.now()/1000)return;
