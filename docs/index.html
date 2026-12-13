@@ -514,7 +514,7 @@ html.nf body #spTitle span{font-family:'Noto Serif','Noto Serif CJK SC','Songti 
 <script>
 /* Язык игры. Выбор хранится в localStorage 'epoha-lang'. Новому игроку ставится язык телефона (если такого перевода нет — английский),
    а тем, кто играл до появления языков, остаётся русский. Список языков и версии файлов ниже обновляет tools/i18n.py build. */
-(function(){var LV=/*LV*/{"uk":"938a7d66","en":"08eb245a","de":"c381a986","fr":"b44f962c","es":"13b46b7d","pt":"a3e8e7a2","it":"e8913c40","pl":"c9a05c6a","tr":"8d7d6728","id":"20a015e5","ms":"0a1cf3cd","vi":"acca4a92","th":"ccdc8f68","ar":"add3da88","ja":"0ff4f32a","ko":"f4fa9cdf","zh-CN":"4b805aed","zh-TW":"6fb37a39"}/*LV*/,l=null,st=null;
+(function(){var LV=/*LV*/{"uk":"32114a72","en":"401bb334","de":"1433acff","fr":"23579c02","es":"a582add8","pt":"1ffa8e2a","it":"a7d19109","pl":"80cafa0d","tr":"b41d1c8a","id":"9dd80eda","ms":"780d03df","vi":"a49fb909","th":"aa5dc104","ar":"9cbef695","ja":"fbb2e1af","ko":"39cca9b4","zh-CN":"e3c2a1aa","zh-TW":"931a5599"}/*LV*/,l=null,st=null;
 try{st=localStorage;l=st.getItem('epoha-lang')}catch(e){}
 if(l!=='ru'&&!LV[l]){l=null;var old=false;try{old=!!(st.getItem('epoha-koron-v1')||st.getItem('epoha-auth'))}catch(e){}
  if(old)l='ru';else{var n=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'en'];
@@ -1156,7 +1156,7 @@ function upMarch(m,t){
  }
  if(m.ph==='work'){if(o){o.amount-=m.amt;o.by=0;if(o.amount<50)removeObj(o)}m.loot={[m.res]:Math.round(m.amt)};addXp(m.c,Math.round(m.amt/40/eco()));m.ph='back';m.t0=m.t1;m.t1=m.t0+m.d;dirty=1;return upMarch(m,t)}
  if(m.ph==='back'){for(const u of UT)S.tr[u]+=m.tr[u];
-  if(m.loot){give(m.loot);if(m.kind==='gat'){S.st.gathered+=Object.values(m.loot).reduce((a,b)=>a+b,0);dqAdd('gather');mailAdd('trip',{k:'gather',c:m.c,loot:m.loot})}toast(`${TX("{0} вернулся: {1}",C[m.c].n,lootTxt(m.loot))}`,'ok');SFX.coin()}else toast(`${TX("{0} вернулся домой",C[m.c].n)}`);
+  if(m.loot){give(m.loot);if(m.kind==='gat'){S.st.gathered+=Object.values(m.loot).reduce((a,b)=>a+b,0);dqAdd('gather');mailAdd('trip',{k:'gather',c:m.c,loot:m.loot})}toast(`${TX("Отряд {0} вернулся: {1}",C[m.c].n,lootTxt(m.loot))}`,'ok');SFX.coin()}else toast(`${TX("Отряд {0} вернулся домой",C[m.c].n)}`);
   S.mar.splice(S.mar.indexOf(m),1);dirty=1}
 }
 function tick(){if(!S)return;const t=now();
@@ -1848,7 +1848,7 @@ const mTab=m=>m.cat==='battle'||m.cat==='trip'?'rep':m.cat;
 const MEMPTY={pm:TX("Личных сообщений пока нет. Чтобы написать игроку, нажмите на его имя в чате."),rep:TX("Отчётов пока нет. Здесь будут бои с разбойниками, сбор ресурсов и морские походы."),ally:TX("Вы пока не состоите в альянсе. Здесь будут письма от союзников и объявления лидера."),sys:TX("Системных писем нет."),sent:TX("Вы ещё ничего не отправляли.")};
 const MAILR={
  battle:d=>[TX("{0}: разбойники {1} ур.",d.win?TX("Победа"):TX("Поражение"),d.lvl),`<p>${TX("Командир:")} <b>${C[d.c]?C[d.c].n:''}</b> ${TX("(+{0} опыта).",d.xp)}</p><p>${TX("Погибло: {0}{1}, ранено: {2} — раненые вернутся в строй.",d.dead,d.hsp?`${TX(", в Лечебнице: {0}",d.hsp)}`:'',d.wnd)}</p>${d.win?`<p>${TX("Добыча (привезут домой):")} <b>${lootTxt(d.loot)}</b>${d.items?`<br>${TX("Найдено:")} <b>${itTxt(d.items)}</b>`:''}</p>`:`<p>${TX("Отряд отступил. Наберите больше войск или возьмите командира посильнее.")}</p>`}`],
- gather:d=>[TX("Сбор завершён: {0}",lootTxt(d.loot)),`<p>${TX("{0} вернулся со сбора ресурсов.",C[d.c]?C[d.c].n:'')}</p><p>${TX("Привезено:")} <b>${lootTxt(d.loot)}</b>.</p>`],
+ gather:d=>[TX("Сбор завершён: {0}",lootTxt(d.loot)),`<p>${TX("Отряд {0} вернулся со сбора ресурсов.",C[d.c]?C[d.c].n:'')}</p><p>${TX("Привезено:")} <b>${lootTxt(d.loot)}</b>.</p>`],
  welcome:()=>[TX("Добро пожаловать, правитель!"),`<p>${TX("Ваше поселение основано. Стройте, собирайте ресурсы, обучайте войска и отправляйте корабль в морские походы.")}</p><p>${TX("Примите скромный дар для начала пути.")}</p>`],
  buy:d=>[TX("Покупка: {0}",(PACKS[d.id]&&PACKS[d.id].n)||d.n),`<p>${TX("Спасибо за поддержку игры!")}</p><p>${TX("Начислено:")} <b>${[d.g?fmt(d.g)+(" "+TX("самоцветов")):'',d.r?lootTxt(d.r):'',d.i?itTxt(d.i):''].filter(Boolean).join(', ')}</b>.</p><p class="hint">${TX("Списано с тестового баланса: {0}. Остаток: {1}.",hryv(d.p),hryv(d.w))}</p>`],
  voucher:d=>[TX("Тестовый чек {0}",d.code),`<p>${TX("На тестовый баланс зачислено")} <b>${hryv(d.v)}</b>.</p><p>${TX("Баланс:")} <b>${hryv(d.w)}</b>.</p>`],
