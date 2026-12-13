@@ -185,6 +185,148 @@
 185	Feu grégeois
 186	Rizières en terrasses
 187	Bushido
+189	Hirdman
+191	Berserker
+193	Chasseur
+194	Archer
+195	Tireur d’élite
+196	Tireur du jarl
+197	Tireur du konung
+198	Cavalier
+199	Patrouille montée
+200	Hirdman monté
+201	Huscarl monté
+202	Cavalier du konung
+203	Bélier
+204	Bélier couvert
+205	Lance-carreaux
+206	Lance-pierres
+207	Lance-pierres du konung
+208	Milicien
+209	Lancier
+210	Sergent
+211	Homme d’armes
+212	Garde de la couronne
+213	Tireur
+214	Yeoman
+215	Archer long
+216	Archer long royal
+217	Écuyer
+219	Homme d’armes monté
+220	Chevalier
+221	Chevalier banneret
+223	Mangonneau
+224	Trébuchet
+225	Loup de guerre
+226	Hallebardier
+227	Garde du roi
+228	Arbalétrier
+229	Arbalétrier lourd
+230	Franc-archer
+231	Arbalétrier royal
+232	Sergent monté
+233	Chevalier
+234	Gendarme
+235	Paladin
+236	Pierrière
+237	Couillard
+238	Bombarde
+239	Bombarde royale
+241	Piquier
+242	Lansquenet
+244	Tireur de la ville
+245	Chasseur impérial
+246	Tireur impérial
+247	Knecht monté
+248	Ministérial
+249	Reître
+250	Chevalier impérial
+251	Grande arbalète
+252	Bombarde impériale
+254	Porte-lance
+255	Porte-bouclier
+257	Garde du khan
+258	Archer de l’oulous
+261	Archer du khan
+262	Gardien de chevaux
+267	Lance-pierres léger
+268	Baliste à trois arcs
+269	Trébuchet du khan
+270	Épéiste
+271	Garde de l’avant-poste
+272	Garde impérial
+273	Tireur de l’avant-poste
+275	Lances à feu
+276	Messager
+277	Archer monté
+278	Cavalerie de fer
+279	Cavalerie impériale
+280	Chariot de flèches de feu
+281	Chariot de lances à feu
+282	Nid d’abeilles
+283	Canon dragon
+284	Dragon d’or
+287	Épéiste du sultan
+288	Garde du trône
+290	Archer de la forteresse
+291	Maître archer
+292	Tireur du sultan
+295	Éléphant de guerre
+296	Éléphant royal
+297	Manjaniq
+298	Trébuchet du sultan
+299	Garde du calife
+300	Garde de Bagdad
+301	Archer du désert
+302	Archer à dromadaire
+303	Garde à dromadaire
+304	Cavalier
+305	Bédouin
+307	Mamelouk
+308	Lanceur de naphte
+309	Chariot à naphte
+310	Trébuchet du calife
+314	Janissaire
+317	Tüfekçi d’élite
+318	Akıncı
+320	Sipahi
+322	Garde de la Porte
+325	Grande bombarde
+326	Bombarde du sultan
+328	Porte-bouclier du mansa
+329	Garde du mansa
+330	Archer de la savane
+332	Lanceur de javelots
+333	Maître du javelot
+334	Lancier monté
+337	Cavalier du mansa
+338	Trébuchet du mansa
+339	Skoutatos
+341	Varègue
+342	Garde varangienne
+345	Toxote d’élite
+347	Archer du basileus
+350	Stratiote
+351	Cataphracte
+352	Clibanaire
+353	Onagre de feu
+355	Siphon
+356	Hélépole
+357	Hélépole du basileus
+359	Lancier yari
+360	Guerrier naginata
+361	Samouraï
+363	Ashigaru yumi
+364	Maître du yumi
+365	Tireur teppo
+366	Tireur du shogun
+367	Samouraï monté
+368	Cavalier du daimyo
+369	Garde du shogun
+370	Boucliers tate
+371	Bouclier de bambou
+373	Canon
+374	Canon du shogun
 376	Bouclier du Nord
 377	attaque et défense de l’infanterie
 379	Tempête des fjords
