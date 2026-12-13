@@ -380,14 +380,15 @@ body.placing #nav,body.placing #nbBuild,body.placing #quest,body.placing #nbMap,
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 img.rimg{display:block;object-fit:contain;filter:drop-shadow(0 1px 1px #0006);pointer-events:none}.ri img.rimg{width:100%;height:100%}
-.nb .ni img.nimg{width:82%;height:82%;object-fit:contain;filter:drop-shadow(0 2px 2px #000a);pointer-events:none}.nb.big .ni img.nimg{width:78%;height:78%}</style>
+.nb .ni img.nimg{width:82%;height:82%;object-fit:contain;filter:drop-shadow(0 2px 2px #000a);pointer-events:none}.nb.big .ni img.nimg{width:78%;height:78%}
+img.bimg{object-fit:contain;filter:drop-shadow(0 2px 2px #000a);pointer-events:none}.rb .ri2 img.bimg{width:86%;height:86%}.dqi img.bimg{width:88%;height:88%}.qci img.bimg{width:80%;height:80%}</style>
 </head>
 <body>
 <canvas id="cv" aria-label="Игровое поле"></canvas>
 <div id="prof" role="button" tabindex="0" aria-label="Профиль и меню"></div>
 <div id="top"><div class="chip pw" id="pwChip"></div><div id="resbar"></div></div>
 <div id="rcol"></div>
-<button id="dqBtn" aria-label="Задания"><span class="dqi"><svg viewBox="0 0 24 24"><path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6z" fill="#f4e7c9"/><path d="M4 5a2 2 0 0 1 2-2v18a2 2 0 0 1-2-2z" fill="#c48a4a"/><path d="M9 8h7M9 12h7M9 16h5" stroke="#8a5a30" stroke-width="1.8" stroke-linecap="round"/><path d="M7 8l.6.6L9 7.2" stroke="#2f7a2b" stroke-width="1.4" fill="none"/></svg><i class="nbadge" id="dqBadge" hidden></i></span><span class="dql"><b>Задания</b><small id="dqTxt"></small></span></button>
+<button id="dqBtn" aria-label="Задания"><span class="dqi"><img class="bimg" src="img/ui/btn_quests.webp?v=1" alt="" draggable="false"><i class="nbadge" id="dqBadge" hidden></i></span><span class="dql"><b>Задания</b><small id="dqTxt"></small></span></button>
 <div id="placeBar" hidden></div>
 <div id="buildBar" hidden></div>
 <button id="chatLine" aria-label="Открыть чат"></button>
@@ -1509,7 +1510,7 @@ function queuesInfo(){const o=[],t=now();
  const sc=S.scout;o.push(sc?{ic:QI.eye,n:'Разведчик',s:'В разведке',end:sc.t1,free:false}:{ic:QI.eye,n:'Разведчик',s:'Готов к разведке',free:true,b:'Отправить',ba:'data-a="scout"'});
  return o}
 function sideHTML(){const qs=queuesInfo();
- const fr=qGroups().filter(q=>q.free).length;const col=`<div class="qcol"><button class="qci one ${fr?'free':''}" data-a="qtog" aria-label="Очереди"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#e8d3a6"/><circle cx="12" cy="7.2" r="1.6" fill="#3a2617"/><path d="M12 10.5v7" stroke="#3a2617" stroke-width="2.6" stroke-linecap="round"/></svg>${fr?`<i class="qcnt">${fr}</i>`:''}</button></div>`;
+ const fr=qGroups().filter(q=>q.free).length;const col=`<div class="qcol"><button class="qci one ${fr?'free':''}" data-a="qtog" aria-label="Очереди"><img class="bimg" src="img/ui/btn_info.webp?v=1" alt="" draggable="false">${fr?`<i class="qcnt">${fr}</i>`:''}</button></div>`;
  const panel=qOpen?`<div class="qpanel"><div class="qph"><b>Очереди</b><button class="x sm" data-a="qtog" aria-label="Закрыть">×</button></div>${qGroups().map(g=>`<button class="qrow ${g.free?'free':''}" ${g.a}><span class="qic2">${g.ic}</span><span class="grow"><b>${g.n}</b><small>${g.s}</small></span><span class="qchev">›</span></button>`).join('')}</div>`:'';
  return col+panel}
 function qGroups(){const o=[],fmtE=e=>`<span data-end="${e}">${fmtT((e-now())/1000)}</span>`;
@@ -1529,10 +1530,10 @@ const SHOPI=`<svg viewBox="0 0 24 24"><path d="M3 9l2-5h14l2 5z" fill="#c0392b"/
 let profSig='',rcolSig='';
 function profHTML(){const civ=S.civ||'vik',nm=(SESS&&SESS.name)||'Ярл';return`<div class="av"><img src="img/civ/${civ}_gerb.webp" alt=""><span class="lv">${hallL()} ур.</span></div><div class="pi"><b>${esc(nm)}</b><span>${ic('power')}<span id="r_pw"></span></span></div>`}
 function rcolHTML(){const d=dayIdx()>=0,st=shipSt();
- return`<button class="rb ${d?'hot':''}" data-r="daily"><span class="ri2">${ICON.gift}</span>${d?'<i class="dot"></i>':''}Награда</button>
- <button class="rb ${cardClaimable()?'hot':''}" data-r="shop"><span class="ri2">${SHOPI}</span>${cardClaimable()?'<i class="dot"></i>':''}Магазин</button>
- <button class="rb ${st==='back'?'hot':''}" data-r="ship"><span class="ri2">${SVGI.wind('#f1e8d6')}</span>${st==='back'?'<i class="dot"></i>':''}${st==='sail'?`<small data-end="${S.ship.t1}">${fmtT((S.ship.t1-now())/1000)}</small>`:'Поход'}</button>
- <button class="rb" data-r="battle"><span class="ri2" style="background:radial-gradient(circle at 35% 30%,#4a7fd6,#1f4f9e)">${BATI}</span>Битва</button>`}
+ return`<button class="rb ${d?'hot':''}" data-r="daily"><span class="ri2"><img class="bimg" src="img/ui/btn_gift.webp?v=1" alt="" draggable="false"></span>${d?'<i class="dot"></i>':''}Награда</button>
+ <button class="rb ${cardClaimable()?'hot':''}" data-r="shop"><span class="ri2"><img class="bimg" src="img/ui/btn_shop.webp?v=1" alt="" draggable="false"></span>${cardClaimable()?'<i class="dot"></i>':''}Магазин</button>
+ <button class="rb ${st==='back'?'hot':''}" data-r="ship"><span class="ri2"><img class="bimg" src="img/ui/btn_voyage.webp?v=1" alt="" draggable="false"></span>${st==='back'?'<i class="dot"></i>':''}${st==='sail'?`<small data-end="${S.ship.t1}">${fmtT((S.ship.t1-now())/1000)}</small>`:'Поход'}</button>
+ <button class="rb" data-r="battle"><span class="ri2"><img class="bimg" src="img/ui/btn_battle.webp?v=1" alt="" draggable="false"></span>Битва</button>`}
 function uiTick(){if(!S)return;const t=now();
  {const dd=dqGet(),dr=dqReady()+(mainRdy()?1:0),ds=dd.pts+'|'+dr;if(ds!==dqSig){dqSig=ds;const bd=$('dqBadge');bd.hidden=!dr;bd.textContent=dr;$('dqTxt').textContent=`Активность ${dd.pts}/100`;$('dqBtn').classList.toggle('hot',!!dr)}}
  if(document.body.classList.contains('bbar')){const bs=bbTab+'|'+S.jobs.length+'|'+RES.map(k=>Math.floor(S.res[k]/50)).join()+'|'+S.b.map(b=>b?b.type:'').join();if(bs!==bbSig){bbSig=bs;renderBuildBar()}}
