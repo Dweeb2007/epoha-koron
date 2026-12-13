@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <title>Эпоха Корон</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=Russo+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=Cormorant+SC:wght@700&family=Russo+One&display=swap" rel="stylesheet">
 <style>
 /* VOICE: bright, warm mobile strategy — a toy kingdom you tend and grow.
    IDEA: a carved-walnut war table with parchment orders, over a living isometric town.
@@ -217,7 +217,7 @@ kbd{display:none}
 .cpk .cb{font-size:12.5px;line-height:1.3;color:#5a4330;flex:1;display:flex;flex-direction:column;gap:2px}.cpk .cb .mil{font-weight:700;color:#8f1c16}
 .cpk .cu{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;padding:4px 8px;border-radius:10px;background:#fff6df;border:1px solid #dcc596}
 .cpk .cu .aic{width:26px;height:26px;border-width:1.5px}.cpk .cu .aic svg,.cpk .cu .aic img.rimg{width:16px;height:16px}
-#splash.main{display:block;padding:0;background:#15181b url(img/main_bg.webp) center top/cover no-repeat}
+#splash.main{display:block;padding:0;background:#15181b url(img/main_bg2.webp) center top/cover no-repeat}
 #splash.main #spMain{width:100%;min-height:100%;max-width:none;display:flex;align-items:flex-end;justify-content:center;padding:24px 16px calc(env(safe-area-inset-bottom) + 24px);background:linear-gradient(rgba(0,0,0,0) 45%,rgba(10,12,14,.75) 100%)}
 #splash.main .hero{display:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -447,6 +447,17 @@ body.tv #toasts{bottom:auto;top:calc(env(safe-area-inset-top) + 90px);flex-direc
 html.nf body,html.nf body *:not(canvas){font-family:system-ui,-apple-system,'Segoe UI','Noto Sans','Noto Sans Thai','Noto Sans Arabic','Hiragino Sans','PingFang SC','Apple SD Gothic Neo','Microsoft YaHei',sans-serif!important}
 /* арабский: раскладка остаётся слева направо, а каждая строка текста сама определяет направление */
 html.ar body *:not(canvas){unicode-bidi:plaintext}
+
+/* название игры на заставке: пишется на языке игрока поверх картинки без надписи */
+#spTitle{display:none}
+#splash.main #spTitle{--bgh:max(100vh,56.28vw);display:block;position:absolute;left:0;right:0;top:calc(var(--bgh)*.045);text-align:center;pointer-events:none;z-index:0}
+@media (orientation:portrait){#splash.main #spTitle{--bgh:56.25vw}}
+#spTitle span{display:inline-block;padding:0 .3em .12em;font:700 calc(var(--bgh)*.105)/1.05 'Cormorant SC','Cormorant',Georgia,'Times New Roman',serif;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;
+ background:linear-gradient(180deg,#fff3c4 0%,#f3cf73 32%,#c8922e 58%,#8a5a17 78%,#e2b456 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+ filter:drop-shadow(0 2px 1px rgba(0,0,0,.9)) drop-shadow(0 0 calc(var(--bgh)*.02) rgba(0,0,0,.55));border-bottom:max(1px,calc(var(--bgh)*.003)) solid rgba(214,168,74,.8)}
+html.nf body #spTitle span{font-family:'Noto Serif','Noto Serif CJK SC','Songti SC','Hiragino Mincho ProN','Apple SD Gothic Neo','Noto Serif Thai','Noto Naskh Arabic',Georgia,serif!important;letter-spacing:.08em}
+#splash.main #spMain{position:relative;z-index:1}
+#splash.main.kb #spTitle,#splash.picking #spTitle{display:none}
 </style>
 </head>
 <body>
@@ -479,7 +490,7 @@ html.ar body *:not(canvas){unicode-bidi:plaintext}
 <div id="arena" hidden><div class="ar-top"><button class="x" data-ar="exit" aria-label="Сдаться и выйти">×</button><div class="ar-score"><span class="cr cr1"><small id="arCiv1"></small><span>♛ <b id="arCr1">0</b></span></span><span id="arTime">3:00</span><span class="cr cr0"><small id="arCiv0"></small><span>♛ <b id="arCr0">0</b></span></span></div><span class="ar-tr"></span></div><canvas id="arCv"></canvas><div class="ar-bot"><div class="ar-gold"><i class="ri"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#d48f12"/><circle cx="12" cy="12" r="7.4" fill="#ffd24a"/><path d="M12 7.5v9M9 10.2h6M9 13.8h6" stroke="#c48a12" stroke-width="1.6"/></svg></i><b id="arGoldN">5</b><div class="gbar"><i id="arGoldBar"></i></div></div><div id="arCards"></div></div><div id="arEnd" hidden></div></div>
 <div id="toasts" aria-live="polite"></div>
 <div id="rotate" aria-live="polite"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="20" y="8" width="24" height="44" rx="5" fill="none" stroke="#ffe9a8" stroke-width="3"/><circle cx="32" cy="46" r="2" fill="#ffe9a8"/><path d="M50 22a20 20 0 0 1 2 16" stroke="#e8a91e" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M48 36l4 3 3-4" stroke="#e8a91e" stroke-width="3" fill="none" stroke-linecap="round"/></svg><b>Поверните телефон горизонтально</b><span>Игра создана для горизонтального экрана</span></div>
-<div id="splash" class="main"><div class="sp" id="spMain">
+<div id="splash" class="main"><div id="spTitle" aria-hidden="true"><span></span></div><div class="sp" id="spMain">
   <div class="hero" role="img" aria-label="Эпоха Короны: золотая корона над крепостью"></div>
   <h1 class="sr">Эпоха Короны</h1>
   <div class="auth">
@@ -535,6 +546,10 @@ function i18nDom(root){const CY=/[\u0400-\u04ff]/,w=document.createTreeWalker(ro
  for(const t of ls){const v=t.nodeValue,k=v.trim();if(k)t.nodeValue=v.replace(k,TX(k))}
  for(const el of root.querySelectorAll('[aria-label],[placeholder],[title],[alt]'))for(const a of['aria-label','placeholder','title','alt']){const v=el.getAttribute(a);if(v&&CY.test(v))el.setAttribute(a,TX(v.trim()))}}
 if(window.I18N)i18nDom(document.body);
+/* название на заставке: текст на языке игрока, ширина не больше 86% экрана */
+function spTitleFit(){const t=document.getElementById('spTitle');if(!t)return;const e=t.firstChild;if(!e.textContent)e.textContent=TX("Эпоха Короны");e.style.fontSize='';const w=e.getBoundingClientRect().width,mx=innerWidth*.86;if(w>mx){const f=parseFloat(getComputedStyle(e).fontSize);e.style.fontSize=(f*mx/w)+'px'}}
+spTitleFit();addEventListener('resize',spTitleFit);document.fonts&&document.fonts.ready.then(spTitleFit);
+
 for(const b of document.querySelectorAll('#nav .nb')){const n=b.lastElementChild.textContent.replace(/(Esc|[A-Z])$/,'').trim().length;if(n>=13)b.classList.add('xlng');else if(n>=10)b.classList.add('lng')}
 function setLang(c){const el=document.getElementById('langPick');if(c===LANG){if(el)el.hidden=true;return}try{localStorage.setItem('epoha-lang',c)}catch(e){}try{if(typeof S!=='undefined'&&S)save()}catch(e){}location.reload()}
 function langPick(){let el=document.getElementById('langPick');
