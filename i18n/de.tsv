@@ -1,0 +1,1178 @@
+#en-ok: 188-375,378,381,384,387
+1	Aufgaben
+2	Karte
+3	Bauen
+4	Armee
+5	Anführer
+6	Forschung
+7	Schlacht
+8	Tasche
+9	Post
+10	Menü
+11	Runenheiligtum
+12	Drehe dein Handy ins Querformat
+13	Das Spiel ist für das Querformat gemacht
+14	Zeitalter der Kronen
+15	Anmelden
+16	Registrieren
+17	Name des Herrschers
+18	Passwort
+19	Anmelden
+20	Angemeldet als
+21	Spielen
+22	Abmelden
+23	📲 Auf dem Handy installieren
+24	Spiel installieren
+25	Verstanden
+26	Spielfeld
+27	Profil und Menü
+28	Chat öffnen
+29	Menü einklappen
+30	Schließen
+31	Aufgeben und verlassen
+32	Zeitalter der Kronen: eine goldene Krone über einer Festung
+33	Zum Beispiel Ragnar
+34	mindestens 6 Zeichen
+36	Sprache
+37	Nahrung
+38	Holz
+39	Stein
+40	Gold
+41	Edelsteine
+42	Nahrung
+43	Holz
+44	Stein
+45	Gold
+46	Edelsteine
+47	{0}T {1}h
+48	{0}h {1}m
+49	{0}m {1}s
+50	{0}s
+51	Jarlshalle
+52	Das Herz der Siedlung. Die Stufe der Halle begrenzt die Stufe aller anderen Gebäude.
+53	Bauernhof
+54	Baut Nahrung für Truppen und Bauarbeiten an.
+55	Sägewerk
+56	Liefert Holz.
+57	Steinbruch
+58	Baut Stein für stabile Gebäude ab.
+59	Goldmine
+60	Fördert Gold — Kavallerie und Forschung brauchen es.
+61	Kriegerhaus
+62	Bildet Infanterie aus — Schildträger mit Äxten.
+63	Schießplatz
+64	Bildet Bogenschützen mit starkem Angriff aus.
+65	Stall
+66	Bildet Kavallerie aus — eine schnelle Stoßtruppe.
+67	Priester und Skalden erforschen Wissen, das Wirtschaft und Heer stärkt.
+68	Methalle
+69	Hier wird gefeiert, hier öffnest du Truhen und findest neue Anführer.
+70	Heilhaus
+71	Heiler pflegen Schwerverwundete: Krieger, die sonst auf dem Marsch gestorben wären, kommen hierher und lassen sich günstiger heilen, als neue auszubilden.
+72	Lagerhaus
+73	Erhöht den Vorrat in Bauernhöfen, Sägewerken, Steinbruch und Mine und schützt einen Teil der Ressourcen vor Plünderung.
+74	Wachturm
+75	Von hier brechen die Späher auf. Je höher der Turm, desto schneller die Erkundung und desto reicher die Funde.
+76	Clanhaus
+77	Treffpunkt der Verbündeten. Clanhilfe beschleunigt Bau und Forschung.
+78	Belagerungswerkstatt
+79	Handwerker bauen Belagerungsmaschinen. Im Kampf sind sie schwächer als andere Truppen, tragen aber die meisten Ressourcen von der Karte.
+80	Kriegshalle
+81	Hier tagt der Kriegsrat. Jede Stufe vergrößert den Trupp auf dem Marsch.
+82	Marktplatz
+83	Händler tauschen eine Ressource gegen eine andere. Je höher die Stufe, desto geringer die Gebühr.
+84	Stadtmauer
+85	Mauer und Ecktürme rund um die Siedlung. Jede Stufe gibt +0,5% Truppenverteidigung, und in einem neuen Zeitalter wird die Mauer neu errichtet.
+86	Stadttor
+87	Der Haupteingang der Siedlung. Jede Stufe gibt +0,5% Truppenangriff. Das Tor kann nicht höher sein als die Mauer.
+88	Infanterie
+89	Bogenschützen
+90	Kavallerie
+91	Belagerung
+92	Handwerk
+93	Schaltet die Wirtschaft und das Sammeln von Stein auf der Karte frei.
+94	Ackerbau
+95	Forstwirtschaft
+96	Fährtenleser
+97	Ernte
+98	Baukunst
+99	Holzfäller
+100	Erzabbau
+101	Schaltet das Sammeln von Gold auf der Karte frei.
+102	Münzprägung
+103	Chroniken
+104	Steinmetze
+105	Seefahrt
+106	Goldsucher
+107	Kornspeicher
+108	Spitzhacken
+109	Günstige Strömungen
+110	Packsättel
+111	Juwelierkunst
+112	Der Späher findet nun auch Edelsteine.
+113	Dreifelderwirtschaft
+114	Sägemühlen
+115	Fernfahrten
+116	Schnitter
+117	Ingenieurwesen
+118	Flößerei
+119	Hafenspeicher
+120	Schulen der Weisen
+121	Münzstätten
+122	Zünfte
+123	Tagebaue
+124	Bergwerke
+125	Wagenzüge
+126	Schleppschlitten
+127	Goldenes Zeitalter
+128	auf die Produktion aller Ressourcen
+129	Drill
+130	Beute
+131	Marschlager
+132	Patrouillen
+133	Marschtempo
+134	Banner
+135	Großes Lager
+136	Schlachtsagas
+137	Abhärtung
+138	Schlachtordnung
+139	Taktik
+140	Feldheiler
+141	Wegführer
+142	Kriegsrat
+143	Standarten
+144	Kriegsbeute
+145	Feldlazarette
+146	Vereinter Schlag
+147	Feldbefestigungen
+148	Scharfe Klingen
+149	Beschlagene Schilde
+150	Damaszenerstahl
+151	Plattenpanzer
+152	Befiederung
+153	Steppwämser
+154	Panzerbrechende Spitzen
+155	Setzschilde
+156	Reitausbildung
+157	Pferdepanzer
+158	Sturmangriff
+159	Rossharnisch
+160	Präzises Zielen
+161	Stabile Rahmen
+162	Gegengewichte
+163	Eisenbeschlag
+164	Langschiffe
+165	Raubzüge
+166	Allmende
+167	Eibenbögen
+168	Steinmetzgilden
+169	Ritterkodex
+170	Universitäten
+171	Kaiserliche Zeughäuser
+172	Nomadenherden
+173	Jam-Kurierdienst
+174	Kaiserkanal
+175	Pulverwerkstätten
+176	Stufenbrunnen
+177	Schule der Feldherren
+178	Haus der Weisheit
+179	Furusiyya
+180	Großer Basar
+181	Knabenlese
+182	Goldfelder
+183	Giftpfeile
+184	Zisternen
+185	Griechisches Feuer
+186	Reisterrassen
+187	Bushido
+190	Huskarl
+193	Jäger
+194	Bogenschütze
+195	Scharfschütze
+196	Schütze des Jarls
+197	Schütze des Konungs
+198	Reiter
+199	Berittene Patrouille
+200	Berittener Hirdman
+201	Berittener Huskarl
+202	Reiter des Konungs
+203	Rammbock
+204	Überdachter Rammbock
+205	Bolzenwerfer
+206	Steinwerfer
+207	Steinwerfer des Konungs
+208	Milizionär
+209	Speerträger
+211	Waffenknecht
+212	Kronengardist
+213	Schütze
+215	Langbogenschütze
+216	Königlicher Langbogenschütze
+217	Knappe
+219	Berittener Waffenknecht
+220	Ritter
+221	Bannerherr
+223	Mange
+224	Tribock
+226	Hellebardier
+227	Königsgardist
+228	Armbrustschütze
+229	Schwerer Armbrustschütze
+230	Freischütze
+231	Königlicher Armbrustschütze
+232	Berittener Sergeant
+234	Gendarm
+236	Perriere
+238	Bombarde
+239	Königliche Bombarde
+241	Pikenier
+244	Stadtschütze
+246	Kaiserlicher Schütze
+247	Berittener Knecht
+248	Ministeriale
+249	Schwarzer Reiter
+250	Reichsritter
+251	Große Armbrust
+252	Kaiserliche Bombarde
+254	Speerkämpfer
+255	Schildträger
+257	Garde des Khans
+258	Ulus-Bogenschütze
+259	Khortschin
+261	Schütze des Khans
+262	Pferdehirte
+267	Leichter Steinwerfer
+268	Dreibogen-Bolzenwerfer
+269	Tribock des Khans
+270	Schwertkämpfer
+271	Grenzwächter
+272	Kaiserlicher Wächter
+273	Grenzschütze
+275	Feuerlanzen
+276	Kurier
+277	Berittener Bogenschütze
+278	Eiserne Reiterei
+279	Kaiserliche Reiterei
+280	Feuerpfeilwagen
+281	Feuerlanzenwagen
+282	Bienenschwarm
+283	Drachenkanone
+284	Goldener Drache
+287	Schwertkämpfer des Sultans
+288	Thronwächter
+290	Festungsschütze
+291	Bogenmeister
+292	Schütze des Sultans
+295	Kriegselefant
+296	Königselefant
+297	Mandschanik
+298	Tribock des Sultans
+299	Garde des Kalifen
+300	Wächter von Bagdad
+301	Wüstenschütze
+302	Kamelbogenschütze
+303	Kamelgarde
+304	Reitersmann
+305	Beduine
+307	Mameluck
+308	Naphthawerfer
+309	Naphthawagen
+310	Tribock des Kalifen
+314	Janitschar
+317	Meister-Tüfekçi
+318	Akıncı
+322	Garde der Pforte
+325	Große Bombarde
+326	Bombarde des Sultans
+328	Schildträger des Mansa
+329	Wächter des Mansa
+330	Savannenschütze
+332	Speerwerfer
+333	Meister des Wurfspeers
+334	Berittener Speerträger
+337	Reiter des Mansa
+338	Tribock des Mansa
+339	Skutatos
+340	Menaulatos
+341	Waräger
+342	Warägergarde
+345	Meister-Toxotes
+347	Schütze des Basileus
+349	Kursor
+350	Stratiot
+351	Kataphrakt
+352	Klibanarier
+353	Feueronager
+357	Helepolis des Basileus
+359	Yari-Speerträger
+360	Naginata-Krieger
+363	Yumi-Ashigaru
+364	Yumi-Meister
+365	Teppo-Schütze
+366	Schütze des Shoguns
+367	Berittener Samurai
+368	Reiter des Daimyo
+369	Garde des Shoguns
+370	Tate-Schilde
+371	Bambusschild
+373	Kanone
+374	Kanone des Shoguns
+376	Schild des Nordens
+377	Angriff und Verteidigung der Infanterie
+379	Sturm der Fjorde
+380	Kavallerieangriff und Marschtempo
+382	Scharfes Auge
+383	Angriff der Bogenschützen
+385	Herr der Wege
+386	Sammeltempo und Traglast
+388	Tochter des Donners
+389	Angriff aller Truppen
+390	Sammle die Ernte vom Bauernhof ein
+391	Tippe auf die Blase mit den Ähren über dem Bauernhof
+392	Verbessere die Jarlshalle auf Stufe 2
+393	Tippe auf die Jarlshalle in der Mitte der Siedlung, dann auf „Verbessern“
+394	Verbessere den Bauernhof auf Stufe 2
+395	Tippe auf den Bauernhof, dann auf „Verbessern“
+396	Bilde 40 Krieger aus
+397	Öffne das Kriegerhaus und tippe auf „Ausbilden“
+398	Öffne eine Truhe in der Methalle
+399	Tippe auf die Methalle — die Holztruhe ist kostenlos
+400	Verbessere die Stadtmauer auf Stufe 2
+401	Tippe auf die Mauer oder einen Eckturm rund um die Siedlung, dann auf „Verbessern“
+402	Verbessere die Jarlshalle auf Stufe 3
+403	Für Halle Stufe 3 brauchst du die Stadtmauer Stufe 2
+404	Besiege Räuber auf der Karte
+405	Tippe auf „Karte“ und wähle ein Räuberlager der Stufe 1
+406	Baue einen Schießplatz
+407	Tippe auf „Bauen“ und wähle den Schießplatz
+408	Sammle 10.000 Ressourcen auf der Karte
+409	Tippe auf der Karte auf ein Feld, einen Wald oder einen Steinbruch, dann auf „Sammeln“
+410	Verbessere die Jarlshalle auf Stufe 4
+411	Für Halle Stufe 4 brauchst du die Stadtmauer Stufe 3
+412	Baue ein Runenheiligtum
+413	Verfügbar ab Halle Stufe 4. Tippe auf „Bauen“
+414	Erforsche eine beliebige Technologie
+415	Öffne das Runenheiligtum oder die Schaltfläche „Forschung“ unten
+416	Baue einen Steinbruch
+417	Verfügbar ab Halle Stufe 4. Stein wird ab Gebäudestufe 6 gebraucht
+418	Baue einen Stall
+419	Baue ein Heilhaus
+420	Tippe auf „Bauen“, Reiter „Militär“. Das Heilhaus rettet Schwerverwundete
+421	Verbessere die Jarlshalle auf Stufe 5
+422	Benötigt Stadtmauer Stufe 4 und Heilhaus Stufe 4
+423	Besiege Räuber der Stufe 4
+424	Stelle eine größere Armee auf und nimm einen starken Anführer
+425	Verbessere die Jarlshalle auf Stufe 8
+426	Die Anforderungen jeder Stufe stehen im Fenster der Halle
+427	Besiege Räuber der Stufe 8
+428	Erforsche Taktik und Rüstung, trainiere deine Anführer
+429	Verbessere die Jarlshalle auf Stufe 16
+430	Ab Stufe 16 gibt es T3-Truppen
+431	Verbessere die Jarlshalle auf Stufe 25
+432	Die höchste Stufe — der Weg zu T5-Truppen
+433	Höchststufe
+434	{0} Stufe {1}
+435	Halle
+436	Kein Platz für neue Gebäude
+437	Beide Baumeister sind beschäftigt
+438	Limit für Gebäude dieser Art erreicht
+439	Nicht genug Ressourcen
+440	Im Bau: {0}
+441	Benötigt:
+442	Ausbau: {0} → Stufe {1}
+443	Warte zuerst die laufende Forschung ab
+444	Erfülle zuerst die Anforderungen
+445	Forschung: {0}
+446	Nicht genug Edelsteine
+447	{0} erreicht Stufe {1}!
+448	Neuer Anführer: {0}, {1}!
+449	{0} erhält {1} Erfahrung
+450	In der Truhe:
+451	Wähle einen Anführer
+452	Füge dem Trupp Soldaten hinzu
+453	Trupplimit: {0}
+454	Keine freien Trupps
+455	{0} bricht auf
+456	{0} kehrt zurück
+457	Belohnung:
+458	Ein neues Spiel hat begonnen
+459	{0}: Räuber Stufe {1}
+460	Sieg
+461	Niederlage
+462	Anführer:
+463	(+{0} Erfahrung).
+464	Gefallen: {0}{1}, verwundet: {2} — die Verwundeten kehren in die Reihen zurück.
+465	, im Heilhaus: {0}
+466	Beute (auf dem Heimweg):
+467	Gefunden:
+468	Der Trupp hat sich zurückgezogen. Stelle mehr Truppen auf oder nimm einen stärkeren Anführer.
+469	Sieg über Räuber der Stufe {0}!
+470	Niederlage: Die Räuber der Stufe {0} waren stärker
+471	Sammeln abgeschlossen: {0}
+472	{0} ist vom Sammeln zurück.
+473	Mitgebracht:
+474	{0} ist zurück: {1}
+475	{0} ist heimgekehrt
+476	{0}: Stufe {1}!
+477	St. {0}
+478	Neues Zeitalter: Die Stadt ist gewachsen, es gibt mehr Platz für Gebäude
+479	{0}: Alle Truppen sind jetzt „{1}“ (T{2})
+480	Erforscht: {0}{1}
+481	St.
+482	Bauen
+483	Auf dem Marsch
+484	Beute!
+485	⚓ Seefahrt
+486	Räuber
+487	Deine Siedlung · {0}
+488	Kampf!
+489	Seefahrt
+490	Deine Siedlung
+491	Innerhalb der Mauer ist kein Platz frei
+492	Umzug
+493	Platz belegt
+494	Platzieren
+495	Abbrechen
+496	{0} versetzt
+497	Wirtschaft
+498	Militär
+499	Sonstiges
+500	{0} Freie Baumeister: {1}
+501	Noch eines — Halle {0}
+502	Gebaut
+503	Halle Stufe {0}
+504	Benötigt Jarlshalle Stufe {0}
+505	Alle Gebäude dieser Art sind schon gebaut
+506	Bau
+507	Räuber · St. {0}
+508	{0} · St. {1}
+509	Feld
+510	Wald
+511	Steinbruch
+512	Goldader
+513	{0} {1} beschleunigen
+514	Kostenlos
+515	Gegenstände
+516	Noch eines — Halle Stufe {0}
+517	Gebaut {0}/{1}
+518	Beide Baumeister sind beschäftigt — warte auf das Bauende oder beschleunige es.
+519	Ertrag:
+520	{0}/Std.
+521	{0} · Kapazität {1}
+522	→ {0}/Std.
+523	Pro Durchgang:
+524	{0} · Ausbildungstempo +{1}%
+525	Märsche gleichzeitig:
+526	Trupplimit ≈
+527	Forschungstempo:
+528	{0} · schaltet neue Technologien frei
+529	Alle 5 Minuten eine kostenlose Truhe.
+530	Plätze für Verwundete:
+531	{0} · Heilung kostet 40% des Preises eines Kriegers
+532	Vorrat in Gebäuden:
+533	{0} · {1} jeder Ressource geschützt
+534	Funde des Spähers:
+535	{0} · Erkundung {1}% schneller
+536	Bau und Forschung schneller um
+537	Truppgröße:
+538	Tauschgebühr:
+539	{0} ist noch nicht gebaut — baue es
+540	Ertrag pro Stunde
+541	Kapazität
+542	Pro Durchgang
+543	Trupplimit
+544	Märsche gleichzeitig
+545	Forschungstempo, %
+546	Truppenverteidigung, %
+547	Truppenangriff, %
+548	Plätze für Verwundete
+549	Vorrat in Gebäuden, %
+550	Funde des Spähers, %
+551	Bau und Forschung, %
+552	Truppgröße, %
+553	Gebühr, %
+554	Macht
+555	Mehr holen
+556	Starten
+557	Stufe {0}
+558	Verbessern
+559	Beide Baumeister sind beschäftigt.
+560	Stufe {0}{1}
+561	Maximum
+562	Im Bau
+563	Ausbau auf Stufe {0}
+564	Lager des Gebäudes
+565	Einsammeln
+566	Keine Verwundeten
+567	Heilung: {0} Krieger
+568	Geheilte Krieger: {0}
+569	Verwundete
+570	Belegte Plätze:
+571	von {0}{1}
+572	warten auf Heilung: {0}
+573	Alle heilen
+574	Keine Verwundeten. Nach einem Kampf kommen Krieger hierher, die sonst gestorben wären. Wenn die Plätze ausgehen, sterben die übrigen.
+575	Nichts zu tauschen
+576	Zu wenig zum Tauschen
+577	Tausch: {0} gegeben, {1} erhalten
+578	Ressourcentausch
+579	Gebühr {0}%. Stein ist 1,33-mal so viel wert wie Nahrung und Holz, Gold doppelt so viel.
+580	Ich gebe
+581	Ich erhalte
+582	Menge
+583	Tauschen
+584	Bau
+585	In Ausbildung
+586	Ausbilden
+587	Ausbildung
+588	Ausgebildet
+589	Stark gegen:
+590	Last:
+591	pro Maschine (Infanterie: {0}) · im Kampf schwächer als die anderen
+592	Angriff
+593	Verteidigung
+594	Leben
+595	In der Stadt:
+596	nächste Stufe:
+597	Anzahl:
+598	auf die Nahrungsproduktion
+599	auf die Holzproduktion
+600	auf die Steinproduktion
+601	auf die Goldproduktion
+602	auf den Vorrat in Gebäuden
+603	auf das Bautempo
+604	auf das Forschungstempo
+605	auf das Sammeltempo auf der Karte
+606	auf die Traglast der Truppen
+607	auf die Beute der Seefahrt
+608	auf die Funde des Spähers
+609	auf das Ausbildungstempo
+610	auf das Marschtempo
+611	auf den Angriff aller Truppen
+612	auf die Verteidigung aller Truppen
+613	auf das Leben aller Truppen
+614	auf den Angriff der Infanterie
+615	auf die Verteidigung der Infanterie
+616	auf das Leben der Infanterie
+617	auf den Angriff der Bogenschützen
+618	auf die Verteidigung der Bogenschützen
+619	auf das Leben der Bogenschützen
+620	auf den Angriff der Kavallerie
+621	auf die Verteidigung der Kavallerie
+622	auf das Leben der Kavallerie
+623	auf den Angriff der Belagerungsmaschinen
+624	auf die Verteidigung der Belagerungsmaschinen
+625	auf das Leben der Belagerungsmaschinen
+626	auf die Beute von Räubern
+627	auf die Erfahrung der Anführer
+628	auf die Truppgröße
+629	auf das Sammeltempo für Nahrung auf der Karte
+630	auf das Sammeltempo für Holz auf der Karte
+631	auf das Sammeltempo für Stein auf der Karte
+632	auf das Sammeltempo für Gold auf der Karte
+633	Angriff
+634	Verteidigung
+635	Leben
+636	+{0} {1} gleichzeitig
+637	Marsch
+638	Märsche
+639	−{0}% Gefallene auf Märschen
+640	−{0}% Dauer der Seefahrt
+641	−{0}% Erkundungszeit
+642	erforscht
+643	Schlüssel
+644	nicht erforscht
+645	Sondertechnologie · {0} · {1}/{2}
+646	Wirtschaft
+647	Kriegswesen
+648	Schlüsseltechnologie
+649	eine Stufe
+650	{0} · Stufe {1}/{2}
+651	jetzt {0}
+652	Hebt die Truppengattung „{0}“ auf T{1}: „{2}“ → „{3}“. Es ändern sich sofort alle {4}.
+653	Maschinen, die schon gebauten und die neuen
+654	Krieger, die schon ausgebildeten und die neuen
+655	Deine Truppengattung „{0}“ ist schon auf T{1}: „{2}“.
+656	★ Sondereinheit des Volkes „{0}“: +{1}% {2} gegenüber einer normalen T{3}-Einheit.
+657	T5-Truppen werden freigeschaltet, wenn die Stadt von jeder Gebäudeart eines auf Stufe {0} hat (jetzt {1} von {2}; je ein Bauernhof und ein Sägewerk genügen) und der Zweig „Wirtschaft“ vollständig erforscht ist ({3} von {4} Stufen).
+658	Wirkt
+659	Gibt
+660	Jetzt:
+661	Noch kein Bonus
+662	Nach der Forschung:
+663	Auf Stufe {0}: {1}
+664	Vollständig erforscht
+665	Benötigt:
+666	Alle Gebäudearten auf Stufe {0}: noch {1} ›
+667	Ganze „Wirtschaft“: noch {0} Stufen ›
+668	Es läuft eine andere Forschung
+669	Erforschen
+670	Heiligtum Stufe {0} · Forschung +{1}%
+671	Baue zuerst ein Runenheiligtum
+672	Wird erforscht:
+673	Beschleunigen ›
+674	Wird erforscht: {0}{1}
+675	Forschung
+676	Zwei Zweige: Wirtschaft und Kriegswesen. Je höher das Heiligtum, desto mehr Technologien sind verfügbar und desto schneller läuft die Forschung.
+677	Erforschte Stufen:
+678	Baum öffnen
+679	Truhen
+680	Holztruhe
+681	Ressourcen, Erfahrung für Anführer, manchmal ein neuer Anführer.
+682	Öffnen
+683	Goldene Truhe
+684	Hohe Chance auf einen neuen Anführer, auch auf die legendäre Freydis.
+685	Stadt
+686	Die Halle hat die Höchststufe erreicht.
+689	ein weiterer Trupp für Märsche
+690	neues Zeitalter — Gebäude und Mauern sehen reicher aus, und die Stadt wird größer
+691	Was Stufe {0} freischaltet
+692	{0}alle Gebäude lassen sich bis Stufe {1} ausbauen; Trupplimit +40.
+693	Truppen in der Stadt
+694	Märsche {0}/{1}
+695	Marschiert gegen Räuber {0}
+696	Unterwegs zu Ressourcen
+697	Sammelt Ressourcen
+698	Kämpft!
+699	Kehrt zurück
+700	{0} · {1} Krieger
+701	Zurückrufen
+702	Keine aktiven Märsche. Öffne die Karte und tippe auf ein Räuberlager oder auf Ressourcen.
+703	Kampfberichte
+704	{0} · Räuber Stufe {1}
+705	{0}: +{1} Erfahrung. Gefallen {2}{3}, verwundet {4} (kehren zurück).
+706	, im Heilhaus {0}
+707	Beute: {0}{1}
+708	Gegenstände:
+709	Noch keine Kämpfe.
+710	{0}. Zu finden in den Truhen der Methalle{1}.
+711	(nur in der goldenen)
+712	Höchststufe
+713	Erfahrung {0} / {1}
+714	Frei
+715	Anführer sammeln Erfahrung in Kämpfen und beim Sammeln von Ressourcen. Neue findest du in der Methalle.
+716	Über den Prototyp
+717	„Zeitalter der Kronen“ ist ein Arbeitstitel. Dies ist die erste spielbare Version: Stadt, Ressourcen, Bau, Truppen, Forschung, Anführer und eine Karte mit Räubern. Die Zeit läuft schneller, damit der Fortschritt sofort sichtbar ist.
+718	Steuerung
+719	Ziehe das Feld mit Maus oder Finger; zoome mit dem Mausrad, den Tasten + und − oder zwei Fingern. Die Pfeiltasten bewegen die Kamera. Tasten: M — Karte, A — Armee, C — Anführer, R — Forschung, H — zur Siedlung, Leertaste — Aufgabenbelohnung abholen, Esc — Menü. Tippe auf ein Gebäude, um es zu verbessern, oder auf ein „+“-Grundstück, um ein neues zu bauen. Blasen über Gebäuden sind fertige Ressourcen.
+720	Volk
+721	Ändern
+722	Ton und Hinweise
+723	Töne: {0}
+724	an
+725	aus
+726	Musik: {0}
+727	Hinweise: {0}
+728	Konto
+729	{0} Der Fortschritt wird in der Cloud gespeichert und lässt sich auf jedem Gerät öffnen. Cloud:
+730	Jetzt speichern
+731	Fortschritt
+732	Macht:
+733	, Siege über Räuber:
+734	Truppen in der Stadt:
+735	Märsche {0}/{1}
+736	Siedlung betreten
+737	Das Ziel ist nicht mehr auf der Karte.
+738	Räuberlager
+739	Stärke:
+740	{0} Krieger
+741	Beute: {0}
+742	Entfernung: {0} Felder
+743	Vorrat:
+744	von {0}
+745	Hier arbeitet bereits dein Trupp.
+746	Um {0} auf der Karte zu sammeln, erforsche „{1}“ im Runenheiligtum.
+747	Gold
+748	Stein
+750	Alle Anführer sind auf dem Marsch.
+751	In der Stadt sind keine Truppen. Bilde sie im Kriegerhaus, auf dem Schießplatz, im Stall oder in der Belagerungswerkstatt aus.
+752	Trupp
+753	St. {0} · {1}
+754	Belagerungsmaschinen sind im Kampf schwächer als andere Truppen und bremsen den Trupp, deshalb werden sie standardmäßig nicht gegen Räuber geschickt.
+755	Belagerungsmaschinen tragen 2- bis 3-mal mehr Last, deshalb gehen sie beim Sammeln zuerst mit. Ein Trupp mit ihnen ist langsamer.
+756	Angreifen
+757	Sammeln
+758	Trupp:
+759	{0} Unterwegs:
+760	Deine Stärke:
+761	Feind:
+762	Leichter Sieg
+763	Ausgeglichener Kampf — Verluste möglich
+764	Hohes Risiko einer Niederlage
+765	Tragen fort:
+766	Sammeln:
+767	Tagesbelohnung:
+768	Nahrung 1.000
+769	Nahrung 10.000
+770	Nahrung 50.000
+771	Nahrung 150.000
+772	Nahrung 500.000
+773	Nahrung 1.500.000
+774	Holz 1.000
+775	Holz 10.000
+776	Holz 50.000
+777	Holz 150.000
+778	Holz 500.000
+779	Holz 1.500.000
+780	Stein 750
+781	Stein 7.500
+782	Stein 37.500
+783	Stein 112.500
+784	Stein 375.000
+785	Gold 300
+786	Gold 3.000
+787	Gold 15.000
+788	Gold 50.000
+789	Gold 200.000
+790	Beschleunigung 1 Min.
+791	Beschleunigung 5 Min.
+792	Beschleunigung 15 Min.
+793	Beschleunigung 60 Min.
+794	Beschleunigung 3 Std.
+795	Beschleunigung 8 Std.
+796	Beschleunigung 24 Std.
+797	Bau −5 Min.
+798	Bau −60 Min.
+799	Forschung −5 Min.
+800	Forschung −60 Min.
+801	Forschung −8 Std.
+802	Ausbildung −5 Min.
+803	Ausbildung −60 Min.
+804	Reiche Ernte
+805	+25% Ressourcenproduktion in der Stadt für 8 Std.
+806	Flinke Hände
+807	+50% Sammeltempo auf der Karte für 8 Std.
+808	Berserkerwut
+809	+10% Truppenangriff für 8 Std.
+810	Schildwall
+811	+10% Truppenverteidigung für 8 Std.
+812	Sagarolle
+813	+500 Erfahrung für einen Anführer deiner Wahl.
+814	Buch der Sagas
+815	+2.000 Erfahrung für einen Anführer deiner Wahl.
+816	Rückenwind
+817	Das Schiff auf Seefahrt kehrt 1 Stunde früher zurück.
+818	Truhe des Skalden
+819	Enthält 3 zufällige Gegenstände.
+820	Ressourcen
+821	Beschleunigungen
+822	Verstärkungen
+823	Beliebig
+824	h
+825	m
+826	8h
+827	Gibt {0}.
+828	Verkürzt {0} um {1}.
+829	eine beliebige Warteschlange (Bau, Forschung, Ausbildung)
+830	Min.
+831	{0} → Stufe {1}
+832	Forschung: {0}
+833	Meine Gegenstände
+834	Laden {0}
+835	Aktiv: {0}
+836	Hier ist noch nichts. Gegenstände bringen Seefahrten, Siege über Räuber und Tagesbelohnungen — oder kaufe sie im Laden.
+837	Preis: {0} Edelsteine · du hast {1}
+838	Du hast: {0}
+839	Kaufen für {0}
+840	×10 für {0}
+841	Benutzen
+842	Alle ({0})
+843	Erhalten:
+844	{0}: wirkt 8 Std.
+845	Keine Warteschlangen zum Beschleunigen ({0})
+846	Beschleunigen
+847	Keine Anführer
+848	Wer bekommt die Erfahrung?
+849	Das Schiff ist gerade nicht auf Seefahrt
+850	Rückenwind: Das Schiff kehrt eine Stunde früher zurück
+851	{0} · übrige Gegenstände:
+852	. Wähle eine Warteschlange — jeder Tipp verbraucht 1 Gegenstand.
+853	Übrig:
+854	Alle Warteschlangen sind schon fertig.
+855	Zur Tasche
+856	{0} (+{1} Erfahrung) · übrig:
+857	Erfahrung: {0} / {1}
+858	Geben
+859	Gekauft: {0}{1}
+860	Kampfbericht
+861	Marschbericht
+862	System
+863	Persönlich
+864	Allianz
+865	Gesendet
+866	Persönlich
+867	Berichte
+868	Gesendet
+869	Noch keine persönlichen Nachrichten. Um einem Spieler zu schreiben, tippe im Chat auf seinen Namen.
+870	Noch keine Berichte. Kämpfe gegen Räuber, Sammeln und Seefahrten erscheinen hier.
+871	Du bist noch in keiner Allianz. Briefe von Verbündeten und Ankündigungen des Anführers erscheinen hier.
+872	Keine Systemnachrichten.
+873	Du hast noch nichts gesendet.
+874	gerade eben
+878	‹ Zurück
+879	Anhang:
+880	Abholen
+881	Abgeholt ✓
+882	Löschen
+883	🎁 mit Anhang
+884	Alle gelesen
+885	Gelesene löschen
+886	Aus der Post erhalten
+887	Willkommen, Herrscher!
+888	Deine Siedlung ist gegründet. Baue, sammle Ressourcen, bilde Truppen aus und schicke dein Schiff auf Seefahrt.
+889	Nimm ein bescheidenes Geschenk für den Anfang an.
+890	Gebäude
+891	Truppen
+892	Jarl
+893	{0} · {1} · Halle Stufe {2}
+894	{0} Macht
+895	Speichern
+896	Woraus die Macht besteht
+897	Boni des Volkes · {0}
+898	Volk wechseln
+899	Aktive Verstärkungen
+900	Chronik
+901	Siege über Räuber
+902	Stärkstes Lager
+903	Auf der Karte gesammelt
+904	Ausgebildete Krieger
+905	Abgeschlossene Forschungen
+906	Geöffnete Truhen
+907	Seefahrten
+908	Schiff
+909	Der Name muss mindestens 2 Zeichen haben
+910	Name gespeichert
+911	Startpaket
+912	Einmal pro Konto. ×10 Wert.
+913	Gönner (30 Tage)
+914	300 Edelsteine sofort und 30 Tage lang täglich 100 weitere — insgesamt 3.300.
+915	Baumeisterpaket
+916	Einmal pro Woche. Baubeschleunigungen und Material.
+917	Feldherrenpaket
+918	Einmal pro Woche. Erfahrung für Anführer und Verstärkungen fürs Heer.
+919	Geschenke: {0}
+920	Zeitalter der Siedler
+921	Zeitalter der Jarle
+922	Zeitalter des Steins
+923	Zeitalter des Eisens
+924	Wird im Zeitalter {0} freigeschaltet (Halle {1}+). Nur einmal.
+925	{0} Edelsteine
+926	🧪 Testmodus: Testgutscheine statt echter Zahlung. Gib einen Gutscheincode ein, und der Betrag wird deinem Testguthaben gutgeschrieben.
+927	Testguthaben:
+928	Gutscheincode
+929	Gutschein einlösen
+930	Besonderes
+931	Gutscheine (Admin)
+932	×2 erster Kauf
+933	+{0} Bonus
+934	Gönner ist aktiv
+937	erhalten ✓
+938	100 Edelsteine warten
+939	100 abholen
+940	Zeitalter {0}
+941	Gekauft
+942	Diese Woche ✓
+943	Aktiv
+944	🧪 Zahlung vom Testguthaben (jetzt {0}).
+945	Du erhältst:
+946	und 30 Tage lang täglich 100 Edelsteine
+947	Zu zahlen
+948	🧾 Testguthaben: {0}
+949	Nicht genug Guthaben — löse im Laden einen Testgutschein ein.
+950	Zahlung wird bearbeitet…
+951	Bezahlen
+952	Nicht genug Testguthaben
+953	Kauf: {0}
+954	Danke, dass du das Spiel unterstützt!
+955	Gutgeschrieben:
+956	Vom Testguthaben abgebucht: {0}. Rest: {1}.
+957	Kauf abgeschlossen: +{0} Edelsteine
+958	Laden
+959	Gönner: +100 Edelsteine
+960	Gib einen Gutscheincode ein
+961	Gutschein angenommen: +{0} auf das Testguthaben
+962	Testgutschein {0}
+963	Dem Testguthaben gutgeschrieben:
+964	Guthaben:
+965	Gutschein nicht gefunden oder schon eingelöst
+966	Melde dich erneut an
+967	Gutschein konnte nicht geprüft werden — keine Verbindung
+968	Gutscheine konnten nicht geladen werden
+969	Gutscheine werden geladen…
+970	Testgutschein erstellen
+971	Betrag, $
+972	Für wen (optional)
+973	Erstellen
+974	Ausgegebene Gutscheine
+975	eingelöst
+976	nicht eingelöst
+977	Kopieren
+978	Noch keine Gutscheine.
+979	Betrag von 1 $ bis 1000 $
+980	Gutschein {0} über {1} erstellt
+981	Gutschein konnte nicht erstellt werden
+982	Gutschein gelöscht
+983	Löschen fehlgeschlagen
+984	Sammle Ressourcen in der Stadt ein
+985	Baue oder verbessere Gebäude
+986	Bilde Krieger aus
+987	Besiege Räuber
+988	Kehre vom Sammeln auf der Karte zurück
+989	Starte eine Forschung
+990	Schicke das Schiff auf Seefahrt
+991	Spiele „Schlacht“
+992	Tagesaufgabe erfüllt: {0} (+{1} Aktivität)
+993	Täglich{0}
+994	Haupt{0}
+995	Hauptaufgabe · {0}/{1}
+996	Belohnung abholen
+997	Zeigen, was zu tun ist
+998	Alle Hauptaufgaben sind erfüllt!
+999	Der Weg des Herrschers
+1000	{0} Punkte
+1001	Aktivität: {0}
+1002	Neu in
+1003	Schon erhalten
+1004	Benötigt {0} Aktivitätspunkte. In der Truhe: {1}
+1005	Aktivitätstruhe:
+1006	Welt
+1007	Freunde
+1008	Spieler
+1009	Gib mindestens 2 Buchstaben des Namens ein
+1010	Du
+1011	Du →
+1012	Du bist noch in keiner Allianz
+1013	Tippe, um den Chat zu öffnen
+1014	Noch keine Nachrichten — schreib als Erster!
+1015	Keine Verbindung zum Chatserver.
+1016	Nachricht an alle Spieler…
+1017	Der Allianzchat erscheint, wenn du einer Allianz beitrittst oder eine eigene gründest. Allianzen sind der nächste Schritt des Spiels.
+1018	Beginne das Gespräch.
+1019	Persönliche Nachricht…
+1020	Keine persönlichen Chats. Tippe im Chat „Welt“ auf den Namen eines Spielers und wähle „Nachricht“.
+1021	In der unteren Zeile anheften
+1022	Chat schließen
+1023	Warte ein paar Sekunden
+1024	Senden fehlgeschlagen
+1025	Melde dich an
+1026	Nicht so schnell — warte ein paar Sekunden
+1027	Macht {0} · Halle {1}
+1028	Freunde werden geladen…
+1029	Spieler nach Namen suchen…
+1030	Gefunden ({0})
+1031	✓ Freund
+1032	Anfrage
+1033	Niemand gefunden.
+1034	Freundschaftsanfragen
+1035	Annehmen
+1036	Freunde ({0})
+1037	Noch keine Freunde. Tippe im Chat auf den Namen eines Spielers und wähle „Freund hinzufügen“.
+1038	Gesendete Anfragen
+1039	Abbrechen
+1040	Ihr seid jetzt Freunde!
+1041	Freundschaftsanfrage gesendet
+1042	Anfrage konnte nicht gesendet werden
+1043	Erledigt
+1044	Fehlgeschlagen
+1045	Herrscher
+1046	Wird geladen…
+1047	{0} · Halle Stufe {1}
+1048	Das bist du.
+1049	✓ Befreundet
+1050	Anfrage gesendet
+1051	Anfrage annehmen
+1052	Freund hinzufügen
+1053	Nachricht
+1054	Freund entfernen
+1055	An: {0}
+1056	Nachrichtentext…
+1057	Senden
+1058	Nachricht schreiben
+1059	Nachricht gesendet
+1060	Von
+1061	An
+1062	Antworten
+1063	In der unteren Chatzeile angeheftet
+1064	Das Schiff segelt übers Meer und kehrt mit Beute zurück. In jedem neuen Zeitalter dauert die Fahrt länger, aber die Beute ist viel größer.
+1065	Das Schiff hat schon die Höchststufe
+1066	Benötigt das nächste Zeitalter der Halle (Stufe {0})
+1067	Schiff auf Stufe {0} verbessert: Beute +{1}%
+1068	Das Schiff ist ausgelaufen: {0}
+1069	Das Schiff ist von der Seefahrt zurück
+1070	Gegenstände:
+1071	Alles ist schon im Lager.
+1072	; Gegenstände:
+1073	Schiff auf Seefahrt
+1076	Das Schiff ist zurück!
+1077	Beute abholen
+1078	Beute jetzt: etwa
+1079	Auslaufen
+1080	Bonus des Zeitalters
+1081	Mit jedem neuen Zeitalter der Halle dauert die Fahrt länger und die Beute wächst stärker. Der Faktor in der Tabelle gilt für die erste Stufe des Zeitalters; danach wächst die Beute mit jeder Stufe der Halle.
+1082	St. {0}–{1}
+1083	{0} Std.
+1084	Das Schiff hat die Höchststufe erreicht.
+1087	Schiff · Stufe {0} von {1}
+1088	Jede Stufe gibt +15% Beute. In jedem Zeitalter kann das Schiff um 2 Stufen verbessert werden.
+1089	Komm jeden Tag wieder: Die Belohnungen wachsen. Verpasst du einen Tag, beginnt die Zählung von vorn.
+1090	Tag {0}
+1091	Die heutige Belohnung ist schon abgeholt. Die nächste gibt es morgen.
+1092	Sieg!
+1093	Das Räuberlager ist zerstört
+1094	Der Trupp hat sich zurückgezogen
+1095	Gefallen:
+1096	Im Heilhaus:
+1097	Verwundet:
+1098	(kehren zurück)
+1099	Erfahrung:
+1100	Beute auf dem Heimweg: {0}{1}
+1101	Stelle einen stärkeren Trupp auf oder verbessere deinen Anführer und versuche es noch einmal.
+1102	Weiter
+1103	Baumeister {0}
+1104	Bauen
+1105	Bereit zur Forschung
+1106	Bereit zur Ausbildung
+1107	Heilung: {0}
+1108	Verwundete: {0}
+1109	Heilen
+1110	Märsche
+1111	{0} von {1}
+1112	Zur Karte
+1113	Späher
+1114	Auf Erkundung
+1115	Bereit zur Erkundung
+1116	Warteschlangen
+1117	Baumeister
+1118	{0} von 2 frei
+1119	Beschäftigt · nächster frei in {0}
+1120	Frei
+1121	{0} von {1} frei
+1122	Beschäftigt · nächster frei in {0}
+1123	Heilung · {0}
+1124	Verwundete warten auf Heilung: {0}
+1125	Alle Armeen sind auf dem Marsch
+1126	Auf Erkundung · {0}
+1127	Frei — tippe zum Losschicken
+1128	Der Späher ist schon unterwegs
+1129	Späher losgeschickt ({0})
+1130	Der Späher ist zurück
+1131	Der Späher hat die Umgebung erkundet und mitgebracht:
+1132	Der Späher ist zurück:
+1133	{0}Belohnung
+1134	{0}Laden
+1135	Seefahrt
+1136	Aktivität {0}/100
+1137	Belohnung: {0}
+1138	Alle Aufgaben sind erfüllt!
+1139	Baue dein Reich weiter aus.
+1140	Zahlung
+1141	Code kopiert:
+1142	{0}: baue zuerst dieses Gebäude
+1143	Tagesbelohnung
+1144	Dein Volk: {0}
+1145	Völker
+1146	Abgebrochen
+1147	Profil
+1148	Wähle ein Volk
+1149	Das Volk gibt der Siedlung einen Bonus, eine Sondereinheit in der „Schlacht“ und die Farbe deiner Banner.
+1150	Konto erstellen
+1151	Falsche E-Mail oder falsches Passwort.
+1152	Diese E-Mail ist schon registriert — melde dich an.
+1153	Die Registrierung ist vorerst geschlossen: Das Spiel ist in einem geschlossenen Test.
+1154	Bestätige deine E-Mail über den Link in der Nachricht.
+1155	Das Passwort ist zu einfach.
+1156	Zu viele Versuche. Warte eine Minute.
+1157	Fehlgeschlagen:
+1158	Fehler
+1159	Herrscher
+1160	Gib einen Herrschernamen ein (mindestens 2 Zeichen).
+1161	Prüfe die E-Mail.
+1162	Das Passwort muss mindestens 6 Zeichen lang sein.
+1163	Konto wird erstellt…
+1164	Anmeldung läuft…
+1165	Konto erstellt. Bestätige deine E-Mail über den Link in der Nachricht und melde dich dann an.
+1166	Keine Verbindung zum Server. Prüfe dein Internet.
+1167	noch nicht gespeichert
+1169	melde dich erneut an
+1170	Das Spiel ist auf einem anderen Gerät geöffnet
+1171	Damit dein Fortschritt nicht verloren geht, kannst du nur an einem Ort gleichzeitig spielen. Hier ist das Spiel angehalten.
+1172	Hier spielen
+1173	keine Verbindung
+1174	fehlgeschlagen, neuer Versuch folgt
+1175	Auf dem iPhone wird das Spiel über Safari installiert:
+1178	„Teilen“
+1181	„Zum Home-Bildschirm“
+1183	„Hinzufügen“
+1185	„Zeitalter der Kronen“
+1189	„App installieren“
+1191	„Zum Startbildschirm hinzufügen“
+1192	Fortschritt wird geladen…
+1193	Wikinger
+1194	Engländer
+1195	Franzosen
+1196	Deutsche
+1197	Mongolen
+1198	Chinesen
+1199	Sultanat Delhi
+1200	Abbasiden
+1201	Osmanen
+1202	Mali
+1203	Byzanz
+1204	Japaner
+1205	aufs Bautempo
+1206	aufs Forschungstempo
+1207	Infanterie
+1208	Bogenschützen
+1209	Kavallerie
+1210	Belagerung und Schießpulver
+1211	Feuersalve
+1212	Langbögen
+1213	Landsknechte
+1214	Berittene Bogenschützen
+1215	Kamelbogenschützen
+1216	Janitscharen
+1217	Speerwerfer
+1218	Samurai
+1219	{0}, Kosten {1}
+1220	Unentschieden
+1221	{0} gegen: {1}
+1222	Gleichstand bei den Kronen — der Schaden an den Türmen entscheidet.
+1223	Pokale:
+1224	Siege {0}, Niederlagen {1}
+1225	Noch einmal kämpfen
+1226	Zur Siedlung
+1227	Wähle zuerst rechts eine Karte
+1228	Wähle zuerst unten eine Karte
+1229	Einheiten lassen sich nur auf deiner Flussseite aufstellen
+1230	Nicht genug Gold
+1231	Schlacht an den Brücken
+1232	Gold sammelt sich von selbst. Wähle eine Karte und stelle Einheiten auf deine Flussseite — dann stürmen sie von selbst los. Zerstöre die Türme und die Halle des Feindes in 3 Minuten. In der letzten Minute fließt das Gold doppelt so schnell.
+1233	Dein Volk:
+1234	Sonderkarte:
+1235	. Der Gegner ist jedes Mal ein zufälliges Volk.
+1236	Siege:
+1237	Niederlagen:
+1238	Taktik und Rüstung aus dem Runenheiligtum stärken deine Einheiten. Mit jedem Sieg wird der Feind stärker.
+1239	In die Schlacht!
+1240	Wappen: {0}
+1241	Das Volk gibt der Siedlung einen Bonus und eine Sonderkarte in der „Schlacht“. Auch die Bannerfarbe ändert sich. Im Prototyp kannst du das Volk jederzeit über das Menü wechseln.
+1242	dein Volk
+1243	Sonderkarte:
+1244	({0} Gold)
+1245	Wählen
+1246	Alle Trupps sind auf dem Marsch ({0}). Neue Trupps gibt es auf Halle Stufe 5, 11, 17 und 22 sowie im Runenheiligtum.
+1247	{0} der {1} +5%
+1248	{0} Nr. {1}
+1249	vor {0} Min.
+1250	vor {0} Std.
+1251	vor {0} T.
+1252	Noch {0} Tage. Heute: {1}
+1253	Kehrt zurück in {0}. Beute: {1}.
+1254	Nächste Stufe: Beute {0} (jetzt +{1}%).
+1255	gespeichert um {0}
+1256	Öffne das Spiel in {0}.
+1257	Tippe auf {0} (ein Quadrat mit einem Pfeil nach oben).
+1258	Wähle {0} und tippe auf {1}.
+1259	Starte das Spiel über das Symbol {0} auf dem Home-Bildschirm.
+1260	Tippe oben rechts auf das Menü {0}.
+1261	Wähle {0} oder {1}.

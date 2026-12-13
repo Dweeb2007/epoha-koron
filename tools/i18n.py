@@ -6,6 +6,8 @@
   - в docs/index.html русский текст стоит внутри TX("…") и служит ключом перевода;
   - i18n/keys.tsv — все ключи с постоянными номерами:  номер <TAB> ключ в виде JSON-строки <TAB> 1 (используется) или 0 (уже нет в игре);
   - i18n/<язык>.tsv — перевод:  номер <TAB> текст  (в тексте те же {0}, {1}, что и в ключе; перенос строки пишется как \\n);
+    первой строкой может стоять «#en-ok: 188-374,375»: для этих номеров перевод можно не писать, берётся английский
+    (так сделано для названий войск, которые в языках с латиницей пишутся одинаково);
   - docs/lang/<язык>.js — готовый словарь, который загружает игра. Его собирает команда build.
 
 Команды:
@@ -49,10 +51,14 @@ def load_keys():
 def save_keys(rows):
     os.makedirs(DIR,exist_ok=True)
     open(KEYS,'w',encoding='utf-8').write(''.join('%d\t%s\t%d\n'%(i,json.dumps(k,ensure_ascii=False),1 if u else 0) for i,k,u in rows))
+ENOK={}
 def load_lang(code):
-    p=os.path.join(DIR,code+'.tsv');d={}
+    p=os.path.join(DIR,code+'.tsv');d={};ENOK[code]=set()
     if not os.path.exists(p):return d
     for n,l in enumerate(open(p,encoding='utf-8').read().split('\n'),1):
+        if l.startswith('#en-ok:'):
+            for part in l[7:].replace(' ','').split(','):
+                if part:a,_,b=part.partition('-');ENOK[code].update(range(int(a),int(b or a)+1))
         if not l.strip() or l.startswith('#'):continue
         if '\t' not in l:sys.exit('%s.tsv, строка %d: нет табуляции между номером и текстом: %r'%(code,n,l[:60]))
         i,t=l.split('\t',1)
@@ -88,7 +94,8 @@ def build():
         for i,k,_ in rows:
             t=d.get(i)
             if t is None:
-                miss+=1;t=en.get(i) if code!='en' else None
+                t=en.get(i) if code!='en' else None
+                if not(t is not None and i in ENOK.get(code,())):miss+=1
                 if t is None:continue
             for w in check(code,k,t):bad+=1;print('  !! %s #%d: %s | %r -> %r'%(code,i,w,k[:50],t[:50]))
             if t!=k:out[k]=t
@@ -104,7 +111,7 @@ def build():
 def todo(code):
     rows=[r for r in load_keys() if r[2]];d=load_lang(code);en=load_lang('en');n=0
     for i,k,_ in rows:
-        if i in d:continue
+        if i in d or (i in ENOK.get(code,()) and i in en):continue
         n+=1;print('%d\t%s%s'%(i,k.replace('\n','\\n'),('\t|| '+en[i].replace('\n','\\n')) if code!='en' and i in en else ''))
     print('# без перевода: %d'%n,file=sys.stderr)
 def lst(code=None):

@@ -683,8 +683,6 @@
 684	A high chance of a new commander, including the legendary Freydis.
 685	City
 686	The Hall has reached its maximum level.
-687	second
-688	third
 689	one more march
 690	a new era — buildings and walls look richer and the city grows
 691	What level {0} unlocks
@@ -870,9 +868,6 @@
 872	No system mail.
 873	You haven't sent anything yet.
 874	just now
-875	min ago
-876	h ago
-877	d ago
 878	‹ Back
 879	Attachment:
 880	Claim
@@ -930,8 +925,6 @@
 932	×2 first purchase
 933	+{0} bonus
 934	Patron is active
-935	Days left:
-936	. Today: {0}
 937	claimed ✓
 938	100 gems are waiting
 939	Claim 100
@@ -1069,8 +1062,6 @@
 1071	Everything is already in storage.
 1072	; items:
 1073	Ship on a voyage
-1074	Returns in
-1075	. Loot:
 1076	The ship has returned!
 1077	Claim loot
 1078	Loot now: about
@@ -1080,8 +1071,6 @@
 1082	Lv. {0}–{1}
 1083	{0} h
 1084	The ship has reached its maximum level.
-1085	Next level: loot
-1086	(now +{0}%).
 1087	Ship · level {0} of {1}
 1088	Each level gives +15% loot. In each era the ship can be raised by 2 levels.
 1089	Come back every day: the rewards grow. If you miss a day, the count starts over.
@@ -1163,7 +1152,6 @@
 1165	Account created. Confirm your email using the link in the message, then log in.
 1166	No connection to the server. Check your internet.
 1167	not saved yet
-1168	saved at
 1169	log in again
 1170	The game is open on another device
 1171	To keep your progress safe, you can play in only one place at a time. The game is paused here.
@@ -1171,21 +1159,11 @@
 1173	no connection
 1174	failed, will retry
 1175	On iPhone the game is installed through Safari:
-1176	Open the game in
-1177	Tap
 1178	“Share”
-1179	(a square with an arrow pointing up).
-1180	Choose
 1181	“Add to Home Screen”
-1182	and tap
 1183	“Add”
-1184	Launch the game with the
 1185	“Age of Crowns”
-1186	icon on your home screen.
-1187	Tap the menu
-1188	at the top right.
 1189	“Install app”
-1190	or
 1191	“Add to Home screen”
 1192	Loading progress…
 1193	Vikings
@@ -1243,3 +1221,17 @@
 1245	Choose
 1246	All marches are out ({0}). New marches unlock at Hall levels 5, 11, 17 and 22 and in the Rune Sanctuary.
 1247	{1} {0} +5%
+1248	{0} #{1}
+1249	{0} min ago
+1250	{0} h ago
+1251	{0} d ago
+1252	Days left: {0}. Today: {1}
+1253	Returns in {0}. Loot: {1}.
+1254	Next level: loot {0} (now +{1}%).
+1255	saved at {0}
+1256	Open the game in {0}.
+1257	Tap {0} (a square with an arrow pointing up).
+1258	Choose {0} and tap {1}.
+1259	Launch the game with the {0} icon on your home screen.
+1260	Tap the menu {0} at the top right.
+1261	Choose {0} or {1}.
