@@ -475,7 +475,8 @@ const B={
  stable:{n:'Конюшня',d:'Обучает кавалерию — быструю ударную силу.',c:{food:300,wood:250,stone:150},t:12,u:'cav',h:3},
  academy:{n:'Святилище рун',d:'Жрецы и скальды изучают знания, усиливающие хозяйство и войско.',c:{wood:300,stone:150},t:10,h:2},
  tavern:{n:'Медовый зал',d:'Здесь пируют, открывают сундуки и находят новых командиров.',c:{wood:150},t:5},
- wall:{n:'Городская стена',d:'Частокол, башни и ворота вокруг поселения. Каждый уровень даёт +1% к защите войск, а в новой эпохе стена перестраивается заново.',c:{wood:220,stone:180},t:10,noplot:1},
+ wall:{n:'Городская стена',d:'Стена и угловые башни вокруг поселения. Каждый уровень даёт +1% к защите войск, а в новой эпохе стена перестраивается заново.',c:{wood:220,stone:180},t:10,noplot:1},
+ gate:{n:'Городские ворота',d:'Главный въезд в поселение. Каждый уровень даёт +1% к атаке войск. Ворота не могут быть выше уровня стены.',c:{wood:180,stone:220},t:10,noplot:1},
 };
 const BORDER=['farm','lumber','quarry','mine','barracks','range','stable','academy','tavern'];
 const MAXL=10;
@@ -553,7 +554,7 @@ function pay(c){for(const k in c){if(k==='gems')S.gems-=c[k];else S.res[k]-=c[k]
 function give(c){for(const k in c){if(k==='gems')S.gems+=c[k];else S.res[k]=(S.res[k]||0)+c[k]}}
 const freeB=()=>S.jobs.length<2;
 const jobAt=i=>S.jobs.find(j=>j.i===i);
-function reqUp(i){const b=S.b[i],L=b.l+1,o=[];if(L>MAXL)return ['максимальный уровень'];if(b.type==='hall'){const r=HREQ[L];if(r&&maxLvl(r[0])<r[1])o.push(`${B[r[0]].n} ${r[1]} ур.`)}else if(L>hallL())o.push(`Чертог ${L} ур.`);return o}
+function reqUp(i){const b=S.b[i],L=b.l+1,o=[];if(L>MAXL)return ['максимальный уровень'];if(b.type==='hall'){const r=HREQ[L];if(r&&maxLvl(r[0])<r[1])o.push(`${B[r[0]].n} ${r[1]} ур.`)}else if(L>hallL())o.push(`Чертог ${L} ур.`);if(b.type==='gate'&&L>wallL())o.push(`Городская стена ${L} ур.`);return o}
 function rate(b){const d=B[b.type];return d.rate*(1+.55*(b.l-1))*(1+.08*tech(RT[d.r])+civB(d.r)+bst('prod'))}
 const capOf=b=>rate(b)*12;
 const trainMax=b=>30+40*b.l;
@@ -568,7 +569,7 @@ const gemCost=s=>s<=15?0:Math.ceil(s/8);
 const slots=()=>1+(hallL()>=3)+(hallL()>=6);
 const busyC=()=>new Set(S.mar.map(m=>m.c));
 const marchCap=k=>150+100*hallL()+10*S.cmds[k].l;
-function aMul(k,u){let m=1+.05*tech('tactic')+civMil(u,'atk')+bst('atk');const s=C[k].sp;if(s===u)m+=cb(k);if(s==='all')m+=cb(k)*.7;return m}
+function aMul(k,u){let m=1+.05*tech('tactic')+civMil(u,'atk')+bst('atk')+.01*gateL();const s=C[k].sp;if(s===u)m+=cb(k);if(s==='all')m+=cb(k)*.7;return m}
 function dMul(k,u){let m=1+.05*tech('armor')+civMil(u,'def')+bst('def')+.01*wallL();if(k==='bor'&&u==='inf')m+=cb(k);return m}
 function armySpeed(tr,k){let s=9;for(const u of UT)if(tr[u]>0)s=Math.min(s,U[u].sp);if(s===9)s=1;s*=1+.1*tech('logist')+civB('march');if(k==='yar')s*=1+cb(k)*.6;return s}
 const dist=o=>Math.hypot(o.x-HX,o.y-HY);
@@ -778,7 +779,10 @@ const bEra=()=>eraOf(hallL());
 function wallIdx(){let i=S.b.findIndex(b=>b&&b.type==='wall');if(i<0){S.b.push({type:'wall',l:1,sto:0,last:now()});i=S.b.length-1}return i}
 const wallL=()=>{const w=S&&S.b.find(b=>b&&b.type==='wall');return w?w.l:1};
 const wEra=()=>eraOf(wallL());
-function thumbSrc(t){const c=BCIVS.has(S&&S.civ)?S.civ:'vik';if(t==='wall')return`img/b/${c}/wtower_${wEra()}.webp`;return BTOP[t]?`img/b/${c}/${t}_${bEra()}.webp`:thumb(t)}
+function gateIdx(){let i=S.b.findIndex(b=>b&&b.type==='gate');if(i<0){S.b.push({type:'gate',l:1,sto:0,last:now()});i=S.b.length-1}return i}
+const gateL=()=>{const w=S&&S.b.find(b=>b&&b.type==='gate');return w?w.l:1};
+const gEra=()=>eraOf(gateL());
+function thumbSrc(t){const c=BCIVS.has(S&&S.civ)?S.civ:'vik';if(t==='wall')return`img/b/${c}/wtower_${wEra()}.webp`;if(t==='gate')return`img/b/${c}/gate_${gEra()}.webp`;return BTOP[t]?`img/b/${c}/${t}_${bEra()}.webp`:thumb(t)}
 /* рисует спрайт так, что точка (512,915) исходника ложится в (ax,ay); масштаб k — мировых единиц на пиксель исходника */
 function drawSpr(g,im,ax,ay,k,flip,skew){g.save();g.translate(ax,ay);if(flip)g.scale(-1,1);if(skew)g.transform(1,skew,0,1,0,0);g.drawImage(im,-512*k,-915*k,1024*k,1024*k);g.restore()}
 function drawB(g,t,l,cx,cy,s,tm){
@@ -861,18 +865,26 @@ function loadCityHi(){if(!CBG.hi.src)CBG.hi.src='img/city_bg.webp'}
 function cityMinZ(){return Math.max(W/CB.w,H/CB.h,.3)}
 let TREES=[],SNOW=[];const HB=[],BUB=[],TOP=[],FL=[];
 function makeTrees(){TREES=[];SNOW=[];for(let gx=-9;gx<=24;gx++)for(let gy=-9;gy<=24;gy++){if(gx>=-1&&gx<=16&&gy>=-1&&gy<=16)continue;if(gx>=17)continue;const h=hsh(gx*3.1,gy*1.7);if(h>.48)TREES.push([gx+.5+(hsh(gx,gy*2)-.5)*.7,gy+.5+(hsh(gx*2,gy)-.5)*.7,.75+h*.45,h<.88]);else if(h<.12)SNOW.push([gx+.5,gy+.5,.6+h*4])}}
-/* стена из картинок: отрезки вдоль gx (как нарисовано) и вдоль gy (зеркально), башни по углам, ворота посередине двух передних сторон */
-/* отрезок стены на картинке = 464 px вдоль gx; подбираем масштаб, чтобы он был ровно 2.5 клетки и отрезки шли встык */
-const WSEG=2.5,WK=WSEG*32/452,WSK=.165;let WHB=[];
-function cityWallsSpr(g,D){const e=wEra(),w=bspr('wall',e),tw=bspr('wtower',e),gt=bspr('gate',e);WHB=[];
- const hb=(ax,ay,h)=>WHB.push({x0:ax-46,x1:ax+46,y0:ay-h,y1:ay+6});
- /* 5 слотов по 2.5 клетки на каждой стороне (1.25…13.75), углы закрывают башни; на передних сторонах средний слот — ворота */
- for(let k=0;k<5;k++){const a=1.25+k*WSEG,b=a+WSEG,gate=k===2;
-  {const[ax,ay]=iso(b,0);D.push([b-.7,()=>drawSpr(g,w,ax,ay,WK,false,WSK)])}
-  {const[ax,ay]=iso(0,b);D.push([b-.7,()=>drawSpr(g,w,ax,ay,WK,true,WSK)])}
-  {const[ax,ay]=iso(b,15);D.push([b+15-.7+(gate?.5:0),()=>drawSpr(g,gate?gt:w,ax,ay,WK,false,WSK)]);if(gate)hb(...iso(b-1.25,15),80)}
-  {const[ax,ay]=iso(15,b);D.push([b+15-.7+(gate?.5:0),()=>drawSpr(g,gate?gt:w,ax,ay,WK,true,WSK)]);if(gate)hb(...iso(15,b-1.25),80)}}
- for(const[x,y]of[[0,0],[15,0],[0,15],[15,15]]){const[ax,ay]=iso(x+1,y+1);D.push([x+y+1.6,()=>drawSpr(g,tw,ax,ay,WK*1.15)]);hb(...iso(x,y),110)}}
+/* стена: башни стоят точно на углах (центр башни = угол линий стены), между ними 5 отрезков встык;
+   средний отрезок передних сторон — ворота (только арка, без своего частокола) + куски стены по бокам */
+const W0=.55,W1=15-.55,WSEG=(W1-W0)/5,WK=WSEG*32/452,WSK=.165,TK=.2036,GS=1.25,GK=2.5*32/463*GS,GDEP=.32,GSH=.55;let WHB=[];
+const GARCH={1:[210,505],2:[185,480],3:[125,590],4:[200,480],5:[200,482]};
+function drawSprClip(g,im,ax,ay,k,flip,skew,x0,x1){g.save();g.translate(ax,ay);if(flip)g.scale(-1,1);if(skew)g.transform(1,skew,0,1,0,0);g.beginPath();g.rect((x0-512)*k,-1200*k,(x1-x0)*k,1400*k);g.clip();g.drawImage(im,-512*k,-915*k,1024*k,1024*k);g.restore()}
+function cityWallsSpr(g,D){const e=wEra(),w=bspr('wall',e),tw=bspr('wtower',e),ge=gEra(),gt=bspr('gate',ge);WHB=[];
+ const hb=(x,y,h,kind)=>{const[ax,ay]=iso(x,y);WHB.push({x0:ax-40,x1:ax+40,y0:ay-h,y1:ay+10,kind})};
+ /* кусок стены от a до c (в клетках вдоль стороны), side: 0 задняя по gx, 1 задняя по gy, 2 передняя по gx, 3 передняя по gy */
+ const piece=(side,a,c,dz)=>{const len=c-a;if(len<=.02)return;const full=Math.abs(len-WSEG)<.01,x0=full?0:512-len/WSEG*452-4,
+  P=side===0?iso(c,0):side===1?iso(0,c):side===2?iso(c,15):iso(15,c),flip=side&1;
+  D.push([(side<2?c:c+15)-.7+(dz||0),()=>full?drawSpr(g,w,P[0],P[1],WK,flip,WSK):drawSprClip(g,w,P[0],P[1],WK,flip,WSK,x0,1024)])};
+ const [gL,gR]=GARCH[ge],gl=(512-gL)/463*2.5*GS,gr=(512-gR)/463*2.5*GS,gw=gl-gr; /* ширина арки в клетках */
+ for(let k=0;k<5;k++){const a=W0+k*WSEG,b=a+WSEG;
+  piece(0,a,b);piece(1,a,b);hb(a+WSEG/2,0,40,'wall');hb(0,a+WSEG/2,40,'wall');
+  for(const side of[2,3]){
+   if(k!==2){piece(side,a,b);side===2?hb(a+WSEG/2,15,40,'wall'):hb(15,a+WSEG/2,40,'wall');continue}
+   const m=(a+b)/2,s0=m-gw/2,s1=m+gw/2;piece(side,a,s0+.05);piece(side,s1-.05,b);
+   const bb=s1+gr+GSH,P=side===2?iso(bb,15+GDEP):iso(15+GDEP,bb);
+   D.push([m+15+.3,()=>drawSpr(g,gt,P[0],P[1],GK,side===3)]);side===2?hb(m,15,85,'gate'):hb(15,m,85,'gate')}}
+ for(const[x,y]of[[0,0],[15,0],[0,15],[15,15]]){const[ax,ay]=iso(x+W0,y+W0);D.push([x+y+1.2,()=>drawSpr(g,tw,ax,ay,TK)]);hb(x,y,115,'wall')}}
 function wallSeg(g,a,b,side,gate){const[x1,y1]=iso(a[0],a[1]),[x2,y2]=iso(b[0],b[1]),h=26,face=side===0||side===3?'#8a5c36':'#6e4828';
  P(g,[x1,y1,x2,y2,x2,y2-h,x1,y1-h],face);
  const n=4;for(let q=0;q<n;q++){const xa=lerp(x1,x2,q/n),ya=lerp(y1,y2,q/n),xb=lerp(x1,x2,(q+1)/n),yb=lerp(y1,y2,(q+1)/n);P(g,[xa,ya-h+.5,(xa+xb)/2,(ya+yb)/2-h-7,xb,yb-h+.5],face);L(g,[xb,yb,xb,yb-h],sh(face,-.28),1)}
@@ -928,7 +940,7 @@ function drawCity(tm){const g=ctx;HB.length=0;BUB.length=0;const c=cam.city,vx0=
  {const a=iso(15,7.1),b=iso(DOCK,7.1),c=iso(DOCK,7.9),d=iso(15,7.9);P(g,[...a,...b,...c,...d],'#8a6a45');for(let q=1;q<Math.round((DOCK-15)*2.2);q++){const u=q/Math.round((DOCK-15)*2.2),x1=lerp(a[0],b[0],u),y1=lerp(a[1],b[1],u),x2=lerp(d[0],c[0],u),y2=lerp(d[1],c[1],u);L(g,[x1,y1,x2,y2],'#6b4f30',1)}for(let gx=16.5;gx<=DOCK;gx+=1.5){const[x,y]=iso(gx,7.9);L(g,[x,y,x,y+8],'#4a2e16',3)}}
  for(let i=0;i<15;i++)for(let j=0;j<15;j++){const road=((i===4||i===10)&&j>=4&&j<=10)||((j===4||j===10)&&i>=4&&i<=10)||(i===7&&j>10)||(j===7&&i>10);if(!road)continue;const[x,y]=iso(i+.5,j+.5);dia(g,x,y,32.5,16.5);g.fillStyle=(i+j)&1?'rgba(184,157,114,.92)':'rgba(174,147,105,.92)';g.fill()}
  const D=[];
- if(bspr('wall',wEra())&&bspr('wtower',wEra())&&bspr('gate',wEra()))cityWallsSpr(g,D);else{
+ if(bspr('wall',wEra())&&bspr('wtower',wEra())&&bspr('gate',gEra()))cityWallsSpr(g,D);else{
  for(let q=0;q<15;q++){D.push([q+.49,()=>wallSeg(g,[q,0],[q+1,0],0)]);D.push([q+.49,()=>wallSeg(g,[0,q],[0,q+1],1)]);D.push([15.51+q,()=>wallSeg(g,[15,q],[15,q+1],2,q===7)]);D.push([15.51+q,()=>wallSeg(g,[q,15],[q+1,15],3,q===7)])}
  for(const[x,y]of[[0,0],[15,0],[0,15],[15,15]])D.push([x+y+.6,()=>towerAt(g,x,y)])}
  for(let i=0;i<S.b.length;i++){if(!S.b[i]&&!(PLACE&&PLACE.i===i))continue;if(S.b[i]&&B[S.b[i].type].noplot)continue;const[px,py]=pos(i);D.push([PLACE&&PLACE.i===i?1e6:px+py,()=>drawPlot(g,i,tm)])}
@@ -1025,7 +1037,7 @@ function tap(sx,sy){const c=cam[view],wx=c.x+(sx-W/2)/c.z,wy=c.y+(sy-H/2)/c.z;
   for(const b of BUB)if(Math.hypot(wx-b.x,wy-b.y)<24){actCollect(b.i);return}
   if(SHIPH&&wx>=SHIPH.x0&&wx<=SHIPH.x1&&wy>=SHIPH.y0&&wy<=SHIPH.y1){if(shipSt()==='back')actVoyGet();else{sel=-1;openSheet('Морской поход',shShip)}return}
   let best=null;for(const h of HB)if(wx>=h.x0&&wx<=h.x1&&wy>=h.y0&&wy<=h.y1&&(!best||h.d>best.d))best=h;
-  if(!best){for(const h of WHB)if(wx>=h.x0&&wx<=h.x1&&wy>=h.y0&&wy<=h.y1){openPlot(wallIdx());return}}
+  if(!best){for(const h of WHB)if(h.kind==='gate'&&wx>=h.x0&&wx<=h.x1&&wy>=h.y0&&wy<=h.y1){openPlot(gateIdx());return}for(const h of WHB)if(wx>=h.x0&&wx<=h.x1&&wy>=h.y0&&wy<=h.y1){openPlot(wallIdx());return}}
   if(best)openPlot(best.i);else if(sheetR)closeSheet();
  }else{
   const tx=wx/TS-.5,ty=wy/TS-.5;
@@ -1100,6 +1112,7 @@ function upStats(b){const d=B[b.type],L=b.l,n=L+1,o=[],add=(k,a,c,u='')=>o.push(
  if(b.type==='hall'){const sl=l=>1+(l>=3)+(l>=6);add('Лимит отряда',150+100*L,150+100*n);add('Походов одновременно',sl(L),sl(n))}
  if(b.type==='academy'){const t=l=>Math.min(5,Math.floor((l+1)/2));add('Уровень технологий',t(L),t(n))}
  if(b.type==='wall'){add('Защита войск, %',L,n)}
+ if(b.type==='gate'){add('Атака войск, %',L,n)}
  const pw=l=>l*l*(b.type==='hall'?60:15);add('Мощь',power(),power()+pw(n)-pw(L));return o}
 function upHTML(i){const b=S.b[i],Lv=b.l+1,c=costFor(b.type,Lv),rq=reqT(i),r=reqUp(i);
  const st=upStats(b).map(([k,a,c2])=>`<div class="usr"><span>${k}</span><b>${fmt(a)}${c2>a?` <em>+ ${fmt(c2-a)}</em>`:''}</b></div>`).join('');
@@ -1665,7 +1678,7 @@ function goFull(){if(isApp()||!isMobile)return;const d=document.documentElement,
 let starting=0;
 async function startGame(){if(starting||started)return;starting=1;goFull();ac();startMusic();try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}
  const pb=$('play');if(pb){pb.disabled=true;pb.textContent='Загружаем прогресс…'}
- S=(await pickState())||newState();fixObjs(S);invInit(S);mailInit(S);payInit(S);wallIdx();checkAdmin();startNet();S.uid=SESS&&SESS.id;save();if(S.civ&&!CIVS[S.civ])delete S.civ;if(!S.civ)showCivPick();else enterGame()}
+ S=(await pickState())||newState();fixObjs(S);invInit(S);mailInit(S);payInit(S);wallIdx();gateIdx();checkAdmin();startNet();S.uid=SESS&&SESS.id;save();if(S.civ&&!CIVS[S.civ])delete S.civ;if(!S.civ)showCivPick();else enterGame()}
 $('play').onclick=()=>{if(SESS)startGame();else showLogin()};
 (async()=>{const x=sGet();if(!x||!x.rt)return;SESS=x;showSigned();
  if(x.exp-60>Date.now()/1000)return;
