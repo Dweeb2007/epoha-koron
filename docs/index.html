@@ -544,10 +544,17 @@ const B={
  stable:{n:'Конюшня',d:'Обучает кавалерию — быструю ударную силу.',u:'cav'},
  academy:{n:'Святилище рун',d:'Жрецы и скальды изучают знания, усиливающие хозяйство и войско.'},
  tavern:{n:'Медовый зал',d:'Здесь пируют, открывают сундуки и находят новых командиров.'},
+ hospital:{n:'Лечебница',d:'Знахари выхаживают тяжело раненых: воины, которые иначе погибли бы в походе, попадают сюда, и их можно вылечить дешевле, чем обучать новых.'},
+ store:{n:'Склад',d:'Увеличивает запас в Фермах, Лесопилках, Каменоломне и Руднике и бережёт часть ресурсов от разграбления.'},
+ watch:{n:'Дозорная вышка',d:'Отсюда уходят разведчики. Чем выше вышка, тем быстрее разведка и богаче находки.'},
+ clan:{n:'Дом клана',d:'Место сбора союзников. Помощь клана ускоряет стройку и исследования.'},
+ siege:{n:'Осадная мастерская',d:'Мастера собирают тараны и камнемёты для походов.'},
+ warhall:{n:'Зал войны',d:'Здесь держат военный совет. Каждый уровень увеличивает размер отряда в походе.'},
+ trade:{n:'Торжище',d:'Купцы меняют один ресурс на другой. Чем выше уровень, тем меньше пошлина.'},
  wall:{n:'Городская стена',d:'Стена и угловые башни вокруг поселения. Каждый уровень даёт +0,5% к защите войск, а в новой эпохе стена перестраивается заново.',noplot:1},
  gate:{n:'Городские ворота',d:'Главный въезд в поселение. Каждый уровень даёт +0,5% к атаке войск. Ворота не могут быть выше уровня стены.',noplot:1},
 };
-const BORDER=['farm','lumber','quarry','mine','barracks','range','stable','academy','tavern'];
+const BORDER=['farm','lumber','quarry','mine','barracks','range','stable','academy','tavern','hospital','store','watch','clan','siege','warhall','trade'];
 const MAXL=25;
 /* ===== Здания по образцу Rise of Kingdoms: 25 уровней =====
    Для каждого типа — цена уровня в тысячах (f еда, w дерево, s камень; c — единственный ресурс у Фермы и Лесопилки)
@@ -588,16 +595,46 @@ const BD={
   s:[0,0,0,2.5,4,6,9,13.5,20,30,45,68,100,150,225,340,510,765,1150,1720,2580,3870,5800,8700,13000],
   t:T_('2m 4m 8m 13m20s 25m 45m 1h20m 2h 3h 4h 5h30m 7h30m 10h 13h 17h 22h 1d4h 1d12h 2d 2d16h 3d12h 4d16h 6d12h 10d 20d')}};
 const BDK={range:'barracks',stable:'barracks',lumber:'farm'};
+/* Здания, добавленные 13.12.2026. В RoK это Hospital, Storehouse, Alliance Center, Trading Post, Siege Workshop, Scout Camp и Castle.
+   Цены и время — таблицы RoK (riseofkingdomsguides.com, декабрь 2026); цена 1-го уровня там, где RoK её не называет, небольшая своя.
+   У Осадной мастерской в таблице сайта уровни 9 и 13 повторяют соседние — поставлены значения по общему ряду цен.
+   Для Зала войны (Castle) цен в ресурсах не нашлось: взята таблица Дома клана ×1,5. */
+Object.assign(BD,{
+ hospital:{f:[1,2,2.5,3.8,12.3,21,31.5,47.3,71,106.5,160,240,360,540,810,1200,1800,2800,4100,6200,9300,14000,20900,31500,47200],
+  s:[0,0,0,0,0,8.2,13,20.8,33.3,53.3,80,120,180,270,405,607.5,912.5,1400,2100,3100,4700,7100,10600,16000,24000],
+  t:T_('10s 24s 1m40s 2m30s 20m 40m 1h20m 2h 3h 4h30m 5h24m 6h29m 7h47m 9h19m 11h12m 13h26m 16h7m 19h21m 23h13m 1d4h 1d9h 1d19h 2d13h 3d19h 5d12h')},
+ store:{f:[.4,.5,1,2,3.8,6.5,9.8,14.8,22.3,33.5,52.5,80,120,180,270,405,607.5,925,1400,2100,3200,4700,7100,10800,16200],
+  s:[0,0,0,0,0,3.8,6,9.6,15.4,24.6,37.5,57.5,87.5,132.5,200,300,450,675,1000,1600,2300,3500,5300,8000,12000],
+  t:T_('5s 18s 1m20s 6m40s 15m 30m 1h 2h 4h 8h 9h36m 9h36m 11h31m 13h49m 16h35m 19h54m 23h53m 1d5h 1d10h 1d17h 2d1h 2d11h 4d12h 6d18h 15d13h')},
+ clan:{f:[.5,1,2,3.8,6.8,11.5,17.3,26,39,58.5,90,135,202.5,305,457.5,687.5,1000,1600,2300,3500,5300,7900,11800,17800,26800],
+  s:[0,0,0,0,0,4.4,7,11.2,18,28.7,45,67.5,102.5,155,232.5,350,525,800,1200,1800,2700,4100,6100,9300,14000],
+  t:T_('7s 35s 1m30s 7m 15m 37m30s 1h15m 2h30m 5h 10h 12h 14h24m 17h16m 20h44m 1d1h 1d6h 1d12h 1d18h 2d3h 2d14h 3d2h 4d 5d15h 8d11h 20d11h')},
+ trade:{f:[.4,.8,1.5,2.8,5,8.5,12.8,19.3,29,43.5,67.5,102.5,155,232.5,350,525,787.5,1200,1800,2700,4100,6100,9100,13800,20800],
+  w:[.7,1.3,2.3,4.3,7.8,13.3,19.9,30,45,67.5,102.5,155,232.5,350,525,787.5,1200,1800,2700,4000,6100,9100,13600,20500,30800],
+  s:[0,0,0,0,0,5,7.5,11.3,17,25.5,40,60,90,135,202.5,305,457.5,700,1100,1600,2400,3600,5400,8300,12500],
+  t:T_('15s 1m30s 4m 18m 35m 53m20s 1h10m 2h20m 4h40m 9h20m 11h12m 13h26m 16h8m 19h21m 23h13m 1d4h 1d9h 1d16h 2d 2d10h 2d21h 3d18h 5d6h 7d21h 15d9h')},
+ siege:{f:[.4,.8,1.5,2.8,5,8.5,12.8,19.3,29,43.5,67.5,102.5,155,232.5,350,525,787.5,1200,1800,2700,4100,6100,9100,13800,16200],
+  w:[.5,1,2,3.8,6.8,11.5,17.3,26,39,58.5,90,135,202.5,305,457.5,687.5,1000,1600,2300,3500,5300,7900,11800,17800,20800],
+  s:[0,0,0,0,0,5.7,9,14.4,23,36.9,57.5,87.5,132.5,200,300,450,675,1000,1600,2300,3500,5300,7900,12000,15200],
+  t:T_('10s 1m30s 4m 10m 16m40s 45m50s 1h32m 3h3m 6h7m 12h13m 14h40m 17h36m 21h7m 1d1h 1d6h 1d12h 1d20h 2d5h 2d15h 3d4h 3d19h 4d22h 6d21h 10d8h 34d2h')},
+ watch:{f:[.3,.5,1,2,3.8,6.5,9.8,14.8,22.3,31.3,42.5,52.5,60,67.5,75,82.5,92.5,102.5,115,127.5,142.5,157.5,250,500,1000],
+  t:T_('4s 15s 1m 3m30s 14m10s 35m 1h10m 2h10m 2h53m 3h58m 5h23m 8h3m 9h56m 12h6m 14h27m 17h26m 1d 1d8h 1d16h 2d2h 2d17h 3d8h 4d9h 5d20h 7d8h')}});
+BD.warhall={f:BD.clan.f.map(v=>+(v*1.5).toFixed(1)),s:BD.clan.s.map(v=>+(v*1.5).toFixed(1)),t:BD.clan.t};
 /* добыча в час по уровню (Ферма и Лесопилка RoK); Каменоломня даёт 0,75 от неё, Рудник 0,5; склад на 10 часов */
 const PRODH=[400,430,470,520,580,650,730,830,950,1100,1300,1550,1850,2200,2700,3200,3700,4300,5000,5800,6700,7800,9000,10400,20800],PRODK={food:1,wood:1,stone:.75,gold:.5};
 /* на каком уровне Чертога открывается 1-е, 2-е, 3-е здание типа */
-const UNL={farm:[1,3,6],lumber:[1,5],quarry:[4],mine:[10],barracks:[1],range:[2],stable:[4],academy:[4],tavern:[1]};
+const UNL={farm:[1,3,6],lumber:[1,5],quarry:[4],mine:[10],barracks:[1],range:[2],stable:[4],academy:[4],tavern:[1],hospital:[1],store:[1],watch:[2],clan:[3],siege:[5],warhall:[7],trade:[10]};
+/* участков под здания столько, сколько всего можно построить; у старых сохранений их было 12 — недостающие добавляются */
+const NPLOT=BORDER.reduce((n,t)=>n+(UNL[t]||[1]).length,0);
+function plotsInit(){if(!S||!S.b)return;let n=0;for(let i=1;i<S.b.length;i++){const b=S.b[i];if(!b||!B[b.type]||!B[b.type].noplot)n++}for(;n<NPLOT;n++)S.b.push(null)}
 /* Что нужно для уровня L. Чертогу нужна стена уровнем ниже и, с 5-го уровня, ещё одно здание (HREQ), как City Hall в RoK.
    Остальные цепочки тоже как там: стена <- Медовый зал <- Каменоломня, ворота <- стена,
-   Дружинный дом <- Ферма, Стрельбище <- Лесопилка, Конюшня <- Каменоломня, Святилище и ресурсные <- Чертог. */
-const HREQ={5:'tavern',6:'gate',7:'farm',8:'barracks',9:'range',10:'academy',11:'stable',12:'lumber',13:'range',14:'barracks',15:'gate',16:'academy',17:'farm',18:'lumber',19:'stable',20:'barracks',21:'academy',22:'gate',23:'mine',24:'range',25:'mine'};
+   Дружинный дом <- Ферма, Стрельбище <- Лесопилка, Конюшня <- Каменоломня, Святилище и ресурсные <- Чертог,
+   Осадная мастерская <- три военных здания, Торжище <- Рудник, Зал войны <- Дом клана, Лечебница, Склад, Дом клана и вышка <- Чертог.
+   С 13.12.2026 список HREQ совпадает с City Hall один в один (Лечебница = Hospital, вышка = Scout Camp, Склад = Storehouse, Дом клана = Alliance Center, Торжище = Trading Post). */
+const HREQ={5:'hospital',6:'watch',7:'store',8:'barracks',9:'clan',10:'academy',11:'hospital',12:'store',13:'range',14:'clan',15:'watch',16:'academy',17:'hospital',18:'store',19:'stable',20:'clan',21:'academy',22:'hospital',23:'store',24:'siege',25:'trade'};
 function reqs(t,L){const o=[],H=l=>o.push(['hall',l]);
- if(t==='hall'){if(L>=3)o.push(['wall',L-1]);if(HREQ[L])o.push([HREQ[L],L-1]);if(L===14)o.push(['mine',13])}
+ if(t==='hall'){if(L>=3)o.push(['wall',L-1]);if(HREQ[L])o.push([HREQ[L],L-1]);if(L===14)o.push(['trade',13])}
  else if(t==='gate')o.push(['wall',L]);
  else if(t==='wall'){if(L>=5)o.push(['tavern',L]);else if(L>=2)H(L)}
  else if(t==='tavern'){if(L>=5)o.push(['quarry',L]);else if(L>=2)H(L)}
@@ -605,11 +642,13 @@ function reqs(t,L){const o=[],H=l=>o.push(['hall',l]);
  else if(t==='range'){if(L>=5)o.push(['lumber',L]);else H(Math.max(2,L))}
  else if(t==='stable'){if(L>=5)o.push(['quarry',L]);else H(4)}
  else if(t==='academy')H(Math.max(4,L));
+ else if(t==='siege'){if(L>=2){o.push(['barracks',L]);o.push(['range',L]);o.push(['stable',L])}else H(5)}
+ else if(t==='trade'){if(L===1)H(10);o.push(['mine',L])}
+ else if(t==='warhall'){if(L===1)H(7);o.push(['clan',L])}
+ else if(t==='store'){H(L);if(L===25)o.push(['hospital',25])}
+ else if(t==='watch'){H(Math.max(2,L));if(L===25){o.push(['gate',25]);o.push(['trade',25])}}
  else H(Math.max((UNL[t]||[1])[0],L));
  return o}
-/* Мерило хозяйства. Цены зданий взяты из RoK и растут намного быстрее, чем в прежней быстрой версии, поэтому всё,
-   что игрок получает (сундуки, добыча с карты, награды, разведка), умножается на eco(): во сколько раз следующий уровень
-   Чертога дороже, чем был на той же ступени раньше. xo(h) — прежний уровень (1–10), которому соответствует новый h. */
 const xo=h=>1+.375*(clamp(h,1,25)-1);
 const eco=h=>{h=clamp(h==null?(S?S.b[0].l:1):h,1,24);return BD.hall.f[h]*1000/(250*Math.pow(1.75,xo(h)))};
 const nice=v=>{if(v<100)return Math.round(v);const p=Math.pow(10,Math.floor(Math.log10(v))-1);return Math.round(v/p)*p};
@@ -754,7 +793,7 @@ const RTK=1,TBL=[5,12,18,24],GLOCK={stone:'g1',gold:'g2'};
 const tGate=(k,L)=>{const d=T[k];return d.al?d.al[Math.min(L,d.al.length)-1]:d.mx>1&&d.ae?d.ac+(d.ae-d.ac)*(L-1)/(d.mx-1):d.ac};
 const scaleL=g=>clamp(Math.ceil(Math.floor(g)*MAXL/25),1,MAXL);
 const acBonus=l=>{l=l==null?maxLvl('academy'):l;return l<=20?l*.005:[.12,.14,.16,.18,.25][Math.min(l,25)-21]}; /* как Academy в RoK: +0,5% за уровень, 25% на 25-м */
-const resSpeed=()=>1+civB('research')+tfx('research')+acBonus();
+const resSpeed=()=>1+civB('research')+tfx('research')+acBonus()+.004*maxLvl('clan');
 const techTime=(k,L)=>{const d=T[k];return d.tm[0]*Math.pow(d.tm[1]||1,L-1)*RTK/resSpeed()};
 function techCost(k,L){const d=T[k],g=tGate(k,L),m=BD.hall.f[clamp(Math.round(g)+1,2,25)-1]/1.5*(d.tier?3:d.mx===1?1.5:.6*Math.pow(1.12,L-1)),r=x=>Math.max(10,Math.round(x*m/10)*10),mil=d.tr==='mil',o={food:r(mil?320:220),wood:r(mil?200:300)};if(g>=5)o.stone=r(mil?160:200);if(g>=10)o.gold=r(mil?110:60);return o}
 const techPow=(k,L)=>Math.round((60+25*tGate(k,L))*(T[k].tier?3:1));
@@ -829,7 +868,8 @@ const Q=[
  ['Изучите любую технологию',()=>S.st.research>=1,{stone:3000,gems:30},'Откройте Святилище рун или кнопку «Наука» внизу'],
  ['Постройте Каменоломню',()=>maxLvl('quarry')>=1,{food:6000,wood:6000},'Открывается с Чертогом 4 ур. Камень нужен с 6-го уровня зданий'],
  ['Постройте Конюшню',()=>maxLvl('stable')>=1,{food:8000,stone:4000},'Открывается с Чертогом 4 ур. Нажмите «Стройка»'],
- ['Улучшите Чертог ярла до 5 ур.',()=>hallL()>=5,{gold:3000,gems:150},'Нужны Городская стена 4 ур. и Медовый зал 4 ур.'],
+ ['Постройте Лечебницу',()=>maxLvl('hospital')>=1,{food:6000,wood:6000},'Нажмите «Стройка», вкладка «Военные». Лечебница спасает тяжело раненых'],
+ ['Улучшите Чертог ярла до 5 ур.',()=>hallL()>=5,{gold:3000,gems:150},'Нужны Городская стена 4 ур. и Лечебница 4 ур.'],
  ['Победите разбойников 4 ур.',()=>S.st.maxWin>=4,{gold:4000,gems:80},'Соберите армию побольше и возьмите сильного командира'],
  ['Улучшите Чертог ярла до 8 ур.',()=>hallL()>=8,{food:60000,wood:60000,stone:20000,gems:200},'Требования каждого уровня видны в окне Чертога'],
  ['Победите разбойников 8 ур.',()=>S.st.maxWin>=8,{gold:20000,gems:200},'Изучите Тактику и Доспехи, прокачайте командиров'],
@@ -843,7 +883,7 @@ const MS=40,TS=56,HX=20,HY=20,KEY='epoha-koron-v1',TAVCD=5*60*1000;
 let S=null,view='city',dirty=0,sheetR=null,sel=-1,curObj=0,lastChest='',resetArm=0,started=0;
 function newState(){
  const t=now();
- const s={v:1,lv:25,res:{food:20000,wood:20000,stone:6000,gold:1500},gems:300,b:PL.map(()=>null),jobs:[],train:{},rs:null,tech:{},tv:2,tr:{inf:80,arc:0,cav:0},cmds:{bor:{l:1,x:0}},mar:[],rep:[],tav:t,q:0,st:{collect:0,trained:0,research:0,chests:0,wins:0,maxWin:0,gathered:0},seed:(Math.random()*1e9)|0,nid:1,objs:[]};
+ const s={v:1,lv:25,qv:2,res:{food:20000,wood:20000,stone:6000,gold:1500},gems:300,b:PL.map(()=>null),jobs:[],train:{},rs:null,tech:{},tv:2,tr:{inf:80,arc:0,cav:0},cmds:{bor:{l:1,x:0}},mar:[],rep:[],tav:t,q:0,st:{collect:0,trained:0,research:0,chests:0,wins:0,maxWin:0,gathered:0},seed:(Math.random()*1e9)|0,nid:1,objs:[]};
  const mk=(type,l,sto=0)=>({type,l,sto,last:t});
  s.b[0]=mk('hall',1);s.b[1]=mk('farm',1,1600);s.b[2]=mk('lumber',1,1200);s.b[5]=mk('barracks',1);s.b[6]=mk('tavern',1);
  genMap(s);return s;
@@ -858,14 +898,15 @@ function costFor(t,L){const d=BD[BDK[t]||t],i=clamp(L,1,MAXL)-1,o={},K=v=>Math.r
  if(d.c){if(d.c[i])o[t==='farm'?'wood':'food']=K(d.c[i])}else{if(d.f[i])o.food=K(d.f[i]);const w=(d.w||d.f)[i];if(w)o.wood=K(w)}
  if(d.s&&d.s[i])o.stone=K(d.s[i]);return o}
 /* Время стройки уровня. До 10-го уровня — ровно как в таблицах BD (то есть как в RoK).
-   Решение владельца от 13.12.2026: чтобы поднять все 15 зданий до 25-го уровня, нужно 2500 дней стройки
+   Решение владельца от 13.12.2026: чтобы поднять все здания до 25-го уровня, нужно 2500 дней стройки
    (в RoK с их набором зданий — около 2000), и самое долгое улучшение — Чертог 25.
    Поэтому выше 10-го уровня время растягивается, и чем ближе к 25-му, тем сильнее: 25-й уровень дольше в BTK раз.
-   BTK подобран так, что сумма по всем зданиям (Чертог, стена, ворота, Медовый зал, Святилище, три военных,
-   три Фермы, две Лесопилки, Каменоломня, Рудник) равна 2500 дням. */
-const BTK=2.7275,btStretch=L=>L<=10?1:1+(BTK-1)*Math.pow((L-10)/15,2);
+   BTK подобран так, что сумма по всем 22 зданиям (Чертог, стена, ворота, Медовый зал, Святилище, три военных,
+   три Фермы, две Лесопилки, Каменоломня, Рудник и семь зданий, добавленных позже: Лечебница, Склад, вышка, Дом клана,
+   Осадная мастерская, Зал войны, Торжище) равна 2500 дням. Пока зданий было 15, BTK был 2,7275. */
+const BTK=2.0282,btStretch=L=>L<=10?1:1+(BTK-1)*Math.pow((L-10)/15,2);
 const baseTime=(t,L)=>{L=clamp(L,1,MAXL);const x=BD[BDK[t]||t].t[L-1];if(L<=10)return x;const v=x*btStretch(L);return v>=86400?Math.round(v/3600)*3600:Math.round(v/60)*60};
-const timeFor=(t,L)=>baseTime(t,L)/(1+tfx('build')+civB('build'));
+const clanB=()=>.004*maxLvl('clan'),timeFor=(t,L)=>baseTime(t,L)/(1+tfx('build')+civB('build')+clanB());
 const have=k=>k==='gems'?S.gems:S.res[k];
 const can=c=>Object.keys(c).every(k=>have(k)>=c[k]);
 function pay(c){for(const k in c){if(k==='gems')S.gems-=c[k];else S.res[k]-=c[k]}}
@@ -875,7 +916,7 @@ const jobAt=i=>S.jobs.find(j=>j.i===i);
 const reqMiss=(t,L)=>reqs(t,L).filter(([k,l])=>maxLvl(k)<l);
 function reqUp(i){const b=S.b[i],L=b.l+1;if(L>MAXL)return['максимальный уровень'];return reqMiss(b.type,L).map(([k,l])=>`${k==='hall'?'Чертог':B[k].n} ${l} ур.`)}
 function rate(b){const d=B[b.type];return PRODH[clamp(b.l,1,MAXL)-1]/60*PRODK[d.r]*(1+tfx(d.r)+civB(d.r)+bst('prod'))}
-const capOf=b=>rate(b)*600*(1+tfx('cap'));
+const capOf=b=>rate(b)*600*(1+tfx('cap')+.02*maxLvl('store'));
 const trainMax=b=>30+16*b.l;
 const trainTime=(u,b,n)=>n*U[u].t/(1+.048*(b.l-1))/(1+tfx('train')+civB('train'));
 const maxAff=c=>Math.min(...Object.keys(c).map(k=>Math.floor(have(k)/c[k])));
@@ -885,7 +926,7 @@ const cb=k=>.04+.015*S.cmds[k].l;
 const gemCost=s=>s<=15?0:Math.ceil(Math.min(s,3600)/8+Math.max(0,s-3600)/36);
 const slotsAt=h=>1+(h>=5)+(h>=11)+(h>=17)+(h>=22),slots=()=>slotsAt(hallL())+tfx('slots');
 const busyC=()=>new Set(S.mar.map(m=>m.c));
-const marchCap=k=>Math.round((150+40*hallL()+10*S.cmds[k].l)*(1+tfx('mcap')));
+const marchCap=k=>Math.round((150+40*hallL()+10*S.cmds[k].l)*(1+tfx('mcap')+.004*maxLvl('warhall')));
 function aMul(k,u){let m=1+tfx('atk')+tfx('atk_'+u)+civMil(u,'atk')+bst('atk')+.005*gateL();const s=C[k].sp;if(s===u)m+=cb(k);if(s==='all')m+=cb(k)*.7;return m}
 function dMul(k,u){let m=1+tfx('def')+tfx('def_'+u)+civMil(u,'def')+bst('def')+.005*wallL();if(k==='bor'&&u==='inf')m+=cb(k);return m}
 function armySpeed(tr,k){let s=9;for(const u of UT)if(tr[u]>0)s=Math.min(s,U[u].sp);if(s===9)s=1;s*=1+tfx('march')+civB('march');if(k==='yar')s*=1+cb(k)*.6;return s}
@@ -978,7 +1019,7 @@ document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidd
 /* ===== Actions ===== */
 function toast(m,k=''){const box=$('toasts'),d=document.createElement('div');d.className='toast '+k;if(k==='bad')SFX.err();d.textContent=m;box.appendChild(d);while(box.children.length>3)box.firstChild.remove();setTimeout(()=>d.classList.add('out'),2300);setTimeout(()=>d.remove(),2700)}
 function startJob(i,L){dqAdd('build');const t=now();S.jobs.push({i,L,t0:t,t1:t+timeFor(S.b[i].type,L)*1000})}
-function actBuild(t,i){if(i==null||i<0||S.b[i]){const f=S.b.findIndex((b,j)=>j>0&&!b);if(f<0)return toast('Нет места для новых зданий','bad');i=f;if(!PLACE||PLACE.i!==i||!PLACE.isNew)return startPlace(t,i,true)}if(!freeB())return toast('Оба строителя заняты');if(built(t).length>=limit(t))return toast('Достигнут лимит зданий этого типа');const c=costFor(t,1);if(!can(c))return toast('Не хватает ресурсов','bad');pay(c);S.b[i]={type:t,l:0,sto:0,last:now(),x:PLACE.x,y:PLACE.y};endPlace();startJob(i,1);closeSheet();toast(`Строится: ${B[t].n}`);SFX.hammer()}
+function actBuild(t,i){plotsInit();if(i==null||i<0||S.b[i]){const f=S.b.findIndex((b,j)=>j>0&&!b);if(f<0)return toast('Нет места для новых зданий','bad');i=f;if(!PLACE||PLACE.i!==i||!PLACE.isNew)return startPlace(t,i,true)}if(!freeB())return toast('Оба строителя заняты');if(built(t).length>=limit(t))return toast('Достигнут лимит зданий этого типа');const c=costFor(t,1);if(!can(c))return toast('Не хватает ресурсов','bad');pay(c);S.b[i]={type:t,l:0,sto:0,last:now(),x:PLACE.x,y:PLACE.y};endPlace();startJob(i,1);closeSheet();toast(`Строится: ${B[t].n}`);SFX.hammer()}
 function actUp(i){const b=S.b[i];if(!b||jobAt(i))return;const r=reqUp(i);if(r.length)return toast('Требуется: '+r.join(', '),'bad');if(!freeB())return toast('Оба строителя заняты');const c=costFor(b.type,b.l+1);if(!can(c))return toast('Не хватает ресурсов','bad');pay(c);startJob(i,b.l+1);toast(`Улучшение: ${B[b.type].n} → ${b.l+1} ур.`);SFX.hammer()}
 /* сбор: нажал на один пузырь — собирается этот ресурс со всех зданий сразу */
 function actCollect(i){const b0=S.b[i];if(!b0)return;const r=B[b0.type].r;if(!r)return;let n=0;
@@ -986,7 +1027,7 @@ function actCollect(i){const b0=S.b[i];if(!b0)return;const r=B[b0.type].r;if(!r)
  if(!n)return;S.st.collect++;dqAdd('collect');SFX.coin()}
 function actTrain(i,n){const b=S.b[i],u=B[b.type].u;if(S.train[b.type])return;n=clamp(n|0,1,trainMax(b));const c=mulC(U[u].c,n);if(!can(c))return toast('Не хватает ресурсов','bad');pay(c);dqAdd('train',n);const t=now();S.train[b.type]={u,n,i,t0:t,t1:t+trainTime(u,b,n)*1000};toast(`Обучение: ${n} × ${U[u].n}`);SFX.drum()}
 function actRes(k){const d=T[k];if(!d||(d.civ&&d.civ!==civK()))return;if(S.rs)return toast('Сначала дождитесь текущего исследования','bad');const L=tech(k)+1;if(L>d.mx)return;if(techNeed(k,L).length)return toast('Сначала выполните требования','bad');const c=techCost(k,L);if(!can(c))return toast('Не хватает ресурсов','bad');pay(c);dqAdd('research');const t=now();S.rs={k,L,t0:t,t1:t+techTime(k,L)*1000};toast(`Исследование: ${tName(k)}`);SFX.chime();tSel=null;save()}
-function getTimed(kind,key){return kind==='job'?jobAt(+key):kind==='train'?S.train[key]:S.rs}
+function getTimed(kind,key){return kind==='job'?jobAt(+key):kind==='train'?S.train[key]:kind==='heal'?S.heal:S.rs}
 function actSpeed(kind,key){const o=getTimed(kind,key);if(!o)return;const g=gemCost((o.t1-now())/1000);if(S.gems<g)return toast('Не хватает самоцветов','bad');S.gems-=g;o.t1=now();tick()}
 function addXp(k,x){const c=S.cmds[k];if(!c)return;x=Math.round(x*(1+civB('xp')+tfx('xp')));c.x+=x;while(c.l<20&&c.x>=xpNeed(c.l)){c.x-=xpNeed(c.l);c.l++;toast(`${C[k].n} достигает ${c.l} уровня!`,'ok');SFX.level()}if(c.l>=20)c.x=0}
 function actChest(kind){
@@ -1013,6 +1054,8 @@ function actRecall(id){const m=S.mar.find(x=>x.id===id);if(!m||m.ph==='back'||m.
  if(m.ph==='go'){const p=clamp((t-m.t0)/(m.t1-m.t0),0,1);m.ph='back';m.t0=t-(1-p)*m.d;m.t1=m.t0+m.d;if(o&&m.kind==='gat')o.by=0}
  else{const p=clamp((t-m.t0)/(m.t1-m.t0),0,1),got=m.amt*p;if(o){o.amount-=got;o.by=0;if(o.amount<50)removeObj(o)}m.loot={[m.res]:Math.round(got)};m.ph='back';m.t0=t;m.t1=t+m.d}
  toast(`${C[m.c].n} возвращается`)}
+/* 13.12.2026 в цепочку добавлено задание «Постройте Лечебницу» (16-е): у тех, кто уже прошёл дальше, номер сдвигается */
+function questMig(s){if(s.qv===2)return;if((s.q||0)>15)s.q++;s.qv=2}
 function actClaim(){const q=Q[S.q];if(!q||!q[1]())return;give(q[2]);toast('Награда: '+lootTxt(q[2]),'ok');S.q++;SFX.fanfare()}
 function actReset(){if(!resetArm){resetArm=1;setTimeout(()=>{resetArm=0;if(sheetR)renderSheet()},4000);return}resetArm=0;try{localStorage.removeItem(KEY)}catch(e){}S=newState();applyTiers();makeTrees();closeSheet();setView('city');centerCity();toast('Новая игра началась')}
 
@@ -1029,11 +1072,11 @@ function upMarch(m,t){
   if(!o){m.ph='back';m.t0=m.t1;m.t1=m.t0+m.d;return upMarch(m,t)}
   {
    const r=battle(m.tr,barbArmy(o.lvl),u=>aMul(m.c,u),u=>dMul(m.c,u),bStr(o.lvl));
-   const dead={},wnd={};for(const u of UT){const l=Math.round(r.lA[u]);dead[u]=Math.round(l*.35*(1-Math.min(.8,civB('loss')+tfx('loss'))));wnd[u]=l-dead[u];m.tr[u]=Math.max(0,m.tr[u]-dead[u])}
+   const dead={},wnd={},hsp={};{let room=Math.max(0,hospCap()-hospN()-healN());for(const u of UT){const l=Math.round(r.lA[u]),d0=Math.round(l*.35*(1-Math.min(.8,civB('loss')+tfx('loss'))));wnd[u]=l-d0;m.tr[u]=Math.max(0,m.tr[u]-d0);const sv=Math.min(d0,room);room-=sv;hsp[u]=sv;dead[u]=d0-sv;if(sv)hosp()[u]+=sv}}
    let xp=Math.round(50*Math.pow(o.lvl,1.3));
    if(r.win){m.loot=barbLoot(o.lvl);if(Math.random()<.4){const it=rollItems(1,era());giveItems(it);m.items=it}S.st.wins++;dqAdd('barb');S.st.maxWin=Math.max(S.st.maxWin,o.lvl);removeObj(o)}else xp=Math.round(xp*.3);
    addXp(m.c,xp);
-   S.rep.unshift({t:m.t1,win:r.win,L:o.lvl,dead,wnd,loot:m.loot,items:m.items,xp,c:m.c});if(S.rep.length>12)S.rep.length=12;mailAdd('battle',`${r.win?'Победа':'Поражение'}: разбойники ${o.lvl} ур.`,`<p>Командир: <b>${C[m.c].n}</b> (+${xp} опыта).</p><p>Погибло: ${sum(dead)}, ранено: ${sum(wnd)} — раненые вернутся в строй.</p>${r.win?`<p>Добыча (привезут домой): <b>${lootTxt(m.loot)}</b>${m.items?`<br>Найдено: <b>${itTxt(m.items)}</b>`:''}</p>`:'<p>Отряд отступил. Наберите больше войск или возьмите командира посильнее.</p>'}`);
+   S.rep.unshift({t:m.t1,win:r.win,L:o.lvl,dead,wnd,hsp,loot:m.loot,items:m.items,xp,c:m.c});if(S.rep.length>12)S.rep.length=12;mailAdd('battle',`${r.win?'Победа':'Поражение'}: разбойники ${o.lvl} ур.`,`<p>Командир: <b>${C[m.c].n}</b> (+${xp} опыта).</p><p>Погибло: ${sum(dead)}${sum(hsp)?`, в Лечебнице: ${sum(hsp)}`:''}, ранено: ${sum(wnd)} — раненые вернутся в строй.</p>${r.win?`<p>Добыча (привезут домой): <b>${lootTxt(m.loot)}</b>${m.items?`<br>Найдено: <b>${itTxt(m.items)}</b>`:''}</p>`:'<p>Отряд отступил. Наберите больше войск или возьмите командира посильнее.</p>'}`);
    if(r.win)SFX.win();else SFX.lose();if(!showBattle(S.rep[0]))toast(r.win?`Победа над разбойниками ${o.lvl} ур.!`:`Поражение: разбойники ${o.lvl} ур. оказались сильнее`,r.win?'ok':'bad');
    if(sum(m.tr)<1){S.mar.splice(S.mar.indexOf(m),1);dirty=1;return}
    m.ph='back';m.t0=m.t1;m.t1=m.t0+m.d;dirty=1;return upMarch(m,t);
@@ -1046,11 +1089,12 @@ function upMarch(m,t){
 }
 function tick(){if(!S)return;const t=now();
  for(const b of S.b){if(!b)continue;const d=B[b.type];if(d.r&&b.l>0)b.sto=Math.min(capOf(b),b.sto+rate(b)*(t-b.last)/60000);b.last=t}
- for(const j of [...S.jobs])if(t>=j.t1){S.jobs.splice(S.jobs.indexOf(j),1);const b=S.b[j.i];b.l=j.L;b.last=t;toast(`${B[b.type].n}: ${b.l} уровень!`,'ok');SFX.done();floatAt(j.i,`${b.l} ур.`,null);dirty=1}
+ for(const j of [...S.jobs])if(t>=j.t1){S.jobs.splice(S.jobs.indexOf(j),1);const b=S.b[j.i];b.l=j.L;b.last=t;toast(`${B[b.type].n}: ${b.l} уровень!`,'ok');SFX.done();floatAt(j.i,`${b.l} ур.`,null);dirty=1;
+  if(b.type==='hall'&&b.l>1&&Math.ceil(b.l/5)>Math.ceil((b.l-1)/5)&&b.l<=21)toast('Новая эпоха: город вырос, места для построек стало больше','ok')}
  for(const k of Object.keys(S.train)){const q=S.train[k];if(t>=q.t1){S.tr[q.u]+=q.n;S.st.trained+=q.n;delete S.train[k];toast(`Обучено: ${q.n} × ${U[q.u].n}`,'ok');SFX.done();dirty=1}}
  if(S.rs&&t>=S.rs.t1){const k=S.rs.k,d=T[k],L=S.rs.L;S.rs=null;if(d){S.tech[k]=L;S.st.research++;applyTiers();toast(d.tier?`${UB[d.u].n}: все войска теперь «${U[d.u].n}» (T${d.tier})`:`Изучено: ${tName(k)}${d.mx>1?' '+L+' ур.':''}`,'ok');SFX.chime()}sideSig='';dirty=1}
  for(const m of [...S.mar])upMarch(m,t);
- scoutTick(t);
+ scoutTick(t);healTick(t);
 }
 
 /* ===== Drawing primitives ===== */
@@ -1094,8 +1138,8 @@ function barrel(g,x,y){g.fillStyle='#7a4a2a';g.fillRect(x-5,y-11,10,11);E(g,x,y,
 /* ===== Картинки зданий народа (img/b/<civ>/<type>_<эпоха>.webp, 384×384, якорь — передний угол основания) ===== */
 const BSPR={},BTOP={academy:234,barracks:396,clan:325,farm:355,gate:453,hall:194,hospital:345,lumber:328,mine:285,quarry:431,range:486,siege:383,stable:423,store:382,tavern:283,trade:383,wall:581,warhall:307,watch:112,wtower:248};
 /* у викингов готовы все 5 эпох, у остальных народов пока 2; верх картинки (y в исходнике 1024) нужен для подписей над зданием */
-const BTT=['hall','farm','lumber','quarry','mine','barracks','range','stable','academy','tavern'],
- BTC={eng:'189,163,131,113,143,368,320,310,334,276,358,291,226,270,242,423,413,313,335,348,418,359,254,333,310,369,343,339,302,312,457,436,383,418,401,384,320,294,311,303,341,292,277,299,282,345,314,236,256,283',fra:'177,180,111,177,139,365,302,177,252,273,347,282,252,214,256,473,379,310,348,352,360,299,248,288,244,374,329,319,316,323,435,360,311,372,340,351,319,236,274,288,338,305,231,282,224,351,314,268,308,266',hre:'196,160,113,117,116,346,336,224,232,246,293,263,226,226,219,446,429,274,355,282,416,337,237,313,240,363,338,288,313,254,460,377,298,391,286,386,350,292,327,300,330,280,226,236,186,367,359,245,312,231',mon:'311,188,117,118,119,395,288,266,261,222,375,305,287,291,232,513,376,334,390,322,488,432,281,295,240,426,414,343,352,281,490,481,299,470,371,422,412,325,327,266,412,397,282,324,241,418,368,276,314,259',chn:'222,210,166,142,129,351,341,288,285,230,349,303,287,261,225,429,357,302,367,257,406,335,320,349,238,404,392,337,363,308,456,435,362,410,340,395,352,306,339,279,383,362,291,329,283,372,352,291,330,254',del:'233,133,118,116,116,383,343,231,297,246,415,275,231,278,210,433,385,295,342,258,343,287,235,277,244,432,380,363,395,338,409,336,297,353,250,392,330,290,312,243,332,295,224,240,232,363,302,246,275,229',abb:'221,178,117,118,115,397,307,317,272,207,391,358,288,308,247,474,414,294,360,284,409,389,282,278,225,428,379,349,365,278,445,425,312,335,243,399,360,319,311,244,374,362,283,269,208,375,339,296,309,248',ott:'223,151,113,113,113,364,296,257,260,206,368,323,208,314,234,467,400,277,237,235,432,375,291,394,261,399,395,318,348,317,498,441,442,446,352,418,383,320,337,243,366,279,229,261,215,376,304,268,228,220',mal:'279,214,205,125,113,357,341,286,263,242,371,341,268,254,246,458,356,332,274,265,423,354,294,317,227,422,409,351,347,336,434,383,315,350,300,372,355,314,246,252,361,343,286,239,229,363,336,313,282,249',byz:'243,125,109,110,109,378,336,303,288,232,384,293,301,265,263,464,389,379,283,264,384,341,242,229,223,413,387,316,272,244,459,371,317,270,236,413,355,301,234,245,352,282,247,208,214,367,344,296,253,248',jap:'224,201,175,177,113,325,279,269,215,222,360,310,252,256,228,384,377,325,322,307,395,355,261,227,223,390,376,301,260,261,411,384,329,292,267,360,320,257,232,225,340,317,280,283,245,348,327,263,247,228'};
+const BTT=['hall','farm','lumber','quarry','mine','barracks','range','stable','academy','tavern','hospital','store','clan','trade','siege','warhall','watch'],
+ BTC={eng:'189,163,131,113,143,368,320,310,334,276,358,291,226,270,242,423,413,313,335,348,418,359,254,333,310,369,343,339,302,312,457,436,383,418,401,384,320,294,311,303,341,292,277,299,282,345,314,236,256,283,365,343,287,292,273,406,363,326,349,338,377,325,327,318,303,391,329,229,295,281,343,294,305,289,275,342,300,273,280,282,115,115,113,116,116',fra:'177,180,111,177,139,365,302,177,252,273,347,282,252,214,256,473,379,310,348,352,360,299,248,288,244,374,329,319,316,323,435,360,311,372,340,351,319,236,274,288,338,305,231,282,224,351,314,268,308,266,321,304,248,271,245,388,360,262,353,312,382,366,293,276,268,321,275,216,242,211,333,307,237,283,248,332,277,226,282,260,113,114,115,115,115',hre:'196,160,113,117,116,346,336,224,232,246,293,263,226,226,219,446,429,274,355,282,416,337,237,313,240,363,338,288,313,254,460,377,298,391,286,386,350,292,327,300,330,280,226,236,186,367,359,245,312,231,348,325,260,227,200,372,327,286,309,282,404,383,336,323,224,395,328,257,310,246,359,302,247,272,247,355,296,231,270,231,114,120,115,116,113',mon:'311,188,117,118,119,395,288,266,261,222,375,305,287,291,232,513,376,334,390,322,488,432,281,295,240,426,414,343,352,281,490,481,299,470,371,422,412,325,327,266,412,397,282,324,241,418,368,276,314,259,405,379,295,325,245,426,417,339,353,272,432,417,370,402,295,472,394,358,376,321,378,342,319,321,240,381,328,262,299,243,114,116,113,117,114',chn:'222,210,166,142,129,351,341,288,285,230,349,303,287,261,225,429,357,302,367,257,406,335,320,349,238,404,392,337,363,308,456,435,362,410,340,395,352,306,339,279,383,362,291,329,283,372,352,291,330,254,360,332,286,329,264,386,382,341,350,282,405,364,348,357,255,381,340,278,338,270,322,298,282,281,245,341,294,268,285,247,115,114,113,115,114',del:'233,133,118,116,116,383,343,231,297,246,415,275,231,278,210,433,385,295,342,258,343,287,235,277,244,432,380,363,395,338,409,336,297,353,250,392,330,290,312,243,332,295,224,240,232,363,302,246,275,229,335,268,236,238,222,385,365,270,319,249,353,312,266,295,235,354,328,222,219,211,338,323,237,303,259,361,296,258,312,253,114,115,110,116,116',abb:'221,178,117,118,115,397,307,317,272,207,391,358,288,308,247,474,414,294,360,284,409,389,282,278,225,428,379,349,365,278,445,425,312,335,243,399,360,319,311,244,374,362,283,269,208,375,339,296,309,248,425,371,351,324,259,425,343,365,295,303,378,325,291,313,245,381,350,296,285,208,380,338,314,302,254,395,349,327,340,266,114,115,114,117,113',ott:'223,151,113,113,113,364,296,257,260,206,368,323,208,314,234,467,400,277,237,235,432,375,291,394,261,399,395,318,348,317,498,441,442,446,352,418,383,320,337,243,366,279,229,261,215,376,304,268,228,220,374,350,282,298,251,413,362,363,365,257,424,357,317,278,230,376,318,283,293,232,378,305,266,243,227,387,318,259,286,237,114,116,115,114,113',mal:'279,214,205,125,113,357,341,286,263,242,371,341,268,254,246,458,356,332,274,265,423,354,294,317,227,422,409,351,347,336,434,383,315,350,300,372,355,314,246,252,361,343,286,239,229,363,336,313,282,249,367,344,326,244,250,421,415,340,270,273,441,421,388,345,294,378,299,266,237,236,384,350,316,269,262,395,379,354,345,304,114,112,114,112,112',byz:'243,125,109,110,109,378,336,303,288,232,384,293,301,265,263,464,389,379,283,264,384,341,242,229,223,413,387,316,272,244,459,371,317,270,236,413,355,301,234,245,352,282,247,208,214,367,344,296,253,248,384,338,285,235,228,416,369,342,281,289,423,383,330,314,204,424,379,274,259,232,388,363,319,246,239,376,340,313,277,238,115,113,114,113,113',jap:'224,201,175,177,113,325,279,269,215,222,360,310,252,256,228,384,377,325,322,307,395,355,261,227,223,390,376,301,260,261,411,384,329,292,267,360,320,257,232,225,340,317,280,283,245,348,327,263,247,228,361,354,298,336,300,388,372,314,296,253,374,345,320,293,228,376,328,258,315,276,319,300,279,244,252,312,270,234,241,202,114,113,113,116,115'};
 const bCiv=()=>S&&CIVS[S.civ]?S.civ:'vik',bE=e=>clamp(e,1,5);
 function bTop(t,e){const c=bCiv(),i=BTT.indexOf(t);if(c!=='vik'&&i>=0&&BTC[c]){if(typeof BTC[c]==='string')BTC[c]=BTC[c].split(',').map(Number);return BTC[c][i*5+bE(e)-1]||300}return BTOP[t]||300}
 function bspr(t,e){const k=bCiv()+'/'+t+'_'+bE(e);let im=BSPR[k];if(!im){im=BSPR[k]=new Image();im.src=`img/b/${k}.webp?v=3`}return im.complete&&im.naturalWidth?im:null}
@@ -1200,34 +1244,44 @@ function drawSprClip(g,im,ax,ay,k,flip,skew,x0,x1){g.save();g.translate(ax,ay);i
    GA — доля длины ворот слева от проёма (проём стоит ровно на дороге). */
 const WNG=6,WSG=(W1-W0)/WNG,WKG=WSG*32/452,GKG=WKG/.6,WDG=.18,
  GA={eng:[.575,.589,.616,.578,.553],fra:[.607,.626,.648,.619,.556],hre:[.591,.623,.611,.596,.59],mon:[.541,.546,.542,.529,.561],chn:[.463,.523,.545,.527,.52],del:[.548,.592,.553,.603,.596],abb:[.549,.545,.541,.55,.593],ott:[.523,.551,.575,.582,.581],mal:[.502,.509,.536,.551,.588],byz:[.554,.575,.588,.62,.61],jap:[.5,.502,.534,.534,.583]};
-function cityWallsGen(g,D,w,tw,gt){WHB=[];
+/* Город растёт с эпохой Чертога (уровни 6, 11, 16 и 21): стены отодвигаются вверх-влево (x0) и вниз-влево (y1), от берега.
+   Сторона у причала (gx=15) и верхняя правая (gy=0) стоят на месте. Ворота остаются на дорогах: gx=7.5 и gy=7.5. */
+const CGROW=[0,2,4,5,6];
+function cityR(){const d=CGROW[clamp(Math.ceil((S&&S.b&&S.b[0]?S.b[0].l:1)/5),1,5)-1]||0;return{x0:-d,y0:0,x1:15,y1:15+d,d}}
+function cityWallsGen(g,D,w,tw,gt){WHB=[];const{x0:X0,y0:Y0,x1:X1,y1:Y1}=cityR();
  const hb=(x,y,h,kind,r)=>{const[ax,ay]=iso(x,y);r=r||40;WHB.push({x0:ax-r,x1:ax+r,y0:ay-h,y1:ay+10,kind})};
  /* отрезок: side 0 задняя по gx, 1 задняя по gy, 2 передняя по gx, 3 передняя по gy; c — ближний конец, len — длина в клетках */
- const seg=(side,c,len,z)=>{const P=side===0?iso(c,WDG):side===1?iso(WDG,c):side===2?iso(c,15+WDG):iso(15+WDG,c),k=WKG*len/WSG;D.push([z,()=>drawSpr(g,w,P[0],P[1],k,side&1)])};
- for(let k=0;k<WNG;k++){const b=W0+(k+1)*WSG;seg(0,b,WSG,-100+b);seg(1,b,WSG,-100+b+.01);hb(b-WSG/2,0,48,'wall');hb(0,b-WSG/2,48,'wall')}
- const ga=(GA[S.civ]||[])[bE(gEra())-1]||.55,gl=ga*2*WSG,gr=(1-ga)*2*WSG,lf=(7.5-gl-W0)/2,ln=(W1-7.5-gr)/2;
- for(let j=0;j<2;j++){const a=W0+(j+1)*lf,b=7.5+gr+(j+1)*ln;
-  seg(2,a,lf,a+14.3);seg(3,a,lf,a+14.31);seg(2,b,ln,b+14.3);seg(3,b,ln,b+14.31);
-  hb(a-lf/2,15,48,'wall');hb(15,a-lf/2,48,'wall');hb(b-ln/2,15,48,'wall');hb(15,b-ln/2,48,'wall')}
- {const p=iso(7.5,15+WDG),q=iso(15+WDG,7.5),dy=136*GKG;
-  D.push([7.5+gr+14.3,()=>drawSpr(g,gt,p[0],p[1]+dy,GKG)]);D.push([7.5+gr+14.31,()=>drawSpr(g,gt,q[0],q[1]+dy,GKG,true)]);hb(7.5,15,95,'gate',58);hb(15,7.5,95,'gate',58)}
- {const[ax,ay]=iso(W0,W0);D.push([-200,()=>drawSpr(g,tw,ax,ay,TK)]);hb(0,0,110,'wall')}
- for(const[x,y]of[[15,0],[0,15],[15,15]]){const[ax,ay]=iso(x+W0,y+W0);D.push([x+y+1.2,()=>drawSpr(g,tw,ax,ay,TK)]);hb(x,y,110,'wall')}}
+ const seg=(side,c,len,z)=>{const P=side===0?iso(c,Y0+WDG):side===1?iso(X0+WDG,c):side===2?iso(c,Y1+WDG):iso(X1+WDG,c),k=WKG*len/WSG;D.push([z,()=>drawSpr(g,w,P[0],P[1],k,side&1)])};
+ /* участок стены от a до b: отрезки одинаковой длины, близкой к обычной */
+ const run=(side,a,b)=>{const L=b-a;if(L<.3)return;const n=Math.max(1,Math.round(L/2.25)),sl=L/n;
+  for(let k=0;k<n;k++){const c=a+(k+1)*sl,m=c-sl/2;
+   if(side===0){seg(0,c,sl,-100+c);hb(m,Y0,48,'wall')}else if(side===1){seg(1,c,sl,-100+c+.01);hb(X0,m,48,'wall')}
+   else if(side===2){seg(2,c,sl,c+Y1-.7);hb(m,Y1,48,'wall')}else{seg(3,c,sl,c+X1-.69);hb(X1,m,48,'wall')}}};
+ run(0,X0+W0,X1-W0);run(1,Y0+W0,Y1-W0);
+ const ga=(GA[S.civ]||[])[bE(gEra())-1]||.55,gl=ga*2*WSG,gr=(1-ga)*2*WSG;
+ run(2,X0+W0,7.5-gl);run(2,7.5+gr,X1-W0);run(3,Y0+W0,7.5-gl);run(3,7.5+gr,Y1-W0);
+ {const p=iso(7.5,Y1+WDG),q=iso(X1+WDG,7.5),dy=136*GKG;
+  D.push([7.5+gr+Y1-.7,()=>drawSpr(g,gt,p[0],p[1]+dy,GKG)]);D.push([7.5+gr+X1-.69,()=>drawSpr(g,gt,q[0],q[1]+dy,GKG,true)]);hb(7.5,Y1,95,'gate',58);hb(X1,7.5,95,'gate',58)}
+ {const[ax,ay]=iso(X0+W0,Y0+W0);D.push([-200,()=>drawSpr(g,tw,ax,ay,TK)]);hb(X0,Y0,110,'wall')}
+ for(const[x,y]of[[X1,Y0],[X0,Y1],[X1,Y1]]){const[ax,ay]=iso(x+W0,y+W0);D.push([x+y+1.2,()=>drawSpr(g,tw,ax,ay,TK)]);hb(x,y,110,'wall')}}
 function cityWallsSpr(g,D){const e=wEra(),w=bspr('wall',e),tw=bspr('wtower',e),ge=gEra(),gt=bspr('gate',ge);if(bCiv()!=='vik')return cityWallsGen(g,D,w,tw,gt);WHB=[];
+ const{x0:X0,y0:Y0,x1:X1,y1:Y1}=cityR();
  const hb=(x,y,h,kind)=>{const[ax,ay]=iso(x,y);WHB.push({x0:ax-40,x1:ax+40,y0:ay-h,y1:ay+10,kind})};
  /* кусок стены от a до c (в клетках вдоль стороны), side: 0 задняя по gx, 1 задняя по gy, 2 передняя по gx, 3 передняя по gy */
- const piece=(side,a,c,dz)=>{const len=c-a;if(len<=.02)return;const full=Math.abs(len-WSEG)<.01,x0=full?0:512-len/WSEG*452-4,
-  P=side===0?iso(c,0):side===1?iso(0,c):side===2?iso(c,15):iso(15,c),flip=side&1;
-  D.push([(side<2?c:c+15)-.7+(dz||0),()=>full?drawSpr(g,w,P[0],P[1],WK,flip,WSK):drawSprClip(g,w,P[0],P[1],WK,flip,WSK,x0,1024)])};
- const [gL,gR]=GARCH[ge],gl=(512-gL)/463*2.5*GS,gr=(512-gR)/463*2.5*GS,gw=gl-gr; /* ширина арки в клетках */
- for(let k=0;k<5;k++){const a=W0+k*WSEG,b=a+WSEG;
-  piece(0,a,b);piece(1,a,b);hb(a+WSEG/2,0,40,'wall');hb(0,a+WSEG/2,40,'wall');
-  for(const side of[2,3]){
-   if(k!==2){piece(side,a,b);side===2?hb(a+WSEG/2,15,40,'wall'):hb(15,a+WSEG/2,40,'wall');continue}
-   const m=(a+b)/2,s0=m-gw/2,s1=m+gw/2;piece(side,a,s0+.05);piece(side,s1-.05,b);
-   const bb=s1+gr+GSH,P=side===2?iso(bb,15+GDEP):iso(15+GDEP,bb);
-   D.push([m+15+.3,()=>drawSpr(g,gt,P[0],P[1],GK,side===3)]);side===2?hb(m,15,85,'gate'):hb(15,m,85,'gate')}}
- for(const[x,y]of[[0,0],[15,0],[0,15],[15,15]]){const[ax,ay]=iso(x+W0,y+W0);D.push([x+y+1.2,()=>drawSpr(g,tw,ax,ay,TK)]);hb(x,y,115,'wall')}}
+ const piece=(side,a,c)=>{const len=c-a;if(len<=.02)return;const full=Math.abs(len-WSEG)<.01,x0=full?0:512-len/WSEG*452-4,
+  P=side===0?iso(c,Y0):side===1?iso(X0,c):side===2?iso(c,Y1):iso(X1,c),flip=side&1,m=(a+c)/2;
+  D.push([side<2?-100+c:c+(side===2?Y1:X1)-.7,()=>full?drawSpr(g,w,P[0],P[1],WK,flip,WSK):drawSprClip(g,w,P[0],P[1],WK,flip,WSK,x0,1024)]);
+  if(len>1)side===0?hb(m,Y0,40,'wall'):side===1?hb(X0,m,40,'wall'):side===2?hb(m,Y1,40,'wall'):hb(X1,m,40,'wall')};
+ /* участок от a до b целыми отрезками; остаток — обрезанным куском у начала (lo) или у конца */
+ const tile=(side,a,b,lo)=>{const L=b-a;if(L<=.02)return;const n=Math.floor((L+.01)/WSEG),rem=L-n*WSEG;let q=a;
+  if(lo&&rem>.02){piece(side,a,a+rem);q=a+rem}for(let k=0;k<n;k++){piece(side,q,q+WSEG);q+=WSEG}if(!lo&&rem>.02)piece(side,q,b)};
+ const [gL,gR]=GARCH[ge],gl=(512-gL)/463*2.5*GS,gr=(512-gR)/463*2.5*GS,gw=gl-gr,m=7.5,s0=m-gw/2,s1=m+gw/2; /* ширина арки в клетках */
+ tile(0,X0+W0,X1-W0,1);tile(1,Y0+W0,Y1-W0,1);
+ tile(2,X0+W0,s0+.05,0);tile(2,s1-.05,X1-W0,1);tile(3,Y0+W0,s0+.05,0);tile(3,s1-.05,Y1-W0,1);
+ for(const side of[2,3]){const bb=s1+gr+GSH,P=side===2?iso(bb,Y1+GDEP):iso(X1+GDEP,bb);
+  D.push([m+(side===2?Y1:X1)+.3,()=>drawSpr(g,gt,P[0],P[1],GK,side===3)]);side===2?hb(m,Y1,85,'gate'):hb(X1,m,85,'gate')}
+ {const[ax,ay]=iso(X0+W0,Y0+W0);D.push([-200,()=>drawSpr(g,tw,ax,ay,TK)]);hb(X0,Y0,115,'wall')}
+ for(const[x,y]of[[X1,Y0],[X0,Y1],[X1,Y1]]){const[ax,ay]=iso(x+W0,y+W0);D.push([x+y+1.2,()=>drawSpr(g,tw,ax,ay,TK)]);hb(x,y,115,'wall')}}
 function wallSeg(g,a,b,side,gate){const[x1,y1]=iso(a[0],a[1]),[x2,y2]=iso(b[0],b[1]),h=26,face=side===0||side===3?'#8a5c36':'#6e4828';
  P(g,[x1,y1,x2,y2,x2,y2-h,x1,y1-h],face);
  const n=4;for(let q=0;q<n;q++){const xa=lerp(x1,x2,q/n),ya=lerp(y1,y2,q/n),xb=lerp(x1,x2,(q+1)/n),yb=lerp(y1,y2,(q+1)/n);P(g,[xa,ya-h+.5,(xa+xb)/2,(ya+yb)/2-h-7,xb,yb-h+.5],face);L(g,[xb,yb,xb,yb-h],sh(face,-.28),1)}
@@ -1281,11 +1335,12 @@ function drawCity(tm){const g=ctx;HB.length=0;BUB.length=0;const c=cam.city,vx0=
  {loadCityHi();const im=CBG.hi.complete&&CBG.hi.naturalWidth?CBG.hi:CBG.lo.complete&&CBG.lo.naturalWidth?CBG.lo:null;g.fillStyle='#53501c';g.fillRect(vx0-80,vy0-80,vx1-vx0+160,vy1-vy0+160);
   if(im){const k=im.naturalWidth/CB.w,ax=clamp(vx0,CB.x,CB.x+CB.w),ay=clamp(vy0,CB.y,CB.y+CB.h),bx=clamp(vx1,CB.x,CB.x+CB.w),by=clamp(vy1,CB.y,CB.y+CB.h);if(bx>ax&&by>ay)g.drawImage(im,(ax-CB.x)*k,(ay-CB.y)*k,(bx-ax)*k,(by-ay)*k,ax,ay,bx-ax,by-ay)}}
  {const a=iso(15,7.1),b=iso(DOCK,7.1),c=iso(DOCK,7.9),d=iso(15,7.9);P(g,[...a,...b,...c,...d],'#8a6a45');for(let q=1;q<Math.round((DOCK-15)*2.2);q++){const u=q/Math.round((DOCK-15)*2.2),x1=lerp(a[0],b[0],u),y1=lerp(a[1],b[1],u),x2=lerp(d[0],c[0],u),y2=lerp(d[1],c[1],u);L(g,[x1,y1,x2,y2],'#6b4f30',1)}for(let gx=16.5;gx<=DOCK;gx+=1.5){const[x,y]=iso(gx,7.9);L(g,[x,y,x,y+8],'#4a2e16',3)}}
- for(let i=0;i<15;i++)for(let j=0;j<15;j++){const road=((i===4||i===10)&&j>=4&&j<=10)||((j===4||j===10)&&i>=4&&i<=10)||(i===7&&j>10)||(j===7&&i>10);if(!road)continue;const[x,y]=iso(i+.5,j+.5);dia(g,x,y,32.5,16.5);g.fillStyle=(i+j)&1?'rgba(184,157,114,.92)':'rgba(174,147,105,.92)';g.fill()}
+ const CR=cityR();for(let i=CR.x0;i<CR.x1;i++)for(let j=CR.y0;j<CR.y1;j++){const road=((i===4||i===10)&&j>=4&&j<=10)||((j===4||j===10)&&i>=4&&i<=10)||(i===7&&j>10)||(j===7&&(i>10||(CR.d>0&&i<4&&i>CR.x0)));if(!road)continue;const[x,y]=iso(i+.5,j+.5);dia(g,x,y,32.5,16.5);g.fillStyle=(i+j)&1?'rgba(184,157,114,.92)':'rgba(174,147,105,.92)';g.fill()}
  const D=[];
  if(bspr('wall',wEra())&&bspr('wtower',wEra())&&bspr('gate',gEra()))cityWallsSpr(g,D);else{
- for(let q=0;q<15;q++){D.push([q+.49,()=>wallSeg(g,[q,0],[q+1,0],0)]);D.push([q+.49,()=>wallSeg(g,[0,q],[0,q+1],1)]);D.push([15.51+q,()=>wallSeg(g,[15,q],[15,q+1],2,q===7)]);D.push([15.51+q,()=>wallSeg(g,[q,15],[q+1,15],3,q===7)])}
- for(const[x,y]of[[0,0],[15,0],[0,15],[15,15]])D.push([x+y+.6,()=>towerAt(g,x,y)])}
+ const R=cityR();for(let q=R.x0;q<R.x1;q++){D.push([-100+q,()=>wallSeg(g,[q,R.y0],[q+1,R.y0],0)]);D.push([R.y1+.51+q,()=>wallSeg(g,[q,R.y1],[q+1,R.y1],3,q===7)])}
+ for(let q=R.y0;q<R.y1;q++){D.push([-100+q,()=>wallSeg(g,[R.x0,q],[R.x0,q+1],1)]);D.push([R.x1+.51+q,()=>wallSeg(g,[R.x1,q],[R.x1,q+1],2,q===7)])}
+ for(const[x,y]of[[R.x0,R.y0],[R.x1,R.y0],[R.x0,R.y1],[R.x1,R.y1]])D.push([x+y+.6,()=>towerAt(g,x,y)])}
  for(let i=0;i<S.b.length;i++){if(!S.b[i]&&!(PLACE&&PLACE.i===i))continue;if(S.b[i]&&B[S.b[i].type].noplot)continue;const[px,py]=pos(i);D.push([PLACE&&PLACE.i===i?1e6:px+py,()=>drawPlot(g,i,tm)])}
  {const st=shipSt(),[x0,y0]=iso(DOCK+2,7.2);SHIPH=null;
   if(st==='sail'){const a=(now()-S.ship.t0)/6000;if(a<1){const[x,y]=iso(DOCK+2+a*7,7.2+a*2);D.push([DOCK+9.2+a*9,()=>{g.globalAlpha=1-a;ship(g,x,y,tm);g.globalAlpha=1}])}
@@ -1396,11 +1451,11 @@ function closeSheet(){wantBuild=null;document.body.classList.remove('so');$('she
 /* ===== Свободная расстановка зданий ===== */
 let PLACE=null,ghostDrag=false;
 function snapC(v,sz){return sz%2?Math.floor(v)+.5:Math.round(v)}
-function placeOk(m=0){if(!PLACE)return false;const{x,y,sz}=PLACE,h=sz/2;if(x-h<0.2||y-h<0.2||x+h>14.8||y+h>14.8)return false;
+function placeOk(m=0){if(!PLACE)return false;const{x,y,sz}=PLACE,h=sz/2,R=cityR();if(x-h<R.x0+.2||y-h<R.y0+.2||x+h>R.x1-.2||y+h>R.y1-.2)return false;
  for(let j=0;j<S.b.length;j++){if(j===PLACE.i||!S.b[j]||B[S.b[j].type].noplot)continue;const[px,py,ps]=pos(j);if(Math.abs(x-px)<(sz+ps)/2-.01+m&&Math.abs(y-py)<(sz+ps)/2-.01+m)return false}return true}
-function placeAt(wx,wy){if(!PLACE)return;const[gx,gy]=uniso(wx,wy+PLACE.sz*8);PLACE.x=clamp(snapC(gx,PLACE.sz),PLACE.sz/2,15-PLACE.sz/2);PLACE.y=clamp(snapC(gy,PLACE.sz),PLACE.sz/2,15-PLACE.sz/2);updPlaceBar()}
+function placeAt(wx,wy){if(!PLACE)return;const[gx,gy]=uniso(wx,wy+PLACE.sz*8);const R=cityR();PLACE.x=clamp(snapC(gx,PLACE.sz),R.x0+PLACE.sz/2,R.x1-PLACE.sz/2);PLACE.y=clamp(snapC(gy,PLACE.sz),R.y0+PLACE.sz/2,R.y1-PLACE.sz/2);updPlaceBar()}
 function freeSpot(sz,cx,cy){for(const m of[1,.5,0]){const r=freeSpot1(sz,cx,cy,m);if(r)return r}return null}
-function freeSpot1(sz,cx,cy,m){let best=null,bd=1e9;for(let x=sz/2;x<=15-sz/2;x+=1)for(let y=sz/2;y<=15-sz/2;y+=1){const sx=snapC(x,sz),sy=snapC(y,sz);PLACE.x=sx;PLACE.y=sy;if(!placeOk(m))continue;const d=Math.hypot(sx-cx,sy-cy);if(d<bd){bd=d;best=[sx,sy]}}return best}
+function freeSpot1(sz,cx,cy,m){let best=null,bd=1e9;const R=cityR();for(let x=R.x0+sz/2;x<=R.x1-sz/2;x+=1)for(let y=R.y0+sz/2;y<=R.y1-sz/2;y+=1){const sx=snapC(x,sz),sy=snapC(y,sz);PLACE.x=sx;PLACE.y=sy;if(!placeOk(m))continue;const d=Math.hypot(sx-cx,sy-cy);if(d<bd){bd=d;best=[sx,sy]}}return best}
 function startPlace(t,i,isNew,noCam){if(isNew){if(!freeB())return toast('Оба строителя заняты');if(built(t).length>=limit(t))return toast('Достигнут лимит зданий этого типа');if(!can(costFor(t,1)))return toast('Не хватает ресурсов','bad')}
  closeSheet();if(view!=='city')setView('city');const sz=t==='hall'?3:2,b=S.b[i];
  PLACE={t,i,isNew,sz,x:7.5,y:7.5,ox:b&&!isNew?pos(i)[0]:null,oy:b&&!isNew?pos(i)[1]:null};
@@ -1414,7 +1469,7 @@ function posPlaceBar(){if(!PLACE||view!=='city')return;const el=$('placeBar'),c=
 function endPlace(){PLACE=null;ghostDrag=false;document.body.classList.remove('placing');updPlaceBar()}
 function confirmPlace(){if(!PLACE||!placeOk())return;if(PLACE.isNew){actBuild(PLACE.t,PLACE.i);return}const b=S.b[PLACE.i];b.x=PLACE.x;b.y=PLACE.y;endPlace();SFX.hammer();save();toast(`${B[b.type].n} перенесено`)}
 /* ===== Меню стройки снизу (как в RoK) ===== */
-const BCAT=[['eco','Экономика',['farm','lumber','quarry','mine']],['mil','Военные',['barracks','range','stable']],['oth','Прочее',['academy','tavern']]];
+const BCAT=[['eco','Экономика',['farm','lumber','quarry','mine','store','trade']],['mil','Военные',['barracks','range','stable','siege','hospital','watch','warhall']],['oth','Прочее',['academy','tavern','clan']]];
 let bbTab='eco',bbWant=null,bbSig='';
 function openBuildBar(want){if(PLACE)return;closeSheet();if(view!=='city')setView('city');bbWant=want||null;if(want){const c=BCAT.find(x=>x[2].includes(want));if(c)bbTab=c[0]}document.body.classList.add('bbar');renderBuildBar();
  if(want)setTimeout(()=>{const el=document.querySelector(`#buildBar [data-bt="${want}"]`);if(el)el.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})},50)}
@@ -1442,7 +1497,14 @@ function effHTML(b){const d=B[b.type],nx=b.l<MAXL&&b.l>0;
  if(d.u)return`<p class="eff">Отряд за раз: <b>${trainMax(b)}</b>${nx?` → ${trainMax({l:b.l+1})}`:''} · скорость обучения +${Math.round((b.l-1)*4.8)}%</p>`;
  if(b.type==='hall')return`<p class="eff">Походов одновременно: <b>${slots()}</b> · лимит отряда ≈ <b>${150+40*b.l}</b></p>`;
  if(b.type==='academy')return`<p class="eff">Скорость исследований: <b>+${pc(acBonus(b.l))}%</b>${nx?` → +${pc(acBonus(b.l+1))}%`:''} · открывает новые технологии</p>`;
- if(b.type==='tavern')return'<p class="eff">Бесплатный сундук раз в 5 минут.</p>';return''}
+ if(b.type==='tavern')return'<p class="eff">Бесплатный сундук раз в 5 минут.</p>';
+ if(b.type==='hospital')return`<p class="eff">Мест для раненых: <b>${fmt(200+50*b.l)}</b>${nx?` → ${fmt(250+50*b.l)}`:''} · лечение стоит 40% цены воина</p>`;
+ if(b.type==='store')return`<p class="eff">Запас в зданиях: <b>+${b.l*2}%</b>${nx?` → +${b.l*2+2}%`:''} · под защитой ${fmt(STSAFE[b.l-1]*1000)} каждого ресурса</p>`;
+ if(b.type==='watch')return`<p class="eff">Находки разведчика: <b>+${b.l*2}%</b>${nx?` → +${b.l*2+2}%`:''} · разведка быстрее на ${b.l}%</p>`;
+ if(b.type==='clan')return`<p class="eff">Стройка и исследования быстрее на <b>${pc(b.l*.004)}%</b>${nx?` → ${pc((b.l+1)*.004)}%`:''}</p>`;
+ if(b.type==='warhall')return`<p class="eff">Размер отряда: <b>+${pc(b.l*.004)}%</b>${nx?` → +${pc((b.l+1)*.004)}%`:''}</p>`;
+ if(b.type==='trade')return`<p class="eff">Пошлина при обмене: <b>${Math.round(tradeTax(b.l)*100)}%</b>${nx?` → ${Math.round(tradeTax(b.l+1)*100)}%`:''}</p>`;
+ if(b.type==='siege')return'<p class="eff">Осадные машины появятся в ближайшем обновлении.</p>';return''}
 /* требования: кликабельные ссылки на нужное здание */
 function reqT(i){const b=S.b[i],L=b.l+1;if(L>MAXL)return[];return reqMiss(b.type,L).map(([t,l])=>({t,l}))}
 const reqLink=(t,l,txt)=>`<button class="rq" data-a="goto" data-t="${t}">${txt||B[t].n+' '+l+' ур.'} ›</button>`;
@@ -1458,6 +1520,12 @@ function upStats(b){const d=B[b.type],L=b.l,n=L+1,o=[],add=(k,a,c,u='')=>o.push(
  if(b.type==='academy'){add('Скорость исследований, %',+(acBonus(L)*100).toFixed(1),+(acBonus(n)*100).toFixed(1))}
  if(b.type==='wall'){add('Защита войск, %',L*.5,n*.5)}
  if(b.type==='gate'){add('Атака войск, %',L*.5,n*.5)}
+ if(b.type==='hospital')add('Мест для раненых',200+50*L,200+50*n);
+ if(b.type==='store')add('Запас в зданиях, %',L*2,n*2);
+ if(b.type==='watch')add('Находки разведчика, %',L*2,n*2);
+ if(b.type==='clan')add('Стройка и наука, %',+(L*.4).toFixed(1),+(n*.4).toFixed(1));
+ if(b.type==='warhall')add('Размер отряда, %',+(L*.4).toFixed(1),+(n*.4).toFixed(1));
+ if(b.type==='trade')add('Пошлина, %',Math.round(tradeTax(L)*100),Math.round(tradeTax(n)*100));
  const pw=l=>l*l*(b.type==='hall'?60:15);add('Мощь',power(),power()+pw(n)-pw(L));return o}
 function upHTML(i){const b=S.b[i],Lv=b.l+1,c=costFor(b.type,Lv),rq=reqT(i),r=reqUp(i);
  const st=upStats(b).map(([k,a,c2])=>`<div class="usr"><span>${k}</span><b>${fs(a)}${c2>a?` <em>+ ${fs(+(c2-a).toFixed(1))}</em>`:''}</b></div>`).join('');
@@ -1475,7 +1543,33 @@ function shBuilding0(i){const b=S.b[i];if(!b)return'';const d=B[b.type],j=jobAt(
   if(b.type==='academy')h+=academyHTML();
   if(b.type==='tavern')h+=tavernHTML();
   if(b.type==='hall')h+=hallHTML();
+  if(b.type==='hospital')h+=hospHTML();
+  if(b.type==='trade')h+=tradeHTML();
  }return h}
+/* ===== Лечебница: воины, которые иначе погибли бы в бою, попадают сюда, пока есть места; лечение дешевле обучения ===== */
+const hosp=()=>S.hosp||(S.hosp={inf:0,arc:0,cav:0});
+const hospCap=()=>{const l=maxLvl('hospital');return l?200+50*l:0},hospN=()=>UT.reduce((a,u)=>a+(hosp()[u]||0),0),healN=()=>S.heal?UT.reduce((a,u)=>a+(S.heal.tr[u]||0),0):0;
+const healCost=tr=>{const c={};for(const u of UT)if(tr[u])for(const k in U[u].c)c[k]=(c[k]||0)+Math.ceil(U[u].c[k]*tr[u]*.4);return c};
+const healTime=tr=>UT.reduce((a,u)=>a+(tr[u]||0)*U[u].t,0)*.3/(1+.03*Math.max(0,maxLvl('hospital')-1));
+function actHeal(){if(S.heal)return;if(!hospN())return toast('Раненых нет');const tr={...hosp()},c=healCost(tr);if(!can(c))return toast('Не хватает ресурсов','bad');pay(c);const t=now();S.heal={t0:t,t1:t+healTime(tr)*1000,tr};S.hosp={inf:0,arc:0,cav:0};toast(`Лечение: ${fmt(healN())} воинов`);SFX.drum();sideSig=''}
+function healTick(t){if(!S.heal||t<S.heal.t1)return;const n=healN();for(const u of UT)S.tr[u]+=S.heal.tr[u]||0;S.heal=null;toast(`Вылечено воинов: ${fmt(n)}`,'ok');SFX.done();dirty=1;sideSig=''}
+function hospHTML(){const cap=hospCap(),n=hospN(),h=hosp(),hn=healN();let o=`<section><h3>Раненые</h3><div class="bar"><i style="width:${Math.min(100,(n+hn)/cap*100)}%"></i></div><p>Занято мест: <b>${fmt(n+hn)}</b> из ${fmt(cap)}${n?` · ждут лечения: ${UT.filter(u=>h[u]).map(u=>`${UB[u].n.toLowerCase()} ${fmt(h[u])}`).join(', ')}`:''}</p>`;
+ if(n&&!S.heal){const c=healCost(h);o+=`${costHTML(c)}<div class="row"><span class="tm">${ic('clock')} ${fmtT(healTime(h))}</span><button class="btn ok" data-a="heal" ${can(c)?'':'disabled'}>Лечить всех</button></div>`}
+ else if(!n&&!S.heal)o+='<p class="hint">Раненых нет. После боя сюда попадают воины, которые иначе погибли бы. Когда места кончаются, остальные погибают.</p>';
+ o+='</section>';if(S.heal)o+=progHTML(`Лечение: ${fmt(hn)} воинов`,S.heal.t0,S.heal.t1,'heal','0');return o}
+/* ===== Торжище: обмен ресурсов с пошлиной (в RoK у Trading Post пошлина тоже падает с 35% до 8%) ===== */
+const TRV={food:1,wood:1,stone:4/3,gold:2},TRR=['food','wood','stone','gold'],tradeTax=l=>l>=25?.08:l===24?.1:l===23?.12:(36-Math.max(1,l))/100;
+/* сколько ресурсов бережёт Склад (тысячи, по уровням; как Storehouse в RoK) */
+const STSAFE=[300,320,350,380,410,440,470,500,525,550,600,650,700,750,800,850,900,950,1000,1100,1200,1400,1500,1500,2500];
+let trF='food',trT='wood',trP=25;
+const tradeGet=(f,t,n)=>Math.floor(n*TRV[f]/TRV[t]*(1-tradeTax(maxLvl('trade'))));
+function actTrade(){const n=Math.floor(have(trF)*trP/100);if(trF===trT||n<1)return toast('Нечего менять','bad');const g=tradeGet(trF,trT,n);if(g<1)return toast('Слишком мало для обмена','bad');pay({[trF]:n});give({[trT]:g});SFX.coin();toast(`Обмен: отдано ${lootTxt({[trF]:n})}, получено ${lootTxt({[trT]:g})}`,'ok')}
+function tradeHTML(){const tax=tradeTax(maxLvl('trade')),n=Math.floor(have(trF)*trP/100),g=trF===trT?0:tradeGet(trF,trT,n);
+ const pick=(cur,a)=>`<div class="ctabs" style="margin:0;flex:1;max-width:260px">${TRR.map(k=>`<button class="ct ${k===cur?'on':''}" data-a="${a}" data-k="${k}">${ic(k)}</button>`).join('')}</div>`;
+ return`<section><h3>Обмен ресурсов</h3><p class="hint">Пошлина ${Math.round(tax*100)}%. Камень ценится в 1,33 раза дороже еды и дерева, золото — вдвое.</p>
+ <div class="row"><span>Отдаю</span>${pick(trF,'trf')}</div><div class="row"><span>Получаю</span>${pick(trT,'trt')}</div>
+ <div class="row"><span>Сколько</span><div class="ctabs" style="margin:0;flex:1;max-width:260px">${[10,25,50,100].map(v=>`<button class="ct ${v===trP?'on':''}" data-a="trp" data-k="${v}">${v}%</button>`).join('')}</div></div>
+ <div class="row"><span>${ic(trF)} −<b>${fmt(n)}</b> ➜ ${ic(trT)} +<b>${fmt(g)}</b></span><button class="btn ok" data-a="trade" ${g>0?'':'disabled'}>Обменять</button></div></section>`}
 function trainHTML(i){const b=S.b[i],u=B[b.type].u,ud=U[u],q=S.train[b.type];
  const tr=ud.tier||1,pp=uPort(u,tr);let h=`<section><div class="uhead">${pp?`<img class="upic" src="${pp}" alt="" draggable="false">`:''}<div class="grow"><h3>${ud.uq?'★ ':''}${ud.n} <span class="pill">T${tr} · ${UB[u].n.toLowerCase()}</span></h3><div class="stats"><span>Атака <b>${Math.round(ud.atk)}</b></span><span>Защита <b>${Math.round(ud.def)}</b></span><span>Здоровье <b>${Math.round(ud.hp)}</b></span><span>Сильнее против: <b>${UB[ud.vs].n.toLowerCase()}</b></span></div></div></div><p>В городе: <b>${fmt(S.tr[u])}</b>${tr<5?` · следующий уровень: <button class="lnk" data-a="topen" data-k="${u}_t${tr+1}">${uName(u,tr+1)} (T${tr+1})</button>`:''}</p>`;
  if(q)h+=progHTML(`Обучается: ${q.n}`,q.t0,q.t1,'train',b.type);
@@ -1559,11 +1653,11 @@ function academyHTML(){let h='';if(S.rs&&T[S.rs.k])h+=progHTML(`Изучаетс
 const chestSVG=(c1,c2)=>`<svg viewBox="0 0 48 48"><ellipse cx="24" cy="42" rx="18" ry="4" fill="#0002"/><path d="M6 20h36v20H6z" fill="${c1}"/><path d="M6 20c0-8 6-12 18-12s18 4 18 12z" fill="${c2}"/><path d="M6 20h36v4H6zM22 8h4v32h-4z" fill="#e8a91e"/><rect x="20" y="22" width="8" height="8" rx="2" fill="#5a3a1e"/></svg>`;
 function tavernHTML(){const free=now()>=S.tav;return`<section><h3>Сундуки</h3><div class="card chest">${chestSVG('#8b5a2b','#a86d38')}<div class="grow"><b>Деревянный сундук</b><p>Ресурсы, опыт командиров, иногда — новый командир.</p></div>${free?'<button class="btn ok" data-a="chest" data-k="free">Открыть</button>':`<span class="lock">${ic('clock')} <b data-end="${S.tav}">${fmtT((S.tav-now())/1000)}</b></span>`}</div><div class="card chest">${chestSVG('#b8860b','#e0aa2a')}<div class="grow"><b>Золотой сундук</b><p>Высокий шанс нового командира, включая легендарную Фрейдис.</p></div><button class="btn g" data-a="chest" data-k="gold" ${S.gems<120?'disabled':''}>${ic('gems')} 120</button></div>${lastChest?`<p class="res-msg">${lastChest}</p>`:''}</section>`}
 function hallHTML(){const n=hallL()+1;if(n>MAXL)return'<section><h3>Город</h3><p>Чертог достиг максимального уровня.</p></section>';
- const un=[];for(const t of BORDER){const k=(UNL[t]||[1]).indexOf(n);if(k>=0)un.push(k?['','вторая','третья'][k]+' '+B[t].n:B[t].n)}if([5,11,17,22].includes(n))un.push('ещё один отряд для походов');if(n%5===1)un.push('новая эпоха — здания и стены выглядят богаче');
+ const un=[];for(const t of BORDER){const k=(UNL[t]||[1]).indexOf(n);if(k>=0)un.push(k?['','вторая','третья'][k]+' '+B[t].n:B[t].n)}if([5,11,17,22].includes(n))un.push('ещё один отряд для походов');if(n%5===1)un.push('новая эпоха — здания и стены выглядят богаче, а город становится больше');
  return`<section><h3>Что откроет ${n} уровень</h3><p>${un.length?un.join(', ')+'; ':''}все здания можно будет улучшить до ${n} ур.; лимит отряда +40.</p></section>`}
 function shArmy(){let h=`<section><h3>Войска в городе</h3><div class="troops">${UT.map(u=>`<div class="tc">${uPort(u,U[u].tier||1,1)?`<div class="ut up"><img src="${uPort(u,U[u].tier||1,1)}" alt="" draggable="false"></div>`:`<div class="ut">${UNI[u]}</div>`}<b>${fmt(S.tr[u])}</b><span>${U[u].n} · T${U[u].tier||1}</span></div>`).join('')}</div></section>`;
  h+=`<section><h3>Походы ${S.mar.length}/${slots()}</h3>${S.mar.length?S.mar.map(m=>{const o=S.objs.find(x=>x.id===m.oid);const what=m.ph==='go'?(m.kind==='atk'?`Идёт на разбойников ${o?o.lvl+' ур.':''}`:'Идёт к ресурсам'):m.ph==='work'?'Собирает ресурсы':m.ph==='fight'?'Сражается!':'Возвращается';return`<div class="card">${port(m.c)}<div class="grow"><b>${C[m.c].n}</b><p>${what} · ${fmt(sum(m.tr))} воинов</p><span class="tm">${ic('clock')} <b data-end="${m.t1}">${fmtT((m.t1-now())/1000)}</b></span></div>${m.ph!=='back'&&m.ph!=='fight'?`<button class="btn sm" data-a="recall" data-id="${m.id}">Вернуть</button>`:''}</div>`}).join(''):'<p class="hint">Нет активных походов. Откройте карту и нажмите на лагерь разбойников или ресурсы.</p>'}</section>`;
- h+=`<section><h3>Отчёты о боях</h3>${S.rep.length?S.rep.map(r=>`<div class="card rep ${r.win?'win':'loss'}"><div class="grow"><b>${r.win?'Победа':'Поражение'} · разбойники ${r.L} ур.</b><p>${C[r.c].n}: +${r.xp} опыта. Погибло ${sum(r.dead)}, ранено ${sum(r.wnd)} (вернутся в строй).</p>${r.loot?`<p>Добыча: ${lootTxt(r.loot)}${r.items?' · предметы: '+itTxt(r.items):''}</p>`:''}</div></div>`).join(''):'<p class="hint">Пока сражений не было.</p>'}</section>`;return h}
+ h+=`<section><h3>Отчёты о боях</h3>${S.rep.length?S.rep.map(r=>`<div class="card rep ${r.win?'win':'loss'}"><div class="grow"><b>${r.win?'Победа':'Поражение'} · разбойники ${r.L} ур.</b><p>${C[r.c].n}: +${r.xp} опыта. Погибло ${sum(r.dead)}${r.hsp&&sum(r.hsp)?`, в Лечебнице ${sum(r.hsp)}`:''}, ранено ${sum(r.wnd)} (вернутся в строй).</p>${r.loot?`<p>Добыча: ${lootTxt(r.loot)}${r.items?' · предметы: '+itTxt(r.items):''}</p>`:''}</div></div>`).join(''):'<p class="hint">Пока сражений не было.</p>'}</section>`;return h}
 function shCmd(){const busy=busyC();return Object.keys(C).map(k=>{const c=C[k],s=S.cmds[k];
  if(!s)return`<div class="card locked">${port(k)}<div class="grow"><b>${c.n}</b> · <small>${c.ti}</small><p>${c.d}. Можно найти в сундуках Медового зала${c.rare?' (только в золотом)':''}.</p></div></div>`;
  const need=xpNeed(s.l),mult=c.sp==='all'?.7:c.sp==='gather'?2:1;
@@ -1645,7 +1739,8 @@ function invInit(s){if(!s.inv){s.inv={u5:3,u15:2,b5:2,food10:1,wood10:1,xp500:2,
 /* очереди для ускорений */
 function queues(q){const o=[];if(q==='all'||q==='build')for(const j of S.jobs)o.push({k:'b',ref:j,n:`${B[S.b[j.i].type].n} → ${j.L} ур.`,t1:j.t1});
  if((q==='all'||q==='res')&&S.rs)o.push({k:'r',ref:S.rs,n:`Наука: ${tName(S.rs.k)}`,t1:S.rs.t1});
- if(q==='all'||q==='train')for(const k in S.train){const t=S.train[k];o.push({k:'t',ref:t,n:`Обучение: ${t.n} × ${U[t.u].n}`,t1:t.t1})}return o}
+ if(q==='all'||q==='train')for(const k in S.train){const t=S.train[k];o.push({k:'t',ref:t,n:`Обучение: ${t.n} × ${U[t.u].n}`,t1:t.t1})}
+ if((q==='all'||q==='train')&&S.heal)o.push({k:'h',ref:S.heal,n:`Лечение: ${fmt(healN())} воинов`,t1:S.heal.t1});return o}
 let bagTab='res',bagSel=null,bagShop=false,pickFor=null;
 function shBag(){const cat=bagTab,ids=Object.keys(IT).filter(id=>IT[id].c===cat&&(bagShop||inv(id)>0));
  const tabs=`<div class="btabs"><button class="bt2 ${!bagShop?'on':''}" data-a="bagmode" data-k="0">Мои предметы</button><button class="bt2 ${bagShop?'on':''}" data-a="bagmode" data-k="1">Магазин ${ic('gems')}</button></div><div class="ctabs">${ITC.map(([k,n])=>`<button class="ct ${k===cat?'on':''}" data-a="bagtab" data-k="${k}">${n}${!bagShop?`<i>${Object.keys(IT).filter(id=>IT[id].c===k).reduce((a,id)=>a+inv(id),0)||''}</i>`:''}</button>`).join('')}</div>`;
@@ -1884,11 +1979,11 @@ function shipUpHTML(){const L=shipL(),n=L+1,cap=shipCap();let body;
 function shDaily(){const i=dayIdx(),cur=i<0?S.daily.n:i;
  return`<p class="hint">Заходите каждый день: награды растут. Если пропустить день, счёт начнётся заново.</p><div class="days">${DAILY.map((r,k)=>{const got=k<cur||(i<0&&k===cur),now=i>=0&&k===i;return`<div class="day ${got?'got':''} ${now?'now':''}"><small>День ${k+1}</small><div class="dg">${Object.keys(r).slice(0,2).map(x=>ic(x)).join('')}</div><b>${lootTxt(r)}${DAILYI[k]?'<br><small>+ '+itTxt(DAILYI[k])+'</small>':''}</b>${got?'<span class="ck">✓</span>':''}</div>`}).join('')}</div><div class="row"><span class="hint">${i<0?'Сегодняшняя награда уже получена. Следующая — завтра.':''}</span>${i>=0?'<button class="btn ok" data-a="daily" data-claim="1">Забрать награду</button>':''}</div>`}
 const BSVG=`<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="62" r="40" fill="#b8322a"/><circle cx="60" cy="62" r="40" fill="none" stroke="#e8a91e" stroke-width="5"/><path d="M60 24v76M22 62h76" stroke="#8f1c16" stroke-width="5"/><circle cx="60" cy="62" r="10" fill="#c9ccd1"/><path d="M18 102L86 26" stroke="#6b4423" stroke-width="6" stroke-linecap="round"/><path d="M102 102L34 26" stroke="#6b4423" stroke-width="6" stroke-linecap="round"/><path d="M78 22c10-2 18 6 16 16l-12-4z" fill="#d6d9de"/><path d="M42 22c-10-2-18 6-16 16l12-4z" fill="#d6d9de"/></svg>`;
-function showBattle(r){if(!r||sheetR||!started)return false;openSheet(r.win?'Победа!':'Поражение',()=>`<div class="bt ${r.win?'win':'loss'}">${BSVG}<h3>${r.win?'Лагерь разбойников разгромлен':'Дружина отступила'}</h3><p>${C[r.c].n} · разбойники ${r.L} ур.</p><div class="mi"><span>Погибло: <b>${sum(r.dead)}</b></span><span>Ранено: <b>${sum(r.wnd)}</b> (вернутся)</span><span>Опыт: <b>+${r.xp}</b></span></div>${r.loot?`<p class="res-msg">Добыча едет домой: ${lootTxt(r.loot)}${r.items?' · предметы: '+itTxt(r.items):''}</p>`:'<p class="hint">Соберите отряд сильнее или прокачайте командира и попробуйте снова.</p>'}<div class="row"><span></span><button class="btn" data-a="closeS">Дальше</button></div></div>`);return true}
+function showBattle(r){if(!r||sheetR||!started)return false;openSheet(r.win?'Победа!':'Поражение',()=>`<div class="bt ${r.win?'win':'loss'}">${BSVG}<h3>${r.win?'Лагерь разбойников разгромлен':'Дружина отступила'}</h3><p>${C[r.c].n} · разбойники ${r.L} ур.</p><div class="mi"><span>Погибло: <b>${sum(r.dead)}</b></span>${r.hsp&&sum(r.hsp)?`<span>В Лечебнице: <b>${sum(r.hsp)}</b></span>`:''}<span>Ранено: <b>${sum(r.wnd)}</b> (вернутся)</span><span>Опыт: <b>+${r.xp}</b></span></div>${r.loot?`<p class="res-msg">Добыча едет домой: ${lootTxt(r.loot)}${r.items?' · предметы: '+itTxt(r.items):''}</p>`:'<p class="hint">Соберите отряд сильнее или прокачайте командира и попробуйте снова.</p>'}<div class="row"><span></span><button class="btn" data-a="closeS">Дальше</button></div></div>`);return true}
 
 
 /* ===== Tutorial guide arrow ===== */
-const QT=[['bub','farm'],['plot','hall','up'],['plot','farm','up'],['plot','barracks','train'],['plot','tavern','chest'],null,['plot','hall','up'],['barb',1],['empty','range'],['node'],['plot','hall','up'],['empty','academy'],['nav','nbSci','topen'],['empty','quarry'],['empty','stable'],['plot','hall','up'],['barb',4],['plot','hall','up'],['barb',8],['plot','hall','up'],['plot','hall','up']];
+const QT=[['bub','farm'],['plot','hall','up'],['plot','farm','up'],['plot','barracks','train'],['plot','tavern','chest'],null,['plot','hall','up'],['barb',1],['empty','range'],['node'],['plot','hall','up'],['empty','academy'],['nav','nbSci','topen'],['empty','quarry'],['empty','stable'],['empty','hospital'],['plot','hall','up'],['barb',4],['plot','hall','up'],['barb',8],['plot','hall','up'],['plot','hall','up']];
 function guideT(){if(!PREF.tips||!S)return null;const q=Q[S.q],sp=QT[S.q];if(!q||!sp||q[1]())return null;
  const k=sp[0],city=['bub','plot','empty'].includes(k),map=k==='barb'||k==='node';
  let g=null;
@@ -1910,11 +2005,12 @@ let sideSig='',questSig='';
 function buildTop(){$('resbar').innerHTML=RES.map(k=>`<div class="chip">${ic(k)}<span id="r_${k}"></span></div>`).join('')+`<div class="chip">${ic('gems')}<span id="r_gems"></span><button class="gplus" id="gPlus" aria-label="Магазин">+</button></div>`;$('gPlus').onclick=()=>openShop('gems');$('pwChip').innerHTML=''}
 /* ===== Очереди (как в RoK): компактная колонка значков + раскрывающаяся панель ===== */
 let qOpen=false;
-const QI={eye:`<svg ${X}><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" fill="#e8d3a6"/><circle cx="12" cy="12" r="3.5" fill="#6b4423"/></svg>`,sw:`<svg ${X}><path d="M4 3l9 9-2 2-9-9V3zM20 3l-9 9 2 2 9-9V3z" fill="#e8d3a6"/></svg>`};
+const QI={eye:`<svg ${X}><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" fill="#e8d3a6"/><circle cx="12" cy="12" r="3.5" fill="#6b4423"/></svg>`,sw:`<svg ${X}><path d="M4 3l9 9-2 2-9-9V3zM20 3l-9 9 2 2 9-9V3z" fill="#e8d3a6"/></svg>`,heal:`<svg ${X}><path d="M12 21s-8-5.5-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 10c0 5.5-8 11-8 11z" fill="#e8d3a6"/></svg>`};
 function queuesInfo(){const o=[],t=now();
  for(let k=0;k<2;k++){const j=S.jobs[k];o.push(j?{ic:ICON.hammer,n:`Строитель ${k+1}`,s:`${B[S.b[j.i].type].n} → ${j.L}`,end:j.t1,free:false,a:`data-a="qjob" data-i="${j.i}"`,b:'Ускорить',ba:'data-a="qspd" data-k="build"'}:{ic:ICON.hammer,n:`Строитель ${k+1}`,s:'Свободен',free:true,b:'Строить',ba:'data-a="qbuild"'})}
  if(maxLvl('academy')>0)o.push(S.rs?{ic:ICON.flask,n:'Наука',s:tName(S.rs.k),end:S.rs.t1,free:false,b:'Ускорить',ba:'data-a="qspd" data-k="res"'}:{ic:ICON.flask,n:'Наука',s:'Можно изучать',free:true,b:'Изучить',ba:'data-a="qres"'});
  for(const tp of['barracks','range','stable']){const i=S.b.findIndex(b=>b&&b.type===tp&&b.l>0);if(i<0)continue;const q=S.train[tp];o.push(q?{ic:UNI[B[tp].u],n:B[tp].n,s:`${q.n} × ${U[q.u].n}`,end:q.t1,free:false,b:'Ускорить',ba:'data-a="qspd" data-k="train"'}:{ic:UNI[B[tp].u],n:B[tp].n,s:'Можно обучать',free:true,b:'Обучить',ba:`data-a="qjob" data-i="${i}"`})}
+ {const i=S.b.findIndex(b=>b&&b.type==='hospital'&&b.l>0);if(i>=0){const n=hospN();if(S.heal)o.push({ic:QI.heal,n:'Лечебница',s:`Лечение: ${fmt(healN())}`,end:S.heal.t1,free:false,a:`data-a="qjob" data-i="${i}"`,b:'Ускорить',ba:'data-a="qspd" data-k="train"'});else if(n)o.push({ic:QI.heal,n:'Лечебница',s:`Раненых: ${fmt(n)}`,free:true,b:'Лечить',ba:`data-a="qjob" data-i="${i}"`})}}
  o.push({ic:ICON.flag,n:'Походы',s:`${S.mar.length} из ${slots()}`,free:S.mar.length<slots(),b:S.mar.length<slots()?'На карту':'Армия',ba:S.mar.length<slots()?'data-a="qmap"':'data-a="qmar"',end:S.mar.length?Math.min(...S.mar.map(m=>m.t1)):0});
  const sc=S.scout;o.push(sc?{ic:QI.eye,n:'Разведчик',s:'В разведке',end:sc.t1,free:false}:{ic:QI.eye,n:'Разведчик',s:'Готов к разведке',free:true,b:'Отправить',ba:'data-a="scout"'});
  return o}
@@ -1927,12 +2023,13 @@ function qGroups(){const o=[],fmtE=e=>`<span data-end="${e}">${fmtT((e-now())/10
  if(maxLvl('academy')>0)o.push({ic:ICON.flask,n:'Наука',free:!S.rs,s:S.rs?`${tName(S.rs.k)} · ${fmtE(S.rs.t1)}`:'Свободно',a:'data-a="qres"'});
  const tb=['barracks','range','stable'].map(tp=>({tp,i:S.b.findIndex(b=>b&&b.type===tp&&b.l>0)})).filter(x=>x.i>=0);
  if(tb.length){const fr=tb.filter(x=>!S.train[x.tp]),pick=(fr[0]||tb[0]);o.push({ic:QI.sw,n:'Обучение',free:fr.length>0,s:fr.length?`Свободно ${fr.length} из ${tb.length}`:`Заняты · ближайшее через ${fmtE(Math.min(...tb.map(x=>S.train[x.tp].t1)))}`,a:`data-a="qjob" data-i="${pick.i}"`})}
+ {const hi=S.b.findIndex(b=>b&&b.type==='hospital'&&b.l>0);if(hi>=0&&(S.heal||hospN()))o.push({ic:QI.heal,n:'Лечебница',free:!S.heal&&hospN()>0,s:S.heal?`Лечение · ${fmtE(S.heal.t1)}`:`Раненые ждут лечения: ${fmt(hospN())}`,a:`data-a="qjob" data-i="${hi}"`})}
  const fm=slots()-S.mar.length;o.push({ic:ICON.flag,n:'Походы',free:fm>0,s:fm>0?`Свободно ${fm} из ${slots()}`:'Все армии в походе',a:fm>0?'data-a="qmap"':'data-a="qmar"'});
  o.push({ic:QI.eye,n:'Разведчик',free:!S.scout,s:S.scout?`В разведке · ${fmtE(S.scout.t1)}`:'Свободен — нажмите, чтобы отправить',a:S.scout?'data-a="qnone"':'data-a="scout"'});return o}
 function qSig(){return [S.jobs.map(j=>j.i+':'+j.L).join(),S.rs?S.rs.k:'',Object.keys(S.train).join(),S.mar.length+'/'+slots(),S.scout?1:0,qOpen,maxLvl('academy'),S.b.map(b=>b?b.type+b.l:'').join()].join('|')}
 /* Разведчик: короткая вылазка с находками */
-function actScout(){if(S.scout)return toast('Разведчик уже в пути');const t=now(),ds=120*(1-Math.min(.6,tfx('scoutt')));S.scout={t0:t,t1:t+ds*1e3};SFX.horn();toast(`Разведчик отправлен (${fmtT(ds)})`);save();sideSig=''}
-function scoutTick(t){if(!S.scout||t<S.scout.t1)return;S.scout=null;const L=xo(hallL()),r={food:Math.round((300+200*L)*(.7+Math.random()*.6)),wood:Math.round((300+200*L)*(.7+Math.random()*.6))};if(Math.random()<.5)r.stone=Math.round(150*L);for(const k in r)r[k]=nice(r[k]*(1+tfx('scout'))*eco());if(tech('g3')&&Math.random()<.5)r.gems=1+(Math.random()<.3?1:0);const it=Math.random()<.35?rollItems(1,era()):null;give(r);if(it)giveItems(it);
+function actScout(){if(S.scout)return toast('Разведчик уже в пути');const t=now(),ds=120*(1-Math.min(.6,tfx('scoutt')+.01*maxLvl('watch')));S.scout={t0:t,t1:t+ds*1e3};SFX.horn();toast(`Разведчик отправлен (${fmtT(ds)})`);save();sideSig=''}
+function scoutTick(t){if(!S.scout||t<S.scout.t1)return;S.scout=null;const L=xo(hallL()),r={food:Math.round((300+200*L)*(.7+Math.random()*.6)),wood:Math.round((300+200*L)*(.7+Math.random()*.6))};if(Math.random()<.5)r.stone=Math.round(150*L);for(const k in r)r[k]=nice(r[k]*(1+tfx('scout')+.02*maxLvl('watch'))*eco());if(tech('g3')&&Math.random()<.5)r.gems=1+(Math.random()<.3?1:0);const it=Math.random()<.35?rollItems(1,era()):null;give(r);if(it)giveItems(it);
  mailAdd('trip','Разведчик вернулся',`<p>Разведчик обошёл окрестности и принёс: <b>${lootTxt(r)}</b>${it?`<br>Найдено: <b>${itTxt(it)}</b>`:''}.</p>`);toast('Разведчик вернулся: '+lootTxt(r),'ok');SFX.coin();sideSig='';dirty=1}
 const BATI=`<svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z" fill="#e8d3a6"/><path d="M8 16L16 7M16 16L8 7" stroke="#8f1c16" stroke-width="2.4" stroke-linecap="round"/></svg>`;
 const SHOPI=`<svg viewBox="0 0 24 24"><path d="M3 9l2-5h14l2 5z" fill="#c0392b"/><path d="M4 9h16v11H4z" fill="#e8d3a6"/><path d="M9 20v-6h6v6" fill="#8a5a30"/><path d="M3 9c0 2 4 2 4 0 0 2 5 2 5 0 0 2 5 2 5 0 0 2 4 2 4 0" fill="#fff" stroke="#c0392b"/></svg>`;
@@ -1963,7 +2060,7 @@ let ptrDownUI=false;
 document.addEventListener('pointerdown',e=>{if(e.target.type==='range')ptrDownUI=true});document.addEventListener('pointerup',()=>{ptrDownUI=false});
 function setView(v){view=v;sel=-1;camT=null;$('nbMapL').textContent=v==='city'?'Карта':'Город';$('nbMapI').innerHTML=v==='city'?'<img class="nimg" src="img/ui/nav_map.webp?v=1" alt="" draggable="false">':ICON.cityI}
 document.addEventListener('click',e=>{const bt=e.target.closest('button');if(bt&&!bt.disabled&&started)SFX.click();const el=e.target.closest('[data-a]');if(!el||el.disabled||!S)return;const a=el.dataset.a,d=el.dataset;
- switch(a){case'build':actBuild(d.t,+d.i);break;case'up':actUp(+d.i);break;case'collect':actCollect(+d.i);break;case'train':actTrain(+d.i,+($('trN')?.value||1));break;case'speed':actSpeed(d.k,d.key);break;case'res':actRes(d.k);break;case'ttab':tScr[tTab]=$('tvS').scrollLeft;tTab=d.k;tSel=null;renderTech();$('tvS').scrollLeft=tScr[tTab]||0;return;case'tsel':if(Date.now()-tDrag<250)return;tPick(d.k);return;case'topen':openTech(d.k||null);return;case'tclose':closeTech();return;case'chest':actChest(d.k);break;case'march':actMarch(+d.o);break;case'recall':actRecall(+d.id);break;case'claim':actClaim();questSig='';break;case'logout':cloudPush(true).finally(()=>{sSet(null);location.reload()});break;case'cpush':cloudPush(true).then(()=>{if(sheetR)renderSheet()});break;case'snd':setSfx(!PREF.sfx);break;case'mus':setMus(!PREF.mus);break;case'tips':PREF.tips=!PREF.tips;savePref();break;case'voy':actVoy(d.k);break;case'dqtab':dqTab=d.k;renderSheet();break;case'qgo':closeSheet();{const G=guideT();if(G&&G.v&&G.v!==view)setView(G.v);if(G&&G.i!=null){const[x,y]=iso(pos(G.i)[0],pos(G.i)[1]);focusOn(x,y-30)}if(G&&G.o){focusOn((G.o.x+.5)*TS,(G.o.y+.5)*TS)}toast(Q[S.q]?Q[S.q][0]:'')}break;case'dqchest':actDQChest(d.k);break;case'getres':{const m={food:['food1','food10','food50'],wood:['wood1','wood10','wood50'],stone:['stone1','stone10'],gold:['gold1','gold10']}[d.k]||[];bagTab='res';bagShop=!m.some(id=>inv(id)>0);bagSel=m.find(id=>inv(id)>0)||m[1]||null;openSheet('Сумка',shBag)}break;case'dtab':donTab=d.k;bagSel=null;renderSheet();break;case'pbuy':if(packState(d.k)!=='buy')break;payPack=d.k;openSheet('Оплата',shPay);break;case'pconfirm':actPay();break;case'pcancel':payPack=null;openSheet('Магазин',shDon);break;case'cardget':actCardGet();break;case'vredeem':actRedeem();break;case'vcreate':admCreate();break;case'vdel':admDel(d.k);break;case'vamt':admNote=$('vNote')?.value||'';admAmt=+d.k;renderSheet();break;case'vcopy':try{navigator.clipboard.writeText(d.k);toast('Код скопирован: '+d.k,'ok')}catch(e){toast(d.k)}break;case'mtab':mailTab=d.k;renderSheet();break;case'mopen':mailOpen=+d.k;renderSheet();$('shB').scrollTop=0;mailSig='';break;case'mback':mailOpen=null;renderSheet();break;case'mget':mailGet(d.k);break;case'mdel':S.mail=S.mail.filter(x=>x.id!==+d.k);mailOpen=null;save();renderSheet();mailSig='';break;case'mreadall':S.mail.forEach(x=>{if(mTab(x)===mailTab)x.read=true});save();renderSheet();mailSig='';break;case'mclean':S.mail=S.mail.filter(x=>mTab(x)!==mailTab||!x.read||(x.att&&!x.got));save();renderSheet();mailSig='';break;case'pname':actPName();break;case'move':startPlace(S.b[+d.i].type,+d.i,false);break;case'goto':goBuilding(d.t);break;case'gob':if(+d.i>=0&&S.b[+d.i]){closeTech();closeSheet();if(view!=='city')setView('city');const i=+d.i;setTimeout(()=>openPlot(i),60)}else{closeTech();closeSheet();if(view!=='city')setView('city');toast(`${B[d.t].n}: сначала постройте это здание`);const t=d.t;setTimeout(()=>openBuildBar(t),60)}return;case'bagtab':bagTab=d.k;bagSel=null;renderSheet();break;case'bagmode':bagShop=d.k==='1';bagSel=null;renderSheet();break;case'bagsel':bagSel=bagSel===d.k?null:d.k;renderSheet();break;case'use':actUse(d.k,+d.n);break;case'buy':actBuy(d.k,d.n);break;case'spd':actSpd(d.k);break;case'tome':actTome(d.k);break;case'bagback':openSheet('Сумка',shBag);break;case'shipup':actShipUp();break;case'voyget':actVoyGet();break;case'daily':if(d.claim)actDaily();else openSheet('Награда дня',shDaily);break;
+ switch(a){case'heal':actHeal();break;case'trade':actTrade();break;case'trf':trF=d.k;if(trT===trF)trT=TRR.find(k=>k!==trF);break;case'trt':trT=d.k;if(trT===trF)trF=TRR.find(k=>k!==trT);break;case'trp':trP=+d.k;break;case'build':actBuild(d.t,+d.i);break;case'up':actUp(+d.i);break;case'collect':actCollect(+d.i);break;case'train':actTrain(+d.i,+($('trN')?.value||1));break;case'speed':actSpeed(d.k,d.key);break;case'res':actRes(d.k);break;case'ttab':tScr[tTab]=$('tvS').scrollLeft;tTab=d.k;tSel=null;renderTech();$('tvS').scrollLeft=tScr[tTab]||0;return;case'tsel':if(Date.now()-tDrag<250)return;tPick(d.k);return;case'topen':openTech(d.k||null);return;case'tclose':closeTech();return;case'chest':actChest(d.k);break;case'march':actMarch(+d.o);break;case'recall':actRecall(+d.id);break;case'claim':actClaim();questSig='';break;case'logout':cloudPush(true).finally(()=>{sSet(null);location.reload()});break;case'cpush':cloudPush(true).then(()=>{if(sheetR)renderSheet()});break;case'snd':setSfx(!PREF.sfx);break;case'mus':setMus(!PREF.mus);break;case'tips':PREF.tips=!PREF.tips;savePref();break;case'voy':actVoy(d.k);break;case'dqtab':dqTab=d.k;renderSheet();break;case'qgo':closeSheet();{const G=guideT();if(G&&G.v&&G.v!==view)setView(G.v);if(G&&G.i!=null){const[x,y]=iso(pos(G.i)[0],pos(G.i)[1]);focusOn(x,y-30)}if(G&&G.o){focusOn((G.o.x+.5)*TS,(G.o.y+.5)*TS)}toast(Q[S.q]?Q[S.q][0]:'')}break;case'dqchest':actDQChest(d.k);break;case'getres':{const m={food:['food1','food10','food50'],wood:['wood1','wood10','wood50'],stone:['stone1','stone10'],gold:['gold1','gold10']}[d.k]||[];bagTab='res';bagShop=!m.some(id=>inv(id)>0);bagSel=m.find(id=>inv(id)>0)||m[1]||null;openSheet('Сумка',shBag)}break;case'dtab':donTab=d.k;bagSel=null;renderSheet();break;case'pbuy':if(packState(d.k)!=='buy')break;payPack=d.k;openSheet('Оплата',shPay);break;case'pconfirm':actPay();break;case'pcancel':payPack=null;openSheet('Магазин',shDon);break;case'cardget':actCardGet();break;case'vredeem':actRedeem();break;case'vcreate':admCreate();break;case'vdel':admDel(d.k);break;case'vamt':admNote=$('vNote')?.value||'';admAmt=+d.k;renderSheet();break;case'vcopy':try{navigator.clipboard.writeText(d.k);toast('Код скопирован: '+d.k,'ok')}catch(e){toast(d.k)}break;case'mtab':mailTab=d.k;renderSheet();break;case'mopen':mailOpen=+d.k;renderSheet();$('shB').scrollTop=0;mailSig='';break;case'mback':mailOpen=null;renderSheet();break;case'mget':mailGet(d.k);break;case'mdel':S.mail=S.mail.filter(x=>x.id!==+d.k);mailOpen=null;save();renderSheet();mailSig='';break;case'mreadall':S.mail.forEach(x=>{if(mTab(x)===mailTab)x.read=true});save();renderSheet();mailSig='';break;case'mclean':S.mail=S.mail.filter(x=>mTab(x)!==mailTab||!x.read||(x.att&&!x.got));save();renderSheet();mailSig='';break;case'pname':actPName();break;case'move':startPlace(S.b[+d.i].type,+d.i,false);break;case'goto':goBuilding(d.t);break;case'gob':if(+d.i>=0&&S.b[+d.i]){closeTech();closeSheet();if(view!=='city')setView('city');const i=+d.i;setTimeout(()=>openPlot(i),60)}else{closeTech();closeSheet();if(view!=='city')setView('city');toast(`${B[d.t].n}: сначала постройте это здание`);const t=d.t;setTimeout(()=>openBuildBar(t),60)}return;case'bagtab':bagTab=d.k;bagSel=null;renderSheet();break;case'bagmode':bagShop=d.k==='1';bagSel=null;renderSheet();break;case'bagsel':bagSel=bagSel===d.k?null:d.k;renderSheet();break;case'use':actUse(d.k,+d.n);break;case'buy':actBuy(d.k,d.n);break;case'spd':actSpd(d.k);break;case'tome':actTome(d.k);break;case'bagback':openSheet('Сумка',shBag);break;case'shipup':actShipUp();break;case'voyget':actVoyGet();break;case'daily':if(d.claim)actDaily();else openSheet('Награда дня',shDaily);break;
   case'goCity':setView('city');closeSheet();return;case'closeS':closeSheet();return;case'arena':arenaStart();return;case'civ':S.civ=d.k;THC_reset();applyTiers();toast(`Ваш народ: ${CIVS[d.k].n}`,'ok');SFX.fanfare();break;case'civsh':openSheet('Народы',shCiv);return;case'qjob':qOpen=false;sideSig='';if(view!=='city')setView('city');openPlot(+d.i);return;case'qfree':openBuildBar();return;case'qtog':qOpen=!qOpen;sideSig='';uiTick();return;case'qbuild':qOpen=false;sideSig='';openBuildBar();return;case'qspd':qOpen=false;sideSig='';bagShop=false;bagTab='speed';bagSel=null;openSheet('Сумка',shBag);return;case'qmap':qOpen=false;sideSig='';if(view!=='map')setView('map');return;case'scout':actScout();return;case'qnone':return;case'qres':qOpen=false;sideSig='';openTech(S.rs?S.rs.k:null);return;case'qmar':qOpen=false;sideSig='';openSheet('Армия',shArmy);return}
  if(sheetR)renderSheet();if(techOpen)renderTech();uiTick()});
 $('quest').addEventListener('click',e=>{if(e.target.closest('[data-a]'))return;const q=Q[S.q];if(q)toast(q[3])});
@@ -2117,7 +2214,7 @@ function goFull(){if(isApp()||!isMobile)return;const d=document.documentElement,
 let starting=0;
 async function startGame(){if(starting||started)return;starting=1;goFull();ac();startMusic();try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}
  const pb=$('play');if(pb){pb.disabled=true;pb.textContent='Загружаем прогресс…'}
- S=(await pickState())||newState();fixObjs(S);invInit(S);payInit(S);wallIdx();gateIdx();techMig(S);lvMig(S);mailInit(S);applyTiers();checkAdmin();startNet();S.uid=SESS&&SESS.id;save();if(SESS)cloudPush(true,false,true);if(S.civ&&!CIVS[S.civ])delete S.civ;if(!S.civ)showCivPick();else enterGame()}
+ S=(await pickState())||newState();fixObjs(S);invInit(S);payInit(S);wallIdx();gateIdx();plotsInit();questMig(S);techMig(S);lvMig(S);mailInit(S);applyTiers();checkAdmin();startNet();S.uid=SESS&&SESS.id;save();if(SESS)cloudPush(true,false,true);if(S.civ&&!CIVS[S.civ])delete S.civ;if(!S.civ)showCivPick();else enterGame()}
 $('play').onclick=()=>{if(SESS)startGame();else showLogin()};
 (async()=>{const x=sGet();if(!x||!x.rt)return;SESS=x;showSigned();
  if(x.exp-60>Date.now()/1000)return;
@@ -2297,7 +2394,7 @@ function civEmblem(k,sz=52){return`<span class="civem" style="width:${sz}px;heig
 function shCiv(){const cur=S.civ;return`<p class="hint">Народ даёт бонус поселению и особую карту в «Битве». Цвет знамён тоже меняется. В прототипе народ можно сменить в любой момент через Меню.</p>${Object.keys(CIVS).map(k=>{const c=CIVS[k],u=CARD[c.u];return`<div class="card ${cur===k?'cur':''}">${civEmblem(k)}<div class="grow"><b>${c.n}</b>${cur===k?' <span class="pill">ваш народ</span>':''}<p>${civLines(k).join("<br>")}</p><p>Особая карта: <b>${u.n}</b> (${u.c} зол.)</p></div>${cur===k?'':`<button class="btn sm" data-a="civ" data-k="${k}">Выбрать</button>`}</div>`}).join('')}`}
 
 initArena();
-window.__game={get cam(){return cam},costFor,reqs,eco,xo,lvMig,limit,slots,rateH:b=>rate(b)*60,trainMax,marchCap,actCollect,tGate,scaleL,timeFor,baseTime,applyTiers,openTech,closeTech,techMig,techTime,techCost,techNeed,bldLeft,tfx,T,U,UB,uStat,UNAME,CIVS,civSg,fxTxt,TMUL,armyPow,aMul,dMul,battle,barbArmy,bStr,get techOpen(){return techOpen},bScr:i=>{const[x,y]=iso(pos(i)[0],pos(i)[1]),c=cam.city;return[(x-c.x)*c.z+W/2,(y-20-c.y)*c.z+H/2]},get PLACE(){return PLACE},shipScr:()=>{if(!SHIPH)return null;const c=cam.city;return[((SHIPH.x0+SHIPH.x1)/2-c.x)*c.z+W/2,(SHIPH.y0*.4+SHIPH.y1*.6-c.y)*c.z+H/2]},arenaStart,get A(){return A},bubScreen:()=>BUB.map(b=>{const c=cam.city;return[(b.x-c.x)*c.z+W/2,(b.y-c.y)*c.z+H/2]}),power,get S(){return S},tick,uiTick,actBuild,actUp,actTrain,actMarch,openObj,openPlot,setView};
+window.__game={get cam(){return cam},costFor,reqs,eco,xo,lvMig,limit,slots,rateH:b=>rate(b)*60,trainMax,marchCap,actCollect,tGate,scaleL,timeFor,baseTime,applyTiers,openTech,closeTech,techMig,techTime,techCost,techNeed,bldLeft,cityR,tfx,T,U,UB,uStat,UNAME,CIVS,civSg,fxTxt,TMUL,armyPow,aMul,dMul,battle,barbArmy,bStr,get techOpen(){return techOpen},bScr:i=>{const[x,y]=iso(pos(i)[0],pos(i)[1]),c=cam.city;return[(x-c.x)*c.z+W/2,(y-20-c.y)*c.z+H/2]},get PLACE(){return PLACE},shipScr:()=>{if(!SHIPH)return null;const c=cam.city;return[((SHIPH.x0+SHIPH.x1)/2-c.x)*c.z+W/2,(SHIPH.y0*.4+SHIPH.y1*.6-c.y)*c.z+H/2]},arenaStart,get A(){return A},bubScreen:()=>BUB.map(b=>{const c=cam.city;return[(b.x-c.x)*c.z+W/2,(b.y-c.y)*c.z+H/2]}),power,get S(){return S},tick,uiTick,actBuild,actUp,actTrain,actMarch,openObj,openPlot,setView};
 }
 
 if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{})})}

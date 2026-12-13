@@ -2,16 +2,19 @@
 
 Картинки зданий уже в нужной геометрии (плитка травы, передний угол основания около (512,912)),
 поэтому их достаточно уменьшить. Стены, башни и ворота готовит tools/citywalls.py.
-Запуск:  python3 tools/citybuildings.py <src> docs/img/b [эпохи через запятую] [народы через запятую]
-В конце печатает таблицу BTC (верх картинки по y, для подписей над зданием) для index.html.
+Запуск:  python3 tools/citybuildings.py <src> docs/img/b [эпохи через запятую] [народы через запятую] [типы через запятую]
+В конце печатает таблицу BTC (верх картинки по y, для подписей над зданием) для index.html:
+числа идут по типам в порядке TYPES (или в порядке, заданном пятым аргументом), по 5 эпох на тип.
 Нужны numpy и opencv-python."""
 import os,sys
 import numpy as np,cv2
-TYPES=['hall','farm','lumber','quarry','mine','barracks','range','stable','academy','tavern']
+TYPES=['hall','farm','lumber','quarry','mine','barracks','range','stable','academy','tavern',
+       'hospital','store','clan','trade','siege','warhall','watch']
 if __name__=='__main__':
     src,dst=sys.argv[1],sys.argv[2]
     eras=[int(x) for x in sys.argv[3].split(',')] if len(sys.argv)>3 else [1,2]
-    civs=sys.argv[4].split(',') if len(sys.argv)>4 else sorted(d for d in os.listdir(src) if d!='vik' and os.path.isdir(os.path.join(src,d)))
+    civs=sys.argv[4].split(',') if len(sys.argv)>4 and sys.argv[4] else sorted(d for d in os.listdir(src) if d!='vik' and os.path.isdir(os.path.join(src,d)))
+    if len(sys.argv)>5:TYPES=sys.argv[5].split(',')
     tot=0;BTC={}
     for c in civs:
         tops=[];os.makedirs(os.path.join(dst,c),exist_ok=True)
