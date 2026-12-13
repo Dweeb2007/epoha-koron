@@ -548,7 +548,7 @@ function i18nDom(root){const CY=/[\u0400-\u04ff]/,w=document.createTreeWalker(ro
 if(window.I18N)i18nDom(document.body);
 /* название на заставке: текст на языке игрока, ширина не больше 86% экрана */
 function spTitleFit(){const t=document.getElementById('spTitle');if(!t)return;const e=t.firstChild;if(!e.textContent)e.textContent=TX("Эпоха Короны");e.style.fontSize='';const w=e.getBoundingClientRect().width,mx=innerWidth*.86;if(w>mx){const f=parseFloat(getComputedStyle(e).fontSize);e.style.fontSize=(f*mx/w)+'px'}}
-spTitleFit();addEventListener('resize',spTitleFit);document.fonts&&document.fonts.ready.then(spTitleFit);
+if(LANG!=='ru')document.title=TX("Эпоха Короны");spTitleFit();addEventListener('resize',spTitleFit);document.fonts&&document.fonts.ready.then(spTitleFit);
 
 for(const b of document.querySelectorAll('#nav .nb')){const n=b.lastElementChild.textContent.replace(/(Esc|[A-Z])$/,'').trim().length;if(n>=13)b.classList.add('xlng');else if(n>=10)b.classList.add('lng')}
 function setLang(c){const el=document.getElementById('langPick');if(c===LANG){if(el)el.hidden=true;return}try{localStorage.setItem('epoha-lang',c)}catch(e){}try{if(typeof S!=='undefined'&&S)save()}catch(e){}location.reload()}
@@ -1145,7 +1145,7 @@ function upMarch(m,t){
    let xp=Math.round(50*Math.pow(o.lvl,1.3));
    if(r.win){m.loot=barbLoot(o.lvl);if(Math.random()<.4){const it=rollItems(1,era());giveItems(it);m.items=it}S.st.wins++;dqAdd('barb');S.st.maxWin=Math.max(S.st.maxWin,o.lvl);removeObj(o)}else xp=Math.round(xp*.3);
    addXp(m.c,xp);
-   S.rep.unshift({t:m.t1,win:r.win,L:o.lvl,dead,wnd,hsp,loot:m.loot,items:m.items,xp,c:m.c});if(S.rep.length>12)S.rep.length=12;mailAdd('battle',`${TX("{0}: разбойники {1} ур.",r.win?TX("Победа"):TX("Поражение"),o.lvl)}`,`<p>${TX("Командир:")} <b>${C[m.c].n}</b> ${TX("(+{0} опыта).",xp)}</p><p>${TX("Погибло: {0}{1}, ранено: {2} — раненые вернутся в строй.",sum(dead),sum(hsp)?`${TX(", в Лечебнице: {0}",sum(hsp))}`:'',sum(wnd))}</p>${r.win?`<p>${TX("Добыча (привезут домой):")} <b>${lootTxt(m.loot)}</b>${m.items?`<br>${TX("Найдено:")} <b>${itTxt(m.items)}</b>`:''}</p>`:`<p>${TX("Отряд отступил. Наберите больше войск или возьмите командира посильнее.")}</p>`}`);
+   S.rep.unshift({t:m.t1,win:r.win,L:o.lvl,dead,wnd,hsp,loot:m.loot,items:m.items,xp,c:m.c});if(S.rep.length>12)S.rep.length=12;mailAdd('battle',{k:'battle',win:!!r.win,lvl:o.lvl,c:m.c,xp,dead:sum(dead),hsp:sum(hsp),wnd:sum(wnd),loot:m.loot,items:m.items||null});
    if(r.win)SFX.win();else SFX.lose();if(!showBattle(S.rep[0]))toast(r.win?`${TX("Победа над разбойниками {0} ур.!",o.lvl)}`:`${TX("Поражение: разбойники {0} ур. оказались сильнее",o.lvl)}`,r.win?'ok':'bad');
    if(sum(m.tr)<1){S.mar.splice(S.mar.indexOf(m),1);dirty=1;return}
    m.ph='back';m.t0=m.t1;m.t1=m.t0+m.d;dirty=1;return upMarch(m,t);
@@ -1153,7 +1153,7 @@ function upMarch(m,t){
  }
  if(m.ph==='work'){if(o){o.amount-=m.amt;o.by=0;if(o.amount<50)removeObj(o)}m.loot={[m.res]:Math.round(m.amt)};addXp(m.c,Math.round(m.amt/40/eco()));m.ph='back';m.t0=m.t1;m.t1=m.t0+m.d;dirty=1;return upMarch(m,t)}
  if(m.ph==='back'){for(const u of UT)S.tr[u]+=m.tr[u];
-  if(m.loot){give(m.loot);if(m.kind==='gat'){S.st.gathered+=Object.values(m.loot).reduce((a,b)=>a+b,0);dqAdd('gather');mailAdd('trip',`${TX("Сбор завершён: {0}",lootTxt(m.loot))}`,`<p>${TX("{0} вернулся со сбора ресурсов.",C[m.c].n)}</p><p>${TX("Привезено:")} <b>${lootTxt(m.loot)}</b>.</p>`)}toast(`${TX("{0} вернулся: {1}",C[m.c].n,lootTxt(m.loot))}`,'ok');SFX.coin()}else toast(`${TX("{0} вернулся домой",C[m.c].n)}`);
+  if(m.loot){give(m.loot);if(m.kind==='gat'){S.st.gathered+=Object.values(m.loot).reduce((a,b)=>a+b,0);dqAdd('gather');mailAdd('trip',{k:'gather',c:m.c,loot:m.loot})}toast(`${TX("{0} вернулся: {1}",C[m.c].n,lootTxt(m.loot))}`,'ok');SFX.coin()}else toast(`${TX("{0} вернулся домой",C[m.c].n)}`);
   S.mar.splice(S.mar.indexOf(m),1);dirty=1}
 }
 function tick(){if(!S)return;const t=now();
@@ -1843,21 +1843,31 @@ const MCAT={battle:TX("Отчёт о бое"),trip:TX("Отчёт о поход�
 const MTABS=[['pm',TX("Личные")],['rep',TX("Отчёты")],['ally',TX("Альянс")],['sys',TX("Система")],['sent',TX("Отправленные")]];
 const mTab=m=>m.cat==='battle'||m.cat==='trip'?'rep':m.cat;
 const MEMPTY={pm:TX("Личных сообщений пока нет. Чтобы написать игроку, нажмите на его имя в чате."),rep:TX("Отчётов пока нет. Здесь будут бои с разбойниками, сбор ресурсов и морские походы."),ally:TX("Вы пока не состоите в альянсе. Здесь будут письма от союзников и объявления лидера."),sys:TX("Системных писем нет."),sent:TX("Вы ещё ничего не отправляли.")};
-function mailAdd(cat,title,body,att){S.mail=S.mail||[];S.mail.unshift({id:(S.nid++),t:now(),cat,title,body,att:att||null,read:false,got:false});if(S.mail.length>60)S.mail.length=60;mailSig=''}
+const MAILR={
+ battle:d=>[TX("{0}: разбойники {1} ур.",d.win?TX("Победа"):TX("Поражение"),d.lvl),`<p>${TX("Командир:")} <b>${C[d.c]?C[d.c].n:''}</b> ${TX("(+{0} опыта).",d.xp)}</p><p>${TX("Погибло: {0}{1}, ранено: {2} — раненые вернутся в строй.",d.dead,d.hsp?`${TX(", в Лечебнице: {0}",d.hsp)}`:'',d.wnd)}</p>${d.win?`<p>${TX("Добыча (привезут домой):")} <b>${lootTxt(d.loot)}</b>${d.items?`<br>${TX("Найдено:")} <b>${itTxt(d.items)}</b>`:''}</p>`:`<p>${TX("Отряд отступил. Наберите больше войск или возьмите командира посильнее.")}</p>`}`],
+ gather:d=>[TX("Сбор завершён: {0}",lootTxt(d.loot)),`<p>${TX("{0} вернулся со сбора ресурсов.",C[d.c]?C[d.c].n:'')}</p><p>${TX("Привезено:")} <b>${lootTxt(d.loot)}</b>.</p>`],
+ welcome:()=>[TX("Добро пожаловать, правитель!"),`<p>${TX("Ваше поселение основано. Стройте, собирайте ресурсы, обучайте войска и отправляйте корабль в морские походы.")}</p><p>${TX("Примите скромный дар для начала пути.")}</p>`],
+ buy:d=>[TX("Покупка: {0}",(PACKS[d.id]&&PACKS[d.id].n)||d.n),`<p>${TX("Спасибо за поддержку игры!")}</p><p>${TX("Начислено:")} <b>${[d.g?fmt(d.g)+(" "+TX("самоцветов")):'',d.r?lootTxt(d.r):'',d.i?itTxt(d.i):''].filter(Boolean).join(', ')}</b>.</p><p class="hint">${TX("Списано с тестового баланса: {0}. Остаток: {1}.",hryv(d.p),hryv(d.w))}</p>`],
+ voucher:d=>[TX("Тестовый чек {0}",d.code),`<p>${TX("На тестовый баланс зачислено")} <b>${hryv(d.v)}</b>.</p><p>${TX("Баланс:")} <b>${hryv(d.w)}</b>.</p>`],
+ ship:d=>[TX("Корабль вернулся из похода"),`<p>${TX("Добыча:")} <b>${lootTxt(d.r)}</b>${Object.keys(d.ri||{}).length?`<br>${TX("Предметы:")} <b>${itTxt(d.ri)}</b>`:''}.</p><p>${TX("Всё уже на складе.")}</p>`],
+ scout:d=>[TX("Разведчик вернулся"),`<p>${TX("Разведчик обошёл окрестности и принёс:")} <b>${lootTxt(d.r)}</b>${d.it?`<br>${TX("Найдено:")} <b>${itTxt(d.it)}</b>`:''}.</p>`]};
+function mailTB(m){if(m.d&&MAILR[m.d.k])try{return MAILR[m.d.k](m.d)}catch(e){}return[m.title||'',m.body||'']}
+/* письмо хранит не готовый текст, а данные (d); текст собирается при показе, поэтому письмо всегда на языке игрока. У старых писем есть только title и body. */
+function mailAdd(cat,d,att){S.mail=S.mail||[];S.mail.unshift({id:(S.nid++),t:now(),cat,d,att:att||null,read:false,got:false});if(S.mail.length>60)S.mail.length=60;mailSig=''}
 const mailUnread=()=>(S.mail||[]).filter(m=>!m.read).length+(typeof pmUnread==='number'?pmUnread:0);
 function agoTxt(t){const s=(now()-t)/1000;if(s<60)return TX("только что");if(s<3600)return TX("{0} мин назад",Math.floor(s/60));if(s<86400)return TX("{0} ч назад",Math.floor(s/3600));return TX("{0} дн назад",Math.floor(s/86400))}
 const MICO={battle:`<svg ${X}><path d="M4 3l9 9-2 2-9-9V3zM20 3l-9 9 2 2 9-9V3z" fill="#e8d3a6"/><path d="M3 17l4 4M21 17l-4 4" stroke="#f4e7c9" stroke-width="2.4" stroke-linecap="round"/></svg>`,trip:`<svg ${X}><path d="M12 2v14M12 3l8 10h-8zM12 5l-6 9h6z" fill="#e8d3a6"/><path d="M3 18c3 2 15 2 18 0l-2 4H5z" fill="#c48a4a"/></svg>`,sys:`<svg ${X}><path d="M3 6h18v12H3z" fill="#e8d3a6"/><path d="M3 6l9 7 9-7" stroke="#8f1c16" stroke-width="2" fill="none"/></svg>`,pm:`<svg ${X}><circle cx="12" cy="8" r="4" fill="#e8d3a6"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7z" fill="#e8d3a6"/></svg>`,ally:`<svg ${X}><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z" fill="#e8d3a6"/><path d="M8 12l3 3 5-6" stroke="#1f4f9e" stroke-width="2.2" fill="none"/></svg>`,sent:`<svg ${X}><path d="M2 12l20-9-6 19-4-8z" fill="#e8d3a6"/></svg>`};
 let mailTab='rep',mailOpen=null,mailSig='';
 function shMail(){const all=S.mail||[];
- if(mailOpen){const m=all.find(x=>x.id===mailOpen);if(m){m.read=true;const a=m.att;return`<div class="row" style="justify-content:flex-start;gap:8px;margin-bottom:6px"><button class="btn sm" data-a="mback">${TX("‹ Назад")}</button><small class="hint">${MCAT[m.cat]} · ${agoTxt(m.t)}</small></div><section><h3>${m.title}</h3><div class="mbody">${m.body}</div>${a?`<div class="matt"><b>${TX("Вложение:")}</b> ${[a.r?lootTxt(a.r):'',a.i?itTxt(a.i):''].filter(Boolean).join('; ')}</div>`:''}</section><div class="row" style="justify-content:flex-end;gap:6px">${a&&!m.got?`<button class="btn ok" data-a="mget" data-k="${m.id}">${TX("Забрать")}</button>`:a?`<span class="hint">${TX("Получено ✓")}</span>`:''}<button class="btn" data-a="mdel" data-k="${m.id}">${TX("Удалить")}</button></div>`}mailOpen=null}
+ if(mailOpen){const m=all.find(x=>x.id===mailOpen);if(m){m.read=true;const a=m.att;return`<div class="row" style="justify-content:flex-start;gap:8px;margin-bottom:6px"><button class="btn sm" data-a="mback">${TX("‹ Назад")}</button><small class="hint">${MCAT[m.cat]} · ${agoTxt(m.t)}</small></div><section><h3>${mailTB(m)[0]}</h3><div class="mbody">${mailTB(m)[1]}</div>${a?`<div class="matt"><b>${TX("Вложение:")}</b> ${[a.r?lootTxt(a.r):'',a.i?itTxt(a.i):''].filter(Boolean).join('; ')}</div>`:''}</section><div class="row" style="justify-content:flex-end;gap:6px">${a&&!m.got?`<button class="btn ok" data-a="mget" data-k="${m.id}">${TX("Забрать")}</button>`:a?`<span class="hint">${TX("Получено ✓")}</span>`:''}<button class="btn" data-a="mdel" data-k="${m.id}">${TX("Удалить")}</button></div>`}mailOpen=null}
  const list=all.filter(m=>mTab(m)===mailTab),cnt=c=>all.filter(m=>!m.read&&mTab(m)===c).length+(c==='pm'?pmUnread:0);
  if(mailTab==='pm'&&pmUnread){pmUnread=0;pmList.forEach(m=>{if(m.to_id===ME())m.read=true});sbRest('POST','rpc/pm_mark_read',{}).catch(()=>{});mailSig=''}
  const srv=mailTab==='pm'?pmListHTML('in'):mailTab==='sent'?pmListHTML('out'):'';
  return`<div class="ctabs">${MTABS.map(([k,n])=>`<button class="ct ${k===mailTab?'on':''}" data-a="mtab" data-k="${k}">${n}${cnt(k)?`<i>${cnt(k)}</i>`:''}</button>`).join('')}</div>
- ${srv}${list.length?`<div class="mlist">${list.map(m=>`<button class="mrow ${m.read?'':'new'}" data-a="mopen" data-k="${m.id}"><span class="mic ${m.cat}">${MICO[m.cat]}</span><span class="mt"><b>${m.title}</b><small>${agoTxt(m.t)}${m.att&&!m.got?(" · "+TX("🎁 есть вложение")):''}</small></span>${m.read?'':'<i class="mdot"></i>'}</button>`).join('')}</div>`:srv?'':`<p class="hint">${MEMPTY[mailTab]}</p>`}
+ ${srv}${list.length?`<div class="mlist">${list.map(m=>`<button class="mrow ${m.read?'':'new'}" data-a="mopen" data-k="${m.id}"><span class="mic ${m.cat}">${MICO[m.cat]}</span><span class="mt"><b>${mailTB(m)[0]}</b><small>${agoTxt(m.t)}${m.att&&!m.got?(" · "+TX("🎁 есть вложение")):''}</small></span>${m.read?'':'<i class="mdot"></i>'}</button>`).join('')}</div>`:srv?'':`<p class="hint">${MEMPTY[mailTab]}</p>`}
  ${list.length?`<div class="row" style="justify-content:flex-end;gap:6px;margin-top:8px"><button class="btn sm" data-a="mreadall">${TX("Прочитать все")}</button><button class="btn sm" data-a="mclean">${TX("Удалить прочитанные")}</button></div>`:''}`}
 function mailGet(id){const m=(S.mail||[]).find(x=>x.id===+id);if(!m||!m.att||m.got)return;if(m.att.r)give(m.att.r);if(m.att.i)giveItems(m.att.i);m.got=true;SFX.chest();toast(TX("Получено из письма"),'ok');save();renderSheet()}
-function mailInit(s){if(!s.mail){s.mail=[];const S0=S;S=s;mailAdd('sys',TX("Добро пожаловать, правитель!"),`<p>${TX("Ваше поселение основано. Стройте, собирайте ресурсы, обучайте войска и отправляйте корабль в морские походы.")}</p><p>${TX("Примите скромный дар для начала пути.")}</p>`,{r:{food:16000,wood:16000},i:{u15:1,xp500:1}});S=S0}}
+function mailInit(s){if(!s.mail){s.mail=[];const S0=S;S=s;mailAdd('sys',{k:'welcome'},{r:{food:16000,wood:16000},i:{u15:1,xp500:1}});S=S0}}
 /* ===== Профиль правителя ===== */
 function powerParts(){let b=0;for(const x of S.b)if(x)b+=x.l*x.l*(x.type==='hall'?60:15);const t=troopPow();let te=tfx('_pow');let c=0;for(const k in S.cmds)c+=S.cmds[k].l*50;return[[TX("Здания"),b],[TX("Войска"),t],[TX("Наука"),te],[TX("Командиры"),c]]}
 function shProfile(){const civ=S.civ||'vik',nm=(SESS&&SESS.name)||TX("Ярл"),st=S.st,pp=powerParts(),tot=pp.reduce((a,b)=>a+b[1],0)||1,e=era();
@@ -1906,14 +1916,14 @@ function actPay(){if(payBusy)return;const k=PACKS[payPack];if(!k||packState(k.id
  setTimeout(()=>{payBusy=false;const x2=firstX2(k.id),g=(k.g||k.gems||0)+(k.b||0)+(x2?k.g:0);S.gems+=g;if(k.r)give(k.r);if(k.i)giveItems(k.i);
   if(k.card){const t=now(),c=S.pay.card;S.pay.card={until:Math.max(t,c&&c.until||0)+30*864e5,last:dayKey()}}
   S.pay.wallet=Math.round((wallet()-k.p)*100)/100;S.pay.bought[k.id]={t:now(),w:weekKey()};S.pay.spent=Math.round((S.pay.spent+k.p)*100)/100;S.pay.hist.unshift({id:k.id,p:k.p,t:now(),test:PAY_TEST});if(S.pay.hist.length>50)S.pay.hist.length=50;
-  mailAdd('sys',`${TX("Покупка: {0}",k.n)}`,`<p>${TX("Спасибо за поддержку игры!")}</p><p>${TX("Начислено:")} <b>${[g?fmt(g)+(" "+TX("самоцветов")):'',k.r?lootTxt(k.r):'',k.i?itTxt(k.i):''].filter(Boolean).join(', ')}</b>.</p><p class="hint">${TX("Списано с тестового баланса: {0}. Остаток: {1}.",hryv(k.p),hryv(wallet()))}</p>`);
+  mailAdd('sys',{k:'buy',id:k.id,n:k.n,g:g||0,r:k.r||null,i:k.i||null,p:k.p,w:wallet()});
   SFX.chest();toast(`${TX("Покупка прошла: +{0} самоцветов",fmt(g))}`,'ok');save();payPack=null;openSheet(TX("Магазин"),shDon)},1100)}
 function actCardGet(){if(!cardClaimable())return;S.pay.card.last=dayKey();S.gems+=100;SFX.coin();toast(TX("Покровитель: +100 самоцветов"),'ok');save();renderSheet();rcolSig=''}
 let ADMIN=false,admList=null,admBusy=false,admAmt=100,admNote='';
 async function checkAdmin(){try{ADMIN=!!(await sbRest('POST','rpc/is_admin',{}))}catch(e){ADMIN=false}}
 async function actRedeem(){const el=$('vCode'),code=(el&&el.value||'').trim().toUpperCase();if(code.length<6)return toast(TX("Введите код чека"),'bad');
  try{const v=+(await sbRest('POST','rpc/redeem_voucher',{p_code:code}));if(!(v>0))throw new Error('bad');S.pay.wallet=Math.round((wallet()+v)*100)/100;SFX.coin();toast(`${TX("Чек принят: +{0} на тестовый баланс",hryv(v))}`,'ok');
-  mailAdd('sys',`${TX("Тестовый чек {0}",code)}`,`<p>${TX("На тестовый баланс зачислено")} <b>${hryv(v)}</b>.</p><p>${TX("Баланс:")} <b>${hryv(wallet())}</b>.</p>`);save();renderSheet()}
+  mailAdd('sys',{k:'voucher',code,v,w:wallet()});save();renderSheet()}
  catch(e){const m=String(e.message||'');toast(m.includes('invalid_or_used')?TX("Чек не найден или уже использован"):m.includes('no token')?TX("Войдите в аккаунт заново"):TX("Не удалось проверить чек — нет связи"),'bad')}}
 function genCode(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=new Uint32Array(8);crypto.getRandomValues(r);const c=[...r].map(x=>a[x%a.length]).join('');return'EPK-'+c.slice(0,4)+'-'+c.slice(4)}
 async function admLoad(){try{admList=await sbRest('GET','vouchers?select=code,amount,note,created_at,used_by,used_at&order=created_at.desc&limit=40')||[]}catch(e){admList=[];toast(TX("Не удалось загрузить чеки"),'bad')}if(sheetR)renderSheet()}
@@ -2039,7 +2049,7 @@ let SHIPH=null;
 function shipSt(){if(!S.ship)S.ship={st:'dock',l:1};const sp=S.ship;if(sp.st==='sail'&&now()>=sp.t1)sp.st='back';return sp.st}
 function voyLoot(v,exact){const m=Math.max(ERAM[era()-1],eco()/8)*shipM(),tm=1+tfx('ship'),o={};for(const k in v.b)o[k]=k==='gems'?Math.round(v.b[k]*shipM()):nice(v.b[k]*m*tm*(exact?1:.9+Math.random()*.2));return o}
 function actVoy(k){if(shipSt()!=='dock')return;const v=VOY.find(x=>x.k===k)||VOY[0];if(!v)return;dqAdd('voy');const t=now();S.ship={st:'sail',l:shipL(),k,t0:t,t1:t+voyT(),rw:voyLoot(v),ri:rollItems(1+era(),era())};SFX.horn();save();toast(`${TX("Корабль ушёл: {0}",v.n)}`);if(sheetR)renderSheet()}
-function actVoyGet(){if(shipSt()!=='back')return;const r=S.ship.rw||{},ri=S.ship.ri||{};give(r);giveItems(ri);mailAdd('trip',TX("Корабль вернулся из похода"),`<p>${TX("Добыча:")} <b>${lootTxt(r)}</b>${Object.keys(ri).length?`<br>${TX("Предметы:")} <b>${itTxt(ri)}</b>`:''}.</p><p>${TX("Всё уже на складе.")}</p>`);S.st.voy=(S.st.voy||0)+1;S.ship={st:'dock',l:shipL()};SFX.chest();save();toast((TX("Добыча:")+" ")+lootTxt(r)+(Object.keys(ri).length?(TX("; предметы:")+" ")+itTxt(ri):''));if(sheetR)renderSheet()}
+function actVoyGet(){if(shipSt()!=='back')return;const r=S.ship.rw||{},ri=S.ship.ri||{};give(r);giveItems(ri);mailAdd('trip',{k:'ship',r,ri});S.st.voy=(S.st.voy||0)+1;S.ship={st:'dock',l:shipL()};SFX.chest();save();toast((TX("Добыча:")+" ")+lootTxt(r)+(Object.keys(ri).length?(TX("; предметы:")+" ")+itTxt(ri):''));if(sheetR)renderSheet()}
 function shShip(){const st=shipSt(),sp=S.ship,v0=VOY[0],e=era();
  if(st==='sail'){const v=VOY.find(x=>x.k===sp.k)||v0,p=clamp((now()-sp.t0)/(sp.t1-sp.t0),0,1);return`<section><h3>${TX("Корабль в походе")}</h3><div class="pbar"><i style="width:${(p*100).toFixed(1)}%"></i></div><p>${TX("Вернётся через {0}. Добыча: {1}.",`<b>${fmtT((sp.t1-now())/1000)}</b>`,`<b>${lootTxt(sp.rw)}</b>`)}</p></section>`}
  if(st==='back')return`<section><h3>${TX("Корабль вернулся!")}</h3><p>${TX("Добыча:")} <b>${lootTxt(sp.rw)}</b>${sp.ri&&Object.keys(sp.ri).length?`<br>${TX("Предметы:")} <b>${itTxt(sp.ri)}</b>`:''}</p><div class="row"><span></span><button class="btn ok" data-a="voyget">${TX("Забрать добычу")}</button></div></section>`;
@@ -2103,7 +2113,7 @@ function qSig(){return [S.jobs.map(j=>j.i+':'+j.L).join(),S.rs?S.rs.k:'',Object.
 /* Разведчик: короткая вылазка с находками */
 function actScout(){if(S.scout)return toast(TX("Разведчик уже в пути"));const t=now(),ds=120*(1-Math.min(.6,tfx('scoutt')+.01*maxLvl('watch')));S.scout={t0:t,t1:t+ds*1e3};SFX.horn();toast(`${TX("Разведчик отправлен ({0})",fmtT(ds))}`);save();sideSig=''}
 function scoutTick(t){if(!S.scout||t<S.scout.t1)return;S.scout=null;const L=xo(hallL()),r={food:Math.round((300+200*L)*(.7+Math.random()*.6)),wood:Math.round((300+200*L)*(.7+Math.random()*.6))};if(Math.random()<.5)r.stone=Math.round(150*L);for(const k in r)r[k]=nice(r[k]*(1+tfx('scout')+.02*maxLvl('watch'))*eco());if(tech('g3')&&Math.random()<.5)r.gems=1+(Math.random()<.3?1:0);const it=Math.random()<.35?rollItems(1,era()):null;give(r);if(it)giveItems(it);
- mailAdd('trip',TX("Разведчик вернулся"),`<p>${TX("Разведчик обошёл окрестности и принёс:")} <b>${lootTxt(r)}</b>${it?`<br>${TX("Найдено:")} <b>${itTxt(it)}</b>`:''}.</p>`);toast((TX("Разведчик вернулся:")+" ")+lootTxt(r),'ok');SFX.coin();sideSig='';dirty=1}
+ mailAdd('trip',{k:'scout',r,it:it||null});toast((TX("Разведчик вернулся:")+" ")+lootTxt(r),'ok');SFX.coin();sideSig='';dirty=1}
 const BATI=`<svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z" fill="#e8d3a6"/><path d="M8 16L16 7M16 16L8 7" stroke="#8f1c16" stroke-width="2.4" stroke-linecap="round"/></svg>`;
 const SHOPI=`<svg viewBox="0 0 24 24"><path d="M3 9l2-5h14l2 5z" fill="#c0392b"/><path d="M4 9h16v11H4z" fill="#e8d3a6"/><path d="M9 20v-6h6v6" fill="#8a5a30"/><path d="M3 9c0 2 4 2 4 0 0 2 5 2 5 0 0 2 5 2 5 0 0 2 4 2 4 0" fill="#fff" stroke="#c0392b"/></svg>`;
 let profSig='',rcolSig='';
