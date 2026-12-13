@@ -1,0 +1,1046 @@
+#en-ok: 188-375,378,381,384,387
+1	Zadania
+2	Mapa
+3	Budowa
+4	Armia
+5	Dowódcy
+6	Badania
+7	Bitwa
+8	Torba
+9	Poczta
+10	Menu
+11	Sanktuarium run
+12	Obróć telefon poziomo
+13	Gra jest stworzona na poziomy ekran
+14	Era Koron
+15	Logowanie
+16	Rejestracja
+17	Imię władcy
+18	Hasło
+19	Zaloguj
+20	Zalogowano jako
+21	Graj
+22	Wyloguj się
+23	📲 Zainstaluj na telefonie
+24	Zainstaluj grę
+25	Rozumiem
+26	Pole gry
+27	Profil i menu
+28	Otwórz czat
+29	Zwiń menu
+30	Zamknij
+31	Poddaj się i wyjdź
+32	Era Koron: złota korona nad twierdzą
+33	Na przykład Ragnar
+34	co najmniej 6 znaków
+36	Język
+37	Żywność
+38	Drewno
+39	Kamień
+40	Złoto
+41	Klejnoty
+42	żywności
+43	drewna
+44	kamienia
+45	złota
+46	klejnotów
+47	{0}d {1}g
+48	{0}g {1}m
+49	{0}m {1}s
+50	{0}s
+51	Hala jarla
+52	Serce osady. Poziom Hali ogranicza poziom wszystkich innych budynków.
+53	Farma
+54	Wytwarza żywność dla wojsk i budów.
+55	Tartak
+56	Dostarcza drewno.
+57	Kamieniołom
+58	Wydobywa kamień na solidne budynki.
+59	Kopalnia złota
+60	Wydobywa złoto — potrzebne kawalerii i badaniom.
+61	Dom wojowników
+62	Szkoli piechotę — tarczowników z toporami.
+63	Strzelnica
+64	Szkoli łuczników o silnym ataku.
+65	Stajnia
+66	Szkoli kawalerię — szybką siłę uderzeniową.
+67	Kapłani i skaldowie zgłębiają wiedzę, która wzmacnia gospodarkę i wojsko.
+68	Sala miodu
+69	Tu się ucztuje, otwiera skrzynie i znajduje nowych dowódców.
+70	Dom uzdrowień
+71	Uzdrowiciele leczą ciężko rannych: wojownicy, którzy zginęliby w wyprawie, trafiają tutaj i leczą się taniej, niż kosztuje wyszkolenie nowych.
+72	Magazyn
+73	Zwiększa zapas farm, tartaków, kamieniołomu i kopalni oraz chroni część zasobów przed grabieżą.
+74	Wieża strażnicza
+75	Stąd wyruszają zwiadowcy. Im wyższa wieża, tym szybszy zwiad i bogatsze znaleziska.
+76	Dom klanu
+77	Miejsce spotkań sojuszników. Pomoc klanu przyspiesza budowę i badania.
+78	Warsztat oblężniczy
+79	Rzemieślnicy budują machiny oblężnicze. W walce są słabsze od innych wojsk, ale przywożą z mapy najwięcej zasobów.
+80	Sala wojenna
+81	Tu obraduje rada wojenna. Każdy poziom zwiększa oddział w wyprawie.
+82	Targowisko
+83	Kupcy wymieniają jeden zasób na inny. Im wyższy poziom, tym niższa opłata.
+84	Mur miejski
+85	Mur i wieże narożne wokół osady. Każdy poziom daje +0,5% obrony wojsk, a w każdej nowej erze mur jest odbudowywany.
+86	Brama miejska
+87	Główne wejście do osady. Każdy poziom daje +0,5% ataku wojsk. Brama nie może mieć wyższego poziomu niż mur.
+88	Piechota
+89	Łucznicy
+90	Kawaleria
+91	Oblężenie
+92	Rzemiosło
+93	Odblokowuje gospodarkę i zbieranie kamienia na mapie.
+94	Rolnictwo
+95	Leśnictwo
+96	Tropiciele
+97	Żniwa
+98	Architektura
+99	Drwale
+100	Górnictwo
+101	Odblokowuje zbieranie złota na mapie.
+102	Bicie monet
+103	Kroniki
+104	Kamieniarze
+105	Żegluga
+106	Poszukiwacze złota
+107	Spichlerze
+108	Kilofy
+109	Pomyślne prądy
+110	Juki
+111	Jubilerstwo
+112	Zwiadowca znajduje teraz także klejnoty.
+113	Trójpolówka
+114	Tartaki wodne
+115	Dalekie rejsy
+116	Żeńcy
+117	Inżynieria
+118	Spław drewna
+119	Magazyny portowe
+120	Szkoły mędrców
+121	Mennice
+122	Cechy
+123	Odkrywki
+124	Sztolnie
+125	Tabory wozów
+126	Sanie zrywkowe
+127	Złoty wiek
+128	do wydobycia wszystkich zasobów
+129	Musztra
+130	Łupy
+131	Obóz marszowy
+132	Patrole
+133	Szybki marsz
+134	Proporce
+135	Wielki obóz
+136	Sagi bojowe
+137	Hart
+138	Szyk bojowy
+139	Taktyka
+140	Polowi uzdrowiciele
+141	Przewodnicy
+142	Rada wojenna
+143	Sztandary
+144	Trofea wojenne
+145	Lazarety polowe
+146	Wspólne uderzenie
+147	Umocnienia polowe
+148	Ostre klingi
+149	Okute tarcze
+150	Stal damasceńska
+151	Zbroja płytowa
+152	Lotki
+153	Przeszywanice
+154	Groty przebijające
+155	Pawęże
+156	Jazda konna
+157	Kropierz
+158	Szarża
+159	Zbroja końska
+160	Celne namierzanie
+161	Mocne ramy
+162	Przeciwwagi
+163	Żelazne okucia
+164	Drakkary
+165	Najazdy
+166	Wspólne pastwiska
+167	Łuki cisowe
+168	Cechy murarzy
+169	Kodeks rycerski
+170	Uniwersytety
+171	Cesarskie arsenały
+172	Koczownicze stada
+173	Poczta Jam
+174	Wielki Kanał
+175	Prochownie
+176	Studnie schodkowe
+177	Szkoła wodzów
+178	Dom Mądrości
+179	Furusijja
+180	Wielki bazar
+181	Dewszirme
+182	Złotonośne pola
+183	Zatrute strzały
+184	Cysterny
+185	Ogień grecki
+186	Tarasy ryżowe
+187	Bushido
+376	Tarcza Północy
+377	atak i obrona piechoty
+379	Burza fiordów
+380	atak kawalerii i szybkość marszu
+382	Bystre oko
+383	atak łuczników
+385	Pan dróg
+386	szybkość zbierania i udźwig
+388	Córa gromu
+389	atak wszystkich wojsk
+390	Zbierz plony z Farmy
+391	Dotknij dymka z kłosami nad Farmą
+392	Ulepsz Halę jarla do poziomu 2
+393	Dotknij Hali w środku osady, a potem «Ulepsz»
+394	Ulepsz Farmę do poziomu 2
+395	Dotknij Farmy, a potem «Ulepsz»
+396	Wyszkol 40 wojowników
+397	Otwórz Dom wojowników i dotknij «Szkol»
+398	Otwórz skrzynię w Sali miodu
+399	Dotknij Sali miodu — drewniana skrzynia jest darmowa
+400	Ulepsz Mur miejski do poziomu 2
+401	Dotknij muru lub wieży narożnej wokół osady, a potem «Ulepsz»
+402	Ulepsz Halę jarla do poziomu 3
+403	Hala na poziomie 3 wymaga Muru na poziomie 2
+404	Pokonaj zbójców na mapie
+405	Dotknij «Mapa» i wybierz obóz zbójców poziomu 1
+406	Zbuduj Strzelnicę
+407	Dotknij «Budowa» i wybierz Strzelnicę
+408	Zbierz 10 000 zasobów na mapie
+409	Na mapie dotknij pola, lasu lub kamieniołomu, a potem «Zbieraj»
+410	Ulepsz Halę jarla do poziomu 4
+411	Hala na poziomie 4 wymaga Muru na poziomie 3
+412	Zbuduj Sanktuarium run
+413	Dostępne od Hali na poziomie 4. Dotknij «Budowa»
+414	Zbadaj dowolną technologię
+415	Otwórz Sanktuarium run lub przycisk «Badania» na dole
+416	Zbuduj Kamieniołom
+417	Dostępne od Hali na poziomie 4. Kamień jest potrzebny od 6. poziomu budynków
+418	Zbuduj Stajnię
+419	Zbuduj Dom uzdrowień
+420	Dotknij «Budowa», karta «Wojsko». Dom uzdrowień ratuje ciężko rannych
+421	Ulepsz Halę jarla do poziomu 5
+422	Potrzebny Mur na poziomie 4 i Dom uzdrowień na poziomie 4
+423	Pokonaj zbójców poziomu 4
+424	Zbierz większą armię i weź silnego dowódcę
+425	Ulepsz Halę jarla do poziomu 8
+426	Wymagania każdego poziomu są w oknie Hali
+427	Pokonaj zbójców poziomu 8
+428	Zbadaj Taktykę i Zbroje, rozwijaj dowódców
+429	Ulepsz Halę jarla do poziomu 16
+430	Na poziomie 16 pojawiają się wojska T3
+431	Ulepsz Halę jarla do poziomu 25
+432	Najwyższy poziom — droga do wojsk T5
+433	najwyższy poziom
+434	{0} poziom {1}
+435	Hala
+436	Brak miejsca na nowe budynki
+437	Obaj budowniczowie są zajęci
+438	Osiągnięto limit budynków tego typu
+439	Za mało zasobów
+440	W budowie: {0}
+441	Wymagane:
+442	Ulepszenie: {0} → poziom {1}
+443	Najpierw poczekaj na koniec bieżących badań
+444	Najpierw spełnij wymagania
+445	Badania: {0}
+446	Za mało klejnotów
+447	{0} osiąga poziom {1}!
+448	Nowy dowódca: {0}, {1}!
+449	{0} otrzymuje {1} doświadczenia
+450	W skrzyni:
+451	Wybierz dowódcę
+452	Dodaj żołnierzy do oddziału
+453	Limit oddziału: {0}
+454	Brak wolnych oddziałów
+455	{0} wyrusza w drogę
+456	{0} zawraca
+457	Nagroda:
+458	Rozpoczęto nową grę
+459	{0}: zbójcy, poziom {1}
+460	Zwycięstwo
+461	Porażka
+462	Dowódca:
+463	(+{0} doświadczenia).
+464	Polegli: {0}{1}, ranni: {2} — ranni wrócą do szeregu.
+465	, w Domu uzdrowień: {0}
+466	Łupy (w drodze do domu):
+467	Znaleziono:
+468	Oddział się wycofał. Zbierz więcej wojsk lub weź silniejszego dowódcę.
+469	Zwycięstwo nad zbójcami poziomu {0}!
+470	Porażka: zbójcy poziomu {0} byli silniejsi
+471	Zbieranie zakończone: {0}
+472	{0} wraca ze zbierania.
+473	Przywiózł:
+474	{0} wrócił: {1}
+475	{0} wrócił do domu
+476	{0}: poziom {1}!
+477	poz. {0}
+478	Nowa era: miasto urosło, jest więcej miejsca na budowę
+479	{0}: wszystkie wojska to teraz «{1}» (T{2})
+480	Zbadano: {0}{1}
+481	poz.
+482	Zbuduj
+483	W drodze
+484	Łupy!
+485	⚓ Wyprawa morska
+486	Zbójcy
+487	Twoja osada · {0}
+488	Walka!
+489	Wyprawa morska
+490	Twoja osada
+491	W obrębie muru nie ma wolnego miejsca
+492	przeniesienie
+493	Miejsce zajęte
+494	Postaw
+495	Anuluj
+496	Przeniesiono: {0}
+497	Gospodarka
+498	Wojsko
+499	Inne
+500	{0} Wolni budowniczowie: {1}
+501	Jeszcze jeden — Hala {0}
+502	Zbudowano
+503	Hala, poziom {0}
+504	Wymaga Hali jarla na poziomie {0}
+505	Wszystkie budynki tego typu są już zbudowane
+506	Budowa
+507	Zbójcy · poz. {0}
+508	{0} · poz. {1}
+509	Pole
+510	Las
+511	Kamieniołom
+512	Żyła złota
+513	Przyspiesz {0} {1}
+514	Za darmo
+515	Przedmioty
+516	Jeszcze jeden — Hala, poziom {0}
+517	Zbudowano {0}/{1}
+518	Obaj budowniczowie są zajęci — poczekaj na koniec budowy albo ją przyspiesz.
+519	Wydobycie:
+520	{0}/godz.
+521	{0} · pojemność {1}
+522	→ {0}/godz.
+523	Za jednym razem:
+524	{0} · szybkość szkolenia +{1}%
+525	Wyprawy jednocześnie:
+526	limit oddziału ≈
+527	Szybkość badań:
+528	{0} · odblokowuje nowe technologie
+529	Darmowa skrzynia co 5 minut.
+530	Miejsca dla rannych:
+531	{0} · leczenie kosztuje 40% ceny wojownika
+532	Zapas w budynkach:
+533	{0} · chronione {1} każdego zasobu
+534	Znaleziska zwiadowcy:
+535	{0} · zwiad o {1}% szybszy
+536	Budowa i badania szybsze o
+537	Wielkość oddziału:
+538	Opłata za wymianę:
+539	{0} jeszcze nie stoi — zbuduj
+540	Wydobycie na godzinę
+541	Pojemność
+542	Za jednym razem
+543	Limit oddziału
+544	Wyprawy jednocześnie
+545	Szybkość badań, %
+546	Obrona wojsk, %
+547	Atak wojsk, %
+548	Miejsca dla rannych
+549	Zapas w budynkach, %
+550	Znaleziska zwiadowcy, %
+551	Budowa i badania, %
+552	Wielkość oddziału, %
+553	Opłata, %
+554	Potęga
+555	Zdobądź więcej
+556	Rozpocznij
+557	Poziom {0}
+558	Ulepsz
+559	Obaj budowniczowie są zajęci.
+560	Poziom {0}{1}
+561	maksimum
+562	W budowie
+563	Ulepszenie do poziomu {0}
+564	Zapas budynku
+565	Zbierz
+566	Brak rannych
+567	Leczenie: {0} wojowników
+568	Wyleczeni wojownicy: {0}
+569	Ranni
+570	Zajęte miejsca:
+571	z {0}{1}
+572	czekają na leczenie: {0}
+573	Wylecz wszystkich
+574	Brak rannych. Po walce trafiają tu wojownicy, którzy by zginęli. Gdy zabraknie miejsc, reszta ginie.
+575	Nie ma czego wymienić
+576	Za mało do wymiany
+577	Wymiana: oddano {0}, otrzymano {1}
+578	Wymiana zasobów
+579	Opłata {0}%. Kamień jest wart 1,33 razy więcej niż żywność i drewno, złoto dwa razy więcej.
+580	Oddaję
+581	Otrzymuję
+582	Ilość
+583	Wymień
+584	Budowa
+585	W szkoleniu
+586	Szkol
+587	Szkolenie
+588	Wyszkoleni
+589	Silni przeciw:
+590	Udźwig:
+591	na machinę (piechota: {0}) · w walce słabsza od reszty
+592	Atak
+593	Obrona
+594	Życie
+595	W mieście:
+596	następny poziom:
+597	Liczba:
+598	do wydobycia żywności
+599	do wydobycia drewna
+600	do wydobycia kamienia
+601	do wydobycia złota
+602	do zapasu w budynkach
+603	do szybkości budowy
+604	do szybkości badań
+605	do szybkości zbierania na mapie
+606	do udźwigu wojsk
+607	do łupów z wypraw morskich
+608	do znalezisk zwiadowcy
+609	do szybkości szkolenia
+610	do szybkości marszu
+611	do ataku wszystkich wojsk
+612	do obrony wszystkich wojsk
+613	do życia wszystkich wojsk
+614	do ataku piechoty
+615	do obrony piechoty
+616	do życia piechoty
+617	do ataku łuczników
+618	do obrony łuczników
+619	do życia łuczników
+620	do ataku kawalerii
+621	do obrony kawalerii
+622	do życia kawalerii
+623	do ataku machin oblężniczych
+624	do obrony machin oblężniczych
+625	do życia machin oblężniczych
+626	do łupów ze zbójców
+627	do doświadczenia dowódców
+628	do wielkości oddziału
+629	do szybkości zbierania żywności na mapie
+630	do szybkości zbierania drewna na mapie
+631	do szybkości zbierania kamienia na mapie
+632	do szybkości zbierania złota na mapie
+633	ataku
+634	obrony
+635	życia
+636	+{0} {1} w drodze
+637	oddział
+638	oddziały
+639	−{0}% poległych w wyprawach
+640	−{0}% czasu wyprawy morskiej
+641	−{0}% czasu zwiadu
+642	zbadano
+643	kluczowa
+644	nie zbadano
+645	Technologia specjalna · {0} · {1}/{2}
+646	Gospodarka
+647	Sztuka wojenna
+648	technologia kluczowa
+649	jeden poziom
+650	{0} · poziom {1}/{2}
+651	obecnie {0}
+652	Podnosi gałąź «{0}» do T{1}: «{2}» → «{3}». Od razu zmieniają się wszystkie {4}.
+653	machiny, już zbudowane i nowe,
+654	wojownicy, już wyszkoleni i nowi,
+655	Twoja gałąź «{0}» jest już na T{1}: «{2}».
+656	★ Jednostka specjalna ludu «{0}»: +{1}% {2} w porównaniu ze zwykłą jednostką T{3}.
+657	Wojska T5 odblokowują się, gdy miasto ma po jednym budynku każdego typu na poziomie {0} (teraz {1} z {2}; wystarczy jedna Farma i jeden Tartak), a gałąź «Gospodarka» jest zbadana w całości ({3} z {4} poziomów).
+658	Działa
+659	Daje
+660	Teraz:
+661	Na razie bez premii
+662	Po zbadaniu:
+663	Na poziomie {0}: {1}
+664	Zbadano w całości
+665	Wymagane:
+666	Wszystkie typy budynków na poziomie {0}: brakuje {1} ›
+667	Cała «Gospodarka»: brakuje {0} poziomów ›
+668	Trwają inne badania
+669	Zbadaj
+670	Sanktuarium poz. {0} · badania +{1}%
+671	Najpierw zbuduj Sanktuarium run
+672	Badane:
+673	Przyspiesz ›
+674	Badane: {0}{1}
+675	Badania
+676	Dwie gałęzie: Gospodarka i Sztuka wojenna. Im wyższe Sanktuarium, tym więcej technologii i tym szybsze badania.
+677	Zbadane poziomy:
+678	Otwórz drzewo
+679	Skrzynie
+680	Drewniana skrzynia
+681	Zasoby, doświadczenie dowódców, czasem nowy dowódca.
+682	Otwórz
+683	Złota skrzynia
+684	Duża szansa na nowego dowódcę, także na legendarną Freydis.
+685	Miasto
+686	Hala osiągnęła najwyższy poziom.
+689	jeszcze jeden oddział do wypraw
+690	nowa era — budynki i mury wyglądają bogaciej, a miasto się powiększa
+691	Co odblokowuje poziom {0}
+692	{0}wszystkie budynki będzie można ulepszyć do poziomu {1}; limit oddziału +40.
+693	Wojska w mieście
+694	Wyprawy {0}/{1}
+695	Idzie na zbójców {0}
+696	Idzie po zasoby
+697	Zbiera zasoby
+698	Walka!
+699	Wraca
+700	{0} · wojowników: {1}
+701	Odwołaj
+702	Brak aktywnych wypraw. Otwórz mapę i dotknij obozu zbójców lub zasobów.
+703	Raporty z walk
+704	{0} · zbójcy poz. {1}
+705	{0}: +{1} doświadczenia. Polegli {2}{3}, ranni {4} (wrócą).
+706	, w Domu uzdrowień {0}
+707	Łupy: {0}{1}
+708	przedmioty:
+709	Na razie brak walk.
+710	{0}. Do znalezienia w skrzyniach Sali miodu{1}.
+711	(tylko w złotej)
+712	najwyższy poziom
+713	Doświadczenie {0} / {1}
+714	Wolny
+715	Dowódcy zdobywają doświadczenie w walkach i przy zbieraniu zasobów. Nowych znajdziesz w Sali miodu.
+716	O prototypie
+717	«Era Koron» to tytuł roboczy. To pierwsza grywalna wersja: miasto, zasoby, budowa, wojska, badania, dowódcy i mapa ze zbójcami. Czas płynie szybciej, żeby od razu było widać postępy.
+718	Sterowanie
+719	Przeciągaj pole myszką lub palcem; przybliżaj kółkiem, klawiszami + i − lub dwoma palcami. Strzałki przesuwają kamerę. Klawisze: M — mapa, A — armia, C — dowódcy, R — badania, H — powrót do osady, Spacja — nagroda za zadanie, Esc — menu. Dotknij budynku, aby go ulepszyć, lub działki «+», aby zbudować nowy. Dymki nad budynkami to gotowe zasoby.
+720	Lud
+721	Zmień
+722	Dźwięk i podpowiedzi
+723	Dźwięki: {0}
+724	wł.
+725	wył.
+726	Muzyka: {0}
+727	Podpowiedzi: {0}
+728	Konto
+729	{0} Postęp jest zapisywany w chmurze i otwiera się na każdym urządzeniu. Chmura:
+730	Zapisz teraz
+731	Postęp
+732	Potęga:
+733	, zwycięstwa nad zbójcami:
+734	Wojska w mieście:
+735	wyprawy {0}/{1}
+736	Wejdź do osady
+737	Celu nie ma już na mapie.
+738	Obóz zbójców
+739	Siła:
+740	wojowników: {0}
+741	Łupy: {0}
+742	Odległość: {0} pól
+743	Zapas:
+744	z {0}
+745	Twój oddział już tu pracuje.
+746	Aby zbierać {0} na mapie, zbadaj «{1}» w Sanktuarium run.
+747	złoto
+748	kamień
+750	Wszyscy dowódcy są w drodze.
+751	W mieście nie ma wojsk. Wyszkol je w Domu wojowników, na Strzelnicy, w Stajni lub w Warsztacie oblężniczym.
+752	Oddział
+753	poz. {0} · {1}
+754	Machiny oblężnicze są słabsze w walce i spowalniają oddział, więc domyślnie nie idą na zbójców.
+755	Machiny oblężnicze unoszą 2–3 razy więcej, więc przy zbieraniu idą pierwsze. Oddział z nimi jest wolniejszy.
+756	Atakuj
+757	Zbieraj
+758	Oddział:
+759	{0} Droga:
+760	Twoja siła:
+761	Wróg:
+762	Łatwe zwycięstwo
+763	Wyrównana walka — możliwe straty
+764	Duże ryzyko porażki
+765	Przywiozą:
+766	Zbierają:
+767	Nagroda dnia:
+768	Żywność 1 000
+769	Żywność 10 000
+770	Żywność 50 000
+771	Żywność 150 000
+772	Żywność 500 000
+773	Żywność 1 500 000
+774	Drewno 1 000
+775	Drewno 10 000
+776	Drewno 50 000
+777	Drewno 150 000
+778	Drewno 500 000
+779	Drewno 1 500 000
+780	Kamień 750
+781	Kamień 7 500
+782	Kamień 37 500
+783	Kamień 112 500
+784	Kamień 375 000
+785	Złoto 300
+786	Złoto 3 000
+787	Złoto 15 000
+788	Złoto 50 000
+789	Złoto 200 000
+790	Przyspieszenie 1 min
+791	Przyspieszenie 5 min
+792	Przyspieszenie 15 min
+793	Przyspieszenie 60 min
+794	Przyspieszenie 3 godz.
+795	Przyspieszenie 8 godz.
+796	Przyspieszenie 24 godz.
+797	Budowa −5 min
+798	Budowa −60 min
+799	Badania −5 min
+800	Badania −60 min
+801	Badania −8 godz.
+802	Szkolenie −5 min
+803	Szkolenie −60 min
+804	Obfite plony
+805	+25% wydobycia zasobów w mieście przez 8 godz.
+806	Zwinne ręce
+807	+50% szybkości zbierania na mapie przez 8 godz.
+808	Szał berserkera
+809	+10% ataku wojsk przez 8 godz.
+810	Mur tarcz
+811	+10% obrony wojsk przez 8 godz.
+812	Zwój sagi
+813	+500 doświadczenia dla wybranego dowódcy.
+814	Księga sag
+815	+2000 doświadczenia dla wybranego dowódcy.
+816	Pomyślny wiatr
+817	Statek z wyprawy wraca godzinę wcześniej.
+818	Skrzynia skalda
+819	Zawiera 3 losowe przedmioty.
+820	Zasoby
+821	Przyspieszenia
+822	Wzmocnienia
+823	Uniwersalne
+824	g
+825	m
+826	8g
+827	Daje {0}.
+828	Skraca {0} o {1}.
+829	dowolną kolejkę (budowa, badania, szkolenie)
+830	min
+831	{0} → poziom {1}
+832	Badania: {0}
+833	Moje przedmioty
+834	Sklep {0}
+835	Aktywne: {0}
+836	Na razie nic tu nie ma. Przedmioty dają wyprawy morskie, zwycięstwa nad zbójcami i nagrody dnia — można je też kupić w sklepie.
+837	Cena: {0} klejnotów · masz {1}
+838	Masz: {0}
+839	Kup za {0}
+840	×10 za {0}
+841	Użyj
+842	Wszystkie ({0})
+843	Otrzymano:
+844	{0}: działa przez 8 godz.
+845	Brak kolejek do przyspieszenia ({0})
+846	Przyspiesz
+847	Brak dowódców
+848	Komu dać doświadczenie?
+849	Statek nie jest teraz w wyprawie
+850	Pomyślny wiatr: statek wraca godzinę wcześniej
+851	{0} · zostało przedmiotów:
+852	. Wybierz kolejkę — każde dotknięcie zużywa 1 przedmiot.
+853	Zostało:
+854	Wszystkie kolejki są już zakończone.
+855	Do torby
+856	{0} (+{1} doświadczenia) · zostało:
+857	Doświadczenie: {0} / {1}
+858	Daj
+859	Kupiono: {0}{1}
+860	Raport z walki
+861	Raport z wyprawy
+862	System
+863	Osobiste
+864	Sojusz
+865	Wysłane
+866	Osobiste
+867	Raporty
+868	Wysłane
+869	Na razie brak wiadomości osobistych. Aby napisać do gracza, dotknij jego imienia na czacie.
+870	Na razie brak raportów. Pojawią się tu walki ze zbójcami, zbieranie zasobów i wyprawy morskie.
+871	Nie należysz jeszcze do sojuszu. Pojawią się tu listy od sojuszników i ogłoszenia przywódcy.
+872	Brak wiadomości systemowych.
+873	Jeszcze nic nie wysłano.
+874	przed chwilą
+878	‹ Wstecz
+879	Załącznik:
+880	Odbierz
+881	Odebrano ✓
+882	Usuń
+883	🎁 z załącznikiem
+884	Przeczytaj wszystkie
+885	Usuń przeczytane
+886	Otrzymano z poczty
+887	Witaj, władco!
+888	Twoja osada została założona. Buduj, zbieraj zasoby, szkol wojska i wysyłaj statek na wyprawy.
+889	Przyjmij skromny prezent na początek.
+890	Budynki
+891	Wojska
+892	Jarl
+893	{0} · {1} · Hala, poziom {2}
+894	{0} Potęga
+895	Zapisz
+896	Z czego składa się potęga
+897	Premie ludu · {0}
+898	Zmień lud
+899	Aktywne wzmocnienia
+900	Kronika
+901	Zwycięstwa nad zbójcami
+902	Najsilniejszy obóz
+903	Zebrano na mapie
+904	Wyszkoleni wojownicy
+905	Ukończone badania
+906	Otwarte skrzynie
+907	Wyprawy morskie
+908	Statek
+909	Imię musi mieć co najmniej 2 znaki
+910	Imię zapisane
+911	Pakiet startowy
+912	Raz na konto. Wartość ×10.
+913	Mecenas (30 dni)
+914	300 klejnotów od razu i po 100 codziennie przez 30 dni — razem 3300.
+915	Pakiet budowniczego
+916	Raz w tygodniu. Przyspieszenia budowy i materiały.
+917	Pakiet wodza
+918	Raz w tygodniu. Doświadczenie dowódców i wzmocnienia dla armii.
+919	Dary: {0}
+920	Era Osadników
+921	Era Jarlów
+922	Era Kamienia
+923	Era Żelaza
+924	Dostępne w erze {0} (Hala {1}+). Tylko raz.
+925	Klejnoty: {0}
+926	🧪 Tryb testowy: bony testowe zamiast prawdziwej płatności. Wpisz kod bonu, a kwota trafi na twoje saldo testowe.
+927	Saldo testowe:
+928	Kod bonu
+929	Zrealizuj bon
+930	Specjalne
+931	Bony (admin)
+932	×2 przy pierwszym zakupie
+933	+{0} premii
+934	Mecenas aktywny
+937	odebrano ✓
+938	100 klejnotów czeka
+939	Odbierz 100
+940	Era {0}
+941	Kupiono
+942	W tym tygodniu ✓
+943	Aktywny
+944	🧪 Płatność z salda testowego (teraz {0}).
+945	Otrzymasz:
+946	i po 100 klejnotów dziennie przez 30 dni
+947	Do zapłaty
+948	🧾 Saldo testowe: {0}
+949	Za mało środków — zrealizuj bon testowy w sklepie.
+950	Przetwarzanie płatności…
+951	Zapłać
+952	Za mało środków na saldzie testowym
+953	Zakup: {0}
+954	Dziękujemy za wsparcie gry!
+955	Zaksięgowano:
+956	Pobrano z salda testowego: {0}. Pozostało: {1}.
+957	Zakup udany: +{0} klejnotów
+958	Sklep
+959	Mecenas: +100 klejnotów
+960	Wpisz kod bonu
+961	Bon przyjęty: +{0} na saldo testowe
+962	Bon testowy {0}
+963	Dodano do salda testowego:
+964	Saldo:
+965	Bon nie istnieje lub został już użyty
+966	Zaloguj się ponownie
+967	Nie udało się sprawdzić bonu — brak połączenia
+968	Nie udało się wczytać bonów
+969	Wczytywanie bonów…
+970	Utwórz bon testowy
+971	Kwota, $
+972	Dla kogo (opcjonalnie)
+973	Utwórz
+974	Wydane bony
+975	użyty
+976	nieużyty
+977	Kopiuj
+978	Na razie brak bonów.
+979	Kwota od 1 $ do 1000 $
+980	Utworzono bon {0} na {1}
+981	Nie udało się utworzyć bonu
+982	Bon usunięty
+983	Nie udało się usunąć
+984	Zbierz zasoby w mieście
+985	Zbuduj lub ulepsz budynki
+986	Wyszkol wojowników
+987	Pokonaj zbójców
+988	Wróć ze zbierania na mapie
+989	Rozpocznij badania
+990	Wyślij statek na wyprawę
+991	Zagraj w «Bitwę»
+992	Zadanie dnia wykonane: {0} (+{1} aktywności)
+993	Codzienne{0}
+994	Główne{0}
+995	Zadanie główne · {0}/{1}
+996	Odbierz nagrodę
+997	Pokaż, co zrobić
+998	Wszystkie zadania główne wykonane!
+999	Droga władcy
+1000	Punkty: {0}
+1001	Aktywność: {0}
+1002	Odnowi się za
+1003	Już odebrano
+1004	Potrzeba {0} pkt aktywności. W skrzyni: {1}
+1005	Skrzynia aktywności:
+1006	Świat
+1007	Znajomi
+1008	Gracz
+1009	Wpisz co najmniej 2 litery imienia
+1010	Ty
+1011	Ty →
+1012	Nie należysz jeszcze do sojuszu
+1013	Dotknij, aby otworzyć czat
+1014	Na razie brak wiadomości — napisz pierwszy!
+1015	Brak połączenia z serwerem czatu.
+1016	Wiadomość do wszystkich graczy…
+1017	Czat sojuszu pojawi się, gdy dołączysz do sojuszu lub założysz własny. Sojusze to kolejny etap gry.
+1018	Zacznij rozmowę.
+1019	Wiadomość osobista…
+1020	Brak rozmów osobistych. Dotknij imienia gracza na czacie «Świat» i wybierz «Wiadomość».
+1021	Przypnij w dolnym pasku
+1022	Zamknij czat
+1023	Poczekaj kilka sekund
+1024	Nie udało się wysłać
+1025	Zaloguj się na konto
+1026	Nie tak szybko — poczekaj kilka sekund
+1027	Potęga {0} · Hala {1}
+1028	Wczytywanie znajomych…
+1029	Znajdź gracza po imieniu…
+1030	Znaleziono ({0})
+1031	✓ znajomy
+1032	zaproszenie
+1033	Nikogo nie znaleziono.
+1034	Zaproszenia do znajomych
+1035	Przyjmij
+1036	Znajomi ({0})
+1037	Na razie brak znajomych. Dotknij imienia gracza na czacie i wybierz «Dodaj do znajomych».
+1038	Wysłane zaproszenia
+1039	Anuluj
+1040	Jesteście teraz znajomymi!
+1041	Zaproszenie wysłane
+1042	Nie udało się wysłać zaproszenia
+1043	Gotowe
+1044	Nie udało się
+1045	Władca
+1046	Wczytywanie…
+1047	{0} · Hala, poziom {1}
+1048	To ty.
+1049	✓ Znajomi
+1050	Zaproszenie wysłane
+1051	Przyjmij zaproszenie
+1052	Dodaj do znajomych
+1053	Wiadomość
+1054	Usuń ze znajomych
+1055	Do: {0}
+1056	Treść wiadomości…
+1057	Wyślij
+1058	Napisz wiadomość
+1059	Wiadomość wysłana
+1060	Od
+1061	Do
+1062	Odpowiedz
+1063	Przypięto w dolnym pasku czatu
+1064	Statek płynie za morze i wraca z łupami. W każdej nowej erze rejs jest dłuższy, ale łupy znacznie większe.
+1065	Statek ma już najwyższy poziom
+1066	Potrzebna następna era Hali (poziom {0})
+1067	Statek ulepszony do poziomu {0}: łupy +{1}%
+1068	Statek wypłynął: {0}
+1069	Statek wrócił z wyprawy
+1070	Przedmioty:
+1071	Wszystko jest już w magazynie.
+1072	; przedmioty:
+1073	Statek w wyprawie
+1076	Statek wrócił!
+1077	Odbierz łupy
+1078	Łupy teraz: około
+1079	Wypłyń
+1080	Premia ery
+1081	Z każdą nową erą Hali rejs trwa dłużej, a łupy rosną mocniej. Mnożnik w tabeli dotyczy pierwszego poziomu ery; potem łupy rosną z każdym poziomem Hali.
+1082	poz. {0}–{1}
+1083	{0} godz.
+1084	Statek osiągnął najwyższy poziom.
+1087	Statek · poziom {0} z {1}
+1088	Każdy poziom daje +15% łupów. W każdej erze statek można podnieść o 2 poziomy.
+1089	Wracaj codziennie: nagrody rosną. Jeśli opuścisz dzień, licznik zacznie od nowa.
+1090	Dzień {0}
+1091	Dzisiejsza nagroda została już odebrana. Następna jutro.
+1092	Zwycięstwo!
+1093	Obóz zbójców zniszczony
+1094	Oddział się wycofał
+1095	Polegli:
+1096	W Domu uzdrowień:
+1097	Ranni:
+1098	(wrócą)
+1099	Doświadczenie:
+1100	Łupy w drodze do domu: {0}{1}
+1101	Zbierz silniejszy oddział lub rozwiń dowódcę i spróbuj ponownie.
+1102	Dalej
+1103	Budowniczy {0}
+1104	Buduj
+1105	Można badać
+1106	Można szkolić
+1107	Leczenie: {0}
+1108	Ranni: {0}
+1109	Lecz
+1110	Wyprawy
+1111	{0} z {1}
+1112	Na mapę
+1113	Zwiadowca
+1114	Na zwiadzie
+1115	Gotowy do zwiadu
+1116	Kolejki
+1117	Budowniczowie
+1118	Wolni: {0} z 2
+1119	Zajęci · najbliższy wolny za {0}
+1120	Wolne
+1121	Wolne: {0} z {1}
+1122	Zajęte · najbliższa wolna za {0}
+1123	Leczenie · {0}
+1124	Ranni czekają na leczenie: {0}
+1125	Wszystkie armie są w drodze
+1126	Na zwiadzie · {0}
+1127	Wolny — dotknij, aby wysłać
+1128	Zwiadowca jest już w drodze
+1129	Wysłano zwiadowcę ({0})
+1130	Zwiadowca wrócił
+1131	Zwiadowca obszedł okolicę i przyniósł:
+1132	Zwiadowca wrócił:
+1133	{0}Nagroda
+1134	{0}Sklep
+1135	Wyprawa
+1136	Aktywność {0}/100
+1137	Nagroda: {0}
+1138	Wszystkie zadania wykonane!
+1139	Rozwijaj dalej swoje królestwo.
+1140	Płatność
+1141	Skopiowano kod:
+1142	{0}: najpierw zbuduj ten budynek
+1143	Nagroda dzienna
+1144	Twój lud: {0}
+1145	Ludy
+1146	Anulowano
+1147	Profil
+1148	Wybierz lud
+1149	Lud daje premię osadzie, jednostkę specjalną w «Bitwie» i kolor twoich sztandarów.
+1150	Utwórz konto
+1151	Błędny e-mail lub hasło.
+1152	Ten e-mail jest już zarejestrowany — zaloguj się.
+1153	Rejestracja jest na razie zamknięta: gra jest w zamkniętych testach.
+1154	Potwierdź e-mail, klikając link w wiadomości.
+1155	Hasło jest zbyt proste.
+1156	Zbyt wiele prób. Poczekaj minutę.
+1157	Nie udało się:
+1158	błąd
+1159	władca
+1160	Wpisz imię władcy (co najmniej 2 znaki).
+1161	Sprawdź e-mail.
+1162	Hasło musi mieć co najmniej 6 znaków.
+1163	Tworzenie konta…
+1164	Logowanie…
+1165	Konto utworzone. Potwierdź e-mail, klikając link w wiadomości, a potem się zaloguj.
+1166	Brak połączenia z serwerem. Sprawdź internet.
+1167	jeszcze nie zapisano
+1169	zaloguj się ponownie
+1170	Gra jest otwarta na innym urządzeniu
+1171	Aby postęp nie przepadł, grać można tylko w jednym miejscu naraz. Tutaj gra jest wstrzymana.
+1172	Graj tutaj
+1173	brak połączenia
+1174	nie udało się, ponowimy
+1175	Na iPhonie gra instaluje się przez Safari:
+1178	«Udostępnij»
+1181	«Do ekranu początkowego»
+1183	«Dodaj»
+1185	«Era Koron»
+1189	«Zainstaluj aplikację»
+1191	«Dodaj do ekranu głównego»
+1192	Wczytywanie postępu…
+1193	Wikingowie
+1194	Anglicy
+1195	Francuzi
+1196	Niemcy
+1197	Mongołowie
+1198	Chińczycy
+1199	Sułtanat Delhi
+1200	Abbasydzi
+1201	Osmanowie
+1202	Mali
+1203	Bizancjum
+1204	Japończycy
+1205	do szybkości budowy
+1206	do szybkości badań
+1207	piechoty
+1208	łuczników
+1209	kawalerii
+1210	oblężenia i prochu
+1211	Ognista salwa
+1212	Długie łuki
+1213	Landsknechci
+1214	Konni łucznicy
+1215	Łucznicy na wielbłądach
+1216	Janczarzy
+1217	Oszczepnicy
+1218	Samuraje
+1219	{0}, koszt {1}
+1220	Remis
+1221	{0} przeciw: {1}
+1222	Remis w koronach — o zwycięstwie decydują obrażenia zadane wieżom.
+1223	Puchary:
+1224	zwycięstwa {0}, porażki {1}
+1225	Walcz ponownie
+1226	Do osady
+1227	Najpierw wybierz kartę po prawej
+1228	Najpierw wybierz kartę na dole
+1229	Jednostki można stawiać tylko po swojej stronie rzeki
+1230	Za mało złota
+1231	Bitwa na mostach
+1232	Złoto zbiera się samo. Wybierz kartę i stawiaj jednostki po swojej stronie rzeki — potem same ruszą do ataku. Zniszcz wieże i Halę wroga w 3 minuty. W ostatniej minucie złoto płynie dwa razy szybciej.
+1233	Twój lud:
+1234	karta specjalna:
+1235	. Przeciwnikiem jest za każdym razem losowy lud.
+1236	Zwycięstwa:
+1237	Porażki:
+1238	Taktyka i Zbroje z Sanktuarium run wzmacniają twoje jednostki. Z każdym zwycięstwem wróg staje się silniejszy.
+1239	Do boju!
+1240	Herb: {0}
+1241	Lud daje premię osadzie i kartę specjalną w «Bitwie». Zmienia się też kolor sztandarów. W prototypie lud można zmienić w dowolnej chwili przez Menu.
+1242	twój lud
+1243	Karta specjalna:
+1244	({0} złota)
+1245	Wybierz
+1246	Wszystkie oddziały są w drodze ({0}). Nowe oddziały odblokowują się na Hali poziomu 5, 11, 17 i 22 oraz w Sanktuarium run.
+1247	{0} {1} +5%
+1248	{0} nr {1}
+1249	{0} min temu
+1250	{0} godz. temu
+1251	{0} d. temu
+1252	Pozostało dni: {0}. Dziś: {1}
+1253	Wróci za {0}. Łupy: {1}.
+1254	Następny poziom: łupy {0} (teraz +{1}%).
+1255	zapisano o {0}
+1256	Otwórz grę w {0}.
+1257	Dotknij {0} (kwadrat ze strzałką w górę).
+1258	Wybierz {0} i dotknij {1}.
+1259	Uruchamiaj grę ikoną {0} na ekranie początkowym.
+1260	Dotknij menu {0} w prawym górnym rogu.
+1261	Wybierz {0} lub {1}.

@@ -1,0 +1,1046 @@
+#en-ok: 188-375,378,381,384,387
+1	Görevler
+2	Harita
+3	İnşa et
+4	Ordu
+5	Komutanlar
+6	Araştırma
+7	Savaş
+8	Çanta
+9	Posta
+10	Menü
+11	Rün Tapınağı
+12	Telefonu yatay çevir
+13	Oyun yatay ekran için yapıldı
+14	Taçlar Çağı
+15	Giriş
+16	Kayıt
+17	Hükümdar adı
+18	Şifre
+19	Giriş yap
+20	Giriş yapan:
+21	Oyna
+22	Hesaptan çık
+23	📲 Telefona yükle
+24	Oyunu yükle
+25	Anladım
+26	Oyun alanı
+27	Profil ve menü
+28	Sohbeti aç
+29	Menüyü daralt
+30	Kapat
+31	Teslim ol ve çık
+32	Taçlar Çağı: bir kalenin üzerinde altın taç
+33	Örneğin Ragnar
+34	en az 6 karakter
+36	Dil
+37	Yiyecek
+38	Odun
+39	Taş
+40	Altın
+41	Mücevher
+42	yiyecek
+43	odun
+44	taş
+45	altın
+46	mücevher
+47	{0}g {1}sa
+48	{0}sa {1}dk
+49	{0}dk {1}sn
+50	{0}sn
+51	Jarl Salonu
+52	Yerleşimin kalbi. Salonun seviyesi diğer tüm binaların seviyesini sınırlar.
+53	Çiftlik
+54	Birlikler ve inşaatlar için yiyecek üretir.
+55	Kereste atölyesi
+56	Odun sağlar.
+57	Taş ocağı
+58	Sağlam binalar için taş çıkarır.
+59	Altın madeni
+60	Altın çıkarır; süvari ve araştırma için gereklidir.
+61	Savaşçılar evi
+62	Piyade eğitir: baltalı kalkan taşıyıcılar.
+63	Atış alanı
+64	Güçlü saldırılı okçular eğitir.
+65	Ahır
+66	Süvari eğitir: hızlı bir vurucu güç.
+67	Rahipler ve ozanlar ekonomiyi ve orduyu güçlendiren bilgileri araştırır.
+68	Bal şarabı salonu
+69	Burada şölen yapılır, sandıklar açılır ve yeni komutanlar bulunur.
+70	Şifa evi
+71	Şifacılar ağır yaralıları iyileştirir: seferde ölecek savaşçılar buraya gelir ve yenilerini eğitmekten daha ucuza iyileşir.
+72	Depo
+73	Çiftliklerin, kereste atölyelerinin, taş ocağının ve madenin stokunu artırır, kaynakların bir kısmını yağmaya karşı korur.
+74	Gözetleme kulesi
+75	İzciler buradan yola çıkar. Kule ne kadar yüksekse keşif o kadar hızlı, buluntular o kadar zengindir.
+76	Klan evi
+77	Müttefiklerin buluşma yeri. Klan yardımı inşaatı ve araştırmayı hızlandırır.
+78	Kuşatma atölyesi
+79	Ustalar kuşatma makineleri yapar. Savaşta diğer birliklerden zayıftırlar ama haritadan en çok kaynağı getirirler.
+80	Savaş salonu
+81	Savaş meclisi burada toplanır. Her seviye seferdeki birliği büyütür.
+82	Pazar yeri
+83	Tüccarlar bir kaynağı başka bir kaynakla değiştirir. Seviye ne kadar yüksekse ücret o kadar düşüktür.
+84	Şehir surları
+85	Yerleşimi çevreleyen sur ve köşe kuleleri. Her seviye birliklere +%0,5 savunma verir ve her yeni çağda sur yeniden inşa edilir.
+86	Şehir kapısı
+87	Yerleşimin ana girişi. Her seviye birliklere +%0,5 saldırı verir. Kapı surdan yüksek seviyede olamaz.
+88	Piyade
+89	Okçular
+90	Süvari
+91	Kuşatma
+92	Zanaat
+93	Ekonomiyi ve haritada taş toplamayı açar.
+94	Tarım
+95	Ormancılık
+96	İz sürücüler
+97	Hasat
+98	Mimarlık
+99	Oduncular
+100	Madencilik
+101	Haritada altın toplamayı açar.
+102	Para basımı
+103	Vakayinameler
+104	Taş ustaları
+105	Denizcilik
+106	Altın arayıcıları
+107	Ambarlar
+108	Kazmalar
+109	Uygun akıntılar
+110	Semerler
+111	Kuyumculuk
+112	İzci artık mücevher de bulur.
+113	Üç tarla düzeni
+114	Su bıçkıları
+115	Uzak seferler
+116	Orakçılar
+117	Mühendislik
+118	Sal taşımacılığı
+119	Liman ambarları
+120	Bilgeler okulları
+121	Darphaneler
+122	Loncalar
+123	Açık ocaklar
+124	Maden galerileri
+125	Araba kervanları
+126	Kızaklar
+127	Altın çağ
+128	tüm kaynakların üretimine
+129	Talim
+130	Ganimet
+131	Sefer ordugâhı
+132	Devriyeler
+133	Hızlı yürüyüş
+134	Sancaklar
+135	Büyük ordugâh
+136	Savaş destanları
+137	Dayanıklılık
+138	Savaş düzeni
+139	Taktik
+140	Sahra şifacıları
+141	Kılavuzlar
+142	Savaş meclisi
+143	Alemler
+144	Savaş ganimetleri
+145	Sahra hastaneleri
+146	Ortak darbe
+147	Sahra tahkimatı
+148	Keskin kılıçlar
+149	Demir kaplı kalkanlar
+150	Şam çeliği
+151	Plaka zırh
+152	Tüy takma
+153	Kapitone yelekler
+154	Zırh delen uçlar
+155	Siper kalkanları
+156	Binicilik
+157	At zırhı
+158	Hücum
+159	At koşum zırhı
+160	Hassas nişan
+161	Sağlam çatılar
+162	Karşı ağırlıklar
+163	Demir kaplama
+164	Uzun gemiler
+165	Akınlar
+166	Ortak meralar
+167	Porsuk yaylar
+168	Taşçı loncaları
+169	Şövalyelik kuralları
+170	Üniversiteler
+171	İmparatorluk cephanelikleri
+172	Göçebe sürüleri
+173	Yam menzilleri
+174	Büyük Kanal
+175	Barut atölyeleri
+176	Basamaklı kuyular
+177	Komutanlar okulu
+178	Beytülhikme
+179	Fürusiyye
+180	Büyük Çarşı
+181	Devşirme
+182	Altın tarlaları
+183	Zehirli oklar
+184	Sarnıçlar
+185	Rum ateşi
+186	Pirinç terasları
+187	Buşido
+376	Kuzeyin Kalkanı
+377	piyade saldırısı ve savunması
+379	Fiyortların Fırtınası
+380	süvari saldırısı ve sefer hızı
+382	Keskin Göz
+383	okçu saldırısı
+385	Yolların Efendisi
+386	toplama hızı ve yük
+388	Gök Gürültüsünün Kızı
+389	tüm birliklerin saldırısı
+390	Çiftlikteki hasadı topla
+391	Çiftliğin üzerindeki başaklı baloncuğa dokun
+392	Jarl Salonunu 2. seviyeye yükselt
+393	Yerleşimin ortasındaki Salona, sonra «Yükselt» düğmesine dokun
+394	Çiftliği 2. seviyeye yükselt
+395	Çiftliğe, sonra «Yükselt» düğmesine dokun
+396	40 savaşçı eğit
+397	Savaşçılar evini aç ve «Eğit» düğmesine dokun
+398	Bal şarabı salonunda bir sandık aç
+399	Bal şarabı salonuna dokun; ahşap sandık ücretsiz
+400	Şehir surlarını 2. seviyeye yükselt
+401	Yerleşimi çevreleyen sura ya da bir köşe kulesine, sonra «Yükselt» düğmesine dokun
+402	Jarl Salonunu 3. seviyeye yükselt
+403	3. seviye Salon için 2. seviye Surlar gerekir
+404	Haritada eşkıyaları yen
+405	«Harita»ya dokun ve 1. seviye bir eşkıya kampı seç
+406	Atış alanı inşa et
+407	«İnşa et»e dokun ve Atış alanını seç
+408	Haritada 10.000 kaynak topla
+409	Haritada bir tarlaya, ormana ya da taş ocağına, sonra «Topla» düğmesine dokun
+410	Jarl Salonunu 4. seviyeye yükselt
+411	4. seviye Salon için 3. seviye Surlar gerekir
+412	Rün Tapınağı inşa et
+413	Salon 4. seviyeden itibaren. «İnşa et»e dokun
+414	Herhangi bir teknolojiyi araştır
+415	Rün Tapınağını ya da aşağıdaki «Araştırma» düğmesini aç
+416	Taş ocağı inşa et
+417	Salon 4. seviyeden itibaren. Taş, binaların 6. seviyesinden itibaren gerekir
+418	Ahır inşa et
+419	Şifa evi inşa et
+420	«İnşa et»e dokun, «Askerî» sekmesi. Şifa evi ağır yaralıları kurtarır
+421	Jarl Salonunu 5. seviyeye yükselt
+422	4. seviye Surlar ve 4. seviye Şifa evi gerekir
+423	4. seviye eşkıyaları yen
+424	Daha büyük bir ordu topla ve güçlü bir komutan al
+425	Jarl Salonunu 8. seviyeye yükselt
+426	Her seviyenin şartları Salon penceresinde yazar
+427	8. seviye eşkıyaları yen
+428	Taktik ve Zırhları araştır, komutanlarını geliştir
+429	Jarl Salonunu 16. seviyeye yükselt
+430	16. seviyede T3 birlikler gelir
+431	Jarl Salonunu 25. seviyeye yükselt
+432	En yüksek seviye: T5 birliklere giden yol
+433	en yüksek seviye
+434	{0} seviye {1}
+435	Salon
+436	Yeni binalar için yer yok
+437	İki inşaatçı da meşgul
+438	Bu türden bina sınırına ulaşıldı
+439	Yeterli kaynak yok
+440	İnşa ediliyor: {0}
+441	Gerekenler:
+442	Yükseltme: {0} → seviye {1}
+443	Önce süren araştırmanın bitmesini bekle
+444	Önce şartları yerine getir
+445	Araştırma: {0}
+446	Yeterli mücevher yok
+447	{0} {1}. seviyeye ulaştı!
+448	Yeni komutan: {0}, {1}!
+449	{0}, {1} deneyim kazandı
+450	Sandıkta:
+451	Bir komutan seç
+452	Birliğe asker ekle
+453	Birlik sınırı: {0}
+454	Boşta birlik yok
+455	{0} sefere çıktı
+456	{0} geri dönüyor
+457	Ödül:
+458	Yeni oyun başladı
+459	{0}: {1}. seviye eşkıyalar
+460	Zafer
+461	Yenilgi
+462	Komutan:
+463	(+{0} deneyim).
+464	Ölen: {0}{1}, yaralı: {2}; yaralılar saflara dönecek.
+465	, Şifa evinde: {0}
+466	Ganimet (eve getirilecek):
+467	Bulunan:
+468	Birlik geri çekildi. Daha fazla asker topla ya da daha güçlü bir komutan al.
+469	{0}. seviye eşkıyalara karşı zafer!
+470	Yenilgi: {0}. seviye eşkıyalar daha güçlüydü
+471	Toplama tamamlandı: {0}
+472	{0} toplamadan döndü.
+473	Getirdi:
+474	{0} döndü: {1}
+475	{0} eve döndü
+476	{0}: {1}. seviye!
+477	sv. {0}
+478	Yeni çağ: şehir büyüdü, inşaat için daha fazla yer var
+479	{0}: artık tüm birlikler «{1}» (T{2})
+480	Araştırıldı: {0}{1}
+481	sv.
+482	İnşa et
+483	Seferde
+484	Ganimet!
+485	⚓ Deniz seferi
+486	Eşkıyalar
+487	Yerleşimin · {0}
+488	Savaş!
+489	Deniz seferi
+490	Yerleşimin
+491	Surların içinde boş yer yok
+492	taşıma
+493	Yer dolu
+494	Yerleştir
+495	İptal
+496	{0} taşındı
+497	Ekonomi
+498	Askerî
+499	Diğer
+500	{0} Boştaki inşaatçılar: {1}
+501	Bir tane daha: Salon {0}
+502	İnşa edildi
+503	Salon seviye {0}
+504	{0}. seviye Jarl Salonu gerekir
+505	Bu türdeki tüm binalar zaten inşa edildi
+506	İnşaat
+507	Eşkıyalar · sv. {0}
+508	{0} · sv. {1}
+509	Tarla
+510	Orman
+511	Taş ocağı
+512	Altın damarı
+513	{0} {1} hızlandır
+514	Ücretsiz
+515	Eşyalar
+516	Bir tane daha: Salon seviye {0}
+517	İnşa edilen {0}/{1}
+518	İki inşaatçı da meşgul: bir inşaatın bitmesini bekle ya da hızlandır.
+519	Üretim:
+520	{0}/sa
+521	{0} · kapasite {1}
+522	→ {0}/sa
+523	Bir seferde:
+524	{0} · eğitim hızı +%{1}
+525	Aynı anda sefer:
+526	birlik sınırı ≈
+527	Araştırma hızı:
+528	{0} · yeni teknolojiler açar
+529	Her 5 dakikada bir ücretsiz sandık.
+530	Yaralı yeri:
+531	{0} · iyileştirme bir savaşçının fiyatının %40’ıdır
+532	Binalardaki stok:
+533	{0} · her kaynaktan {1} korunur
+534	İzcinin buluntuları:
+535	{0} · keşif %{1} daha hızlı
+536	İnşaat ve araştırma şu kadar hızlı:
+537	Birlik büyüklüğü:
+538	Takas ücreti:
+539	{0} henüz inşa edilmedi; inşa et
+540	Saatlik üretim
+541	Kapasite
+542	Bir seferde
+543	Birlik sınırı
+544	Aynı anda sefer
+545	Araştırma hızı, %
+546	Birlik savunması, %
+547	Birlik saldırısı, %
+548	Yaralı yeri
+549	Binalardaki stok, %
+550	İzcinin buluntuları, %
+551	İnşaat ve araştırma, %
+552	Birlik büyüklüğü, %
+553	Ücret, %
+554	Güç
+555	Daha fazla al
+556	Başlat
+557	Seviye {0}
+558	Yükselt
+559	İki inşaatçı da meşgul.
+560	Seviye {0}{1}
+561	azami
+562	İnşa ediliyor
+563	{0}. seviyeye yükseltme
+564	Binanın stoku
+565	Topla
+566	Yaralı yok
+567	İyileştirme: {0} savaşçı
+568	İyileşen savaşçılar: {0}
+569	Yaralılar
+570	Dolu yerler:
+571	/ {0}{1}
+572	iyileşmeyi bekleyen: {0}
+573	Hepsini iyileştir
+574	Yaralı yok. Savaştan sonra ölecek olan savaşçılar buraya gelir. Yer kalmazsa geri kalanlar ölür.
+575	Takas edecek bir şey yok
+576	Takas için çok az
+577	Takas: verilen {0}, alınan {1}
+578	Kaynak takası
+579	Ücret %{0}. Taş, yiyecek ve oduna göre 1,33 kat, altın iki kat değerlidir.
+580	Veriyorum
+581	Alıyorum
+582	Miktar
+583	Takas et
+584	İnşaat
+585	Eğitiliyor
+586	Eğit
+587	Eğitim
+588	Eğitildi
+589	Şunlara karşı güçlü:
+590	Yük:
+591	makine başına (piyade: {0}) · savaşta diğerlerinden zayıf
+592	Saldırı
+593	Savunma
+594	Can
+595	Şehirde:
+596	sonraki seviye:
+597	Sayı:
+598	yiyecek üretimine
+599	odun üretimine
+600	taş üretimine
+601	altın üretimine
+602	binalardaki stoka
+603	inşaat hızına
+604	araştırma hızına
+605	haritada toplama hızına
+606	birliklerin yük kapasitesine
+607	deniz seferi ganimetine
+608	izcinin buluntularına
+609	eğitim hızına
+610	sefer hızına
+611	tüm birliklerin saldırısına
+612	tüm birliklerin savunmasına
+613	tüm birliklerin canına
+614	piyade saldırısına
+615	piyade savunmasına
+616	piyade canına
+617	okçu saldırısına
+618	okçu savunmasına
+619	okçu canına
+620	süvari saldırısına
+621	süvari savunmasına
+622	süvari canına
+623	kuşatma makinelerinin saldırısına
+624	kuşatma makinelerinin savunmasına
+625	kuşatma makinelerinin canına
+626	eşkıya ganimetine
+627	komutan deneyimine
+628	birlik büyüklüğüne
+629	haritada yiyecek toplama hızına
+630	haritada odun toplama hızına
+631	haritada taş toplama hızına
+632	haritada altın toplama hızına
+633	saldırı
+634	savunma
+635	can
+636	seferde +{0} {1}
+637	birlik
+638	birlik
+639	seferlerde −%{0} ölü
+640	deniz seferi süresinde −%{0}
+641	keşif süresinde −%{0}
+642	araştırıldı
+643	kilit
+644	araştırılmadı
+645	Özel teknoloji · {0} · {1}/{2}
+646	Ekonomi
+647	Savaş sanatı
+648	kilit teknoloji
+649	bir seviye
+650	{0} · seviye {1}/{2}
+651	şu an {0}
+652	«{0}» kolunu T{1}’e yükseltir: «{2}» → «{3}». Tüm {4} hemen değişir.
+653	makineler (yapılmış olanlar ve yeniler)
+654	savaşçılar (eğitilmiş olanlar ve yeniler)
+655	«{0}» kolun zaten T{1}: «{2}».
+656	★ «{0}» halkının özel birliği: sıradan bir T{3} birliğe göre +%{1} {2}.
+657	T5 birlikler, şehirde her türden bir bina {0}. seviyede olduğunda (şu an {1}/{2}; bir Çiftlik ve bir Kereste atölyesi yeterli) ve «Ekonomi» kolu tamamen araştırıldığında açılır ({3}/{4} seviye).
+658	Etki
+659	Verir
+660	Şu an:
+661	Henüz bonus yok
+662	Araştırmadan sonra:
+663	{0}. seviyede: {1}
+664	Tamamen araştırıldı
+665	Gerekenler:
+666	Tüm bina türleri {0}. seviyede: {1} eksik ›
+667	Tüm «Ekonomi»: {0} seviye eksik ›
+668	Başka bir araştırma sürüyor
+669	Araştır
+670	Tapınak sv. {0} · araştırma +%{1}
+671	Önce Rün Tapınağını inşa et
+672	Araştırılıyor:
+673	Hızlandır ›
+674	Araştırılıyor: {0}{1}
+675	Araştırma
+676	İki kol: Ekonomi ve Savaş sanatı. Tapınak ne kadar yüksekse o kadar çok teknoloji açılır ve araştırma o kadar hızlı olur.
+677	Araştırılan seviyeler:
+678	Ağacı aç
+679	Sandıklar
+680	Ahşap sandık
+681	Kaynaklar, komutan deneyimi, bazen yeni bir komutan.
+682	Aç
+683	Altın sandık
+684	Yeni komutan için yüksek şans; efsanevi Freydis de dâhil.
+685	Şehir
+686	Salon en yüksek seviyeye ulaştı.
+689	seferler için bir birlik daha
+690	yeni çağ: binalar ve surlar daha gösterişli olur, şehir büyür
+691	{0}. seviye neleri açar
+692	{0}tüm binalar {1}. seviyeye kadar yükseltilebilecek; birlik sınırı +40.
+693	Şehirdeki birlikler
+694	Seferler {0}/{1}
+695	Eşkıyalara gidiyor {0}
+696	Kaynağa gidiyor
+697	Kaynak topluyor
+698	Savaşıyor!
+699	Dönüyor
+700	{0} · {1} savaşçı
+701	Geri çağır
+702	Etkin sefer yok. Haritayı aç ve bir eşkıya kampına ya da kaynağa dokun.
+703	Savaş raporları
+704	{0} · eşkıya sv. {1}
+705	{0}: +{1} deneyim. Ölen {2}{3}, yaralı {4} (dönecekler).
+706	, Şifa evinde {0}
+707	Ganimet: {0}{1}
+708	eşyalar:
+709	Henüz savaş yok.
+710	{0}. Bal şarabı salonundaki sandıklardan çıkar{1}.
+711	(yalnızca altın sandıktan)
+712	en yüksek seviye
+713	Deneyim {0} / {1}
+714	Boşta
+715	Komutanlar savaşlarda ve kaynak toplarken deneyim kazanır. Yenileri Bal şarabı salonunda bulunur.
+716	Prototip hakkında
+717	«Taçlar Çağı» geçici bir isim. Bu ilk oynanabilir sürüm: şehir, kaynaklar, inşaat, birlikler, araştırma, komutanlar ve eşkıyalı bir harita. İlerlemeyi hemen görmek için zaman daha hızlı akıyor.
+718	Kontroller
+719	Alanı fareyle ya da parmakla sürükle; tekerlek, + ve − tuşları ya da iki parmakla yakınlaştır. Ok tuşları kamerayı hareket ettirir. Tuşlar: M — harita, A — ordu, C — komutanlar, R — araştırma, H — yerleşime dön, Boşluk — görev ödülü, Esc — menü. Yükseltmek için bir binaya, yenisini inşa etmek için «+» arsaya dokun. Binaların üzerindeki baloncuklar hazır kaynaklardır.
+720	Halk
+721	Değiştir
+722	Ses ve ipuçları
+723	Sesler: {0}
+724	açık
+725	kapalı
+726	Müzik: {0}
+727	İpuçları: {0}
+728	Hesap
+729	{0} İlerleme bulutta saklanır ve her cihazda açılır. Bulut:
+730	Şimdi kaydet
+731	İlerleme
+732	Güç:
+733	, eşkıyalara karşı zaferler:
+734	Şehirdeki birlikler:
+735	seferler {0}/{1}
+736	Yerleşime gir
+737	Hedef artık haritada değil.
+738	Eşkıya kampı
+739	Güç:
+740	{0} savaşçı
+741	Ganimet: {0}
+742	Uzaklık: {0} kare
+743	Stok:
+744	/ {0}
+745	Birliğin zaten burada çalışıyor.
+746	Haritada {0} toplamak için Rün Tapınağında «{1}» araştır.
+747	altın
+748	taş
+750	Tüm komutanlar seferde.
+751	Şehirde birlik yok. Savaşçılar evinde, Atış alanında, Ahırda ya da Kuşatma atölyesinde eğit.
+752	Birlik
+753	sv. {0} · {1}
+754	Kuşatma makineleri savaşta daha zayıftır ve birliği yavaşlatır, bu yüzden varsayılan olarak eşkıyalara gönderilmez.
+755	Kuşatma makineleri 2–3 kat daha fazla yük taşır, bu yüzden toplamaya önce onlar gider. Onlarla birlik daha yavaştır.
+756	Saldır
+757	Topla
+758	Birlik:
+759	{0} Yol:
+760	Gücün:
+761	Düşman:
+762	Kolay zafer
+763	Dengeli savaş: kayıp olabilir
+764	Yüksek yenilgi riski
+765	Getirecekler:
+766	Toplanacak:
+767	Günün ödülü:
+768	Yiyecek 1.000
+769	Yiyecek 10.000
+770	Yiyecek 50.000
+771	Yiyecek 150.000
+772	Yiyecek 500.000
+773	Yiyecek 1.500.000
+774	Odun 1.000
+775	Odun 10.000
+776	Odun 50.000
+777	Odun 150.000
+778	Odun 500.000
+779	Odun 1.500.000
+780	Taş 750
+781	Taş 7.500
+782	Taş 37.500
+783	Taş 112.500
+784	Taş 375.000
+785	Altın 300
+786	Altın 3.000
+787	Altın 15.000
+788	Altın 50.000
+789	Altın 200.000
+790	Hızlandırma 1 dk
+791	Hızlandırma 5 dk
+792	Hızlandırma 15 dk
+793	Hızlandırma 60 dk
+794	Hızlandırma 3 sa
+795	Hızlandırma 8 sa
+796	Hızlandırma 24 sa
+797	İnşaat −5 dk
+798	İnşaat −60 dk
+799	Araştırma −5 dk
+800	Araştırma −60 dk
+801	Araştırma −8 sa
+802	Eğitim −5 dk
+803	Eğitim −60 dk
+804	Bereketli hasat
+805	Şehirde 8 sa boyunca +%25 kaynak üretimi.
+806	Çevik eller
+807	Haritada 8 sa boyunca +%50 toplama hızı.
+808	Berserker öfkesi
+809	8 sa boyunca +%10 birlik saldırısı.
+810	Kalkan duvarı
+811	8 sa boyunca +%10 birlik savunması.
+812	Destan tomarı
+813	Seçtiğin komutana +500 deneyim.
+814	Destanlar kitabı
+815	Seçtiğin komutana +2.000 deneyim.
+816	Kuyruk rüzgârı
+817	Seferdeki gemi 1 saat erken döner.
+818	Ozanın sandığı
+819	3 rastgele eşya içerir.
+820	Kaynaklar
+821	Hızlandırmalar
+822	Güçlendirmeler
+823	Genel
+824	sa
+825	dk
+826	8sa
+827	{0} verir.
+828	{0} süresini {1} kısaltır.
+829	herhangi bir sıra (inşaat, araştırma, eğitim)
+830	dk
+831	{0} → seviye {1}
+832	Araştırma: {0}
+833	Eşyalarım
+834	Mağaza {0}
+835	Etkin: {0}
+836	Burada henüz bir şey yok. Eşyalar deniz seferlerinden, eşkıya zaferlerinden ve günlük ödüllerden gelir ya da mağazadan alınır.
+837	Fiyat: {0} mücevher · sende {1}
+838	Sende: {0}
+839	{0} karşılığında al
+840	×10, {0}
+841	Kullan
+842	Hepsi ({0})
+843	Alındı:
+844	{0}: 8 sa boyunca etkin
+845	Hızlandırılacak sıra yok ({0})
+846	Hızlandır
+847	Komutan yok
+848	Deneyim kime verilsin?
+849	Gemi şu an seferde değil
+850	Kuyruk rüzgârı: gemi bir saat erken döner
+851	{0} · kalan eşya:
+852	. Bir sıra seç; her dokunuş 1 eşya harcar.
+853	Kalan:
+854	Tüm sıralar zaten bitti.
+855	Çantaya
+856	{0} (+{1} deneyim) · kalan:
+857	Deneyim: {0} / {1}
+858	Ver
+859	Satın alındı: {0}{1}
+860	Savaş raporu
+861	Sefer raporu
+862	Sistem
+863	Kişisel
+864	İttifak
+865	Gönderilen
+866	Kişisel
+867	Raporlar
+868	Gönderilen
+869	Henüz kişisel mesaj yok. Bir oyuncuya yazmak için sohbette adına dokun.
+870	Henüz rapor yok. Eşkıya savaşları, kaynak toplama ve deniz seferleri burada görünecek.
+871	Henüz bir ittifakta değilsin. Müttefiklerin mektupları ve liderin duyuruları burada görünecek.
+872	Sistem mesajı yok.
+873	Henüz bir şey göndermedin.
+874	az önce
+878	‹ Geri
+879	Ek:
+880	Al
+881	Alındı ✓
+882	Sil
+883	🎁 ekli
+884	Hepsini okundu yap
+885	Okunanları sil
+886	Postadan alındı
+887	Hoş geldin, hükümdar!
+888	Yerleşimin kuruldu. İnşa et, kaynak topla, birlik eğit ve gemini sefere gönder.
+889	Başlangıç için küçük bir hediyeyi kabul et.
+890	Binalar
+891	Birlikler
+892	Jarl
+893	{0} · {1} · Salon seviye {2}
+894	{0} Güç
+895	Kaydet
+896	Güç nelerden oluşur
+897	Halk bonusları · {0}
+898	Halkı değiştir
+899	Etkin güçlendirmeler
+900	Kronik
+901	Eşkıyalara karşı zaferler
+902	En güçlü kamp
+903	Haritada toplanan
+904	Eğitilen savaşçılar
+905	Tamamlanan araştırmalar
+906	Açılan sandıklar
+907	Deniz seferleri
+908	Gemi
+909	Ad en az 2 karakter olmalı
+910	Ad kaydedildi
+911	Başlangıç paketi
+912	Hesap başına bir kez. ×10 değer.
+913	Hami (30 gün)
+914	Hemen 300 mücevher ve 30 gün boyunca her gün 100 tane daha; toplam 3.300.
+915	İnşaatçı paketi
+916	Haftada bir. İnşaat hızlandırmaları ve malzemeler.
+917	Komutan paketi
+918	Haftada bir. Komutan deneyimi ve ordu güçlendirmeleri.
+919	Hediyeler: {0}
+920	Yerleşimciler Çağı
+921	Jarllar Çağı
+922	Taş Çağı
+923	Demir Çağı
+924	{0}. çağda açılır (Salon {1}+). Yalnızca bir kez.
+925	{0} mücevher
+926	🧪 Test modu: gerçek ödeme yerine test kuponları. Bir kupon kodu gir, tutar test bakiyene eklenir.
+927	Test bakiyesi:
+928	Kupon kodu
+929	Kuponu kullan
+930	Özel
+931	Kuponlar (yönetici)
+932	İlk alımda ×2
+933	+{0} bonus
+934	Hami etkin
+937	alındı ✓
+938	100 mücevher bekliyor
+939	100’ü al
+940	{0}. çağ
+941	Satın alındı
+942	Bu hafta ✓
+943	Etkin
+944	🧪 Test bakiyesinden ödeme (şu an {0}).
+945	Alacakların:
+946	ve 30 gün boyunca günde 100 mücevher
+947	Ödenecek
+948	🧾 Test bakiyesi: {0}
+949	Bakiye yetersiz; mağazada bir test kuponu kullan.
+950	Ödeme işleniyor…
+951	Öde
+952	Test bakiyesi yetersiz
+953	Satın alma: {0}
+954	Oyunu desteklediğin için teşekkürler!
+955	Yüklendi:
+956	Test bakiyesinden düşüldü: {0}. Kalan: {1}.
+957	Satın alma tamam: +{0} mücevher
+958	Mağaza
+959	Hami: +100 mücevher
+960	Bir kupon kodu gir
+961	Kupon kabul edildi: test bakiyesine +{0}
+962	Test kuponu {0}
+963	Test bakiyesine eklendi:
+964	Bakiye:
+965	Kupon bulunamadı ya da zaten kullanıldı
+966	Hesabına yeniden giriş yap
+967	Kupon kontrol edilemedi: bağlantı yok
+968	Kuponlar yüklenemedi
+969	Kuponlar yükleniyor…
+970	Test kuponu oluştur
+971	Tutar, $
+972	Kime (isteğe bağlı)
+973	Oluştur
+974	Verilen kuponlar
+975	kullanıldı
+976	kullanılmadı
+977	Kopyala
+978	Henüz kupon yok.
+979	Tutar 1 $ ile 1000 $ arası
+980	{1} tutarında {0} kuponu oluşturuldu
+981	Kupon oluşturulamadı
+982	Kupon silindi
+983	Silinemedi
+984	Şehirde kaynak topla
+985	Bina inşa et ya da yükselt
+986	Savaşçı eğit
+987	Eşkıyaları yen
+988	Haritadaki toplamadan dön
+989	Bir araştırma başlat
+990	Gemiyi sefere gönder
+991	«Savaş» oyna
+992	Günlük görev tamam: {0} (+{1} etkinlik)
+993	Günlük{0}
+994	Ana{0}
+995	Ana görev · {0}/{1}
+996	Ödülü al
+997	Ne yapılacağını göster
+998	Tüm ana görevler tamam!
+999	Hükümdarın yolu
+1000	{0} puan
+1001	Etkinlik: {0}
+1002	Yenilenmeye kalan
+1003	Zaten alındı
+1004	{0} etkinlik puanı gerekir. Sandıkta: {1}
+1005	Etkinlik sandığı:
+1006	Dünya
+1007	Arkadaşlar
+1008	Oyuncu
+1009	Adın en az 2 harfini gir
+1010	Sen
+1011	Sen →
+1012	Henüz bir ittifakta değilsin
+1013	Sohbeti açmak için dokun
+1014	Henüz mesaj yok; ilk yazan sen ol!
+1015	Sohbet sunucusuyla bağlantı yok.
+1016	Tüm oyunculara mesaj…
+1017	İttifak sohbeti, bir ittifaka katıldığında ya da kendi ittifakını kurduğunda görünür. İttifaklar oyunun bir sonraki adımı.
+1018	Sohbeti başlat.
+1019	Kişisel mesaj…
+1020	Kişisel sohbet yok. «Dünya» sohbetinde bir oyuncunun adına dokun ve «Mesaj» seç.
+1021	Alt satıra sabitle
+1022	Sohbeti kapat
+1023	Birkaç saniye bekle
+1024	Gönderilemedi
+1025	Hesabına giriş yap
+1026	Bu kadar hızlı değil; birkaç saniye bekle
+1027	Güç {0} · Salon {1}
+1028	Arkadaşlar yükleniyor…
+1029	Adıyla oyuncu bul…
+1030	Bulunan ({0})
+1031	✓ arkadaş
+1032	istek
+1033	Kimse bulunamadı.
+1034	Arkadaşlık istekleri
+1035	Kabul et
+1036	Arkadaşlar ({0})
+1037	Henüz arkadaş yok. Sohbette bir oyuncunun adına dokun ve «Arkadaş ekle» seç.
+1038	Gönderilen istekler
+1039	İptal
+1040	Artık arkadaşsınız!
+1041	Arkadaşlık isteği gönderildi
+1042	İstek gönderilemedi
+1043	Tamam
+1044	Başarısız
+1045	Hükümdar
+1046	Yükleniyor…
+1047	{0} · Salon seviye {1}
+1048	Bu sensin.
+1049	✓ Arkadaş
+1050	İstek gönderildi
+1051	İsteği kabul et
+1052	Arkadaş ekle
+1053	Mesaj
+1054	Arkadaşlıktan çıkar
+1055	Alıcı: {0}
+1056	Mesaj metni…
+1057	Gönder
+1058	Mesaj yaz
+1059	Mesaj gönderildi
+1060	Gönderen
+1061	Alıcı
+1062	Yanıtla
+1063	Sohbetin alt satırına sabitlendi
+1064	Gemi denizaşırı yola çıkar ve ganimetle döner. Her yeni çağda yolculuk uzar ama ganimet çok daha büyük olur.
+1065	Gemi zaten en yüksek seviyede
+1066	Salonun bir sonraki çağı gerekir (seviye {0})
+1067	Gemi {0}. seviyeye yükseltildi: ganimet +%{1}
+1068	Gemi yola çıktı: {0}
+1069	Gemi seferden döndü
+1070	Eşyalar:
+1071	Her şey zaten depoda.
+1072	; eşyalar:
+1073	Gemi seferde
+1076	Gemi döndü!
+1077	Ganimeti al
+1078	Şu anki ganimet: yaklaşık
+1079	Yola çık
+1080	Çağ bonusu
+1081	Salonun her yeni çağında yolculuk uzar ve ganimet daha çok artar. Tablodaki çarpan çağın ilk seviyesi içindir; sonra ganimet Salonun her seviyesiyle artar.
+1082	sv. {0}–{1}
+1083	{0} sa
+1084	Gemi en yüksek seviyeye ulaştı.
+1087	Gemi · seviye {0} / {1}
+1088	Her seviye +%15 ganimet verir. Her çağda gemi 2 seviye yükseltilebilir.
+1089	Her gün gel: ödüller büyür. Bir gün kaçırırsan sayım baştan başlar.
+1090	{0}. gün
+1091	Bugünün ödülü zaten alındı. Sıradaki yarın.
+1092	Zafer!
+1093	Eşkıya kampı yok edildi
+1094	Birlik geri çekildi
+1095	Ölen:
+1096	Şifa evinde:
+1097	Yaralı:
+1098	(dönecekler)
+1099	Deneyim:
+1100	Eve giden ganimet: {0}{1}
+1101	Daha güçlü bir birlik topla ya da komutanını geliştir ve yeniden dene.
+1102	Devam
+1103	İnşaatçı {0}
+1104	İnşa et
+1105	Araştırmaya hazır
+1106	Eğitime hazır
+1107	İyileştirme: {0}
+1108	Yaralı: {0}
+1109	İyileştir
+1110	Seferler
+1111	{0} / {1}
+1112	Haritaya
+1113	İzci
+1114	Keşifte
+1115	Keşfe hazır
+1116	Sıralar
+1117	İnşaatçılar
+1118	{0} / 2 boşta
+1119	Meşgul · ilk boşalan {0} sonra
+1120	Boşta
+1121	{0} / {1} boşta
+1122	Meşgul · ilk boşalan {0} sonra
+1123	İyileştirme · {0}
+1124	İyileşmeyi bekleyen yaralılar: {0}
+1125	Tüm ordular seferde
+1126	Keşifte · {0}
+1127	Boşta; göndermek için dokun
+1128	İzci zaten yolda
+1129	İzci gönderildi ({0})
+1130	İzci döndü
+1131	İzci çevreyi dolaştı ve şunları getirdi:
+1132	İzci döndü:
+1133	{0}Ödül
+1134	{0}Mağaza
+1135	Sefer
+1136	Etkinlik {0}/100
+1137	Ödül: {0}
+1138	Tüm görevler tamam!
+1139	Krallığını geliştirmeye devam et.
+1140	Ödeme
+1141	Kod kopyalandı:
+1142	{0}: önce bu binayı inşa et
+1143	Günlük ödül
+1144	Halkın: {0}
+1145	Halklar
+1146	İptal edildi
+1147	Profil
+1148	Bir halk seç
+1149	Halk, yerleşime bir bonus, «Savaş»ta özel bir birlik ve sancaklarının rengini verir.
+1150	Hesap oluştur
+1151	E-posta ya da şifre yanlış.
+1152	Bu e-posta zaten kayıtlı; giriş yap.
+1153	Kayıt şimdilik kapalı: oyun kapalı testte.
+1154	E-postanı mesajdaki bağlantıyla onayla.
+1155	Şifre çok basit.
+1156	Çok fazla deneme. Bir dakika bekle.
+1157	Başarısız:
+1158	hata
+1159	hükümdar
+1160	Bir hükümdar adı gir (en az 2 karakter).
+1161	E-postayı kontrol et.
+1162	Şifre en az 6 karakter olmalı.
+1163	Hesap oluşturuluyor…
+1164	Giriş yapılıyor…
+1165	Hesap oluşturuldu. E-postanı mesajdaki bağlantıyla onayla, sonra giriş yap.
+1166	Sunucuyla bağlantı yok. İnternetini kontrol et.
+1167	henüz kaydedilmedi
+1169	yeniden giriş yap
+1170	Oyun başka bir cihazda açık
+1171	İlerlemenin kaybolmaması için aynı anda yalnızca bir yerde oynanabilir. Burada oyun durduruldu.
+1172	Burada oyna
+1173	bağlantı yok
+1174	başarısız, tekrar denenecek
+1175	iPhone’da oyun Safari üzerinden yüklenir:
+1178	«Paylaş»
+1181	«Ana Ekrana Ekle»
+1183	«Ekle»
+1185	«Taçlar Çağı»
+1189	«Uygulamayı yükle»
+1191	«Ana ekrana ekle»
+1192	İlerleme yükleniyor…
+1193	Vikingler
+1194	İngilizler
+1195	Fransızlar
+1196	Almanlar
+1197	Moğollar
+1198	Çinliler
+1199	Delhi Sultanlığı
+1200	Abbasiler
+1201	Osmanlılar
+1202	Mali
+1203	Bizans
+1204	Japonlar
+1205	inşaat hızına
+1206	araştırma hızına
+1207	piyade
+1208	okçu
+1209	süvari
+1210	kuşatma ve barut
+1211	Ateş yaylımı
+1212	Uzun yaylar
+1213	Landsknechtler
+1214	Atlı okçular
+1215	Deve okçuları
+1216	Yeniçeriler
+1217	Cirit atıcılar
+1218	Samuraylar
+1219	{0}, maliyet {1}
+1220	Berabere
+1221	{0} - {1}
+1222	Taçlar eşit: kulelere en çok hasar veren kazanır.
+1223	Kupalar:
+1224	galibiyet {0}, mağlubiyet {1}
+1225	Yeniden savaş
+1226	Yerleşime
+1227	Önce sağdan bir kart seç
+1228	Önce aşağıdan bir kart seç
+1229	Birlikler yalnızca nehrin senin tarafına yerleştirilebilir
+1230	Yeterli altın yok
+1231	Köprüler Savaşı
+1232	Altın kendiliğinden birikir. Bir kart seç ve birlikleri nehrin senin tarafına yerleştir; sonra kendileri saldırıya geçerler. Düşmanın kulelerini ve Salonunu 3 dakikada yık. Son dakikada altın iki kat hızlı akar.
+1233	Halkın:
+1234	özel kart:
+1235	. Rakip her seferinde rastgele bir halk.
+1236	Galibiyet:
+1237	Mağlubiyet:
+1238	Rün Tapınağındaki Taktik ve Zırhlar birliklerini güçlendirir. Her zaferle düşman daha da güçlenir.
+1239	Savaşa!
+1240	Arma: {0}
+1241	Halk, yerleşime bir bonus ve «Savaş»ta özel bir kart verir. Sancak rengi de değişir. Prototipte halkı Menüden istediğin zaman değiştirebilirsin.
+1242	halkın
+1243	Özel kart:
+1244	({0} altın)
+1245	Seç
+1246	Tüm birlikler seferde ({0}). Yeni birlikler Salonun 5, 11, 17 ve 22. seviyelerinde ve Rün Tapınağında açılır.
+1247	{1} {0} +%5
+1248	{0} No. {1}
+1249	{0} dk önce
+1250	{0} sa önce
+1251	{0} g önce
+1252	Kalan gün: {0}. Bugün: {1}
+1253	{0} sonra dönecek. Ganimet: {1}.
+1254	Sonraki seviye: ganimet {0} (şu an +%{1}).
+1255	{0} kaydedildi
+1256	Oyunu {0} ile aç.
+1257	{0} düğmesine dokun (yukarı oklu kare).
+1258	{0} seç ve {1} düğmesine dokun.
+1259	Oyunu ana ekrandaki {0} simgesiyle başlat.
+1260	Sağ üstteki {0} menüsüne dokun.
+1261	{0} ya da {1} seç.
