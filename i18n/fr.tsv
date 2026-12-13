@@ -1,0 +1,1046 @@
+#en-ok: 188-375,378,381,384,387
+1	Quêtes
+2	Carte
+3	Construire
+4	Armée
+5	Chefs
+6	Recherche
+7	Bataille
+8	Sac
+9	Courrier
+10	Menu
+11	Sanctuaire des runes
+12	Tourne ton téléphone à l’horizontale
+13	Le jeu est conçu pour l’écran horizontal
+14	L’Âge des Couronnes
+15	Connexion
+16	Inscription
+17	Nom du souverain
+18	Mot de passe
+19	Se connecter
+20	Connecté en tant que
+21	Jouer
+22	Se déconnecter
+23	📲 Installer sur le téléphone
+24	Installer le jeu
+25	Compris
+26	Terrain de jeu
+27	Profil et menu
+28	Ouvrir le chat
+29	Replier le menu
+30	Fermer
+31	Abandonner et quitter
+32	L’Âge des Couronnes : une couronne d’or au-dessus d’une forteresse
+33	Par exemple, Ragnar
+34	au moins 6 caractères
+36	Langue
+37	Nourriture
+38	Bois
+39	Pierre
+40	Or
+41	Gemmes
+42	nourriture
+43	bois
+44	pierre
+45	or
+46	gemmes
+47	{0}j {1}h
+48	{0}h {1}m
+49	{0}m {1}s
+50	{0}s
+51	Halle du jarl
+52	Le cœur de la colonie. Le niveau de la Halle limite celui de tous les autres bâtiments.
+53	Ferme
+54	Produit de la nourriture pour les troupes et les chantiers.
+55	Scierie
+56	Fournit du bois.
+57	Carrière
+58	Extrait la pierre pour des bâtiments solides.
+59	Mine d’or
+60	Extrait l’or — nécessaire à la cavalerie et à la recherche.
+61	Maison des guerriers
+62	Entraîne l’infanterie — porteurs de bouclier armés de haches.
+63	Champ de tir
+64	Entraîne des archers à l’attaque puissante.
+65	Écurie
+66	Entraîne la cavalerie — une force de frappe rapide.
+67	Prêtres et scaldes étudient des savoirs qui renforcent l’économie et l’armée.
+68	Salle de l’hydromel
+69	On y festoie, on y ouvre des coffres et on y trouve de nouveaux chefs.
+70	Maison de soins
+71	Les guérisseurs soignent les grands blessés : les guerriers qui seraient morts en marche viennent ici et se soignent pour moins cher qu’en entraîner de nouveaux.
+72	Entrepôt
+73	Augmente la réserve des fermes, scieries, carrière et mine, et protège une partie des ressources du pillage.
+74	Tour de guet
+75	Les éclaireurs partent d’ici. Plus la tour est haute, plus l’exploration est rapide et les trouvailles riches.
+76	Maison du clan
+77	Lieu de réunion des alliés. L’aide du clan accélère la construction et la recherche.
+78	Atelier de siège
+79	Les artisans construisent des engins de siège. En combat ils sont plus faibles que les autres troupes, mais rapportent le plus de ressources de la carte.
+80	Salle de guerre
+81	Le conseil de guerre s’y réunit. Chaque niveau agrandit l’armée en marche.
+82	Marché
+83	Les marchands échangent une ressource contre une autre. Plus le niveau est haut, plus la taxe est faible.
+84	Muraille
+85	Le mur et les tours d’angle autour de la colonie. Chaque niveau donne +0,5% de défense aux troupes, et à chaque nouvel âge le mur est rebâti.
+86	Porte de la ville
+87	L’entrée principale de la colonie. Chaque niveau donne +0,5% d’attaque aux troupes. La porte ne peut pas dépasser le niveau du mur.
+88	Infanterie
+89	Archers
+90	Cavalerie
+91	Siège
+92	Artisanat
+93	Débloque l’économie et la récolte de pierre sur la carte.
+94	Agriculture
+95	Sylviculture
+96	Pisteurs
+97	Moisson
+98	Architecture
+99	Bûcherons
+100	Extraction minière
+101	Débloque la récolte d’or sur la carte.
+102	Frappe de monnaie
+103	Chroniques
+104	Tailleurs de pierre
+105	Navigation
+106	Chercheurs d’or
+107	Greniers
+108	Pioches
+109	Courants favorables
+110	Bâts
+111	Joaillerie
+112	L’éclaireur trouve désormais aussi des gemmes.
+113	Assolement triennal
+114	Moulins à scie
+115	Voyages lointains
+116	Faucheurs
+117	Ingénierie
+118	Flottage du bois
+119	Entrepôts du port
+120	Écoles des sages
+121	Hôtels des monnaies
+122	Guildes
+123	Carrières à ciel ouvert
+124	Galeries de mine
+125	Convois de chariots
+126	Traîneaux
+127	Âge d’or
+128	à la production de toutes les ressources
+129	Exercice
+130	Butin
+131	Camp de marche
+132	Patrouilles
+133	Marche rapide
+134	Bannières
+135	Grand camp
+136	Sagas de bataille
+137	Endurance
+138	Ordre de bataille
+139	Tactique
+140	Guérisseurs de campagne
+141	Guides
+142	Conseil de guerre
+143	Étendards
+144	Trophées de guerre
+145	Hôpitaux de campagne
+146	Frappe unie
+147	Fortifications de campagne
+148	Lames affûtées
+149	Boucliers ferrés
+150	Acier de Damas
+151	Armure de plates
+152	Empennage
+153	Gambisons
+154	Pointes perforantes
+155	Pavois
+156	Équitation
+157	Barde de cheval
+158	Charge
+159	Harnois équestre
+160	Visée précise
+161	Châssis solides
+162	Contrepoids
+163	Blindage de fer
+164	Drakkars
+165	Raids
+166	Communaux
+167	Arcs en if
+168	Guildes de maçons
+169	Code de chevalerie
+170	Universités
+171	Arsenaux impériaux
+172	Troupeaux nomades
+173	Relais de poste Yam
+174	Grand Canal
+175	Ateliers de poudre
+176	Puits à degrés
+177	École des généraux
+178	Maison de la Sagesse
+179	Furusiyya
+180	Grand bazar
+181	Devchirmé
+182	Champs aurifères
+183	Flèches empoisonnées
+184	Citernes
+185	Feu grégeois
+186	Rizières en terrasses
+187	Bushido
+376	Bouclier du Nord
+377	attaque et défense de l’infanterie
+379	Tempête des fjords
+380	attaque de la cavalerie et vitesse de marche
+382	Œil perçant
+383	attaque des archers
+385	Maître des routes
+386	vitesse de récolte et charge
+388	Fille du tonnerre
+389	attaque de toutes les troupes
+390	Récolte la moisson de la Ferme
+391	Touche la bulle avec les épis au-dessus de la Ferme
+392	Améliore la Halle du jarl au niveau 2
+393	Touche la Halle au centre de la colonie, puis « Améliorer »
+394	Améliore la Ferme au niveau 2
+395	Touche la Ferme, puis « Améliorer »
+396	Entraîne 40 guerriers
+397	Ouvre la Maison des guerriers et touche « Entraîner »
+398	Ouvre un coffre dans la Salle de l’hydromel
+399	Touche la Salle de l’hydromel — le coffre en bois est gratuit
+400	Améliore la Muraille au niveau 2
+401	Touche le mur ou une tour d’angle autour de la colonie, puis « Améliorer »
+402	Améliore la Halle du jarl au niveau 3
+403	Pour la Halle niveau 3, il faut la Muraille niveau 2
+404	Vaincs des brigands sur la carte
+405	Touche « Carte » et choisis un camp de brigands de niveau 1
+406	Construis un Champ de tir
+407	Touche « Construire » et choisis le Champ de tir
+408	Récolte 10 000 ressources sur la carte
+409	Sur la carte, touche un champ, une forêt ou une carrière, puis « Récolter »
+410	Améliore la Halle du jarl au niveau 4
+411	Pour la Halle niveau 4, il faut la Muraille niveau 3
+412	Construis le Sanctuaire des runes
+413	Disponible dès la Halle niveau 4. Touche « Construire »
+414	Recherche une technologie
+415	Ouvre le Sanctuaire des runes ou le bouton « Recherche » en bas
+416	Construis une Carrière
+417	Disponible dès la Halle niveau 4. La pierre sert à partir du niveau 6 des bâtiments
+418	Construis une Écurie
+419	Construis une Maison de soins
+420	Touche « Construire », onglet « Militaire ». La Maison de soins sauve les grands blessés
+421	Améliore la Halle du jarl au niveau 5
+422	Il faut la Muraille niveau 4 et la Maison de soins niveau 4
+423	Vaincs des brigands de niveau 4
+424	Rassemble une plus grande armée et prends un chef puissant
+425	Améliore la Halle du jarl au niveau 8
+426	Les conditions de chaque niveau sont dans la fenêtre de la Halle
+427	Vaincs des brigands de niveau 8
+428	Recherche la Tactique et les Armures, fais progresser tes chefs
+429	Améliore la Halle du jarl au niveau 16
+430	Les troupes T3 arrivent au niveau 16
+431	Améliore la Halle du jarl au niveau 25
+432	Le niveau maximal — la voie vers les troupes T5
+433	niveau maximal
+434	{0} niveau {1}
+435	Halle
+436	Plus de place pour de nouveaux bâtiments
+437	Les deux bâtisseurs sont occupés
+438	Limite de bâtiments de ce type atteinte
+439	Ressources insuffisantes
+440	En construction : {0}
+441	Requis :
+442	Amélioration : {0} → niveau {1}
+443	Attends d’abord la fin de la recherche en cours
+444	Remplis d’abord les conditions
+445	Recherche : {0}
+446	Pas assez de gemmes
+447	{0} atteint le niveau {1} !
+448	Nouveau chef : {0}, {1} !
+449	{0} reçoit {1} d’expérience
+450	Dans le coffre :
+451	Choisis un chef
+452	Ajoute des soldats à l’armée
+453	Limite de l’armée : {0}
+454	Aucune armée libre
+455	{0} part en marche
+456	{0} fait demi-tour
+457	Récompense :
+458	Une nouvelle partie a commencé
+459	{0} : brigands niveau {1}
+460	Victoire
+461	Défaite
+462	Chef :
+463	(+{0} d’expérience).
+464	Morts : {0}{1}, blessés : {2} — les blessés reprendront leur place.
+465	, à la Maison de soins : {0}
+466	Butin (en route vers la maison) :
+467	Trouvé :
+468	L’armée a battu en retraite. Rassemble plus de troupes ou prends un chef plus fort.
+469	Victoire sur des brigands de niveau {0} !
+470	Défaite : les brigands de niveau {0} étaient plus forts
+471	Récolte terminée : {0}
+472	{0} est revenu de la récolte.
+473	Rapporté :
+474	{0} est de retour : {1}
+475	{0} est rentré
+476	{0} : niveau {1} !
+477	niv. {0}
+478	Nouvel âge : la ville s’est agrandie, il y a plus de place pour bâtir
+479	{0} : toutes les troupes sont désormais « {1} » (T{2})
+480	Recherché : {0}{1}
+481	niv.
+482	Construire
+483	En marche
+484	Butin !
+485	⚓ Expédition navale
+486	Brigands
+487	Ta colonie · {0}
+488	Combat !
+489	Expédition navale
+490	Ta colonie
+491	Plus de place libre dans l’enceinte
+492	déplacement
+493	Emplacement occupé
+494	Placer
+495	Annuler
+496	{0} déplacé
+497	Économie
+498	Militaire
+499	Autres
+500	{0} Bâtisseurs libres : {1}
+501	Encore un — Halle {0}
+502	Construit
+503	Halle niveau {0}
+504	Nécessite la Halle du jarl niveau {0}
+505	Tous les bâtiments de ce type sont déjà construits
+506	Construction
+507	Brigands · niv. {0}
+508	{0} · niv. {1}
+509	Champ
+510	Forêt
+511	Carrière
+512	Filon d’or
+513	Accélérer {0} {1}
+514	Gratuit
+515	Objets
+516	Encore un — Halle niveau {0}
+517	Construits {0}/{1}
+518	Les deux bâtisseurs sont occupés — attends la fin d’un chantier ou accélère-le.
+519	Production :
+520	{0}/h
+521	{0} · capacité {1}
+522	→ {0}/h
+523	Par session :
+524	{0} · vitesse d’entraînement +{1}%
+525	Marches simultanées :
+526	limite de l’armée ≈
+527	Vitesse de recherche :
+528	{0} · débloque de nouvelles technologies
+529	Un coffre gratuit toutes les 5 minutes.
+530	Places pour les blessés :
+531	{0} · les soins coûtent 40% du prix d’un guerrier
+532	Réserve dans les bâtiments :
+533	{0} · {1} de chaque ressource protégés
+534	Trouvailles de l’éclaireur :
+535	{0} · exploration {1}% plus rapide
+536	Construction et recherche plus rapides de
+537	Taille de l’armée :
+538	Taxe d’échange :
+539	{0} n’est pas encore construit — construis-le
+540	Production par heure
+541	Capacité
+542	Par session
+543	Limite de l’armée
+544	Marches simultanées
+545	Vitesse de recherche, %
+546	Défense des troupes, %
+547	Attaque des troupes, %
+548	Places pour les blessés
+549	Réserve dans les bâtiments, %
+550	Trouvailles de l’éclaireur, %
+551	Construction et recherche, %
+552	Taille de l’armée, %
+553	Taxe, %
+554	Puissance
+555	Obtenir plus
+556	Commencer
+557	Niveau {0}
+558	Améliorer
+559	Les deux bâtisseurs sont occupés.
+560	Niveau {0}{1}
+561	maximum
+562	En construction
+563	Amélioration au niveau {0}
+564	Réserve du bâtiment
+565	Récolter
+566	Aucun blessé
+567	Soins : {0} guerriers
+568	Guerriers soignés : {0}
+569	Blessés
+570	Places occupées :
+571	sur {0}{1}
+572	en attente de soins : {0}
+573	Tout soigner
+574	Aucun blessé. Après un combat, les guerriers qui seraient morts viennent ici. Quand les places manquent, les autres meurent.
+575	Rien à échanger
+576	Trop peu pour échanger
+577	Échange : donné {0}, reçu {1}
+578	Échange de ressources
+579	Taxe {0}%. La pierre vaut 1,33 fois la nourriture et le bois, l’or deux fois plus.
+580	Je donne
+581	Je reçois
+582	Quantité
+583	Échanger
+584	Construction
+585	En entraînement
+586	Entraîner
+587	Entraînement
+588	Entraînés
+589	Fort contre :
+590	Charge :
+591	par engin (infanterie : {0}) · plus faible au combat que les autres
+592	Attaque
+593	Défense
+594	Vie
+595	En ville :
+596	niveau suivant :
+597	Quantité :
+598	à la production de nourriture
+599	à la production de bois
+600	à la production de pierre
+601	à la production d’or
+602	à la réserve des bâtiments
+603	à la vitesse de construction
+604	à la vitesse de recherche
+605	à la vitesse de récolte sur la carte
+606	à la charge des troupes
+607	au butin des expéditions navales
+608	aux trouvailles de l’éclaireur
+609	à la vitesse d’entraînement
+610	à la vitesse de marche
+611	à l’attaque de toutes les troupes
+612	à la défense de toutes les troupes
+613	à la vie de toutes les troupes
+614	à l’attaque de l’infanterie
+615	à la défense de l’infanterie
+616	à la vie de l’infanterie
+617	à l’attaque des archers
+618	à la défense des archers
+619	à la vie des archers
+620	à l’attaque de la cavalerie
+621	à la défense de la cavalerie
+622	à la vie de la cavalerie
+623	à l’attaque des engins de siège
+624	à la défense des engins de siège
+625	à la vie des engins de siège
+626	au butin des brigands
+627	à l’expérience des chefs
+628	à la taille de l’armée
+629	à la vitesse de récolte de nourriture sur la carte
+630	à la vitesse de récolte de bois sur la carte
+631	à la vitesse de récolte de pierre sur la carte
+632	à la vitesse de récolte d’or sur la carte
+633	attaque
+634	défense
+635	vie
+636	+{0} {1} en marche
+637	armée
+638	armées
+639	−{0}% de morts en marche
+640	−{0}% de durée d’expédition navale
+641	−{0}% de durée d’exploration
+642	recherché
+643	clé
+644	non recherché
+645	Technologie spéciale · {0} · {1}/{2}
+646	Économie
+647	Art de la guerre
+648	technologie clé
+649	un niveau
+650	{0} · niveau {1}/{2}
+651	actuellement {0}
+652	Fait passer la branche « {0} » en T{1} : « {2} » → « {3} ». Tous les {4} changent aussitôt.
+653	engins, déjà construits et nouveaux,
+654	guerriers, déjà entraînés et nouveaux,
+655	Ta branche « {0} » est déjà en T{1} : « {2} ».
+656	★ Unité spéciale du peuple « {0} » : +{1}% en {2} par rapport à une unité T{3} ordinaire.
+657	Les troupes T5 se débloquent quand la ville a un bâtiment de chaque type au niveau {0} (actuellement {1} sur {2} ; une Ferme et une Scierie suffisent) et que la branche « Économie » est entièrement recherchée ({3} niveaux sur {4}).
+658	Effet
+659	Donne
+660	Actuellement :
+661	Pas encore de bonus
+662	Après la recherche :
+663	Au niveau {0} : {1}
+664	Entièrement recherché
+665	Requis :
+666	Tous les types de bâtiments au niveau {0} : encore {1} ›
+667	Toute l’« Économie » : encore {0} niveaux ›
+668	Une autre recherche est en cours
+669	Rechercher
+670	Sanctuaire niveau {0} · recherche +{1}%
+671	Construis d’abord le Sanctuaire des runes
+672	En recherche :
+673	Accélérer ›
+674	En recherche : {0}{1}
+675	Recherche
+676	Deux branches : Économie et Art de la guerre. Plus le Sanctuaire est haut, plus il y a de technologies et plus la recherche est rapide.
+677	Niveaux recherchés :
+678	Ouvrir l’arbre
+679	Coffres
+680	Coffre en bois
+681	Ressources, expérience pour les chefs, parfois un nouveau chef.
+682	Ouvrir
+683	Coffre en or
+684	Grande chance d’obtenir un nouveau chef, même la légendaire Freydis.
+685	Ville
+686	La Halle a atteint le niveau maximal.
+689	une armée de plus pour les marches
+690	nouvel âge — les bâtiments et les murs deviennent plus riches, et la ville s’agrandit
+691	Ce que débloque le niveau {0}
+692	{0}tous les bâtiments pourront monter jusqu’au niveau {1} ; limite de l’armée +40.
+693	Troupes en ville
+694	Marches {0}/{1}
+695	En route contre les brigands {0}
+696	En route vers les ressources
+697	Récolte des ressources
+698	Combat !
+699	Rentre
+700	{0} · {1} guerriers
+701	Rappeler
+702	Aucune marche en cours. Ouvre la carte et touche un camp de brigands ou des ressources.
+703	Rapports de combat
+704	{0} · brigands niv. {1}
+705	{0} : +{1} d’expérience. Morts {2}{3}, blessés {4} (ils reviendront).
+706	, à la Maison de soins {0}
+707	Butin : {0}{1}
+708	objets :
+709	Aucun combat pour l’instant.
+710	{0}. Se trouve dans les coffres de la Salle de l’hydromel{1}.
+711	(seulement dans le coffre en or)
+712	niveau maximal
+713	Expérience {0} / {1}
+714	Libre
+715	Les chefs gagnent de l’expérience en combat et en récoltant des ressources. On en trouve de nouveaux dans la Salle de l’hydromel.
+716	À propos du prototype
+717	« L’Âge des Couronnes » est un titre provisoire. Voici la première version jouable : ville, ressources, construction, troupes, recherche, chefs et une carte avec des brigands. Le temps passe plus vite pour voir les progrès tout de suite.
+718	Commandes
+719	Fais glisser le terrain avec la souris ou le doigt ; zoome avec la molette, les touches + et − ou deux doigts. Les flèches déplacent la caméra. Touches : M — carte, A — armée, C — chefs, R — recherche, H — retour à la colonie, Espace — récompense de quête, Échap — menu. Touche un bâtiment pour l’améliorer ou un emplacement « + » pour en construire un nouveau. Les bulles au-dessus des bâtiments sont des ressources prêtes.
+720	Peuple
+721	Changer
+722	Son et conseils
+723	Sons : {0}
+724	activés
+725	désactivés
+726	Musique : {0}
+727	Conseils : {0}
+728	Compte
+729	{0} La progression est enregistrée dans le cloud et s’ouvre sur n’importe quel appareil. Cloud :
+730	Enregistrer maintenant
+731	Progression
+732	Puissance :
+733	, victoires sur les brigands :
+734	Troupes en ville :
+735	marches {0}/{1}
+736	Entrer dans la colonie
+737	La cible n’est plus sur la carte.
+738	Camp de brigands
+739	Force :
+740	{0} guerriers
+741	Butin : {0}
+742	Distance : {0} cases
+743	Réserve :
+744	sur {0}
+745	Ton armée travaille déjà ici.
+746	Pour récolter {0} sur la carte, recherche « {1} » au Sanctuaire des runes.
+747	l’or
+748	la pierre
+750	Tous les chefs sont en marche.
+751	Aucune troupe en ville. Entraîne-les à la Maison des guerriers, au Champ de tir, à l’Écurie ou à l’Atelier de siège.
+752	Armée
+753	niv. {0} · {1}
+754	Les engins de siège sont plus faibles au combat et ralentissent l’armée, donc par défaut ils ne sont pas envoyés contre les brigands.
+755	Les engins de siège portent 2 à 3 fois plus de charge, donc ils partent en premier pour la récolte. Une armée qui en compte est plus lente.
+756	Attaquer
+757	Récolter
+758	Armée :
+759	{0} Trajet :
+760	Ta force :
+761	Ennemi :
+762	Victoire facile
+763	Combat équilibré — pertes possibles
+764	Gros risque de défaite
+765	Rapporteront :
+766	Récolter :
+767	Récompense du jour :
+768	Nourriture 1 000
+769	Nourriture 10 000
+770	Nourriture 50 000
+771	Nourriture 150 000
+772	Nourriture 500 000
+773	Nourriture 1 500 000
+774	Bois 1 000
+775	Bois 10 000
+776	Bois 50 000
+777	Bois 150 000
+778	Bois 500 000
+779	Bois 1 500 000
+780	Pierre 750
+781	Pierre 7 500
+782	Pierre 37 500
+783	Pierre 112 500
+784	Pierre 375 000
+785	Or 300
+786	Or 3 000
+787	Or 15 000
+788	Or 50 000
+789	Or 200 000
+790	Accélération 1 min
+791	Accélération 5 min
+792	Accélération 15 min
+793	Accélération 60 min
+794	Accélération 3 h
+795	Accélération 8 h
+796	Accélération 24 h
+797	Construction −5 min
+798	Construction −60 min
+799	Recherche −5 min
+800	Recherche −60 min
+801	Recherche −8 h
+802	Entraînement −5 min
+803	Entraînement −60 min
+804	Moisson abondante
+805	+25% de production de ressources en ville pendant 8 h.
+806	Mains agiles
+807	+50% de vitesse de récolte sur la carte pendant 8 h.
+808	Rage du berserker
+809	+10% d’attaque des troupes pendant 8 h.
+810	Mur de boucliers
+811	+10% de défense des troupes pendant 8 h.
+812	Rouleau de saga
+813	+500 d’expérience pour le chef de ton choix.
+814	Livre des sagas
+815	+2 000 d’expérience pour le chef de ton choix.
+816	Vent arrière
+817	Le navire en expédition rentre 1 heure plus tôt.
+818	Coffre du scalde
+819	Contient 3 objets au hasard.
+820	Ressources
+821	Accélérations
+822	Renforts
+823	Universel
+824	h
+825	m
+826	8h
+827	Donne {0}.
+828	Réduit {0} de {1}.
+829	n’importe quelle file (construction, recherche, entraînement)
+830	min
+831	{0} → niveau {1}
+832	Recherche : {0}
+833	Mes objets
+834	Boutique {0}
+835	Actif : {0}
+836	Rien ici pour l’instant. Les objets viennent des expéditions navales, des victoires sur les brigands et des récompenses du jour — ou de la boutique.
+837	Prix : {0} gemmes · tu en as {1}
+838	Tu as : {0}
+839	Acheter pour {0}
+840	×10 pour {0}
+841	Utiliser
+842	Tout ({0})
+843	Reçu :
+844	{0} : actif pendant 8 h
+845	Aucune file à accélérer ({0})
+846	Accélérer
+847	Aucun chef
+848	À qui donner l’expérience ?
+849	Le navire n’est pas en expédition
+850	Vent arrière : le navire rentre une heure plus tôt
+851	{0} · objets restants :
+852	. Choisis une file — chaque toucher utilise 1 objet.
+853	Restant :
+854	Toutes les files sont déjà terminées.
+855	Vers le sac
+856	{0} (+{1} d’expérience) · restants :
+857	Expérience : {0} / {1}
+858	Donner
+859	Acheté : {0}{1}
+860	Rapport de combat
+861	Rapport de marche
+862	Système
+863	Personnel
+864	Alliance
+865	Envoyés
+866	Personnel
+867	Rapports
+868	Envoyés
+869	Pas encore de messages personnels. Pour écrire à un joueur, touche son nom dans le chat.
+870	Pas encore de rapports. Les combats contre les brigands, les récoltes et les expéditions navales apparaîtront ici.
+871	Tu n’es pas encore dans une alliance. Les lettres des alliés et les annonces du chef apparaîtront ici.
+872	Aucun message système.
+873	Tu n’as encore rien envoyé.
+874	à l’instant
+878	‹ Retour
+879	Pièce jointe :
+880	Récupérer
+881	Récupéré ✓
+882	Supprimer
+883	🎁 avec pièce jointe
+884	Tout lire
+885	Supprimer les lus
+886	Reçu par courrier
+887	Bienvenue, souverain !
+888	Ta colonie est fondée. Construis, récolte des ressources, entraîne des troupes et envoie ton navire en expédition.
+889	Accepte un modeste cadeau pour bien commencer.
+890	Bâtiments
+891	Troupes
+892	Jarl
+893	{0} · {1} · Halle niveau {2}
+894	{0} Puissance
+895	Enregistrer
+896	De quoi est faite la puissance
+897	Bonus du peuple · {0}
+898	Changer de peuple
+899	Renforts actifs
+900	Chronique
+901	Victoires sur les brigands
+902	Camp le plus fort
+903	Récolté sur la carte
+904	Guerriers entraînés
+905	Recherches terminées
+906	Coffres ouverts
+907	Expéditions navales
+908	Navire
+909	Le nom doit contenir au moins 2 caractères
+910	Nom enregistré
+911	Pack de départ
+912	Une fois par compte. Valeur ×10.
+913	Mécène (30 jours)
+914	300 gemmes tout de suite et 100 de plus chaque jour pendant 30 jours — 3 300 au total.
+915	Pack du bâtisseur
+916	Une fois par semaine. Accélérations de construction et matériaux.
+917	Pack du chef de guerre
+918	Une fois par semaine. Expérience des chefs et renforts pour l’armée.
+919	Cadeaux : {0}
+920	Âge des Colons
+921	Âge des Jarls
+922	Âge de la Pierre
+923	Âge du Fer
+924	Se débloque à l’âge {0} (Halle {1}+). Une seule fois.
+925	{0} gemmes
+926	🧪 Mode test : des bons de test au lieu d’un vrai paiement. Saisis le code d’un bon et le montant sera ajouté à ton solde de test.
+927	Solde de test :
+928	Code du bon
+929	Utiliser le bon
+930	Spéciales
+931	Bons (admin)
+932	×2 premier achat
+933	+{0} bonus
+934	Mécène actif
+937	reçu ✓
+938	100 gemmes t’attendent
+939	Récupérer 100
+940	Âge {0}
+941	Acheté
+942	Cette semaine ✓
+943	Actif
+944	🧪 Paiement par le solde de test (actuellement {0}).
+945	Tu recevras :
+946	et 100 gemmes par jour pendant 30 jours
+947	À payer
+948	🧾 Solde de test : {0}
+949	Fonds insuffisants — utilise un bon de test dans la boutique.
+950	Paiement en cours…
+951	Payer
+952	Solde de test insuffisant
+953	Achat : {0}
+954	Merci de soutenir le jeu !
+955	Crédité :
+956	Débité du solde de test : {0}. Reste : {1}.
+957	Achat effectué : +{0} gemmes
+958	Boutique
+959	Mécène : +100 gemmes
+960	Saisis le code d’un bon
+961	Bon accepté : +{0} sur le solde de test
+962	Bon de test {0}
+963	Ajouté au solde de test :
+964	Solde :
+965	Bon introuvable ou déjà utilisé
+966	Reconnecte-toi à ton compte
+967	Impossible de vérifier le bon — pas de connexion
+968	Impossible de charger les bons
+969	Chargement des bons…
+970	Créer un bon de test
+971	Montant, $
+972	Pour qui (facultatif)
+973	Créer
+974	Bons émis
+975	utilisé
+976	non utilisé
+977	Copier
+978	Aucun bon pour l’instant.
+979	Montant de 1 $ à 1000 $
+980	Bon {0} de {1} créé
+981	Impossible de créer le bon
+982	Bon supprimé
+983	Suppression impossible
+984	Récolte les ressources en ville
+985	Construis ou améliore des bâtiments
+986	Entraîne des guerriers
+987	Vaincs des brigands
+988	Reviens d’une récolte sur la carte
+989	Lance une recherche
+990	Envoie le navire en expédition
+991	Joue à « Bataille »
+992	Quête du jour accomplie : {0} (+{1} d’activité)
+993	Quotidiennes{0}
+994	Principales{0}
+995	Quête principale · {0}/{1}
+996	Récupérer la récompense
+997	Montrer quoi faire
+998	Toutes les quêtes principales sont accomplies !
+999	La voie du souverain
+1000	{0} points
+1001	Activité : {0}
+1002	Réinitialisation dans
+1003	Déjà reçu
+1004	Il faut {0} points d’activité. Dans le coffre : {1}
+1005	Coffre d’activité :
+1006	Monde
+1007	Amis
+1008	Joueur
+1009	Saisis au moins 2 lettres du nom
+1010	Toi
+1011	Toi →
+1012	Tu n’es pas encore dans une alliance
+1013	Touche pour ouvrir le chat
+1014	Pas encore de messages — écris le premier !
+1015	Pas de connexion au serveur de chat.
+1016	Message à tous les joueurs…
+1017	Le chat d’alliance apparaîtra quand tu rejoindras une alliance ou en créeras une. Les alliances sont la prochaine étape du jeu.
+1018	Lance la conversation.
+1019	Message personnel…
+1020	Aucune conversation personnelle. Touche le nom d’un joueur dans le chat « Monde » et choisis « Message ».
+1021	Épingler en bas
+1022	Fermer le chat
+1023	Attends quelques secondes
+1024	Envoi impossible
+1025	Connecte-toi à ton compte
+1026	Pas si vite — attends quelques secondes
+1027	Puissance {0} · Halle {1}
+1028	Chargement des amis…
+1029	Chercher un joueur par nom…
+1030	Trouvés ({0})
+1031	✓ ami
+1032	demande
+1033	Personne trouvé.
+1034	Demandes d’ami
+1035	Accepter
+1036	Amis ({0})
+1037	Pas encore d’amis. Touche le nom d’un joueur dans le chat et choisis « Ajouter en ami ».
+1038	Demandes envoyées
+1039	Annuler
+1040	Vous êtes maintenant amis !
+1041	Demande d’ami envoyée
+1042	Impossible d’envoyer la demande
+1043	Fait
+1044	Échec
+1045	Souverain
+1046	Chargement…
+1047	{0} · Halle niveau {1}
+1048	C’est toi.
+1049	✓ Amis
+1050	Demande envoyée
+1051	Accepter la demande
+1052	Ajouter en ami
+1053	Message
+1054	Retirer des amis
+1055	À : {0}
+1056	Texte du message…
+1057	Envoyer
+1058	Écrire un message
+1059	Message envoyé
+1060	De
+1061	À
+1062	Répondre
+1063	Épinglé dans la ligne de chat du bas
+1064	Le navire part au-delà des mers et revient avec du butin. À chaque nouvel âge le voyage est plus long, mais le butin bien plus grand.
+1065	Le navire est déjà au niveau maximal
+1066	Il faut l’âge suivant de la Halle (niveau {0})
+1067	Navire amélioré au niveau {0} : butin +{1}%
+1068	Le navire a pris la mer : {0}
+1069	Le navire est revenu d’expédition
+1070	Objets :
+1071	Tout est déjà dans l’entrepôt.
+1072	; objets :
+1073	Navire en expédition
+1076	Le navire est revenu !
+1077	Récupérer le butin
+1078	Butin actuel : environ
+1079	Prendre la mer
+1080	Bonus de l’âge
+1081	À chaque nouvel âge de la Halle, le voyage dure plus longtemps et le butin augmente davantage. Le multiplicateur du tableau vaut pour le premier niveau de l’âge ; ensuite le butin croît à chaque niveau de la Halle.
+1082	niv. {0}–{1}
+1083	{0} h
+1084	Le navire a atteint le niveau maximal.
+1087	Navire · niveau {0} sur {1}
+1088	Chaque niveau donne +15% de butin. À chaque âge, le navire peut gagner 2 niveaux.
+1089	Reviens chaque jour : les récompenses augmentent. Si tu manques un jour, le compte repart de zéro.
+1090	Jour {0}
+1091	La récompense du jour est déjà récupérée. La prochaine arrive demain.
+1092	Victoire !
+1093	Le camp de brigands est détruit
+1094	L’armée a battu en retraite
+1095	Morts :
+1096	À la Maison de soins :
+1097	Blessés :
+1098	(reviendront)
+1099	Expérience :
+1100	Butin en route vers la maison : {0}{1}
+1101	Rassemble une armée plus forte ou fais progresser ton chef et réessaie.
+1102	Continuer
+1103	Bâtisseur {0}
+1104	Construire
+1105	Prêt à rechercher
+1106	Prêt à entraîner
+1107	Soins : {0}
+1108	Blessés : {0}
+1109	Soigner
+1110	Marches
+1111	{0} sur {1}
+1112	Vers la carte
+1113	Éclaireur
+1114	En exploration
+1115	Prêt à explorer
+1116	Files
+1117	Bâtisseurs
+1118	{0} sur 2 libres
+1119	Occupés · prochain libre dans {0}
+1120	Libre
+1121	{0} sur {1} libres
+1122	Occupées · prochaine libre dans {0}
+1123	Soins · {0}
+1124	Blessés en attente de soins : {0}
+1125	Toutes les armées sont en marche
+1126	En exploration · {0}
+1127	Libre — touche pour l’envoyer
+1128	L’éclaireur est déjà en route
+1129	Éclaireur envoyé ({0})
+1130	L’éclaireur est revenu
+1131	L’éclaireur a exploré les environs et rapporté :
+1132	L’éclaireur est revenu :
+1133	{0}Récompense
+1134	{0}Boutique
+1135	Expédition
+1136	Activité {0}/100
+1137	Récompense : {0}
+1138	Toutes les quêtes sont accomplies !
+1139	Continue à développer ton royaume.
+1140	Paiement
+1141	Code copié :
+1142	{0} : construis d’abord ce bâtiment
+1143	Récompense du jour
+1144	Ton peuple : {0}
+1145	Peuples
+1146	Annulé
+1147	Profil
+1148	Choisis un peuple
+1149	Le peuple donne un bonus à la colonie, une unité spéciale dans « Bataille » et la couleur de tes bannières.
+1150	Créer un compte
+1151	E-mail ou mot de passe incorrect.
+1152	Cet e-mail est déjà inscrit — connecte-toi.
+1153	Les inscriptions sont fermées pour l’instant : le jeu est en test fermé.
+1154	Confirme ton e-mail avec le lien du message.
+1155	Le mot de passe est trop simple.
+1156	Trop de tentatives. Attends une minute.
+1157	Échec :
+1158	erreur
+1159	souverain
+1160	Saisis un nom de souverain (au moins 2 caractères).
+1161	Vérifie l’e-mail.
+1162	Le mot de passe doit contenir au moins 6 caractères.
+1163	Création du compte…
+1164	Connexion…
+1165	Compte créé. Confirme ton e-mail avec le lien du message, puis connecte-toi.
+1166	Pas de connexion au serveur. Vérifie ta connexion Internet.
+1167	pas encore enregistré
+1169	reconnecte-toi
+1170	Le jeu est ouvert sur un autre appareil
+1171	Pour ne pas perdre ta progression, tu ne peux jouer qu’à un seul endroit à la fois. Le jeu est en pause ici.
+1172	Jouer ici
+1173	pas de connexion
+1174	échec, nouvel essai
+1175	Sur iPhone, le jeu s’installe via Safari :
+1178	« Partager »
+1181	« Sur l’écran d’accueil »
+1183	« Ajouter »
+1185	« L’Âge des Couronnes »
+1189	« Installer l’application »
+1191	« Ajouter à l’écran d’accueil »
+1192	Chargement de la progression…
+1193	Vikings
+1194	Anglais
+1195	Français
+1196	Allemands
+1197	Mongols
+1198	Chinois
+1199	Sultanat de Delhi
+1200	Abbassides
+1201	Ottomans
+1202	Mali
+1203	Byzance
+1204	Japonais
+1205	à la vitesse de construction
+1206	à la vitesse de recherche
+1207	de l’infanterie
+1208	des archers
+1209	de la cavalerie
+1210	du siège et de la poudre
+1211	Salve de feu
+1212	Arcs longs
+1213	Lansquenets
+1214	Archers montés
+1215	Archers à dromadaire
+1216	Janissaires
+1217	Lanceurs de javelots
+1218	Samouraïs
+1219	{0}, coût {1}
+1220	Égalité
+1221	{0} contre : {1}
+1222	Couronnes à égalité — la victoire revient aux dégâts infligés aux tours.
+1223	Trophées :
+1224	victoires {0}, défaites {1}
+1225	Rejouer
+1226	Vers la colonie
+1227	Choisis d’abord une carte à droite
+1228	Choisis d’abord une carte en bas
+1229	Les unités ne se placent que de ton côté de la rivière
+1230	Pas assez d’or
+1231	Bataille des ponts
+1232	L’or s’accumule tout seul. Choisis une carte et place des unités de ton côté de la rivière — elles chargent ensuite d’elles-mêmes. Détruis les tours et la Halle ennemies en 3 minutes. Pendant la dernière minute, l’or coule deux fois plus vite.
+1233	Ton peuple :
+1234	carte spéciale :
+1235	. L’adversaire est un peuple au hasard à chaque fois.
+1236	Victoires :
+1237	Défaites :
+1238	La Tactique et les Armures du Sanctuaire des runes renforcent tes unités. À chaque victoire, l’ennemi devient plus fort.
+1239	Au combat !
+1240	Blason : {0}
+1241	Le peuple donne un bonus à la colonie et une carte spéciale dans « Bataille ». La couleur des bannières change aussi. Dans le prototype, tu peux changer de peuple à tout moment via le Menu.
+1242	ton peuple
+1243	Carte spéciale :
+1244	({0} or)
+1245	Choisir
+1246	Toutes les armées sont en marche ({0}). De nouvelles armées se débloquent à la Halle niveaux 5, 11, 17 et 22 et au Sanctuaire des runes.
+1247	{0} {1} +5%
+1248	{0} nº {1}
+1249	il y a {0} min
+1250	il y a {0} h
+1251	il y a {0} j
+1252	Jours restants : {0}. Aujourd’hui : {1}
+1253	De retour dans {0}. Butin : {1}.
+1254	Niveau suivant : butin {0} (actuellement +{1}%).
+1255	enregistré à {0}
+1256	Ouvre le jeu dans {0}.
+1257	Touche {0} (un carré avec une flèche vers le haut).
+1258	Choisis {0} puis touche {1}.
+1259	Lance le jeu avec l’icône {0} sur l’écran d’accueil.
+1260	Touche le menu {0} en haut à droite.
+1261	Choisis {0} ou {1}.

@@ -498,7 +498,7 @@ body.tv #toasts{bottom:auto;top:calc(env(safe-area-inset-top) + 90px);flex-direc
 <script>
 /* Язык игры. Выбор хранится в localStorage 'epoha-lang'. Новому игроку ставится язык телефона (если такого перевода нет — английский),
    а тем, кто играл до появления языков, остаётся русский. Список языков и версии файлов ниже обновляет tools/i18n.py build. */
-(function(){var LV=/*LV*/{"uk":"e53eaefb","en":"5c70338e","de":"798ec158"}/*LV*/,l=null,st=null;
+(function(){var LV=/*LV*/{"uk":"e53eaefb","en":"5c70338e","de":"798ec158","fr":"c5572f41"}/*LV*/,l=null,st=null;
 try{st=localStorage;l=st.getItem('epoha-lang')}catch(e){}
 if(l!=='ru'&&!LV[l]){l=null;var old=false;try{old=!!(st.getItem('epoha-koron-v1')||st.getItem('epoha-auth'))}catch(e){}
  if(old)l='ru';else{var n=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'en'];
