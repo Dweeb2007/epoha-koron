@@ -7,7 +7,7 @@
   * отдельные портреты 1024x1024:  unit_<род>_<уровень>.png (викинги) или unit_<народ>_<род>_<уровень>.png
   * широкие картинки, пять портретов в ряд T1..T5:
       <народ>_infantry.png / <народ>_archers.png / <народ>_cavalry.png   (как называет ChatGPT)
-      units_<код>_<inf|arc|cav>.png
+      units_<код>_<inf|arc|cav|sie>.png     (sie — осадные машины; у них значок — машина целиком)
 На выходе для каждого портрета два файла:
   unit_<код>_<род>_<уровень>.webp   — портрет целиком, 200 px
   uniti_<код>_<род>_<уровень>.webp  — значок: голова и плечи, 112 px
@@ -21,7 +21,7 @@ from scipy import ndimage as ndi
 CIV={'viking':'vik','vikings':'vik','england':'eng','english':'eng','france':'fra','franks':'fra','french':'fra','hre':'hre','germany':'hre','german':'hre','holy_roman_empire':'hre',
      'mongol':'mon','mongols':'mon','mongolia':'mon','mongol_empire':'mon','china':'chn','chinese':'chn','delhi':'del','delhi_sultanate':'del','india':'del','abbasid':'abb','abbasids':'abb','abbasid_caliphate':'abb',
      'ottoman':'ott','ottomans':'ott','ottoman_empire':'ott','mali':'mal','mali_empire':'mal','byzantine':'byz','byzantium':'byz','byzantine_empire':'byz','japan':'jap','japanese':'jap'}
-CODES=set(CIV.values());CLS={'infantry':'inf','archers':'arc','archer':'arc','cavalry':'cav','inf':'inf','arc':'arc','cav':'cav'}
+CODES=set(CIV.values());CLS={'infantry':'inf','archers':'arc','archer':'arc','cavalry':'cav','siege':'sie','inf':'inf','arc':'arc','cav':'cav','sie':'sie'}
 def split_row(path,n=5):
     """Широкая картинка с n портретами -> список RGBA слева направо. Фигуры могут заходить друг за друга
     по горизонтали, поэтому делим по связным областям, а не по вертикальным линиям."""
@@ -65,9 +65,9 @@ def main(src,out):
     got={}
     for f in sorted(glob.glob(os.path.join(src,'*.png'))):
         n=os.path.basename(f)[:-4].lower()
-        m=re.fullmatch(r'unit_(?:([a-z]{3})_)?(inf|arc|cav)_([1-5])',n)
+        m=re.fullmatch(r'unit_(?:([a-z]{3})_)?(inf|arc|cav|sie)_([1-5])',n)
         if m:got[(m.group(1) or 'vik',m.group(2),int(m.group(3)))]=clean(Image.open(f).convert('RGBA'));continue
-        m=re.fullmatch(r'(?:units_)?([a-z_]+?)_(infantry|archers?|cavalry|inf|arc|cav)',n)
+        m=re.fullmatch(r'(?:units_)?([a-z_]+?)_(infantry|archers?|cavalry|siege|inf|arc|cav|sie)',n)
         if m:
             c=m.group(1);c=c if c in CODES else CIV.get(c)
             if not c:print('  ?? не знаю народ:',n);continue
@@ -75,11 +75,11 @@ def main(src,out):
             for t,p in enumerate(parts,1):got[(c,CLS[m.group(2)],t)]=p
     tot=0
     for (c,u,t),im in got.items():
-        for name,pic,q in ((f'unit_{c}_{u}_{t}',square(im,200),84),(f'uniti_{c}_{u}_{t}',icon(im),86)):
+        for name,pic,q in ((f'unit_{c}_{u}_{t}',square(im,200),84),(f'uniti_{c}_{u}_{t}',square(im,112,.02) if u=='sie' else icon(im),86)):
             p=os.path.join(out,name+'.webp');pic.save(p,'WEBP',quality=q,method=6);tot+=os.path.getsize(p)
     civs=sorted({k[0] for k in got});print('народы:',civs,'| портретов:',len(got),'| всего КБ:',tot//1024)
     for c in civs:
-        miss=[f'{u}_{t}' for u in ('inf','arc','cav') for t in range(1,6) if (c,u,t) not in got]
+        us=sorted({k[1] for k in got if k[0]==c});miss=[f'{u}_{t}' for u in us for t in range(1,6) if (c,u,t) not in got]
         if miss:print('  !! у',c,'не хватает:',miss)
 if __name__=='__main__':
     if len(sys.argv)<2:sys.exit(__doc__)
