@@ -551,7 +551,7 @@ const BORDER=['farm','lumber','quarry','mine','barracks','range','stable','acade
 const MAXL=25;
 /* ===== Здания по образцу Rise of Kingdoms: 25 уровней =====
    Для каждого типа — цена уровня в тысячах (f еда, w дерево, s камень; c — единственный ресурс у Фермы и Лесопилки)
-   и время стройки t, с 1-го по 25-й уровень. Соответствие: Чертог = City Hall, стена = Wall, ворота = Watchtower,
+   и время стройки t из RoK, с 1-го по 25-й уровень (в игре время выше 10-го уровня растянуто, см. baseTime). Соответствие: Чертог = City Hall, стена = Wall, ворота = Watchtower,
    Медовый зал = Tavern, Святилище = Academy, Дружинный дом / Стрельбище / Конюшня = Barracks / Archery Range / Stable,
    Ферма / Лесопилка / Каменоломня / Рудник = Farm / Lumber Mill / Quarry / Goldmine.
    У Фермы, Лесопилки и Каменоломни таблицы RoK известны до 10–11 уровня, у Рудника — до 4-го; дальше продолжены тем же ростом.
@@ -845,8 +845,14 @@ function nextUnlock(t){const c=built(t).length,u=UNL[t]||[1];return u[Math.min(c
 function costFor(t,L){const d=BD[BDK[t]||t],i=clamp(L,1,MAXL)-1,o={},K=v=>Math.round(v*1000);
  if(d.c){if(d.c[i])o[t==='farm'?'wood':'food']=K(d.c[i])}else{if(d.f[i])o.food=K(d.f[i]);const w=(d.w||d.f)[i];if(w)o.wood=K(w)}
  if(d.s&&d.s[i])o.stone=K(d.s[i]);return o}
-/* время стройки каждого уровня — из таблиц BD (как в RoK) */
-const baseTime=(t,L)=>BD[BDK[t]||t].t[clamp(L,1,MAXL)-1];
+/* Время стройки уровня. До 10-го уровня — ровно как в таблицах BD (то есть как в RoK).
+   Решение владельца от 13.12.2026: чтобы поднять все 15 зданий до 25-го уровня, нужно 2500 дней стройки
+   (в RoK с их набором зданий — около 2000), и самое долгое улучшение — Чертог 25.
+   Поэтому выше 10-го уровня время растягивается, и чем ближе к 25-му, тем сильнее: 25-й уровень дольше в BTK раз.
+   BTK подобран так, что сумма по всем зданиям (Чертог, стена, ворота, Медовый зал, Святилище, три военных,
+   три Фермы, две Лесопилки, Каменоломня, Рудник) равна 2500 дням. */
+const BTK=2.7275,btStretch=L=>L<=10?1:1+(BTK-1)*Math.pow((L-10)/15,2);
+const baseTime=(t,L)=>{L=clamp(L,1,MAXL);const x=BD[BDK[t]||t].t[L-1];if(L<=10)return x;const v=x*btStretch(L);return v>=86400?Math.round(v/3600)*3600:Math.round(v/60)*60};
 const timeFor=(t,L)=>baseTime(t,L)/(1+tfx('build')+civB('build'));
 const have=k=>k==='gems'?S.gems:S.res[k];
 const can=c=>Object.keys(c).every(k=>have(k)>=c[k]);
