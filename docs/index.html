@@ -503,7 +503,7 @@ html.ar body *:not(canvas){unicode-bidi:plaintext}
 <script>
 /* Язык игры. Выбор хранится в localStorage 'epoha-lang'. Новому игроку ставится язык телефона (если такого перевода нет — английский),
    а тем, кто играл до появления языков, остаётся русский. Список языков и версии файлов ниже обновляет tools/i18n.py build. */
-(function(){var LV=/*LV*/{"uk":"e53eaefb","en":"5c70338e","de":"798ec158","fr":"c5572f41","es":"b1e0ff0f","pt":"5cf1b4b6","it":"6bb1919f","pl":"6af05395","tr":"5e981e9f","id":"29862767","ms":"ed52e849","vi":"886e105c","th":"8c508b8f","ar":"e008cf78","ja":"f511de88"}/*LV*/,l=null,st=null;
+(function(){var LV=/*LV*/{"uk":"e53eaefb","en":"5c70338e","de":"798ec158","fr":"c5572f41","es":"b1e0ff0f","pt":"5cf1b4b6","it":"6bb1919f","pl":"6af05395","tr":"5e981e9f","id":"29862767","ms":"ed52e849","vi":"886e105c","th":"8c508b8f","ar":"e008cf78","ja":"f511de88","ko":"17ae5cb3","zh-CN":"28a9b175","zh-TW":"fd53186e"}/*LV*/,l=null,st=null;
 try{st=localStorage;l=st.getItem('epoha-lang')}catch(e){}
 if(l!=='ru'&&!LV[l]){l=null;var old=false;try{old=!!(st.getItem('epoha-koron-v1')||st.getItem('epoha-auth'))}catch(e){}
  if(old)l='ru';else{var n=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'en'];
