@@ -990,7 +990,7 @@ function goBuilding(t){closeSheet();if(view!=='city')setView('city');let best=-1
 let wantBuild=null;
 function upHTML(i){const b=S.b[i],Lv=b.l+1,c=costFor(b.type,Lv),r=reqUp(i);
  return`<section><h3>Улучшение до ${Lv} ур.</h3>${r.length?`<p class="req">Требуется: ${reqT(i).length?reqT(i).map(q=>reqLink(q.t,q.l)).join(' '):r.join(', ')}</p>`:''}${costHTML(c)}<div class="row"><span class="tm">${ic('clock')} ${fmtT(timeFor(b.type,Lv))}</span><button class="btn" data-a="up" data-i="${i}" ${r.length||!can(c)||!freeB()?'disabled':''}>Улучшить</button></div>${freeB()?'':'<p class="hint">Оба строителя заняты.</p>'}</section>`}
-function shBuilding(i){return shBuilding0(i)+(S.b[i]?`<div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn sm" data-a="move" data-i="${i}">⤧ Переместить</button></div><p class="hint" style="text-align:right;margin:4px 0 0">Или нажмите на здание в городе и подержите.</p>`:'')}
+function shBuilding(i){return shBuilding0(i)}
 function shBuilding0(i){const b=S.b[i];if(!b)return'';const d=B[b.type],j=jobAt(i);let h=`<div class="hero"><img src="${thumb(b.type)}" alt=""><div><div class="lv">${b.l?`${b.l} уровень${b.l>=MAXL?' · максимум':''}`:'Строится'}</div><p>${d.d}</p>${b.l?effHTML(b):''}</div></div>`;
  if(j)h+=progHTML(b.l===0?'Строительство':`Улучшение до ${j.L} ур.`,j.t0,j.t1,'job',i);else if(b.l<MAXL)h+=upHTML(i);
  if(b.l>0){
