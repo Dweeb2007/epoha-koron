@@ -67,7 +67,7 @@ def load_lang(code):
         if not i.strip().isdigit():sys.exit('%s.tsv, строка %d: номер не число: %r'%(code,n,i))
         d[int(i)]=t.replace('\\n','\n')
     return d
-def langs():return [c for c in ORDER if os.path.exists(os.path.join(DIR,c+'.tsv'))]+sorted(os.path.basename(p)[:-4] for p in glob.glob(os.path.join(DIR,'*.tsv')) if os.path.basename(p)[:-4] not in ORDER+['keys'])
+def langs():return [c for c in ORDER if os.path.exists(os.path.join(DIR,c+'.tsv'))]+sorted(os.path.basename(p)[:-4] for p in glob.glob(os.path.join(DIR,'*.tsv')) if os.path.basename(p)[:-4] not in ORDER+['keys','manifest'])
 
 def sync():
     cur=extract();rows=load_keys();have={k:r for r in rows for k in [r[1]]};nid=max([r[0] for r in rows],default=0)+1;new=0
@@ -104,10 +104,25 @@ def build():
         body='window.I18N='+json.dumps(out,ensure_ascii=False,separators=(',',':'))+';\n'
         open(os.path.join(OUT,code+'.js'),'w',encoding='utf-8').write(body);lv[code]=hashlib.md5(body.encode('utf-8')).hexdigest()[:8]
         print('%-6s переведено %d из %d%s | %d КБ'%(code,len(rows)-miss,len(rows),'' if not miss else ' (нет перевода: %d)'%miss,len(body.encode('utf-8'))//1024))
-    s=open(HTML,encoding='utf-8').read();m=re.search(r'/\*LV\*/.*?/\*LV\*/',s)
+    mf=os.path.join(DIR,'manifest.tsv')  # название и описание для установки на телефон, по языкам
+    if os.path.exists(mf):
+        base=json.load(open(os.path.join(ROOT,'docs','manifest.webmanifest'),encoding='utf-8'));os.makedirs(os.path.join(ROOT,'docs','manifest'),exist_ok=True)
+        mn={}
+        for l in open(mf,encoding='utf-8').read().split('\n'):
+            if not l.strip() or l.startswith('#'):continue
+            c,n,sn,d=l.split('\t');m=dict(base,name=n,short_name=sn,description=d,lang=c,start_url='../',scope='../',icons=[dict(i,src='../'+i['src']) for i in base['icons']])
+            if c=='ar':m['dir']='rtl'
+            mn[c]=sn
+            if c=='ru':open(os.path.join(ROOT,'docs','manifest.webmanifest'),'w',encoding='utf-8').write(json.dumps(dict(base,name=n,short_name=sn,description=d),ensure_ascii=False,indent=2)+'\n')
+            open(os.path.join(ROOT,'docs','manifest',c+'.webmanifest'),'w',encoding='utf-8').write(json.dumps(m,ensure_ascii=False,indent=1)+'\n')
+    s0=s=open(HTML,encoding='utf-8').read()
+    if os.path.exists(mf):
+        m2=re.search(r'/\*MN\*/.*?/\*MN\*/',s)
+        if m2:s=s[:m2.start()]+'/*MN*/'+json.dumps({k:v for k,v in mn.items() if k!='ru'},ensure_ascii=False,separators=(',',':'))+'/*MN*/'+s[m2.end():]
+    m=re.search(r'/\*LV\*/.*?/\*LV\*/',s)
     if not m:sys.exit('в index.html не найдена метка /*LV*/')
-    s2=s[:m.start()]+'/*LV*/'+json.dumps(lv,separators=(',',':'))+'/*LV*/'+s[m.end():]
-    if s2!=s:open(HTML,'w',encoding='utf-8').write(s2)
+    s=s[:m.start()]+'/*LV*/'+json.dumps(lv,separators=(',',':'))+'/*LV*/'+s[m.end():]
+    if s!=s0:open(HTML,'w',encoding='utf-8').write(s)
     print('языков: %d | замечаний: %d'%(len(lv),bad));return bad
 
 def todo(code):

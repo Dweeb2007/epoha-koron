@@ -632,7 +632,7 @@
 633	attack
 634	defense
 635	health
-636	+{0} {1} at a time
+636	+{0} {0#march|marches} at a time
 637	march
 638	marches
 639	−{0}% deaths on marches

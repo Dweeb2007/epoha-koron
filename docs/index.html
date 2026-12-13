@@ -447,6 +447,9 @@ body.tv #toasts{bottom:auto;top:calc(env(safe-area-inset-top) + 90px);flex-direc
 html.nf body,html.nf body *:not(canvas){font-family:system-ui,-apple-system,'Segoe UI','Noto Sans','Noto Sans Thai','Noto Sans Arabic','Hiragino Sans','PingFang SC','Apple SD Gothic Neo','Microsoft YaHei',sans-serif!important}
 /* арабский: раскладка остаётся слева направо, а каждая строка текста сама определяет направление */
 html.ar body *:not(canvas){unicode-bidi:plaintext}
+/* арабский: окна идут справа налево, а игровой экран (верхняя панель, кнопки по краям, нижнее меню, чат, дерево науки) остаётся как у всех */
+html.ar body{direction:rtl}
+html.ar :is(#top,#nav,#side,#quest,#rcol,#dqBtn,#chatLine,#buildBar,#placeBar,#prof,#tech,#splash,#rotate){direction:ltr}
 
 /* название игры на заставке: пишется на языке игрока поверх картинки без надписи */
 #spTitle{display:none}
@@ -514,7 +517,7 @@ html.nf body #spTitle span{font-family:'Noto Serif','Noto Serif CJK SC','Songti 
 <script>
 /* Язык игры. Выбор хранится в localStorage 'epoha-lang'. Новому игроку ставится язык телефона (если такого перевода нет — английский),
    а тем, кто играл до появления языков, остаётся русский. Список языков и версии файлов ниже обновляет tools/i18n.py build. */
-(function(){var LV=/*LV*/{"uk":"32114a72","en":"401bb334","de":"1433acff","fr":"23579c02","es":"a582add8","pt":"1ffa8e2a","it":"a7d19109","pl":"80cafa0d","tr":"b41d1c8a","id":"9dd80eda","ms":"780d03df","vi":"a49fb909","th":"aa5dc104","ar":"9cbef695","ja":"fbb2e1af","ko":"39cca9b4","zh-CN":"e3c2a1aa","zh-TW":"931a5599"}/*LV*/,l=null,st=null;
+(function(){var LV=/*LV*/{"uk":"7ad41199","en":"fb074b68","de":"fdb320e9","fr":"dc9e4a8c","es":"c6e5ebc5","pt":"6db1243f","it":"23475669","pl":"e029c456","tr":"50acee22","id":"a1921d6e","ms":"2e4ef526","vi":"f0771aa3","th":"a390d455","ar":"19a82058","ja":"49118563","ko":"b7850ae7","zh-CN":"c0284d75","zh-TW":"2b65f445"}/*LV*/,l=null,st=null;
 try{st=localStorage;l=st.getItem('epoha-lang')}catch(e){}
 if(l!=='ru'&&!LV[l]){l=null;var old=false;try{old=!!(st.getItem('epoha-koron-v1')||st.getItem('epoha-auth'))}catch(e){}
  if(old)l='ru';else{var n=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'en'];
@@ -523,6 +526,7 @@ if(l!=='ru'&&!LV[l]){l=null;var old=false;try{old=!!(st.getItem('epoha-koron-v1'
    if(b==='ru'||LV[b])l=b}
   if(!l)l=LV.en?'en':'ru'}
  try{st.setItem('epoha-lang',l)}catch(e){}}
+var MN=/*MN*/{"uk":"Епоха Корон","en":"Age of Crowns","de":"Kronenzeit","fr":"Âge Couronnes","es":"Era Coronas","pt":"Era Coroas","it":"Era Corone","pl":"Era Koron","tr":"Taçlar Çağı","id":"Era Mahkota","ms":"Era Mahkota","vi":"Vương Miện","th":"ยุคแห่งมงกุฎ","ar":"عصر التيجان","ja":"王冠の時代","ko":"왕관의 시대","zh-CN":"王冠时代","zh-TW":"王冠時代"}/*MN*/;if(l!=='ru'&&MN[l]){try{document.querySelector('link[rel=manifest]').href='manifest/'+l+'.webmanifest';document.querySelector('meta[name=apple-mobile-web-app-title]').content=MN[l]}catch(e){}}
 window.LANG=l;window.LANGV=LV;document.documentElement.lang=l;if(/^(vi|th|ar|ja|ko|zh)/.test(l))document.documentElement.classList.add('nf');if(l==='ar')document.documentElement.classList.add('ar');
 if(l!=='ru')document.write('<script src="lang/'+l+'.js?v='+LV[l]+'"><\/script>')})();
 </script>
@@ -1656,7 +1660,7 @@ const pc=x=>String(+(x*100).toFixed(1)).replace('.',DSEP);
 const FXL={food:TX("к добыче еды"),wood:TX("к добыче дерева"),stone:TX("к добыче камня"),gold:TX("к добыче золота"),cap:TX("к запасу ресурсов в зданиях"),build:TX("к скорости строительства"),research:TX("к скорости исследований"),gather:TX("к скорости сбора на карте"),load:TX("к грузоподъёмности войск"),ship:TX("к добыче морского похода"),scout:TX("к находкам разведчика"),train:TX("к скорости обучения войск"),march:TX("к скорости походов"),atk:TX("к атаке всех войск"),def:TX("к защите всех войск"),hp:TX("к здоровью всех войск"),atk_inf:TX("к атаке пехоты"),def_inf:TX("к защите пехоты"),hp_inf:TX("к здоровью пехоты"),atk_arc:TX("к атаке лучников"),def_arc:TX("к защите лучников"),hp_arc:TX("к здоровью лучников"),atk_cav:TX("к атаке кавалерии"),def_cav:TX("к защите кавалерии"),hp_cav:TX("к здоровью кавалерии"),atk_sie:TX("к атаке осадных машин"),def_sie:TX("к защите осадных машин"),hp_sie:TX("к здоровью осадных машин"),loot:TX("к добыче с разбойников"),xp:TX("к опыту командиров"),mcap:TX("к размеру отряда"),g_food:TX("к скорости сбора еды на карте"),g_wood:TX("к скорости сбора дерева на карте"),g_stone:TX("к скорости сбора камня на карте"),g_gold:TX("к скорости сбора золота на карте")};
 const SNA={atk:TX("атаке"),def:TX("защите"),hp:TX("здоровью")};
 function fxTxt(d,L){const fx=d.fx;if(d.fl)return`+${pc(fxv(Object.values(fx)[0],L))}% ${d.fl}`;
- return Object.keys(fx).map(f=>{const v=fxv(fx[f],L);return f==='slots'?`${TX("+{0} {1} в походе",v,v===1?TX("отряд"):TX("отряда"))}`:f==='loss'?`${TX("−{0}% погибших в походах",pc(v))}`:f==='shipt'?`${TX("−{0}% времени морского похода",pc(v))}`:f==='scoutt'?`${TX("−{0}% времени разведки",pc(v))}`:`+${pc(v)}% ${FXL[f]}`}).join(', ')}
+ return Object.keys(fx).map(f=>{const v=fxv(fx[f],L);return f==='slots'?`${TX("+{0} {0#отряд|отряда|отрядов} в походе",v)}`:f==='loss'?`${TX("−{0}% погибших в походах",pc(v))}`:f==='shipt'?`${TX("−{0}% времени морского похода",pc(v))}`:f==='scoutt'?`${TX("−{0}% времени разведки",pc(v))}`:`+${pc(v)}% ${FXL[f]}`}).join(', ')}
 function tName(k){const d=T[k];return d?d.tier?uName(d.u,d.tier):d.n:k}
 const TSVG={
  medic:`<svg viewBox="0 0 24 24"><path d="M4 20C4 10 10 4 21 3c0 11-6 17-17 17z" fill="#6fae4a"/><path d="M5 19C9 14 13 10 19 6" stroke="#2f6b25" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>`,

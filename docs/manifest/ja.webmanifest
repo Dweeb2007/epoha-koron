@@ -1,0 +1,30 @@
+{
+ "name": "王冠の時代",
+ "short_name": "王冠の時代",
+ "description": "ストラテジー：集落を築き、軍を集め、技術を研究し、新たな土地を征服しよう。",
+ "lang": "ja",
+ "start_url": "../",
+ "scope": "../",
+ "display": "fullscreen",
+ "orientation": "landscape",
+ "background_color": "#1d3340",
+ "theme_color": "#2b1d13",
+ "icons": [
+  {
+   "src": "../icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "../icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "../icons/icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

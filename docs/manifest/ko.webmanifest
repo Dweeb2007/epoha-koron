@@ -1,0 +1,30 @@
+{
+ "name": "왕관의 시대",
+ "short_name": "왕관의 시대",
+ "description": "전략 게임: 정착지를 세우고, 군대를 모으고, 기술을 연구해 새로운 땅을 정복하세요.",
+ "lang": "ko",
+ "start_url": "../",
+ "scope": "../",
+ "display": "fullscreen",
+ "orientation": "landscape",
+ "background_color": "#1d3340",
+ "theme_color": "#2b1d13",
+ "icons": [
+  {
+   "src": "../icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "../icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "../icons/icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

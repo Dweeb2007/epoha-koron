@@ -583,7 +583,7 @@
 633	attaque
 634	défense
 635	vie
-636	+{0} {1} en marche
+636	+{0} {0#armée|armées} en marche
 637	armée
 638	armées
 639	−{0}% de morts en marche

@@ -569,7 +569,7 @@
 633	attacco
 634	difesa
 635	vita
-636	+{0} {1} in marcia
+636	+{0} {0#esercito|eserciti} in marcia
 637	esercito
 638	eserciti
 639	−{0}% di caduti in marcia

@@ -573,7 +573,7 @@
 633	Angriff
 634	Verteidigung
 635	Leben
-636	+{0} {1} gleichzeitig
+636	+{0} {0#Marsch|Märsche} gleichzeitig
 637	Marsch
 638	Märsche
 639	−{0}% Gefallene auf Märschen
