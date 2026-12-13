@@ -1663,7 +1663,7 @@ async function cloudPush(force,keepalive,claim){if(!S||!SESS||!SESS.id||KICKED)r
  cloudBusy=1;
  if(!claim&&!keepalive&&await otherDev()){cloudBusy=0;return kick()}
  cloudDirty=0;S.ts=S.ts||Date.now();S.uid=SESS.id;S.dev=DEV;
- try{await sbRest('POST','saves?on_conflict=user_id',{user_id:SESS.id,data:S,updated_at:new Date().toISOString()},{Prefer:'resolution=merge-duplicates,return=minimal'},keepalive);cloudAt=Date.now();cloudErr=''}
+ try{await sbRest('POST','saves?on_conflict=user_id',{user_id:SESS.id,data:S,updated_at:new Date().toISOString()},{Prefer:'resolution=merge-duplicates,return=minimal'},keepalive);cloudAt=Date.now();cloudErr='';S.syncTs=S.ts;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
  catch(e){cloudDirty=1;if(!cloudErr||cloudErr==='нет связи')cloudErr=navigator.onLine===false?'нет связи':'не удалось, повторим'}
  finally{cloudBusy=0}}
 setInterval(()=>{if(started)cloudPush()},20000);
@@ -1672,8 +1672,14 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&started&&
 function okState(s){return s&&s.v===1&&Array.isArray(s.b)}
 async function pickState(){let loc=load();if(loc&&loc.uid&&SESS&&loc.uid!==SESS.id)loc=null;let cl=null;
  try{cl=await cloudPull();if(!okState(cl))cl=null}catch(e){cloudErr='нет связи'}
- if(cl&&(!loc||(cl.ts||0)>=(loc.ts||0)))return cl;
- if(loc){cloudDirty=1;return loc}return null}
+ if(cl&&loc){
+  /* старое сохранение без отметки синхронизации: берём то, где больше прогресса */
+  if(loc.syncTs==null){const pr=x=>x.b.reduce((a,b)=>a+(b?b.l||0:0),0);if(pr(loc)>pr(cl)){cloudDirty=1;return loc}bak(loc);return cl}
+  /* здесь есть несохранённые в облако изменения, а облако с тех пор никто не менял — оставляем своё */
+  if((loc.ts||0)>loc.syncTs&&(cl.ts||0)<=loc.syncTs){cloudDirty=1;return loc}
+  if((cl.ts||0)<(loc.ts||0))bak(loc);return cl}
+ if(cl)return cl;if(loc){cloudDirty=1;return loc}return null}
+function bak(x){try{localStorage.setItem(KEY+'-backup',JSON.stringify(x))}catch(e){}}
 /* ---- Установка на главный экран ---- */
 let instEv=null;
 const isApp=()=>matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
