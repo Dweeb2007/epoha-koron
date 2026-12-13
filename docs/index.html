@@ -1003,8 +1003,12 @@ function runestone(g,x,y,s=1){E(g,x+3,y+1,9*s,3.5*s,'rgba(0,0,0,.25)');P(g,[x-7*
 function barrel(g,x,y){g.fillStyle='#7a4a2a';g.fillRect(x-5,y-11,10,11);E(g,x,y,5,2.4,'#6a3e22');E(g,x,y-11,5,2.4,'#a8743f');L(g,[x-5,y-4,x+5,y-4],'#3a2414',1.4);L(g,[x-5,y-8,x+5,y-8],'#3a2414',1.4)}
 /* ===== Картинки зданий народа (img/b/<civ>/<type>_<эпоха>.webp, 384×384, якорь — передний угол основания) ===== */
 const BSPR={},BTOP={academy:234,barracks:396,clan:325,farm:355,gate:453,hall:194,hospital:345,lumber:328,mine:285,quarry:431,range:486,siege:383,stable:423,store:382,tavern:283,trade:383,wall:581,warhall:307,watch:112,wtower:248};
-const BCIVS=new Set(['vik']);
-function bspr(t,e){const c=BCIVS.has(S&&S.civ)?S.civ:'vik',k=c+'/'+t+'_'+e;let im=BSPR[k];if(!im){im=BSPR[k]=new Image();im.src=`img/b/${k}.webp?v=3`}return im.complete&&im.naturalWidth?im:null}
+/* у викингов готовы все 5 эпох, у остальных народов пока 2; верх картинки (y в исходнике 1024) нужен для подписей над зданием */
+const BERA={vik:5},BTT=['hall','farm','lumber','quarry','mine','barracks','range','stable','academy','tavern'],
+ BTC={eng:'189,163,368,320,358,291,423,413,418,359,369,343,457,436,384,320,341,292,345,314',fra:'177,180,365,302,347,282,473,379,360,299,374,329,435,360,351,319,338,305,351,314',hre:'196,160,346,336,293,263,446,429,416,337,363,338,460,377,386,350,330,280,367,359',mon:'311,188,395,288,375,305,513,376,488,432,426,414,490,481,422,412,412,397,418,368',chn:'222,210,351,341,349,303,429,357,406,335,404,392,456,435,395,352,383,362,372,352',del:'233,133,383,343,415,275,433,385,343,287,432,380,409,336,392,330,332,295,363,302',abb:'221,178,397,307,391,358,474,414,409,389,428,379,445,425,399,360,374,362,375,339',ott:'223,151,364,296,368,323,467,400,432,375,399,395,498,441,418,383,366,279,376,304',mal:'279,214,357,341,371,341,458,356,423,354,422,409,434,383,372,355,361,343,363,336',byz:'243,125,378,336,384,293,464,389,384,341,413,387,459,371,413,355,352,282,367,344',jap:'224,201,325,279,360,310,384,377,395,355,390,376,411,384,360,320,340,317,348,327'};
+const bCiv=()=>S&&CIVS[S.civ]?S.civ:'vik',bE=e=>Math.min(e,BERA[bCiv()]||2);
+function bTop(t,e){const c=bCiv(),i=BTT.indexOf(t);if(c!=='vik'&&i>=0&&BTC[c]){if(typeof BTC[c]==='string')BTC[c]=BTC[c].split(',').map(Number);return BTC[c][i*2+bE(e)-1]||300}return BTOP[t]||300}
+function bspr(t,e){const k=bCiv()+'/'+t+'_'+bE(e);let im=BSPR[k];if(!im){im=BSPR[k]=new Image();im.src=`img/b/${k}.webp?v=3`}return im.complete&&im.naturalWidth?im:null}
 const bEra=()=>eraOf(hallL());
 function wallIdx(){let i=S.b.findIndex(b=>b&&b.type==='wall');if(i<0){S.b.push({type:'wall',l:1,sto:0,last:now()});i=S.b.length-1}return i}
 const wallL=()=>{const w=S&&S.b.find(b=>b&&b.type==='wall');return w?w.l:1};
@@ -1012,11 +1016,11 @@ const wEra=()=>eraOf(wallL());
 function gateIdx(){let i=S.b.findIndex(b=>b&&b.type==='gate');if(i<0){S.b.push({type:'gate',l:1,sto:0,last:now()});i=S.b.length-1}return i}
 const gateL=()=>{const w=S&&S.b.find(b=>b&&b.type==='gate');return w?w.l:1};
 const gEra=()=>eraOf(gateL());
-function thumbSrc(t){const c=BCIVS.has(S&&S.civ)?S.civ:'vik';if(t==='wall')return`img/b/${c}/wtower_${wEra()}.webp?v=3`;if(t==='gate')return`img/b/${c}/gate_${gEra()}.webp?v=3`;return BTOP[t]?`img/b/${c}/${t}_${bEra()}.webp?v=3`:thumb(t)}
+function thumbSrc(t){const c=bCiv();if(t==='wall')return`img/b/${c}/wtower_${bE(wEra())}.webp?v=3`;if(t==='gate')return`img/b/${c}/gate_${bE(gEra())}.webp?v=3`;return BTOP[t]?`img/b/${c}/${t}_${bE(bEra())}.webp?v=3`:thumb(t)}
 /* рисует спрайт так, что точка (512,915) исходника ложится в (ax,ay); масштаб k — мировых единиц на пиксель исходника */
 function drawSpr(g,im,ax,ay,k,flip,skew){g.save();g.translate(ax,ay);if(flip)g.scale(-1,1);if(skew)g.transform(1,skew,0,1,0,0);g.drawImage(im,-512*k,-915*k,1024*k,1024*k);g.restore()}
 function drawB(g,t,l,cx,cy,s,tm){
- {const im=bspr(t,bEra());if(im){const k=t==='hall'?s*64*.96/854:s*64*.98/695,ay=cy+s*16*.96;E(g,cx+4,cy+4,s*30,s*14,'rgba(20,40,30,.18)');drawSpr(g,im,cx,ay,k);return ay-(915-(BTOP[t]||300))*k}}
+ {const im=bspr(t,bEra());if(im){const k=t==='hall'?s*64*.96/854:s*64*.98/695,ay=cy+s*16*.96;E(g,cx+4,cy+4,s*30,s*14,'rgba(20,40,30,.18)');drawSpr(g,im,cx,ay,k);return ay-(915-bTop(t,bEra()))*k}}
  const hw=s*32*.82,hh=s*16*.82,k=1+Math.min(l,10)*.045;
  E(g,cx+6,cy+3,hw*1.02,hh*1.05,'rgba(20,40,30,.22)');
  switch(t){
@@ -1100,7 +1104,26 @@ function makeTrees(){TREES=[];SNOW=[];for(let gx=-9;gx<=24;gx++)for(let gy=-9;gy
 const W0=.55,W1=15-.55,WSEG=(W1-W0)/5,WK=WSEG*32/452,WSK=.165,TK=.2036,GS=1.25,GK=2.5*32/463*GS,GDEP=.32,GSH=.55;let WHB=[];
 const GARCH={1:[210,505],2:[185,480],3:[125,590],4:[200,480],5:[200,482]};
 function drawSprClip(g,im,ax,ay,k,flip,skew,x0,x1){g.save();g.translate(ax,ay);if(flip)g.scale(-1,1);if(skew)g.transform(1,skew,0,1,0,0);g.beginPath();g.rect((x0-512)*k,-1200*k,(x1-x0)*k,1400*k);g.clip();g.drawImage(im,-512*k,-915*k,1024*k,1024*k);g.restore()}
-function cityWallsSpr(g,D){const e=wEra(),w=bspr('wall',e),tw=bspr('wtower',e),ge=gEra(),gt=bspr('gate',ge);WHB=[];
+/* стены остальных народов: картинки приведены к единой геометрии (tools/citywalls.py).
+   Отрезок стены — 452 px от (60,689) до якоря (512,915); ворота занимают два отрезка, точка низа под проёмом (512,779);
+   башня — центр основания (512,829). Задние стороны по 6 отрезков, передние: 2 отрезка + ворота + 2 отрезка.
+   GA — доля длины ворот слева от проёма (проём стоит ровно на дороге). */
+const WNG=6,WSG=(W1-W0)/WNG,WKG=WSG*32/452,GKG=WKG/.6,WDG=.18,
+ GA={eng:[.575,.589],fra:[.607,.626],hre:[.591,.623],mon:[.541,.546],chn:[.463,.523],del:[.548,.592],abb:[.549,.545],ott:[.523,.551],mal:[.502,.509],byz:[.554,.575],jap:[.5,.502]};
+function cityWallsGen(g,D,w,tw,gt){WHB=[];
+ const hb=(x,y,h,kind,r)=>{const[ax,ay]=iso(x,y);r=r||40;WHB.push({x0:ax-r,x1:ax+r,y0:ay-h,y1:ay+10,kind})};
+ /* отрезок: side 0 задняя по gx, 1 задняя по gy, 2 передняя по gx, 3 передняя по gy; c — ближний конец, len — длина в клетках */
+ const seg=(side,c,len,z)=>{const P=side===0?iso(c,WDG):side===1?iso(WDG,c):side===2?iso(c,15+WDG):iso(15+WDG,c),k=WKG*len/WSG;D.push([z,()=>drawSpr(g,w,P[0],P[1],k,side&1)])};
+ for(let k=0;k<WNG;k++){const b=W0+(k+1)*WSG;seg(0,b,WSG,-100+b);seg(1,b,WSG,-100+b+.01);hb(b-WSG/2,0,48,'wall');hb(0,b-WSG/2,48,'wall')}
+ const ga=(GA[S.civ]||[])[bE(gEra())-1]||.55,gl=ga*2*WSG,gr=(1-ga)*2*WSG,lf=(7.5-gl-W0)/2,ln=(W1-7.5-gr)/2;
+ for(let j=0;j<2;j++){const a=W0+(j+1)*lf,b=7.5+gr+(j+1)*ln;
+  seg(2,a,lf,a+14.3);seg(3,a,lf,a+14.31);seg(2,b,ln,b+14.3);seg(3,b,ln,b+14.31);
+  hb(a-lf/2,15,48,'wall');hb(15,a-lf/2,48,'wall');hb(b-ln/2,15,48,'wall');hb(15,b-ln/2,48,'wall')}
+ {const p=iso(7.5,15+WDG),q=iso(15+WDG,7.5),dy=136*GKG;
+  D.push([7.5+gr+14.3,()=>drawSpr(g,gt,p[0],p[1]+dy,GKG)]);D.push([7.5+gr+14.31,()=>drawSpr(g,gt,q[0],q[1]+dy,GKG,true)]);hb(7.5,15,95,'gate',58);hb(15,7.5,95,'gate',58)}
+ {const[ax,ay]=iso(W0,W0);D.push([-200,()=>drawSpr(g,tw,ax,ay,TK)]);hb(0,0,110,'wall')}
+ for(const[x,y]of[[15,0],[0,15],[15,15]]){const[ax,ay]=iso(x+W0,y+W0);D.push([x+y+1.2,()=>drawSpr(g,tw,ax,ay,TK)]);hb(x,y,110,'wall')}}
+function cityWallsSpr(g,D){const e=wEra(),w=bspr('wall',e),tw=bspr('wtower',e),ge=gEra(),gt=bspr('gate',ge);if(bCiv()!=='vik')return cityWallsGen(g,D,w,tw,gt);WHB=[];
  const hb=(x,y,h,kind)=>{const[ax,ay]=iso(x,y);WHB.push({x0:ax-40,x1:ax+40,y0:ay-h,y1:ay+10,kind})};
  /* кусок стены от a до c (в клетках вдоль стороны), side: 0 задняя по gx, 1 задняя по gy, 2 передняя по gx, 3 передняя по gy */
  const piece=(side,a,c,dz)=>{const len=c-a;if(len<=.02)return;const full=Math.abs(len-WSEG)<.01,x0=full?0:512-len/WSEG*452-4,
@@ -2179,7 +2202,7 @@ function civEmblem(k,sz=52){return`<span class="civem" style="width:${sz}px;heig
 function shCiv(){const cur=S.civ;return`<p class="hint">Народ даёт бонус поселению и особую карту в «Битве». Цвет знамён тоже меняется. В прототипе народ можно сменить в любой момент через Меню.</p>${Object.keys(CIVS).map(k=>{const c=CIVS[k],u=CARD[c.u];return`<div class="card ${cur===k?'cur':''}">${civEmblem(k)}<div class="grow"><b>${c.n}</b>${cur===k?' <span class="pill">ваш народ</span>':''}<p>${civLines(k).join("<br>")}</p><p>Особая карта: <b>${u.n}</b> (${u.c} зол.)</p></div>${cur===k?'':`<button class="btn sm" data-a="civ" data-k="${k}">Выбрать</button>`}</div>`}).join('')}`}
 
 initArena();
-window.__game={actCollect,tGate,scaleL,timeFor,baseTime,applyTiers,openTech,closeTech,techMig,techTime,techCost,techNeed,tfx,T,U,UB,uStat,UNAME,CIVS,civSg,fxTxt,TMUL,armyPow,aMul,dMul,battle,barbArmy,bStr,get techOpen(){return techOpen},bScr:i=>{const[x,y]=iso(pos(i)[0],pos(i)[1]),c=cam.city;return[(x-c.x)*c.z+W/2,(y-20-c.y)*c.z+H/2]},get PLACE(){return PLACE},shipScr:()=>{if(!SHIPH)return null;const c=cam.city;return[((SHIPH.x0+SHIPH.x1)/2-c.x)*c.z+W/2,(SHIPH.y0*.4+SHIPH.y1*.6-c.y)*c.z+H/2]},arenaStart,get A(){return A},bubScreen:()=>BUB.map(b=>{const c=cam.city;return[(b.x-c.x)*c.z+W/2,(b.y-c.y)*c.z+H/2]}),power,get S(){return S},tick,uiTick,actBuild,actUp,actTrain,actMarch,openObj,openPlot,setView};
+window.__game={get cam(){return cam},actCollect,tGate,scaleL,timeFor,baseTime,applyTiers,openTech,closeTech,techMig,techTime,techCost,techNeed,tfx,T,U,UB,uStat,UNAME,CIVS,civSg,fxTxt,TMUL,armyPow,aMul,dMul,battle,barbArmy,bStr,get techOpen(){return techOpen},bScr:i=>{const[x,y]=iso(pos(i)[0],pos(i)[1]),c=cam.city;return[(x-c.x)*c.z+W/2,(y-20-c.y)*c.z+H/2]},get PLACE(){return PLACE},shipScr:()=>{if(!SHIPH)return null;const c=cam.city;return[((SHIPH.x0+SHIPH.x1)/2-c.x)*c.z+W/2,(SHIPH.y0*.4+SHIPH.y1*.6-c.y)*c.z+H/2]},arenaStart,get A(){return A},bubScreen:()=>BUB.map(b=>{const c=cam.city;return[(b.x-c.x)*c.z+W/2,(b.y-c.y)*c.z+H/2]}),power,get S(){return S},tick,uiTick,actBuild,actUp,actTrain,actMarch,openObj,openPlot,setView};
 }
 
 if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{})})}
