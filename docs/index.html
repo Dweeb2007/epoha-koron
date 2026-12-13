@@ -410,6 +410,12 @@ img.iimg{object-fit:contain;filter:drop-shadow(0 2px 2px #0008);pointer-events:n
 .tn.t-op{border-color:#e8a91e;box-shadow:0 0 0 2px #e8a91e66,0 3px 0 #0007}
 .tn.t-dn{border-color:#3d8b3d;background:linear-gradient(#edf4dc,#d2e2b8)}
 .tn.t-unit{border-width:3px;background:linear-gradient(#f7e2c2,#e0c08c)}.tn.t-unit .tic{border-radius:10px}
+.tic>img.tbd{position:absolute;right:-7px;bottom:-6px;width:48%;height:48%;filter:drop-shadow(0 1px 1px #000a)}
+.tbg,.tb2{position:absolute;font-style:normal;display:grid;place-items:center;border:1px solid #0006}
+.tbg{right:-7px;bottom:-5px;width:17px;height:17px;border-radius:50%;background:#c48a12}.tbg svg{width:11px;height:11px}
+.tb2{left:-7px;top:-5px;min-width:15px;height:14px;padding:0 3px;border-radius:7px;background:#2b1e12;color:#ffd24a;font:800 9px Rubik,sans-serif}
+.tn.t-gate{border-color:#c48a12;border-width:3px;background:linear-gradient(#b5372d,#7a1912);color:#fff}.tn.t-gate small{color:#ffd9a8}.tn.t-gate .tic{border-color:#ffd24a}
+.tn.t-gate.t-dn{background:linear-gradient(#b5372d,#7a1912)}
 .tn.t-uq b::before{content:'★ ';color:#b3261e}
 .tn.t-civ{border-color:#c48a12;background:linear-gradient(#ffeeb8,#ecc76a)}.tn.t-civ .tic{background:radial-gradient(circle at 40% 35%,#5a4330,#1f160f)}
 .tn.t-cur{animation:tpulse 1.1s ease-in-out infinite alternate}@keyframes tpulse{to{box-shadow:0 0 14px 4px #ffd24a,0 3px 0 #0007}}
@@ -554,54 +560,85 @@ const U={
    u род войск · tier уровень войск, который открывает узел · civ — узел только этого народа */
 const UB=JSON.parse(JSON.stringify(U)); /* базовые (T1) показатели родов войск; по ним же считаются разбойники */
 const UBLD={inf:'barracks',arc:'range',cav:'stable'};
+/* кривые бонусов по уровням (накопленный итог), как в RoK: первые уровни дают мало, последние много */
+const C5=[.01,.03,.06,.1,.15],R5=[.01,.02,.04,.06,.1],P10=[.01,.03,.06,.1,.15,.2,.25,.3,.4,.55],G10=[.01,.03,.06,.1,.14,.18,.22,.26,.3,.35],R10=[.01,.02,.03,.04,.05,.06,.08,.1,.12,.15],L10=[.01,.02,.03,.05,.07,.1,.13,.16,.2,.25],A10=[.005,.01,.015,.02,.03,.04,.06,.08,.11,.15],B10=[.01,.02,.03,.04,.05,.07,.09,.11,.14,.2],H10=[.01,.02,.03,.04,.05,.07,.09,.12,.16,.25];
+const T_M=60,T_H=3600,T_D=86400;
+/* уровень Святилища (шкала 1–25) для каждого уровня технологии — ступенями, как в академии RoK */
+const A5a=[1,2,3,4,5],A5b=[5,6,7,8,9],A5c=[10,10,11,12,13],A5d=[12,12,13,14,15],A5e=[13,13,14,14,15],A10a=[16,16,16,17,17,17,18,18,18,19],A10b=[17,17,17,17,18,18,18,18,18,20],A10c=[18,18,18,18,19,19,19,19,19,21],A10d=[19,19,19,19,21,21,21,21,21,24],A10e=[20,20,20,20,22,22,22,22,22,25],A10f=[20,20,21,21,22,22,23,23,24,25],A10g=[16,16,16,16,18,18,18,18,18,20],A10h=[23,23,23,23,24,24,24,24,24,25];
+/* Дерево повторяет устройство академии RoK: «ворота» в 1 уровень → две-три технологии рядом → слияние в одну → следующие ворота.
+   Хозяйство: 28 узлов по образцу RoK (193 уровня) + наш нижний ряд (разведка, море, склады, особая технология народа).
+   Военное дело: три рода войск вместо четырёх, а четвёртый ряд — наши походы (трофеи, лагеря, знамёна, лекари).
+   al — уровень Святилища для каждого уровня технологии, либо ac/ae — для первого и последнего (шкала 1–25) · tm — [время 1-го уровня в секундах, рост за уровень]
+   fx — бонус: число (за уровень) или массив (итог по уровням) · gate — узел-ворота · st2 — вторая ступень · bd — технология сбора на карте · own — наша собственная
+   lp — добавочные требования для отдельных уровней */
 const T={
  /* --- Хозяйство --- */
- agri:{tr:'eco',col:0,row:0,mx:5,ac:1,n:'Земледелие',fx:{food:.04},ic:'res_food'},
- forest:{tr:'eco',col:0,row:1,mx:5,ac:1,n:'Лесное дело',fx:{wood:.04},ic:'res_wood'},
- mason:{tr:'eco',col:0,row:2,mx:5,ac:1,n:'Каменотёсы',fx:{stone:.04},ic:'res_stone'},
- scout:{tr:'eco',col:0,row:3,mx:5,ac:1,n:'Следопыты',fx:{scout:.15},ic:'nav_map'},
- arch:{tr:'eco',col:1,row:0,mx:5,ac:5,n:'Зодчество',fx:{build:.03},ic:'nav_build',pre:[['agri',1],['forest',1]]},
- logist:{tr:'eco',col:1,row:1,mx:5,ac:5,n:'Промыслы',fx:{gather:.05},ic:'it_gath',pre:[['forest',1]]},
- store:{tr:'eco',col:1,row:2,mx:5,ac:5,n:'Амбары',fx:{cap:.1},ic:'it_chest',pre:[['mason',1]]},
- lore:{tr:'eco',col:2,row:0,mx:5,ac:10,n:'Летописи',fx:{research:.03},ic:'it_scroll',pre:[['arch',2]]},
- load1:{tr:'eco',col:2,row:1,mx:5,ac:10,n:'Вьюки',fx:{load:.05},ic:'nav_bag',pre:[['logist',2]]},
- mint:{tr:'eco',col:2,row:2,mx:5,ac:10,n:'Чеканка',fx:{gold:.04},ic:'res_gold',pre:[['store',2]]},
- sea:{tr:'eco',col:2,row:3,mx:5,ac:10,n:'Мореходство',fx:{ship:.08},ic:'btn_voyage',pre:[['scout',2]]},
- agri2:{tr:'eco',col:3,row:0,mx:10,ac:16,n:'Трёхполье',fx:{food:.03},ic:'res_food',pre:[['lore',1],['agri',5,1]]},
- forest2:{tr:'eco',col:3,row:1,mx:10,ac:16,n:'Лесопильни',fx:{wood:.03},ic:'res_wood',pre:[['load1',1],['forest',5,1]]},
- mason2:{tr:'eco',col:3,row:2,mx:10,ac:16,n:'Карьеры',fx:{stone:.03},ic:'res_stone',pre:[['mint',1],['mason',5,1]]},
- tide:{tr:'eco',col:3,row:3,mx:5,ac:13,n:'Попутные течения',fx:{shipt:.04},ic:'it_wind',pre:[['sea',2]]},
- arch2:{tr:'eco',col:4,row:0,mx:10,ac:17,n:'Инженерное дело',fx:{build:.02},ic:'nav_build',pre:[['agri2',1],['arch',5,1]]},
- gath2:{tr:'eco',col:4,row:1,mx:10,ac:17,n:'Артели',fx:{gather:.03},ic:'it_gath',pre:[['forest2',1],['logist',5,1]]},
- mint2:{tr:'eco',col:4,row:2,mx:10,ac:19,n:'Монетные дворы',fx:{gold:.03},ic:'res_gold',pre:[['mason2',1],['mint',5,1]]},
- sea2:{tr:'eco',col:4,row:3,mx:5,ac:18,n:'Дальние плавания',fx:{ship:.1},ic:'btn_voyage',pre:[['tide',1],['sea',5,1]]},
- lore2:{tr:'eco',col:5,row:0,mx:10,ac:18,n:'Школы мудрецов',fx:{research:.02},ic:'it_book',pre:[['arch2',1],['lore',5,1]]},
- load2:{tr:'eco',col:5,row:1,mx:10,ac:20,n:'Обозы',fx:{load:.03},ic:'nav_bag',pre:[['gath2',1],['load1',5,1]]},
- store2:{tr:'eco',col:5,row:2,mx:5,ac:20,n:'Кладовые',fx:{cap:.15},ic:'it_chest',pre:[['mint2',1],['store',5,1]]},
- gold_age:{tr:'eco',col:6,row:2,mx:10,ac:22,st:.3,n:'Золотой век',fx:{food:.015,wood:.015,stone:.015,gold:.015},fl:'к добыче всех ресурсов',ic:'btn_gift',pre:[['store2',1],['mint2',5,1]]},
- /* --- Военное дело: общая линия --- */
- drill:{tr:'mil',col:0,row:3,mx:10,ac:1,n:'Муштра',fx:{train:.025},ic:'nav_army'},
- path:{tr:'mil',col:1,row:3,mx:5,ac:8,n:'Походный шаг',fx:{march:.03},ic:'it_wind',pre:[['drill',2]]},
- camp:{tr:'mil',col:2,row:3,mx:2,ac:11,st:8,n:'Походный лагерь',fx:{slots:1},ic:'btn_battle',pre:[['path',2]]},
- tactic:{tr:'mil',col:3,row:3,mx:10,ac:16,n:'Тактика',fx:{atk:.02},ic:'it_atk',pre:[['camp',1]]},
- armor:{tr:'mil',col:4,row:3,mx:10,ac:16,n:'Боевой строй',fx:{def:.02},ic:'it_def',pre:[['tactic',1]]},
- medic:{tr:'mil',col:5,row:3,mx:10,ac:16,n:'Лекари',fx:{loss:.02},sv:'medic',pre:[['armor',1]]},
- vital:{tr:'mil',col:6,row:3,mx:10,ac:20,n:'Закалка',fx:{hp:.015},sv:'heart',pre:[['medic',1]]},
- banner:{tr:'mil',col:7,row:3,mx:5,ac:21,n:'Знамёна',fx:{mcap:.04},sv:'flag',pre:[['vital',1]]},
+ g1:{tr:'eco',col:0,row:1,mx:1,ac:1,tm:[60],gate:1,n:'Ремёсла',ds:'Открывает хозяйство и сбор камня на карте.',ic:'res_stone'},
+ agri:{tr:'eco',col:1,row:0,mx:5,al:A5a,tm:[10*T_M,2.03],n:'Земледелие',fx:{food:C5},ic:'res_food',pre:[['g1',1]]},
+ forest:{tr:'eco',col:1,row:2,mx:5,al:A5a,tm:[10*T_M,2.03],n:'Лесное дело',fx:{wood:C5},ic:'res_wood',pre:[['g1',1]]},
+ scout:{tr:'eco',col:1,row:3,mx:5,al:A5a,tm:[10*T_M,2.03],own:1,n:'Следопыты',fx:{scout:[.1,.2,.35,.5,.75]},ic:'nav_map',pre:[['g1',1]]},
+ gfood:{tr:'eco',col:2,row:0,mx:5,al:A5b,tm:[15*T_M,2],n:'Жатва',fx:{g_food:C5},ic:'res_food',bd:1,pre:[['agri',1]]},
+ arch:{tr:'eco',col:2,row:1,mx:5,al:A5b,tm:[T_H,1.68],n:'Зодчество',fx:{build:C5},ic:'nav_build',pre:[['agri',1],['forest',1]]},
+ gwood:{tr:'eco',col:2,row:2,mx:5,al:A5b,tm:[15*T_M,2],n:'Лесорубы',fx:{g_wood:C5},ic:'res_wood',bd:1,pre:[['forest',1]]},
+ g2:{tr:'eco',col:3,row:1,mx:1,ac:10,tm:[2*T_H],gate:1,n:'Рудное дело',ds:'Открывает сбор золота на карте.',ic:'res_gold',pre:[['arch',1]]},
+ mint:{tr:'eco',col:4,row:0,mx:5,al:A5c,tm:[T_H,1.68],n:'Чеканка',fx:{gold:C5},ic:'res_gold',pre:[['g2',1]]},
+ lore:{tr:'eco',col:4,row:1,mx:5,al:A5c,tm:[T_H,1.68],n:'Летописи',fx:{research:R5},ic:'it_scroll',pre:[['g2',1]]},
+ mason:{tr:'eco',col:4,row:2,mx:5,al:A5c,tm:[T_H,1.68],n:'Каменотёсы',fx:{stone:C5},ic:'res_stone',pre:[['g2',1]]},
+ sea:{tr:'eco',col:4,row:3,mx:5,al:A5c,tm:[T_H,1.68],own:1,n:'Мореходство',fx:{ship:[.05,.1,.18,.28,.4]},ic:'btn_voyage',pre:[['g2',1],['scout',2]]},
+ ggold:{tr:'eco',col:5,row:0,mx:5,al:A5d,tm:[1.5*T_H,1.7],n:'Старатели',fx:{g_gold:C5},ic:'res_gold',bd:1,pre:[['mint',1]]},
+ store:{tr:'eco',col:5,row:1,mx:5,al:A5d,tm:[1.5*T_H,1.7],n:'Амбары',fx:{cap:C5},ic:'it_chest',pre:[['lore',1]]},
+ gstone:{tr:'eco',col:5,row:2,mx:5,al:A5d,tm:[1.5*T_H,1.7],n:'Кирки',fx:{g_stone:C5},ic:'res_stone',bd:1,pre:[['mason',1]]},
+ tide:{tr:'eco',col:5,row:3,mx:5,al:A5d,tm:[1.5*T_H,1.7],own:1,n:'Попутные течения',fx:{shipt:[.03,.06,.1,.15,.2]},ic:'it_wind',pre:[['sea',1]]},
+ load1:{tr:'eco',col:6,row:1,mx:5,al:A5e,tm:[2*T_H,1.7],n:'Вьюки',fx:{load:C5},ic:'nav_bag',pre:[['store',1]]},
+ g3:{tr:'eco',col:7,row:1,mx:1,ac:16,tm:[12*T_H],gate:1,n:'Ювелирное дело',ds:'Разведчик начинает находить самоцветы.',ic:'res_gems',pre:[['load1',1]]},
+ agri2:{tr:'eco',col:8,row:0,mx:10,al:A10a,tm:[7.5*T_H,1.6],n:'Трёхполье',fx:{food:P10},ic:'res_food',st2:1,pre:[['g3',1]]},
+ forest2:{tr:'eco',col:8,row:2,mx:10,al:A10a,tm:[7.5*T_H,1.6],n:'Лесопильни',fx:{wood:P10},ic:'res_wood',st2:1,pre:[['g3',1]]},
+ sea2:{tr:'eco',col:8,row:3,mx:10,al:A10a,tm:[7.5*T_H,1.6],own:1,n:'Дальние плавания',fx:{ship:[.03,.06,.1,.15,.2,.26,.32,.38,.46,.6]},ic:'btn_voyage',st2:1,pre:[['g3',1],['tide',1]]},
+ gfood2:{tr:'eco',col:9,row:0,mx:10,al:A10b,tm:[10*T_H,1.46],n:'Косари',fx:{g_food:G10},ic:'res_food',bd:1,st2:1,pre:[['agri2',1]]},
+ arch2:{tr:'eco',col:9,row:1,mx:10,al:A10b,tm:[10*T_H,1.46],n:'Инженерное дело',fx:{build:G10},ic:'nav_build',st2:1,pre:[['agri2',1],['forest2',1]]},
+ gwood2:{tr:'eco',col:9,row:2,mx:10,al:A10b,tm:[10*T_H,1.46],n:'Лесосплав',fx:{g_wood:G10},ic:'res_wood',bd:1,st2:1,pre:[['forest2',1]]},
+ store2:{tr:'eco',col:9,row:3,mx:5,ac:17,ae:20,tm:[12*T_H,1.7],own:1,n:'Портовые склады',fx:{cap:[.05,.1,.2,.3,.45]},ic:'it_chest',st2:1,pre:[['sea2',1]]},
+ lore2:{tr:'eco',col:10,row:1,mx:10,al:A10c,tm:[7.5*T_H,1.45],n:'Школы мудрецов',fx:{research:R10},ic:'it_book',st2:1,pre:[['arch2',1]]},
+ mint2:{tr:'eco',col:11,row:0,mx:10,al:A10d,tm:[8*T_H,1.62],n:'Монетные дворы',fx:{gold:P10},ic:'res_gold',st2:1,pre:[['lore2',1]]},
+ gath2:{tr:'eco',col:11,row:1,mx:10,al:A10e,tm:[8*T_H,1.46],n:'Артели',fx:{gather:L10},ic:'it_gath',pre:[['lore2',1]]},
+ mason2:{tr:'eco',col:11,row:2,mx:10,al:A10d,tm:[8*T_H,1.62],n:'Карьеры',fx:{stone:P10},ic:'res_stone',st2:1,pre:[['lore2',1]]},
+ ggold2:{tr:'eco',col:12,row:0,mx:10,al:A10e,tm:[8.7*T_H,1.45],n:'Рудники',fx:{g_gold:G10},ic:'res_gold',bd:1,st2:1,pre:[['mint2',1]]},
+ load2:{tr:'eco',col:12,row:1,mx:10,al:A10e,tm:[13*T_H,1.5],n:'Обозы',fx:{load:L10},ic:'nav_bag',st2:1,pre:[['gath2',1]]},
+ gstone2:{tr:'eco',col:12,row:2,mx:10,al:A10e,tm:[8.7*T_H,1.45],n:'Волокуши',fx:{g_stone:G10},ic:'res_stone',bd:1,st2:1,pre:[['mason2',1]]},
+ gold_age:{tr:'eco',col:13,row:1,mx:10,al:A10f,tm:[13*T_H,1.4],own:1,n:'Золотой век',fx:{food:R10,wood:R10,stone:R10,gold:R10},fl:'к добыче всех ресурсов',ic:'btn_gift',pre:[['load2',1]]},
+ /* --- Военное дело: общие узлы и наш ряд походов --- */
+ drill:{tr:'mil',col:0,row:1,mx:1,ac:1,tm:[15*T_M],gate:1,n:'Муштра',fx:{train:.2},ic:'nav_army'},
+ loot1:{tr:'mil',col:1,row:3,mx:5,ac:1,ae:9,tm:[T_H,1.23],own:1,n:'Трофеи',fx:{loot:C5},ic:'it_chest',pre:[['drill',1]]},
+ camp:{tr:'mil',col:2,row:3,mx:1,ac:8,tm:[3*T_H],own:1,n:'Походный лагерь',fx:{slots:1},sv:'tent',pre:[['loot1',3]]},
+ watch:{tr:'mil',col:3,row:0,mx:5,ac:8,ae:12,tm:[2*T_H,1.3],n:'Дозоры',fx:{scoutt:[.05,.1,.15,.2,.3]},ic:'nav_map',pre:[['inf_t2',1],['arc_t2',1]]},
+ path:{tr:'mil',col:3,row:2,mx:5,ac:8,ae:12,tm:[2*T_H,1.3],n:'Походный шаг',fx:{march:C5},ic:'it_wind',pre:[['cav_t2',1],['camp',1]]},
+ banner1:{tr:'mil',col:4,row:3,mx:5,ac:11,ae:15,tm:[3*T_H,1.35],own:1,n:'Знамёна',fx:{mcap:R5},sv:'flag',pre:[['path',1]]},
+ camp2:{tr:'mil',col:5,row:3,mx:1,ac:16,tm:[2*T_D],own:1,n:'Большой лагерь',fx:{slots:1},sv:'tent',pre:[['banner1',1]]},
+ saga:{tr:'mil',col:6,row:1,mx:5,ac:16,ae:19,tm:[10*T_H,1.5],n:'Саги о битвах',fx:{xp:C5},ic:'it_book',pre:[['inf_t3',1],['arc_t3',1],['cav_t3',1],['camp2',1]]},
+ vital:{tr:'mil',col:7,row:0,mx:10,al:A10g,tm:[10*T_H,1.98],n:'Закалка',fx:{hp:A10},sv:'heart',pre:[['saga',1]]},
+ armor:{tr:'mil',col:7,row:1,mx:10,al:A10g,tm:[10*T_H,1.98],n:'Боевой строй',fx:{def:A10},ic:'it_def',pre:[['saga',1]]},
+ tactic:{tr:'mil',col:7,row:2,mx:10,al:A10g,tm:[10*T_H,1.98],n:'Тактика',fx:{atk:A10},ic:'it_atk',pre:[['saga',1]]},
+ medic:{tr:'mil',col:7,row:3,mx:10,al:A10g,tm:[10*T_H,1.8],own:1,n:'Лекари',fx:{loss:A10},sv:'medic',pre:[['saga',1]]},
+ guide:{tr:'mil',col:8,row:1,mx:5,ac:16,ae:20,tm:[10*T_H,1.5],n:'Проводники',fx:{march:C5},ic:'it_scroll',pre:[['vital',1],['armor',1],['tactic',1]],lp:{4:[['vital',5],['armor',5],['tactic',5]],5:[['vital',10],['armor',10],['tactic',10]]}},
+ council:{tr:'mil',col:9,row:3,mx:1,ac:21,tm:[10*T_D],own:1,n:'Военный совет',fx:{mcap:.1},ic:'nav_heroes',pre:[['guide',3]]},
+ banner2:{tr:'mil',col:10,row:3,mx:10,ac:22,ae:25,tm:[6*T_H,1.8],own:1,n:'Штандарты',fx:{mcap:L10},sv:'flag',st2:1,pre:[['council',1]]},
+ loot2:{tr:'mil',col:11,row:3,mx:10,ac:22,ae:25,tm:[6*T_H,1.8],own:1,n:'Военная добыча',fx:{loot:G10},ic:'it_chest',st2:1,pre:[['banner2',1]]},
+ heal2:{tr:'mil',col:12,row:1,mx:10,al:A10h,tm:[10.8*T_H,2],n:'Полевые лазареты',fx:{hp:H10},sv:'heart',st2:1,pre:[['inf_d2',1],['arc_d2',1],['cav_d2',1],['loot2',1]]},
+ strike:{tr:'mil',col:13,row:0,mx:10,al:A10h,tm:[10.8*T_H,2],n:'Единый удар',fx:{atk:H10},ic:'it_atk',st2:1,pre:[['heal2',1]]},
+ fort:{tr:'mil',col:13,row:2,mx:10,al:A10h,tm:[10.8*T_H,2],n:'Походные укрепления',fx:{def:H10},ic:'it_def',st2:1,pre:[['heal2',1]]},
 };
-/* линии родов войск: атака → T2 → защита → T3 → здоровье → T4 → атака II → защита II → T5 */
-const TLANE={inf:['Острые клинки','Окованные щиты','Кольчуги','Булатная сталь','Латы'],arc:['Оперение стрел','Стёганые куртки','Выносливость','Бронебойные жала','Ростовые щиты'],cav:['Выездка','Конская броня','Племенные кони','Таранный удар','Латная сбруя']};
+/* линии родов войск: атака → T2 → (слияние) → защита → T3 → (слияние) → T4 → атака II → защита II → (слияние) → T5 */
+const TLANE={inf:['Острые клинки','Окованные щиты','Булатная сталь','Латы'],arc:['Оперение стрел','Стёганые куртки','Бронебойные жала','Ростовые щиты'],cav:['Выездка','Конская броня','Таранный удар','Латная сбруя']};
 UT.forEach((u,row)=>{const N=TLANE[u],k=s=>u+'_'+s,L0={tr:'mil',row,u};
- T[k('a1')]={...L0,col:0,mx:5,ac:1,n:N[0],fx:{['atk_'+u]:.02}};
- T[k('t2')]={...L0,col:1,mx:1,ac:8,tier:2,pre:[[k('a1'),2],['drill',1,1]]};
- T[k('d1')]={...L0,col:2,mx:5,ac:11,n:N[1],fx:{['def_'+u]:.02},pre:[[k('t2'),1]]};
- T[k('t3')]={...L0,col:3,mx:1,ac:16,tier:3,pre:[[k('d1'),3],['path',1,1]]};
- T[k('h1')]={...L0,col:4,mx:5,ac:17,n:N[2],fx:{['hp_'+u]:.02},pre:[[k('t3'),1]]};
- T[k('t4')]={...L0,col:5,mx:1,ac:21,tier:4,pre:[[k('h1'),3],['tactic',5,1],['armor',5,1]]};
- T[k('a2')]={...L0,col:6,mx:10,ac:23,st:.2,w:.3,n:N[3],fx:{['atk_'+u]:.015},pre:[[k('t4'),1]]};
- T[k('d2')]={...L0,col:7,mx:10,ac:23,st:.2,w:.3,n:N[4],fx:{['def_'+u]:.015,['hp_'+u]:.01},pre:[[k('a2'),1]]};
- T[k('t5')]={...L0,col:8,mx:1,ac:25,tier:5,pre:[[k('d2'),1],['tactic',10,1],['armor',10,1],['medic',10,1]]}});
-/* особые технологии народов: [хозяйство, бонус, военное дело, бонус] */
+ T[k('a1')]={...L0,col:1,mx:5,ac:1,ae:9,tm:[T_H,1.23],n:N[0],fx:{['atk_'+u]:R5},pre:[['drill',1]]};
+ T[k('t2')]={...L0,col:2,mx:1,ac:8,tm:[3*T_H],tier:2,pre:[[k('a1'),3]]};
+ T[k('d1')]={...L0,col:4,mx:5,ac:11,ae:15,tm:[3*T_H,1.35],n:N[1],fx:{['def_'+u]:R5},pre:[[u==='cav'?'path':'watch',1]]};
+ T[k('t3')]={...L0,col:5,mx:1,ac:16,tm:[2*T_D],tier:3,pre:[[k('d1'),1]]};
+ T[k('t4')]={...L0,col:9,mx:1,ac:21,tm:[30*T_D],tier:4,pre:[['guide',3]]};
+ T[k('a2')]={...L0,col:10,mx:10,al:A10h,tm:[4.8*T_H,1.95],n:N[2],fx:{['atk_'+u]:B10},st2:1,pre:[[k('t4'),1]]};
+ T[k('d2')]={...L0,col:11,mx:10,al:A10h,tm:[7.25*T_H,2],n:N[3],fx:{['def_'+u]:B10},st2:1,pre:[[k('a2'),1]]};
+ T[k('t5')]={...L0,col:14,mx:1,ac:25,tm:[100*T_D],tier:5,pre:[['heal2',10],[k('d2'),10,1],['guide',5,1]]}});
+/* особые технологии народов: [хозяйство, бонус за уровень, военное дело, бонус за уровень] */
 const CIVT={
  vik:['Драккары',{ship:.08},'Набеги',{loot:.06}],
  eng:['Общинные поля',{food:.04},'Тисовые луки',{atk_arc:.02}],
@@ -617,8 +654,8 @@ const CIVT={
  jap:['Рисовые террасы',{food:.04},'Бусидо',{def_inf:.02}],
 };
 for(const c in CIVT){const[a,af,b,bf]=CIVT[c];
- T[c+'_e']={tr:'eco',col:6,row:1,mx:5,ac:20,w:.8,civ:c,n:a,fx:af,pre:[['load2',1],['lore2',1,1]]};
- T[c+'_m']={tr:'mil',col:8,row:3,mx:5,ac:22,w:.8,civ:c,n:b,fx:bf,pre:[['banner',1]]}}
+ T[c+'_e']={tr:'eco',col:11,row:3,mx:5,ac:20,ae:22,tm:[T_D,1.8],civ:c,own:1,n:a,fx:af,pre:[['lore2',1]]};
+ T[c+'_m']={tr:'mil',col:13,row:3,mx:5,ac:22,ae:24,tm:[2*T_D,1.8],civ:c,own:1,n:b,fx:bf,pre:[['heal2',1]]}}
 /* войска народов: пехота, лучники, кавалерия от T1 до T5. Особый отряд — T4 и T5 в «своём» роде (см. civSg) */
 const UNAME={
  vik:{inf:['Бонд','Хирдман','Хускарл','Берсерк','Эйнхерий'],arc:['Охотник','Лучник','Меткий стрелок','Стрелок ярла','Стрелок конунга'],cav:['Всадник','Конный дозор','Конный хирдман','Конный хускарл','Всадник конунга']},
@@ -643,32 +680,40 @@ const isUq=(u,t,c)=>t>=4&&civSg(c||civK())===u;
 const uName=(u,t,c)=>UNAME[c||civK()][u][t-1];
 /* показатели рода войск на уровне t без бонусов технологий; особый отряд сильнее в «своём» показателе народа */
 function uStat(u,t,c){c=c||civK();const b=UB[u],m=TMUL[t-1],st=CIVS[c].m[1],q=s=>isUq(u,t,c)&&st===s?UQB:1;return{atk:b.atk*m*q('atk'),def:b.def*m*q('def'),hp:b.hp*m*q('hp')}}
-/* время: уровень Святилища (1–25) → базовые секунды; между точками растёт плавно. RTK — общий множитель времени исследований */
-const TANCH=[[1,120],[5,2400],[10,14400],[16,129600],[21,864000],[25,5184000]],RTK=1,TBL=[5,12,18,24];
-function tBase(g){g=clamp(g,1,25);for(let i=1;i<TANCH.length;i++){const[a,x]=TANCH[i-1],[b,y]=TANCH[i];if(g<=b)return x*Math.pow(y/x,(g-a)/(b-a))}return TANCH[TANCH.length-1][1]}
-const tGate=(k,L)=>{const d=T[k];return Math.min(25,d.ac+(L-1)*(d.st!=null?d.st:d.mx>5?.5:1))};
+/* время изучения: у каждой технологии своё время первого уровня и рост за уровень (по образцу RoK). RTK — общий множитель */
+const RTK=1,TBL=[5,12,18,24],GLOCK={stone:'g1',gold:'g2'};
+const tGate=(k,L)=>{const d=T[k];return d.al?d.al[Math.min(L,d.al.length)-1]:d.mx>1&&d.ae?d.ac+(d.ae-d.ac)*(L-1)/(d.mx-1):d.ac};
 const scaleL=g=>clamp(Math.ceil(Math.floor(g)*MAXL/25),1,MAXL);
-const tWt=(k,L)=>{const d=T[k];return d.mx===1?1:.5*Math.pow(1.1,L-1)*(d.w||1)};
 const acBonus=l=>(l==null?maxLvl('academy'):l)*.25/MAXL;
 const resSpeed=()=>1+civB('research')+tfx('research')+acBonus();
-const techTime=(k,L)=>tBase(tGate(k,L))*tWt(k,L)*RTK/resSpeed();
-function techCost(k,L){const d=T[k],g=tGate(k,L),m=Math.pow(1.75,g*MAXL/25-1)*(d.mx===1?3:.6*Math.pow(1.12,L-1)*(d.w||1)),r=x=>Math.max(10,Math.round(x*m/10)*10),mil=d.tr==='mil',o={food:r(mil?320:220),wood:r(mil?200:300)};if(g>=5)o.stone=r(mil?160:200);if(g>=10)o.gold=r(mil?110:60);return o}
+const techTime=(k,L)=>{const d=T[k];return d.tm[0]*Math.pow(d.tm[1]||1,L-1)*RTK/resSpeed()};
+function techCost(k,L){const d=T[k],g=tGate(k,L),m=Math.pow(1.75,g*MAXL/25-1)*(d.tier?3:d.mx===1?1.5:.6*Math.pow(1.12,L-1)),r=x=>Math.max(10,Math.round(x*m/10)*10),mil=d.tr==='mil',o={food:r(mil?320:220),wood:r(mil?200:300)};if(g>=5)o.stone=r(mil?160:200);if(g>=10)o.gold=r(mil?110:60);return o}
 const techPow=(k,L)=>Math.round((60+25*tGate(k,L))*(T[k].tier?3:1));
+const fxv=(v,L)=>Array.isArray(v)?(L>0?v[Math.min(L,v.length)-1]:0):v*L;
 /* чего не хватает, чтобы изучить уровень L технологии k */
 function techNeed(k,L){const d=T[k],o=[];if(L>d.mx)return o;const ac=scaleL(tGate(k,L));if(maxLvl('academy')<ac)o.push({b:'academy',l:ac});
- for(const[pk,pl]of d.pre||[])if(tech(pk)<pl)o.push({t:pk,l:pl});
+ for(const[pk,pl]of[...(d.pre||[]),...(d.lp&&d.lp[L]||[])])if(tech(pk)<pl&&!o.some(x=>x.t===pk&&x.l>=pl))o.push({t:pk,l:pl});
  if(d.tier){const bk=UBLD[d.u],bl=scaleL(TBL[d.tier-2]);if(maxLvl(bk)<bl)o.push({b:bk,l:bl})}return o}
 /* сумма бонусов изученных технологий по ключу эффекта (кэш сбрасывает applyTiers) */
 let TBN=0,TBC={};
-function tfx(f){if(!S||!S.tech)return 0;if(TBC.s!==S.tech||TBC.c!==S.civ||TBC.n!==TBN){const o={},c=civK();let pw=0;for(const k in S.tech){const d=T[k],L=S.tech[k];if(!d||!L)continue;for(let i=1;i<=L;i++)pw+=techPow(k,i);if(d.civ&&d.civ!==c)continue;for(const x in d.fx||{})o[x]=(o[x]||0)+d.fx[x]*L}TBC={s:S.tech,c:S.civ,n:TBN,o,pw}}return f==='_pow'?TBC.pw:TBC.o[f]||0}
+function tfx(f){if(!S||!S.tech)return 0;if(TBC.s!==S.tech||TBC.c!==S.civ||TBC.n!==TBN){const o={},c=civK();let pw=0;for(const k in S.tech){const d=T[k],L=S.tech[k];if(!d||!L)continue;for(let i=1;i<=L;i++)pw+=techPow(k,i);if(d.civ&&d.civ!==c)continue;for(const x in d.fx||{})o[x]=(o[x]||0)+fxv(d.fx[x],L)}TBC={s:S.tech,c:S.civ,n:TBN,o,pw}}return f==='_pow'?TBC.pw:TBC.o[f]||0}
 /* пересчитать войска: название по народу и уровню, показатели, цена и время обучения */
 function applyTiers(){TBN++;if(!S)return;const c=civK();for(const u of UT){const b=UB[u],t=tierOf(u),s=uStat(u,t,c);
  Object.assign(U[u],{n:uName(u,t,c),cls:b.n,tier:t,uq:isUq(u,t,c),atk:s.atk,def:s.def,hp:s.hp*(1+tfx('hp')+tfx('hp_'+u)),t:b.t*TTIME[t-1],c:Object.fromEntries(Object.entries(b.c).map(([k,v])=>[k,Math.round(v*TCOST[t-1])]))})}}
 /* перенос прогресса из прежнего дерева */
 function techMig(s){const t=s.tech=s.tech||{};
  for(const u of UT){const n=t['t_'+u]|0;for(let i=1;i<=n;i++)t[u+'_t'+(i+1)]=1;delete t['t_'+u];if(t['f_'+u]){t[u+'_a1']=Math.max(t[u+'_a1']||0,t['f_'+u])}delete t['f_'+u]}
+ if(s.rs){const m=/^t_(inf|arc|cav)$/.exec(s.rs.k),f=/^f_(inf|arc|cav)$/.exec(s.rs.k);if(m){s.rs.k=m[1]+'_t'+(s.rs.L+1);s.rs.L=1}else if(f)s.rs.k=f[1]+'_a1'}
+ if((s.tv|0)<2){ /* переход на дерево по образцу RoK */
+  if(t.logist){t.gfood=Math.max(t.gfood||0,t.logist);t.gwood=Math.max(t.gwood||0,t.logist);delete t.logist}
+  if(t.banner){t.banner1=Math.max(t.banner1||0,t.banner);delete t.banner}
+  if(t.camp>=2)t.camp2=1;
+  for(const u of UT)delete t[u+'_h1'];
+  t.g1=1;t.g2=1; /* у прежних игроков сбор камня и золота уже был открыт */
+  if(s.rs){const mp={logist:'gfood',banner:'banner1'};if(mp[s.rs.k])s.rs.k=mp[s.rs.k]}
+  s.tv=2}
  for(const k in t)if(T[k])t[k]=Math.min(t[k],T[k].mx);
- if(s.rs){const m=/^t_(inf|arc|cav)$/.exec(s.rs.k),f=/^f_(inf|arc|cav)$/.exec(s.rs.k);if(m){s.rs.k=m[1]+'_t'+(s.rs.L+1);s.rs.L=1}else if(f)s.rs.k=f[1]+'_a1';if(!T[s.rs.k]||s.rs.L>T[s.rs.k].mx)s.rs=null}}
+ if(s.rs&&(!T[s.rs.k]||s.rs.L>T[s.rs.k].mx||s.rs.L<=(t[s.rs.k]|0)))s.rs=null}
 
 const C={
  bor:{n:'Хальвдан',ti:'Щит Севера',sp:'inf',col:'#3b6fd8',d:'Атака и защита пехоты'},
@@ -706,7 +751,7 @@ const MS=40,TS=56,HX=20,HY=20,KEY='epoha-koron-v1',TAVCD=5*60*1000;
 let S=null,view='city',dirty=0,sheetR=null,sel=-1,curObj=0,lastChest='',resetArm=0,started=0;
 function newState(){
  const t=now();
- const s={v:1,res:{food:2500,wood:2500,stone:800,gold:200},gems:300,b:PL.map(()=>null),jobs:[],train:{},rs:null,tech:{},tr:{inf:80,arc:0,cav:0},cmds:{bor:{l:1,x:0}},mar:[],rep:[],tav:t,q:0,st:{collect:0,trained:0,research:0,chests:0,wins:0,maxWin:0,gathered:0},seed:(Math.random()*1e9)|0,nid:1,objs:[]};
+ const s={v:1,res:{food:2500,wood:2500,stone:800,gold:200},gems:300,b:PL.map(()=>null),jobs:[],train:{},rs:null,tech:{},tv:2,tr:{inf:80,arc:0,cav:0},cmds:{bor:{l:1,x:0}},mar:[],rep:[],tav:t,q:0,st:{collect:0,trained:0,research:0,chests:0,wins:0,maxWin:0,gathered:0},seed:(Math.random()*1e9)|0,nid:1,objs:[]};
  const mk=(type,l,sto=0)=>({type,l,sto,last:t});
  s.b[0]=mk('hall',1);s.b[1]=mk('farm',1,260);s.b[2]=mk('lumber',1,180);s.b[5]=mk('barracks',1);s.b[6]=mk('tavern',1);
  genMap(s);return s;
@@ -744,7 +789,7 @@ function armySpeed(tr,k){let s=9;for(const u of UT)if(tr[u]>0)s=Math.min(s,U[u].
 const dist=o=>Math.hypot(o.x-HX,o.y-HY);
 const travelS=(o,tr,k)=>dist(o)*2.4/armySpeed(tr,k);
 function loadCap(tr,k){let l=0;for(const u of UT)l+=tr[u]*U[u].ld;l*=1+tfx('load');if(k==='mir')l*=1+cb(k);return l}
-function gRate(tr,k){let r=sum(tr)*.35*(1+tfx('gather')+civB('gather')+bst('gath'));if(k==='mir')r*=1+cb(k)*2;return r}
+function gRate(tr,k,res){let r=sum(tr)*.35*(1+tfx('gather')+(res?tfx('g_'+res):0)+civB('gather')+bst('gath'));if(k==='mir')r*=1+cb(k)*2;return r}
 function armyPow(tr,am,dm,ST){ST=ST||U;let p=0;for(const u of UT)p+=tr[u]*(ST[u].atk*am(u)+ST[u].def*.6*dm(u)+ST[u].hp*.3);return Math.round(p)}
 function barbArmy(L){const n=Math.round(28*Math.pow(L,1.6)),a=Math.round(n*.4),b=Math.round(n*.3);return{inf:a,arc:b,cav:n-a-b}}
 const bStr=L=>1+.06*L;
@@ -875,7 +920,7 @@ function upMarch(m,t){
  if(m.ph==='go'){
   if(!o){m.ph='back';m.t0=m.t1;m.t1=m.t0+m.d;return upMarch(m,t)}
   if(m.kind==='atk'){m.ph='fight';m.t0=m.t1;m.t1=m.t0+3200;dirty=1;if(t-m.t0<1500)SFX.clash();return upMarch(m,t)}
-  m.amt=Math.min(loadCap(m.tr,m.c),o.amount);m.res=o.res;m.ph='work';m.t0=m.t1;m.t1=m.t0+m.amt/gRate(m.tr,m.c)*1000;dirty=1;return upMarch(m,t);
+  m.amt=Math.min(loadCap(m.tr,m.c),o.amount);m.res=o.res;m.ph='work';m.t0=m.t1;m.t1=m.t0+m.amt/gRate(m.tr,m.c,o.res)*1000;dirty=1;return upMarch(m,t);
  }
  if(m.ph==='fight'){
   if(!o){m.ph='back';m.t0=m.t1;m.t1=m.t0+m.d;return upMarch(m,t)}
@@ -1312,10 +1357,10 @@ function trainHTML(i){const b=S.b[i],u=B[b.type].u,ud=U[u],q=S.train[b.type];
 /* ===== Экран дерева технологий (на весь экран, прокрутка вбок, как в RoK) ===== */
 let techOpen=false,tTab='eco',tSel=null,tDrag=0;const tScr={eco:0,mil:0};
 const pc=x=>String(+(x*100).toFixed(1)).replace('.',',');
-const FXL={food:'к добыче еды',wood:'к добыче дерева',stone:'к добыче камня',gold:'к добыче золота',cap:'к запасу ресурсов в зданиях',build:'к скорости строительства',research:'к скорости исследований',gather:'к скорости сбора на карте',load:'к грузоподъёмности войск',ship:'к добыче морского похода',scout:'к находкам разведчика',train:'к скорости обучения войск',march:'к скорости походов',atk:'к атаке всех войск',def:'к защите всех войск',hp:'к здоровью всех войск',atk_inf:'к атаке пехоты',def_inf:'к защите пехоты',hp_inf:'к здоровью пехоты',atk_arc:'к атаке лучников',def_arc:'к защите лучников',hp_arc:'к здоровью лучников',atk_cav:'к атаке кавалерии',def_cav:'к защите кавалерии',hp_cav:'к здоровью кавалерии',loot:'к добыче с разбойников',xp:'к опыту командиров',mcap:'к размеру отряда'};
+const FXL={food:'к добыче еды',wood:'к добыче дерева',stone:'к добыче камня',gold:'к добыче золота',cap:'к запасу ресурсов в зданиях',build:'к скорости строительства',research:'к скорости исследований',gather:'к скорости сбора на карте',load:'к грузоподъёмности войск',ship:'к добыче морского похода',scout:'к находкам разведчика',train:'к скорости обучения войск',march:'к скорости походов',atk:'к атаке всех войск',def:'к защите всех войск',hp:'к здоровью всех войск',atk_inf:'к атаке пехоты',def_inf:'к защите пехоты',hp_inf:'к здоровью пехоты',atk_arc:'к атаке лучников',def_arc:'к защите лучников',hp_arc:'к здоровью лучников',atk_cav:'к атаке кавалерии',def_cav:'к защите кавалерии',hp_cav:'к здоровью кавалерии',loot:'к добыче с разбойников',xp:'к опыту командиров',mcap:'к размеру отряда',g_food:'к скорости сбора еды на карте',g_wood:'к скорости сбора дерева на карте',g_stone:'к скорости сбора камня на карте',g_gold:'к скорости сбора золота на карте'};
 const SNA={atk:'атаке',def:'защите',hp:'здоровью'};
-function fxTxt(d,L){const fx=d.fx;if(d.fl)return`+${pc(Object.values(fx)[0]*L)}% ${d.fl}`;
- return Object.keys(fx).map(f=>{const v=fx[f]*L;return f==='slots'?`+${v} ${v===1?'отряд':'отряда'} в походе`:f==='loss'?`−${pc(v)}% погибших в походах`:f==='shipt'?`−${pc(v)}% времени морского похода`:`+${pc(v)}% ${FXL[f]}`}).join(', ')}
+function fxTxt(d,L){const fx=d.fx;if(d.fl)return`+${pc(fxv(Object.values(fx)[0],L))}% ${d.fl}`;
+ return Object.keys(fx).map(f=>{const v=fxv(fx[f],L);return f==='slots'?`+${v} ${v===1?'отряд':'отряда'} в походе`:f==='loss'?`−${pc(v)}% погибших в походах`:f==='shipt'?`−${pc(v)}% времени морского похода`:f==='scoutt'?`−${pc(v)}% времени разведки`:`+${pc(v)}% ${FXL[f]}`}).join(', ')}
 function tName(k){const d=T[k];return d?d.tier?uName(d.u,d.tier):d.n:k}
 const TSVG={
  medic:`<svg viewBox="0 0 24 24"><path d="M4 20C4 10 10 4 21 3c0 11-6 17-17 17z" fill="#6fae4a"/><path d="M5 19C9 14 13 10 19 6" stroke="#2f6b25" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>`,
@@ -1326,25 +1371,31 @@ const TSVG={
  hp:`<svg viewBox="0 0 12 12"><path d="M6 10.500C2.500 7.800 1.500 6.300 1.500 4.400A2.300 2.300 0 0 1 6 3.400a2.300 2.300 0 0 1 4.500 1c0 1.900-1 3.400-4.500 6.100z" fill="#fff"/></svg>`,
  ok:`<svg viewBox="0 0 12 12"><path d="M2.500 6.500l2.400 2.400L9.800 3.800" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
  lock:`<svg viewBox="0 0 12 12"><rect x="2.500" y="5.500" width="7" height="5" rx="1" fill="#fff"/><path d="M4 5.500V4a2 2 0 0 1 4 0v1.500" stroke="#fff" stroke-width="1.400" fill="none"/></svg>`,
+ tent:`<svg viewBox="0 0 24 24"><path d="M2 20L12 4l10 16z" fill="#e8d3a6"/><path d="M12 4l10 16h-6z" fill="#c9b07a"/><path d="M9 20l3-7 3 7z" fill="#5a3a22"/><path d="M12 4V1.500l4 1.500-4 1.500" fill="#d8463b"/></svg>`,
+ key:`<svg viewBox="0 0 12 12"><circle cx="4" cy="6" r="2.300" fill="none" stroke="#fff" stroke-width="1.500"/><path d="M6.300 6H11M9 6v2M10.700 6v1.500" stroke="#fff" stroke-width="1.500" stroke-linecap="round"/></svg>`,
 };
 const UPORT=new Set(); /* портреты войск: 'inf_3' и т.д., когда появятся картинки img/ui/unit_<род>_<уровень>.webp */
 function uIcon(u,t){return UPORT.has(u+'_'+t)?`<img class="uport" src="img/ui/unit_${u}_${t}.webp?v=1" alt="" draggable="false">`:`<span class="tu">${UNI[u]}<em>T${t}</em></span>`}
-function tIcon(k){const d=T[k];if(d.civ)return`<img src="img/civ/${d.civ}_gerb.webp" alt="" draggable="false">`;
- if(d.ic)return`<img src="img/ui/${d.ic}.webp?v=1" alt="" draggable="false">`;if(d.sv)return TSVG[d.sv];
- if(d.tier)return uIcon(d.u,d.tier);
- const f=Object.keys(d.fx)[0].split('_')[0];return`<span class="tu">${UNI[d.u]}<em class="b-${f}">${TSVG[f]}</em></span>`}
+function tIcon(k){const d=T[k];if(d.tier)return uIcon(d.u,d.tier);let h;
+ if(d.civ)h=`<img src="img/civ/${d.civ}_gerb.webp" alt="" draggable="false">`;
+ else if(d.ic)h=`<img src="img/ui/${d.ic}.webp?v=1" alt="" draggable="false">`;else if(d.sv)h=TSVG[d.sv];
+ else{const f=Object.keys(d.fx)[0].split('_')[0];h=`<span class="tu">${UNI[d.u]}<em class="b-${f}">${TSVG[f]}</em></span>`}
+ if(d.bd)h+='<img class="tbd" src="img/ui/it_gath.webp?v=1" alt="" draggable="false">';
+ if(d.gate&&d.ds)h+=`<i class="tbg">${TSVG.key}</i>`;
+ if(d.st2)h+='<i class="tb2">II</i>';return h}
 function tKeys(tab){const c=civK();return Object.keys(T).filter(k=>T[k].tr===tab&&(!T[k].civ||T[k].civ===c))}
 function tAvail(k){return tech(k)<T[k].mx&&!techNeed(k,tech(k)+1).length}
 function tNodeHTML(k,x,y,w,h){const d=T[k],L=tech(k),done=L>=d.mx,nd=done?[]:techNeed(k,L+1),cur=S.rs&&S.rs.k===k,uq=d.tier&&isUq(d.u,d.tier);
- const sub=d.tier?`T${d.tier} · ${UB[d.u].n.toLowerCase()}`:`${L}/${d.mx}`;
- return`<button class="tn ${done?'t-dn':nd.length?'t-lk':'t-op'}${cur?' t-cur':''}${d.tier?' t-unit':''}${d.civ?' t-civ':''}${uq?' t-uq':''}${Math.max(...tName(k).split(/[\s-]/).map(x=>x.length))>=13?' t-long':''}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px" data-a="tsel" data-k="${k}"><span class="tic">${tIcon(k)}</span><span class="tt"><b>${tName(k)}</b><small>${sub}</small></span>${d.mx>1?`<i class="tbar"><i style="width:${L/d.mx*100}%"></i></i>`:''}${done?`<i class="tmk ok">${TSVG.ok}</i>`:nd.length?`<i class="tmk">${TSVG.lock}</i>`:''}</button>`}
+ const sub=d.tier?`T${d.tier} · ${UB[d.u].n.toLowerCase()}`:d.mx===1?(L?'изучено':d.gate?'ключевая':'не изучено'):`${L}/${d.mx}`;
+ return`<button class="tn ${done?'t-dn':nd.length?'t-lk':'t-op'}${cur?' t-cur':''}${d.tier?' t-unit':''}${d.gate?' t-gate':''}${d.civ?' t-civ':''}${uq?' t-uq':''}${Math.max(...tName(k).split(/[\s-]/).map(x=>x.length))>=13?' t-long':''}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px" data-a="tsel" data-k="${k}"><span class="tic">${tIcon(k)}</span><span class="tt"><b>${tName(k)}</b><small>${sub}</small></span>${d.mx>1?`<i class="tbar"><i style="width:${L/d.mx*100}%"></i></i>`:''}${done?`<i class="tmk ok">${TSVG.ok}</i>`:nd.length?`<i class="tmk">${TSVG.lock}</i>`:''}</button>`}
 function tPopHTML(k){const d=T[k],L=tech(k),Lv=L+1,done=L>=d.mx,cur=!!(S.rs&&S.rs.k===k),nd=done||cur?[]:techNeed(k,Lv),cv=civK(),uq=d.tier&&isUq(d.u,d.tier);
- const sub=d.tier?`T${d.tier} · ${UB[d.u].n.toLowerCase()} · ${CIVS[cv].n}`:d.civ?`Особая технология · ${CIVS[cv].n} · ${L}/${d.mx}`:`${d.tr==='eco'?'Хозяйство':'Военное дело'} · уровень ${L}/${d.mx}`;
+ const sub=d.tier?`T${d.tier} · ${UB[d.u].n.toLowerCase()} · ${CIVS[cv].n}`:d.civ?`Особая технология · ${CIVS[cv].n} · ${L}/${d.mx}`:d.mx===1?`${d.tr==='eco'?'Хозяйство':'Военное дело'} · ${d.gate?'ключевая технология':'один уровень'}`:`${d.tr==='eco'?'Хозяйство':'Военное дело'} · уровень ${L}/${d.mx}`;
  let h=`<div class="tpc" role="dialog" aria-label="${tName(k)}"><div class="tph"><span class="tic">${tIcon(k)}</span><div class="grow"><b>${uq?'<i class="star">★</i> ':''}${tName(k)}</b><small>${sub}</small></div><button class="x sm" data-a="tsel" data-k="" aria-label="Закрыть">×</button></div>`;
  if(d.tier){const u=d.u,ct=tierOf(u),a=uStat(u,d.tier),c0=uStat(u,ct),up=d.tier>ct,st=(n,x,y)=>`<span>${n} <b>${Math.round(x)}</b>${up?` <em>сейчас ${Math.round(y)}</em>`:''}</span>`;
   h+=`<p>${up?`Переводит род войск «${UB[u].n}» на уровень T${d.tier}: «${uName(u,ct)}» → «${tName(k)}». Меняются сразу все воины, и уже обученные, и новые.`:`Ваш род войск «${UB[u].n}» уже на уровне T${ct}: «${uName(u,ct)}».`}</p><div class="stats">${st('Атака',a.atk,c0.atk)}${st('Защита',a.def,c0.def)}${st('Здоровье',a.hp,c0.hp)}<span>Сильнее против: <b>${UB[UB[u].vs].n.toLowerCase()}</b></span></div>`;
   if(uq)h+=`<p class="tuq">★ Особый отряд народа «${CIVS[cv].n}»: +${pc(UQB-1)}% к ${SNA[CIVS[cv].m[1]]} по сравнению с обычным отрядом T${d.tier}.</p>`}
- else h+=`<div class="tfx">${L?`<span>Сейчас: <b>${fxTxt(d,L)}</b></span>`:'<span>Сейчас бонуса нет</span>'}${done?'':`<span class="nx">После изучения: <b>${fxTxt(d,Lv)}</b></span>`}${!done&&Lv<d.mx?`<span class="mx">На ${d.mx} уровне: ${fxTxt(d,d.mx)}</span>`:''}</div>`;
+ else if(!d.fx)h+=`<p>${d.ds}</p>`;
+ else h+=`${d.ds?`<p>${d.ds}</p>`:''}<div class="tfx">${d.mx===1?`<span class="nx">${done?'Действует':'Даёт'}: <b>${fxTxt(d,1)}</b></span>`:`${L?`<span>Сейчас: <b>${fxTxt(d,L)}</b></span>`:'<span>Сейчас бонуса нет</span>'}${done?'':`<span class="nx">После изучения: <b>${fxTxt(d,Lv)}</b></span>`}${!done&&Lv<d.mx?`<span class="mx">На ${d.mx} уровне: ${fxTxt(d,d.mx)}</span>`:''}`}</div>`;
  if(done)h+='<p class="tdone">Изучено полностью</p>';
  else if(cur)h+=`<div class="bar"><i data-s="${S.rs.t0}" data-e="${S.rs.t1}" style="width:${clamp((now()-S.rs.t0)/(S.rs.t1-S.rs.t0),0,1)*100}%"></i></div><div class="row"><span class="tm">${ic('clock')} <b data-end="${S.rs.t1}">${fmtT((S.rs.t1-now())/1000)}</b></span><span class="tbtn"><button class="btn" data-a="qspd" data-k="res">Предметы</button><button class="btn g" data-a="speed" data-k="rs" data-key="0"><span data-gem="${S.rs.t1}">${gemLabel(S.rs.t1)}</span></button></span></div>`;
  else{const c=techCost(k,Lv),busy=!!S.rs,gq=QT[S.q]&&QT[S.q][2]==='topen'&&Q[S.q]&&!Q[S.q][1]();
@@ -1358,7 +1409,7 @@ function renderTech(){if(!techOpen||!S)return;const ac=maxLvl('academy'),sc=$('t
  const cu=$('tvCur');if(S.rs&&T[S.rs.k]){cu.hidden=false;cu.dataset.k=S.rs.k;cu.innerHTML=`<span class="tic">${tIcon(S.rs.k)}</span><span class="grow">Изучается: <b>${tName(S.rs.k)}${T[S.rs.k].mx>1?' '+S.rs.L+' ур.':''}</b></span><span class="tm">${ic('clock')} <b data-end="${S.rs.t1}">${fmtT((S.rs.t1-now())/1000)}</b></span><span class="go">Ускорить ›</span>`}else{cu.hidden=true;cu.innerHTML=''}
  const ks=tKeys(tTab),Hh=sc.clientHeight||300,RH=clamp(Math.floor((Hh-16)/4),62,120),NH=RH-(RH>=96?18:12),NW=RH>=96?206:168,CW=NW+(RH>=96?26:20),PX=14,PY=Math.max(6,Math.floor((Hh-4*RH)/2)+6),cols=Math.max(...ks.map(k=>T[k].col))+1,W=cols*CW-(CW-NW)+PX*2;
  const X=k=>PX+T[k].col*CW,Y=k=>PY+T[k].row*RH;let ln='';
- for(const k of ks)for(const[pk,pl,nl]of T[k].pre||[]){if(nl||!T[pk]||T[pk].tr!==tTab)continue;const x1=X(pk)+NW,y1=Y(pk)+NH/2,x2=X(k),y2=Y(k)+NH/2,mx=x2-(CW-NW)/2;ln+=`<path d="M${x1} ${y1}H${mx}V${y2}H${x2}" class="${tech(pk)>=pl?'ok':''}"/>`}
+ for(const k of ks)for(const[pk,pl,nl]of T[k].pre||[]){if(nl||!T[pk]||T[pk].tr!==tTab)continue;const x1=X(pk)+NW,y1=Y(pk)+NH/2,x2=X(k),y2=Y(k)+NH/2,mx=x2-(CW-NW)/2,r=Math.min(7,Math.abs(y2-y1)/2),sg=y2>y1?1:-1;ln+=`<path d="${y1===y2?`M${x1} ${y1}H${x2}`:`M${x1} ${y1}H${mx-r}Q${mx} ${y1} ${mx} ${y1+sg*r}V${y2-sg*r}Q${mx} ${y2} ${mx+r} ${y2}H${x2}`}" class="${tech(pk)>=pl?'ok':''}"/>`}
  const g=$('tvG');g.style.width=W+'px';g.style.height=Hh+'px';g.className='tvg'+(RH<72?' sm':RH>=96?' lg':'');
  g.innerHTML=`<svg width="${W}" height="${Hh}">${ln}</svg>`+ks.map(k=>tNodeHTML(k,X(k),Y(k),NW,NH)).join('');
  const pp=$('tvPop');if(tSel&&T[tSel]){pp.hidden=false;pp.innerHTML=tPopHTML(tSel)}else{pp.hidden=true;pp.innerHTML=''}}
@@ -1393,6 +1444,7 @@ function shObj(id){const o=S.objs.find(x=>x.id===id);if(!o)return'<p class="hint
  else h=`<div class="hero"><img src="${objThumb('node',o.res)}" alt=""><div><div class="lv">${RN[o.res]}</div><p>Запас: <b>${fmt(o.amount)}</b> из ${fmt(o.max)}</p><p>Расстояние: ${dist(o).toFixed(1)} клеток</p>${o.by?'<p class="req">Здесь уже работает ваш отряд.</p>':''}</div></div>`;
  return h+marchSetup(o)}
 function marchSetup(o){if(o.k==='node'&&o.by)return'';
+ if(o.k==='node'&&GLOCK[o.res]&&!tech(GLOCK[o.res]))return`<p class="req">Чтобы собирать ${o.res==='gold'?'золото':'камень'} на карте, изучите «${T[GLOCK[o.res]].n}» в Святилище рун.</p><div class="row"><span></span><button class="btn" data-a="topen" data-k="${GLOCK[o.res]}">Открыть дерево</button></div>`;
  if(S.mar.length>=slots())return`<p class="req">Все отряды в походе (${slots()}). Новые отряды открываются на Чертоге 3 и 6 ур.</p>`;
  const busy=busyC(),free=Object.keys(S.cmds).filter(k=>!busy.has(k));if(!free.length)return'<p class="req">Все командиры в походе.</p>';
  if(sum(S.tr)<1)return'<p class="req">В городе нет войск. Обучите их в Дружинном доме, на Стрельбище или в Конюшне.</p>';
@@ -1402,7 +1454,7 @@ function marchSetup(o){if(o.k==='node'&&o.by)return'';
 function updMI(){const el=$('mInfo'),o=S.objs.find(x=>x.id===curObj);if(!el||!o)return;const k=document.querySelector('input[name=cmd]:checked')?.value;if(!k)return;const tr=readArmy(),n=sum(tr),cap=marchCap(k);
  let h=`<div class="mi"><span>Отряд: <b class="${n>cap?'no':''}">${n}</b> / ${cap}</span><span>${ic('clock')} В пути: <b>${n?fmtT(travelS(o,tr,k)):'—'}</b></span>`;
  if(o.k==='barb'){const my=armyPow(tr,u=>aMul(k,u),u=>dMul(k,u)),ep=armyPow(barbArmy(o.lvl),()=>bStr(o.lvl),()=>bStr(o.lvl),UB),r=my/Math.max(1,ep);h+=`<span>Ваша сила: <b>${fmt(my)}</b></span><span>Враг: <b>${fmt(ep)}</b></span><span class="verdict ${r>1.4?'v-ok':r>.9?'v-mid':'v-bad'}">${n?r>1.4?'Лёгкая победа':r>.9?'Равный бой — возможны потери':'Высокий риск поражения':''}</span>`}
- else{const amt=Math.min(loadCap(tr,k),o.amount);h+=`<span>Унесут: <b>${fmt(amt)}</b></span><span>Сбор: <b>${n?fmtT(amt/gRate(tr,k)):'—'}</b></span>`}
+ else{const amt=Math.min(loadCap(tr,k),o.amount);h+=`<span>Унесут: <b>${fmt(amt)}</b></span><span>Сбор: <b>${n?fmtT(amt/gRate(tr,k,o.res)):'—'}</b></span>`}
  el.innerHTML=h+'</div>'}
 
 
@@ -1744,8 +1796,8 @@ function qGroups(){const o=[],fmtE=e=>`<span data-end="${e}">${fmtT((e-now())/10
  o.push({ic:QI.eye,n:'Разведчик',free:!S.scout,s:S.scout?`В разведке · ${fmtE(S.scout.t1)}`:'Свободен — нажмите, чтобы отправить',a:S.scout?'data-a="qnone"':'data-a="scout"'});return o}
 function qSig(){return [S.jobs.map(j=>j.i+':'+j.L).join(),S.rs?S.rs.k:'',Object.keys(S.train).join(),S.mar.length+'/'+slots(),S.scout?1:0,qOpen,maxLvl('academy'),S.b.map(b=>b?b.type+b.l:'').join()].join('|')}
 /* Разведчик: короткая вылазка с находками */
-function actScout(){if(S.scout)return toast('Разведчик уже в пути');const t=now();S.scout={t0:t,t1:t+120e3};SFX.horn();toast('Разведчик отправлен (2 мин)');save();sideSig=''}
-function scoutTick(t){if(!S.scout||t<S.scout.t1)return;S.scout=null;const L=hallL(),r={food:Math.round((300+200*L)*(.7+Math.random()*.6)),wood:Math.round((300+200*L)*(.7+Math.random()*.6))};if(Math.random()<.5)r.stone=Math.round(150*L);for(const k in r)r[k]=Math.round(r[k]*(1+tfx('scout')));const it=Math.random()<.35?rollItems(1,era()):null;give(r);if(it)giveItems(it);
+function actScout(){if(S.scout)return toast('Разведчик уже в пути');const t=now(),ds=120*(1-Math.min(.6,tfx('scoutt')));S.scout={t0:t,t1:t+ds*1e3};SFX.horn();toast(`Разведчик отправлен (${fmtT(ds)})`);save();sideSig=''}
+function scoutTick(t){if(!S.scout||t<S.scout.t1)return;S.scout=null;const L=hallL(),r={food:Math.round((300+200*L)*(.7+Math.random()*.6)),wood:Math.round((300+200*L)*(.7+Math.random()*.6))};if(Math.random()<.5)r.stone=Math.round(150*L);for(const k in r)r[k]=Math.round(r[k]*(1+tfx('scout')));if(tech('g3')&&Math.random()<.5)r.gems=1+(Math.random()<.3?1:0);const it=Math.random()<.35?rollItems(1,era()):null;give(r);if(it)giveItems(it);
  mailAdd('trip','Разведчик вернулся',`<p>Разведчик обошёл окрестности и принёс: <b>${lootTxt(r)}</b>${it?`<br>Найдено: <b>${itTxt(it)}</b>`:''}.</p>`);toast('Разведчик вернулся: '+lootTxt(r),'ok');SFX.coin();sideSig='';dirty=1}
 const BATI=`<svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z" fill="#e8d3a6"/><path d="M8 16L16 7M16 16L8 7" stroke="#8f1c16" stroke-width="2.4" stroke-linecap="round"/></svg>`;
 const SHOPI=`<svg viewBox="0 0 24 24"><path d="M3 9l2-5h14l2 5z" fill="#c0392b"/><path d="M4 9h16v11H4z" fill="#e8d3a6"/><path d="M9 20v-6h6v6" fill="#8a5a30"/><path d="M3 9c0 2 4 2 4 0 0 2 5 2 5 0 0 2 5 2 5 0 0 2 4 2 4 0" fill="#fff" stroke="#c0392b"/></svg>`;
@@ -2110,7 +2162,7 @@ function civEmblem(k,sz=52){return`<span class="civem" style="width:${sz}px;heig
 function shCiv(){const cur=S.civ;return`<p class="hint">Народ даёт бонус поселению и особую карту в «Битве». Цвет знамён тоже меняется. В прототипе народ можно сменить в любой момент через Меню.</p>${Object.keys(CIVS).map(k=>{const c=CIVS[k],u=CARD[c.u];return`<div class="card ${cur===k?'cur':''}">${civEmblem(k)}<div class="grow"><b>${c.n}</b>${cur===k?' <span class="pill">ваш народ</span>':''}<p>${civLines(k).join("<br>")}</p><p>Особая карта: <b>${u.n}</b> (${u.c} зол.)</p></div>${cur===k?'':`<button class="btn sm" data-a="civ" data-k="${k}">Выбрать</button>`}</div>`}).join('')}`}
 
 initArena();
-window.__game={actCollect,applyTiers,openTech,closeTech,techMig,techTime,techCost,techNeed,tfx,T,U,UB,uStat,UNAME,CIVS,civSg,fxTxt,TMUL,armyPow,aMul,dMul,battle,barbArmy,bStr,get techOpen(){return techOpen},bScr:i=>{const[x,y]=iso(pos(i)[0],pos(i)[1]),c=cam.city;return[(x-c.x)*c.z+W/2,(y-20-c.y)*c.z+H/2]},get PLACE(){return PLACE},shipScr:()=>{if(!SHIPH)return null;const c=cam.city;return[((SHIPH.x0+SHIPH.x1)/2-c.x)*c.z+W/2,(SHIPH.y0*.4+SHIPH.y1*.6-c.y)*c.z+H/2]},arenaStart,get A(){return A},bubScreen:()=>BUB.map(b=>{const c=cam.city;return[(b.x-c.x)*c.z+W/2,(b.y-c.y)*c.z+H/2]}),power,get S(){return S},tick,uiTick,actBuild,actUp,actTrain,actMarch,openObj,openPlot,setView};
+window.__game={actCollect,openObj,setView,tGate,scaleL,applyTiers,openTech,closeTech,techMig,techTime,techCost,techNeed,tfx,T,U,UB,uStat,UNAME,CIVS,civSg,fxTxt,TMUL,armyPow,aMul,dMul,battle,barbArmy,bStr,get techOpen(){return techOpen},bScr:i=>{const[x,y]=iso(pos(i)[0],pos(i)[1]),c=cam.city;return[(x-c.x)*c.z+W/2,(y-20-c.y)*c.z+H/2]},get PLACE(){return PLACE},shipScr:()=>{if(!SHIPH)return null;const c=cam.city;return[((SHIPH.x0+SHIPH.x1)/2-c.x)*c.z+W/2,(SHIPH.y0*.4+SHIPH.y1*.6-c.y)*c.z+H/2]},arenaStart,get A(){return A},bubScreen:()=>BUB.map(b=>{const c=cam.city;return[(b.x-c.x)*c.z+W/2,(b.y-c.y)*c.z+H/2]}),power,get S(){return S},tick,uiTick,actBuild,actUp,actTrain,actMarch,openObj,openPlot,setView};
 }
 
 if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{})})}
