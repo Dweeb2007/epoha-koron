@@ -442,6 +442,11 @@ body.tv #toasts{bottom:auto;top:calc(env(safe-area-inset-top) + 90px);flex-direc
 @media (max-width:760px){.tvt small{display:none}.tvres span{padding:2px 6px 2px 2px;font-size:11.5px}.tvtabs button{padding:0 9px;font-size:12.5px}}
 @media (max-width:640px){.tvres{display:none}}
 @media (orientation:landscape) and (max-height:500px){.tpc{width:min(600px,100%);padding:8px 12px 10px}.tph .tic{width:44px;height:44px}.tph{margin-bottom:4px}.tpc .ucost{padding:5px;margin:5px 0 4px}}
+
+/* языки, для которых в Rubik и Russo One нет букв: системный шрифт */
+html.nf body,html.nf body *:not(canvas){font-family:system-ui,-apple-system,'Segoe UI','Noto Sans','Noto Sans Thai','Noto Sans Arabic','Hiragino Sans','PingFang SC','Apple SD Gothic Neo','Microsoft YaHei',sans-serif!important}
+/* арабский: раскладка остаётся слева направо, а каждая строка текста сама определяет направление */
+html.ar body *:not(canvas){unicode-bidi:plaintext}
 </style>
 </head>
 <body>
@@ -498,7 +503,7 @@ body.tv #toasts{bottom:auto;top:calc(env(safe-area-inset-top) + 90px);flex-direc
 <script>
 /* Язык игры. Выбор хранится в localStorage 'epoha-lang'. Новому игроку ставится язык телефона (если такого перевода нет — английский),
    а тем, кто играл до появления языков, остаётся русский. Список языков и версии файлов ниже обновляет tools/i18n.py build. */
-(function(){var LV=/*LV*/{"uk":"e53eaefb","en":"5c70338e","de":"798ec158","fr":"c5572f41","es":"b1e0ff0f","pt":"5cf1b4b6","it":"6bb1919f","pl":"6af05395","tr":"5e981e9f"}/*LV*/,l=null,st=null;
+(function(){var LV=/*LV*/{"uk":"e53eaefb","en":"5c70338e","de":"798ec158","fr":"c5572f41","es":"b1e0ff0f","pt":"5cf1b4b6","it":"6bb1919f","pl":"6af05395","tr":"5e981e9f","id":"29862767","ms":"ed52e849","vi":"886e105c","th":"8c508b8f","ar":"e008cf78","ja":"f511de88"}/*LV*/,l=null,st=null;
 try{st=localStorage;l=st.getItem('epoha-lang')}catch(e){}
 if(l!=='ru'&&!LV[l]){l=null;var old=false;try{old=!!(st.getItem('epoha-koron-v1')||st.getItem('epoha-auth'))}catch(e){}
  if(old)l='ru';else{var n=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'en'];
@@ -507,7 +512,7 @@ if(l!=='ru'&&!LV[l]){l=null;var old=false;try{old=!!(st.getItem('epoha-koron-v1'
    if(b==='ru'||LV[b])l=b}
   if(!l)l=LV.en?'en':'ru'}
  try{st.setItem('epoha-lang',l)}catch(e){}}
-window.LANG=l;window.LANGV=LV;document.documentElement.lang=l;
+window.LANG=l;window.LANGV=LV;document.documentElement.lang=l;if(/^(vi|th|ar|ja|ko|zh)/.test(l))document.documentElement.classList.add('nf');if(l==='ar')document.documentElement.classList.add('ar');
 if(l!=='ru')document.write('<script src="lang/'+l+'.js?v='+LV[l]+'"><\/script>')})();
 </script>
 <script>

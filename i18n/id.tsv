@@ -1,0 +1,1046 @@
+#en-ok: 188-375,378,381,384,387
+1	Misi
+2	Peta
+3	Bangun
+4	Pasukan
+5	Komandan
+6	Riset
+7	Pertempuran
+8	Tas
+9	Surat
+10	Menu
+11	Kuil Rune
+12	Putar ponsel ke posisi mendatar
+13	Game ini dibuat untuk layar mendatar
+14	Era Mahkota
+15	Masuk
+16	Daftar
+17	Nama penguasa
+18	Kata sandi
+19	Masuk
+20	Masuk sebagai
+21	Main
+22	Keluar dari akun
+23	📲 Pasang di ponsel
+24	Pasang game
+25	Mengerti
+26	Arena permainan
+27	Profil dan menu
+28	Buka obrolan
+29	Ciutkan menu
+30	Tutup
+31	Menyerah dan keluar
+32	Era Mahkota: mahkota emas di atas benteng
+33	Misalnya, Ragnar
+34	minimal 6 karakter
+36	Bahasa
+37	Makanan
+38	Kayu
+39	Batu
+40	Emas
+41	Permata
+42	makanan
+43	kayu
+44	batu
+45	emas
+46	permata
+47	{0}h {1}j
+48	{0}j {1}m
+49	{0}m {1}d
+50	{0}d
+51	Aula Jarl
+52	Jantung permukiman. Level Aula membatasi level semua bangunan lain.
+53	Ladang
+54	Menghasilkan makanan untuk pasukan dan pembangunan.
+55	Penggergajian
+56	Menghasilkan kayu.
+57	Tambang batu
+58	Menambang batu untuk bangunan yang kokoh.
+59	Tambang emas
+60	Menambang emas, dibutuhkan kavaleri dan riset.
+61	Rumah prajurit
+62	Melatih infanteri: pembawa perisai bersenjata kapak.
+63	Lapangan panah
+64	Melatih pemanah dengan serangan kuat.
+65	Istal
+66	Melatih kavaleri, kekuatan serbu yang cepat.
+67	Para pendeta dan skald meneliti ilmu yang memperkuat ekonomi dan pasukan.
+68	Aula Mead
+69	Di sini orang berpesta, membuka peti, dan menemukan komandan baru.
+70	Rumah penyembuhan
+71	Para tabib merawat yang terluka parah: prajurit yang seharusnya gugur dalam ekspedisi datang ke sini dan disembuhkan lebih murah daripada melatih yang baru.
+72	Gudang
+73	Menambah persediaan ladang, penggergajian, tambang batu, dan tambang emas, serta melindungi sebagian sumber daya dari penjarahan.
+74	Menara pengawas
+75	Para pengintai berangkat dari sini. Makin tinggi menaranya, makin cepat pengintaian dan makin kaya temuannya.
+76	Rumah klan
+77	Tempat berkumpul para sekutu. Bantuan klan mempercepat pembangunan dan riset.
+78	Bengkel pengepungan
+79	Para perajin membuat mesin pengepung. Dalam pertempuran mereka lebih lemah dari pasukan lain, tetapi membawa pulang sumber daya terbanyak dari peta.
+80	Aula perang
+81	Dewan perang berkumpul di sini. Setiap level memperbesar pasukan dalam ekspedisi.
+82	Pasar
+83	Para pedagang menukar satu sumber daya dengan yang lain. Makin tinggi levelnya, makin kecil biayanya.
+84	Tembok kota
+85	Tembok dan menara sudut di sekeliling permukiman. Setiap level memberi +0,5% pertahanan pasukan, dan di setiap era baru tembok dibangun ulang.
+86	Gerbang kota
+87	Pintu masuk utama permukiman. Setiap level memberi +0,5% serangan pasukan. Level gerbang tidak boleh melebihi tembok.
+88	Infanteri
+89	Pemanah
+90	Kavaleri
+91	Pengepungan
+92	Kerajinan
+93	Membuka ekonomi dan pengumpulan batu di peta.
+94	Pertanian
+95	Kehutanan
+96	Pelacak
+97	Panen
+98	Arsitektur
+99	Penebang kayu
+100	Pertambangan
+101	Membuka pengumpulan emas di peta.
+102	Pencetakan uang
+103	Kronik
+104	Pemahat batu
+105	Pelayaran
+106	Pencari emas
+107	Lumbung
+108	Beliung
+109	Arus yang baik
+110	Pelana beban
+111	Perhiasan
+112	Pengintai kini juga menemukan permata.
+113	Tiga petak bergilir
+114	Gergaji air
+115	Pelayaran jauh
+116	Penuai
+117	Teknik
+118	Rakit kayu
+119	Gudang pelabuhan
+120	Sekolah para bijak
+121	Percetakan uang
+122	Serikat
+123	Tambang terbuka
+124	Lorong tambang
+125	Konvoi gerobak
+126	Kereta luncur
+127	Zaman keemasan
+128	untuk produksi semua sumber daya
+129	Latihan baris
+130	Rampasan
+131	Kemah ekspedisi
+132	Patroli
+133	Mars cepat
+134	Panji
+135	Kemah besar
+136	Saga pertempuran
+137	Ketahanan
+138	Formasi tempur
+139	Taktik
+140	Tabib lapangan
+141	Pemandu jalan
+142	Dewan perang
+143	Bendera
+144	Trofi perang
+145	Rumah sakit lapangan
+146	Serangan gabungan
+147	Benteng lapangan
+148	Bilah tajam
+149	Perisai berlapis besi
+150	Baja Damaskus
+151	Zirah pelat
+152	Bulu anak panah
+153	Rompi berlapis
+154	Mata panah penembus
+155	Perisai tegak
+156	Ilmu berkuda
+157	Zirah kuda
+158	Serbuan
+159	Pelindung kuda
+160	Bidikan jitu
+161	Rangka kokoh
+162	Pemberat imbang
+163	Lapisan besi
+164	Kapal panjang
+165	Penyerbuan
+166	Padang bersama
+167	Busur kayu yew
+168	Serikat tukang batu
+169	Kode kesatria
+170	Universitas
+171	Gudang senjata kekaisaran
+172	Ternak nomaden
+173	Pos Yam
+174	Kanal Besar
+175	Bengkel mesiu
+176	Sumur bertangga
+177	Sekolah jenderal
+178	Rumah Kebijaksanaan
+179	Furusiyya
+180	Bazar Besar
+181	Devşirme
+182	Ladang emas
+183	Panah beracun
+184	Waduk bawah tanah
+185	Api Yunani
+186	Sawah terasering
+187	Bushido
+376	Perisai Utara
+377	serangan dan pertahanan infanteri
+379	Badai Fjord
+380	serangan kavaleri dan kecepatan ekspedisi
+382	Mata Tajam
+383	serangan pemanah
+385	Penguasa Jalan
+386	kecepatan pengumpulan dan muatan
+388	Putri Petir
+389	serangan semua pasukan
+390	Kumpulkan hasil panen dari Ladang
+391	Ketuk gelembung bulir di atas Ladang
+392	Tingkatkan Aula Jarl ke level 2
+393	Ketuk Aula di tengah permukiman, lalu «Tingkatkan»
+394	Tingkatkan Ladang ke level 2
+395	Ketuk Ladang, lalu «Tingkatkan»
+396	Latih 40 prajurit
+397	Buka Rumah prajurit dan ketuk «Latih»
+398	Buka peti di Aula Mead
+399	Ketuk Aula Mead: peti kayu gratis
+400	Tingkatkan Tembok kota ke level 2
+401	Ketuk tembok atau menara sudut di sekeliling permukiman, lalu «Tingkatkan»
+402	Tingkatkan Aula Jarl ke level 3
+403	Aula level 3 membutuhkan Tembok level 2
+404	Kalahkan perampok di peta
+405	Ketuk «Peta» dan pilih kemah perampok level 1
+406	Bangun Lapangan panah
+407	Ketuk «Bangun» dan pilih Lapangan panah
+408	Kumpulkan 10.000 sumber daya di peta
+409	Di peta, ketuk ladang, hutan, atau tambang batu, lalu «Kumpulkan»
+410	Tingkatkan Aula Jarl ke level 4
+411	Aula level 4 membutuhkan Tembok level 3
+412	Bangun Kuil Rune
+413	Tersedia mulai Aula level 4. Ketuk «Bangun»
+414	Riset teknologi apa saja
+415	Buka Kuil Rune atau tombol «Riset» di bawah
+416	Bangun Tambang batu
+417	Tersedia mulai Aula level 4. Batu dibutuhkan mulai bangunan level 6
+418	Bangun Istal
+419	Bangun Rumah penyembuhan
+420	Ketuk «Bangun», tab «Militer». Rumah penyembuhan menyelamatkan yang terluka parah
+421	Tingkatkan Aula Jarl ke level 5
+422	Butuh Tembok level 4 dan Rumah penyembuhan level 4
+423	Kalahkan perampok level 4
+424	Kumpulkan pasukan lebih besar dan bawa komandan yang kuat
+425	Tingkatkan Aula Jarl ke level 8
+426	Syarat tiap level tertera di jendela Aula
+427	Kalahkan perampok level 8
+428	Riset Taktik dan Zirah, kembangkan komandanmu
+429	Tingkatkan Aula Jarl ke level 16
+430	Di level 16 pasukan T3 muncul
+431	Tingkatkan Aula Jarl ke level 25
+432	Level tertinggi: jalan menuju pasukan T5
+433	level tertinggi
+434	{0} level {1}
+435	Aula
+436	Tidak ada tempat untuk bangunan baru
+437	Kedua pembangun sedang sibuk
+438	Batas bangunan jenis ini tercapai
+439	Sumber daya tidak cukup
+440	Sedang dibangun: {0}
+441	Syarat:
+442	Peningkatan: {0} → level {1}
+443	Tunggu dulu riset yang sedang berjalan selesai
+444	Penuhi syaratnya dulu
+445	Riset: {0}
+446	Permata tidak cukup
+447	{0} mencapai level {1}!
+448	Komandan baru: {0}, {1}!
+449	{0} mendapat {1} pengalaman
+450	Di dalam peti:
+451	Pilih komandan
+452	Tambahkan prajurit ke pasukan
+453	Batas pasukan: {0}
+454	Tidak ada pasukan yang bebas
+455	{0} berangkat
+456	{0} berbalik pulang
+457	Hadiah:
+458	Permainan baru dimulai
+459	{0}: perampok level {1}
+460	Kemenangan
+461	Kekalahan
+462	Komandan:
+463	(+{0} pengalaman).
+464	Gugur: {0}{1}, terluka: {2}; yang terluka akan kembali ke barisan.
+465	, di Rumah penyembuhan: {0}
+466	Rampasan (dibawa pulang):
+467	Ditemukan:
+468	Pasukan mundur. Kumpulkan lebih banyak pasukan atau bawa komandan yang lebih kuat.
+469	Menang melawan perampok level {0}!
+470	Kalah: perampok level {0} lebih kuat
+471	Pengumpulan selesai: {0}
+472	{0} pulang dari pengumpulan.
+473	Dibawa pulang:
+474	{0} kembali: {1}
+475	{0} sudah pulang
+476	{0}: level {1}!
+477	lv. {0}
+478	Era baru: kota tumbuh, ada lebih banyak tempat untuk membangun
+479	{0}: semua pasukan kini «{1}» (T{2})
+480	Diriset: {0}{1}
+481	lv.
+482	Bangun
+483	Dalam ekspedisi
+484	Rampasan!
+485	⚓ Pelayaran
+486	Perampok
+487	Permukimanmu · {0}
+488	Bertempur!
+489	Pelayaran
+490	Permukimanmu
+491	Tidak ada tempat kosong di dalam tembok
+492	pindah
+493	Tempat terisi
+494	Letakkan
+495	Batal
+496	{0} dipindahkan
+497	Ekonomi
+498	Militer
+499	Lainnya
+500	{0} Pembangun bebas: {1}
+501	Satu lagi: Aula {0}
+502	Dibangun
+503	Aula level {0}
+504	Butuh Aula Jarl level {0}
+505	Semua bangunan jenis ini sudah dibangun
+506	Pembangunan
+507	Perampok · lv. {0}
+508	{0} · lv. {1}
+509	Ladang
+510	Hutan
+511	Tambang batu
+512	Urat emas
+513	Percepat {0} {1}
+514	Gratis
+515	Item
+516	Satu lagi: Aula level {0}
+517	Dibangun {0}/{1}
+518	Kedua pembangun sedang sibuk: tunggu pembangunan selesai atau percepat.
+519	Produksi:
+520	{0}/j
+521	{0} · kapasitas {1}
+522	→ {0}/j
+523	Sekali latih:
+524	{0} · kecepatan latihan +{1}%
+525	Ekspedisi bersamaan:
+526	batas pasukan ≈
+527	Kecepatan riset:
+528	{0} · membuka teknologi baru
+529	Peti gratis setiap 5 menit.
+530	Tempat untuk yang terluka:
+531	{0} · penyembuhan seharga 40% dari harga prajurit
+532	Persediaan di bangunan:
+533	{0} · {1} tiap sumber daya terlindungi
+534	Temuan pengintai:
+535	{0} · pengintaian {1}% lebih cepat
+536	Pembangunan dan riset lebih cepat
+537	Ukuran pasukan:
+538	Biaya tukar:
+539	{0} belum dibangun: bangun dulu
+540	Produksi per jam
+541	Kapasitas
+542	Sekali latih
+543	Batas pasukan
+544	Ekspedisi bersamaan
+545	Kecepatan riset, %
+546	Pertahanan pasukan, %
+547	Serangan pasukan, %
+548	Tempat untuk yang terluka
+549	Persediaan di bangunan, %
+550	Temuan pengintai, %
+551	Pembangunan dan riset, %
+552	Ukuran pasukan, %
+553	Biaya, %
+554	Kekuatan
+555	Dapatkan lagi
+556	Mulai
+557	Level {0}
+558	Tingkatkan
+559	Kedua pembangun sedang sibuk.
+560	Level {0}{1}
+561	maksimum
+562	Sedang dibangun
+563	Peningkatan ke level {0}
+564	Persediaan bangunan
+565	Kumpulkan
+566	Tidak ada yang terluka
+567	Penyembuhan: {0} prajurit
+568	Prajurit sembuh: {0}
+569	Terluka
+570	Tempat terisi:
+571	dari {0}{1}
+572	menunggu penyembuhan: {0}
+573	Sembuhkan semua
+574	Tidak ada yang terluka. Setelah pertempuran, prajurit yang seharusnya gugur datang ke sini. Jika tempat habis, sisanya gugur.
+575	Tidak ada yang bisa ditukar
+576	Terlalu sedikit untuk ditukar
+577	Tukar: diberikan {0}, diterima {1}
+578	Tukar sumber daya
+579	Biaya {0}%. Batu bernilai 1,33 kali makanan dan kayu, emas dua kali lipat.
+580	Saya beri
+581	Saya terima
+582	Jumlah
+583	Tukar
+584	Pembangunan
+585	Sedang dilatih
+586	Latih
+587	Pelatihan
+588	Terlatih
+589	Kuat melawan:
+590	Muatan:
+591	per mesin (infanteri: {0}) · lebih lemah dalam pertempuran
+592	Serangan
+593	Pertahanan
+594	Nyawa
+595	Di kota:
+596	level berikutnya:
+597	Jumlah:
+598	untuk produksi makanan
+599	untuk produksi kayu
+600	untuk produksi batu
+601	untuk produksi emas
+602	untuk persediaan bangunan
+603	untuk kecepatan pembangunan
+604	untuk kecepatan riset
+605	untuk kecepatan pengumpulan di peta
+606	untuk muatan pasukan
+607	untuk rampasan pelayaran
+608	untuk temuan pengintai
+609	untuk kecepatan pelatihan
+610	untuk kecepatan ekspedisi
+611	untuk serangan semua pasukan
+612	untuk pertahanan semua pasukan
+613	untuk nyawa semua pasukan
+614	untuk serangan infanteri
+615	untuk pertahanan infanteri
+616	untuk nyawa infanteri
+617	untuk serangan pemanah
+618	untuk pertahanan pemanah
+619	untuk nyawa pemanah
+620	untuk serangan kavaleri
+621	untuk pertahanan kavaleri
+622	untuk nyawa kavaleri
+623	untuk serangan mesin pengepung
+624	untuk pertahanan mesin pengepung
+625	untuk nyawa mesin pengepung
+626	untuk rampasan dari perampok
+627	untuk pengalaman komandan
+628	untuk ukuran pasukan
+629	untuk kecepatan mengumpulkan makanan di peta
+630	untuk kecepatan mengumpulkan kayu di peta
+631	untuk kecepatan mengumpulkan batu di peta
+632	untuk kecepatan mengumpulkan emas di peta
+633	serangan
+634	pertahanan
+635	nyawa
+636	+{0} {1} dalam ekspedisi
+637	pasukan
+638	pasukan
+639	−{0}% korban dalam ekspedisi
+640	−{0}% waktu pelayaran
+641	−{0}% waktu pengintaian
+642	sudah diriset
+643	kunci
+644	belum diriset
+645	Teknologi khusus · {0} · {1}/{2}
+646	Ekonomi
+647	Seni perang
+648	teknologi kunci
+649	satu level
+650	{0} · level {1}/{2}
+651	sekarang {0}
+652	Menaikkan cabang «{0}» ke T{1}: «{2}» → «{3}». Semua {4} langsung berubah.
+653	mesin, yang sudah dibuat maupun yang baru,
+654	prajurit, yang sudah dilatih maupun yang baru,
+655	Cabang «{0}» milikmu sudah T{1}: «{2}».
+656	★ Unit khusus bangsa «{0}»: +{1}% {2} dibanding unit T{3} biasa.
+657	Pasukan T5 terbuka saat kota memiliki satu bangunan tiap jenis di level {0} (sekarang {1} dari {2}; cukup satu Ladang dan satu Penggergajian) dan cabang «Ekonomi» diriset seluruhnya ({3} dari {4} level).
+658	Efek
+659	Memberi
+660	Sekarang:
+661	Belum ada bonus
+662	Setelah riset:
+663	Di level {0}: {1}
+664	Sudah diriset seluruhnya
+665	Syarat:
+666	Semua jenis bangunan di level {0}: kurang {1} ›
+667	Seluruh «Ekonomi»: kurang {0} level ›
+668	Riset lain sedang berjalan
+669	Riset
+670	Kuil level {0} · riset +{1}%
+671	Bangun dulu Kuil Rune
+672	Sedang diriset:
+673	Percepat ›
+674	Sedang diriset: {0}{1}
+675	Riset
+676	Dua cabang: Ekonomi dan Seni perang. Makin tinggi Kuil, makin banyak teknologi dan makin cepat risetnya.
+677	Level yang sudah diriset:
+678	Buka pohon
+679	Peti
+680	Peti kayu
+681	Sumber daya, pengalaman komandan, kadang komandan baru.
+682	Buka
+683	Peti emas
+684	Peluang besar mendapat komandan baru, termasuk Freydis yang legendaris.
+685	Kota
+686	Aula sudah mencapai level tertinggi.
+689	satu pasukan lagi untuk ekspedisi
+690	era baru: bangunan dan tembok tampak lebih megah, kota pun membesar
+691	Yang dibuka level {0}
+692	{0}semua bangunan bisa ditingkatkan sampai level {1}; batas pasukan +40.
+693	Pasukan di kota
+694	Ekspedisi {0}/{1}
+695	Menuju perampok {0}
+696	Menuju sumber daya
+697	Mengumpulkan sumber daya
+698	Bertempur!
+699	Pulang
+700	{0} · {1} prajurit
+701	Panggil pulang
+702	Tidak ada ekspedisi aktif. Buka peta dan ketuk kemah perampok atau sumber daya.
+703	Laporan pertempuran
+704	{0} · perampok lv. {1}
+705	{0}: +{1} pengalaman. Gugur {2}{3}, terluka {4} (akan kembali).
+706	, di Rumah penyembuhan {0}
+707	Rampasan: {0}{1}
+708	item:
+709	Belum ada pertempuran.
+710	{0}. Ada di peti Aula Mead{1}.
+711	(hanya di peti emas)
+712	level tertinggi
+713	Pengalaman {0} / {1}
+714	Bebas
+715	Komandan mendapat pengalaman dari pertempuran dan pengumpulan sumber daya. Komandan baru ditemukan di Aula Mead.
+716	Tentang prototipe
+717	«Era Mahkota» adalah judul sementara. Ini versi pertama yang bisa dimainkan: kota, sumber daya, pembangunan, pasukan, riset, komandan, dan peta berisi perampok. Waktu berjalan lebih cepat agar kemajuan langsung terlihat.
+718	Kontrol
+719	Geser arena dengan mouse atau jari; perbesar dengan roda mouse, tombol + dan −, atau dua jari. Tombol panah menggerakkan kamera. Tombol: M — peta, A — pasukan, C — komandan, R — riset, H — kembali ke permukiman, Spasi — hadiah misi, Esc — menu. Ketuk bangunan untuk meningkatkannya atau petak «+» untuk membangun yang baru. Gelembung di atas bangunan adalah sumber daya yang siap.
+720	Bangsa
+721	Ganti
+722	Suara dan petunjuk
+723	Suara: {0}
+724	aktif
+725	mati
+726	Musik: {0}
+727	Petunjuk: {0}
+728	Akun
+729	{0} Kemajuan disimpan di cloud dan bisa dibuka di perangkat mana pun. Cloud:
+730	Simpan sekarang
+731	Kemajuan
+732	Kekuatan:
+733	, kemenangan atas perampok:
+734	Pasukan di kota:
+735	ekspedisi {0}/{1}
+736	Masuk ke permukiman
+737	Target sudah tidak ada di peta.
+738	Kemah perampok
+739	Kekuatan:
+740	{0} prajurit
+741	Rampasan: {0}
+742	Jarak: {0} petak
+743	Persediaan:
+744	dari {0}
+745	Pasukanmu sudah bekerja di sini.
+746	Untuk mengumpulkan {0} di peta, riset «{1}» di Kuil Rune.
+747	emas
+748	batu
+750	Semua komandan sedang dalam ekspedisi.
+751	Tidak ada pasukan di kota. Latih di Rumah prajurit, Lapangan panah, Istal, atau Bengkel pengepungan.
+752	Pasukan
+753	lv. {0} · {1}
+754	Mesin pengepung lebih lemah dalam pertempuran dan memperlambat pasukan, jadi secara bawaan tidak dikirim melawan perampok.
+755	Mesin pengepung membawa 2–3 kali lebih banyak muatan, jadi mereka berangkat lebih dulu untuk mengumpulkan. Pasukan dengan mesin lebih lambat.
+756	Serang
+757	Kumpulkan
+758	Pasukan:
+759	{0} Perjalanan:
+760	Kekuatanmu:
+761	Musuh:
+762	Menang mudah
+763	Pertempuran seimbang: mungkin ada korban
+764	Risiko kalah tinggi
+765	Akan dibawa:
+766	Dikumpulkan:
+767	Hadiah hari ini:
+768	Makanan 1.000
+769	Makanan 10.000
+770	Makanan 50.000
+771	Makanan 150.000
+772	Makanan 500.000
+773	Makanan 1.500.000
+774	Kayu 1.000
+775	Kayu 10.000
+776	Kayu 50.000
+777	Kayu 150.000
+778	Kayu 500.000
+779	Kayu 1.500.000
+780	Batu 750
+781	Batu 7.500
+782	Batu 37.500
+783	Batu 112.500
+784	Batu 375.000
+785	Emas 300
+786	Emas 3.000
+787	Emas 15.000
+788	Emas 50.000
+789	Emas 200.000
+790	Percepatan 1 mnt
+791	Percepatan 5 mnt
+792	Percepatan 15 mnt
+793	Percepatan 60 mnt
+794	Percepatan 3 j
+795	Percepatan 8 j
+796	Percepatan 24 j
+797	Bangunan −5 mnt
+798	Bangunan −60 mnt
+799	Riset −5 mnt
+800	Riset −60 mnt
+801	Riset −8 j
+802	Pelatihan −5 mnt
+803	Pelatihan −60 mnt
+804	Panen melimpah
+805	+25% produksi sumber daya di kota selama 8 j.
+806	Tangan cekatan
+807	+50% kecepatan pengumpulan di peta selama 8 j.
+808	Amukan berserker
+809	+10% serangan pasukan selama 8 j.
+810	Dinding perisai
+811	+10% pertahanan pasukan selama 8 j.
+812	Gulungan saga
+813	+500 pengalaman untuk komandan pilihanmu.
+814	Kitab saga
+815	+2.000 pengalaman untuk komandan pilihanmu.
+816	Angin buritan
+817	Kapal yang berlayar kembali 1 jam lebih cepat.
+818	Peti skald
+819	Berisi 3 item acak.
+820	Sumber daya
+821	Percepatan
+822	Penguat
+823	Serbaguna
+824	j
+825	m
+826	8j
+827	Memberi {0}.
+828	Mempercepat {0} sebanyak {1}.
+829	antrean apa saja (pembangunan, riset, pelatihan)
+830	mnt
+831	{0} → level {1}
+832	Riset: {0}
+833	Item saya
+834	Toko {0}
+835	Aktif: {0}
+836	Belum ada apa-apa. Item didapat dari pelayaran, kemenangan atas perampok, dan hadiah harian, atau dibeli di toko.
+837	Harga: {0} permata · kamu punya {1}
+838	Kamu punya: {0}
+839	Beli seharga {0}
+840	×10 seharga {0}
+841	Gunakan
+842	Semua ({0})
+843	Diterima:
+844	{0}: aktif selama 8 j
+845	Tidak ada antrean untuk dipercepat ({0})
+846	Percepat
+847	Tidak ada komandan
+848	Berikan pengalaman kepada siapa?
+849	Kapal sedang tidak berlayar
+850	Angin buritan: kapal kembali satu jam lebih cepat
+851	{0} · item tersisa:
+852	. Pilih antrean: setiap ketukan memakai 1 item.
+853	Tersisa:
+854	Semua antrean sudah selesai.
+855	Ke tas
+856	{0} (+{1} pengalaman) · tersisa:
+857	Pengalaman: {0} / {1}
+858	Berikan
+859	Dibeli: {0}{1}
+860	Laporan pertempuran
+861	Laporan ekspedisi
+862	Sistem
+863	Pribadi
+864	Aliansi
+865	Terkirim
+866	Pribadi
+867	Laporan
+868	Terkirim
+869	Belum ada pesan pribadi. Untuk menulis ke pemain, ketuk namanya di obrolan.
+870	Belum ada laporan. Pertempuran dengan perampok, pengumpulan, dan pelayaran akan muncul di sini.
+871	Kamu belum masuk aliansi. Surat dari sekutu dan pengumuman pemimpin akan muncul di sini.
+872	Tidak ada surat sistem.
+873	Kamu belum mengirim apa pun.
+874	baru saja
+878	‹ Kembali
+879	Lampiran:
+880	Ambil
+881	Sudah diambil ✓
+882	Hapus
+883	🎁 ada lampiran
+884	Tandai semua dibaca
+885	Hapus yang sudah dibaca
+886	Diterima dari surat
+887	Selamat datang, penguasa!
+888	Permukimanmu sudah berdiri. Bangun, kumpulkan sumber daya, latih pasukan, dan kirim kapalmu berlayar.
+889	Terimalah hadiah kecil untuk memulai.
+890	Bangunan
+891	Pasukan
+892	Jarl
+893	{0} · {1} · Aula level {2}
+894	{0} Kekuatan
+895	Simpan
+896	Dari mana kekuatan berasal
+897	Bonus bangsa · {0}
+898	Ganti bangsa
+899	Penguat aktif
+900	Kronik
+901	Kemenangan atas perampok
+902	Kemah terkuat
+903	Dikumpulkan di peta
+904	Prajurit dilatih
+905	Riset selesai
+906	Peti dibuka
+907	Pelayaran
+908	Kapal
+909	Nama minimal 2 karakter
+910	Nama disimpan
+911	Paket pemula
+912	Sekali per akun. Nilai ×10.
+913	Pelindung (30 hari)
+914	300 permata langsung dan 100 lagi setiap hari selama 30 hari: total 3.300.
+915	Paket pembangun
+916	Seminggu sekali. Percepatan pembangunan dan bahan.
+917	Paket panglima
+918	Seminggu sekali. Pengalaman komandan dan penguat pasukan.
+919	Hadiah: {0}
+920	Era Pendatang
+921	Era Jarl
+922	Era Batu
+923	Era Besi
+924	Terbuka di era {0} (Aula {1}+). Hanya sekali.
+925	{0} permata
+926	🧪 Mode uji: voucher uji sebagai ganti pembayaran nyata. Masukkan kode voucher dan nilainya masuk ke saldo uji.
+927	Saldo uji:
+928	Kode voucher
+929	Tukarkan voucher
+930	Spesial
+931	Voucher (admin)
+932	×2 pembelian pertama
+933	+{0} bonus
+934	Pelindung aktif
+937	sudah diambil ✓
+938	100 permata menunggu
+939	Ambil 100
+940	Era {0}
+941	Dibeli
+942	Minggu ini ✓
+943	Aktif
+944	🧪 Bayar dengan saldo uji (sekarang {0}).
+945	Kamu akan mendapat:
+946	dan 100 permata per hari selama 30 hari
+947	Harus dibayar
+948	🧾 Saldo uji: {0}
+949	Saldo tidak cukup: tukarkan voucher uji di toko.
+950	Memproses pembayaran…
+951	Bayar
+952	Saldo uji tidak cukup
+953	Pembelian: {0}
+954	Terima kasih telah mendukung game ini!
+955	Ditambahkan:
+956	Dipotong dari saldo uji: {0}. Sisa: {1}.
+957	Pembelian berhasil: +{0} permata
+958	Toko
+959	Pelindung: +100 permata
+960	Masukkan kode voucher
+961	Voucher diterima: +{0} ke saldo uji
+962	Voucher uji {0}
+963	Ditambahkan ke saldo uji:
+964	Saldo:
+965	Voucher tidak ditemukan atau sudah dipakai
+966	Masuk lagi ke akunmu
+967	Tidak bisa memeriksa voucher: tidak ada koneksi
+968	Tidak bisa memuat voucher
+969	Memuat voucher…
+970	Buat voucher uji
+971	Jumlah, $
+972	Untuk siapa (opsional)
+973	Buat
+974	Voucher yang diterbitkan
+975	terpakai
+976	belum terpakai
+977	Salin
+978	Belum ada voucher.
+979	Jumlah dari 1 $ sampai 1000 $
+980	Voucher {0} senilai {1} dibuat
+981	Tidak bisa membuat voucher
+982	Voucher dihapus
+983	Tidak bisa menghapus
+984	Kumpulkan sumber daya di kota
+985	Bangun atau tingkatkan bangunan
+986	Latih prajurit
+987	Kalahkan perampok
+988	Pulang dari pengumpulan di peta
+989	Mulai riset
+990	Kirim kapal berlayar
+991	Mainkan «Pertempuran»
+992	Misi harian selesai: {0} (+{1} aktivitas)
+993	Harian{0}
+994	Utama{0}
+995	Misi utama · {0}/{1}
+996	Ambil hadiah
+997	Tunjukkan caranya
+998	Semua misi utama selesai!
+999	Jalan sang penguasa
+1000	{0} poin
+1001	Aktivitas: {0}
+1002	Diperbarui dalam
+1003	Sudah diambil
+1004	Butuh {0} poin aktivitas. Isi peti: {1}
+1005	Peti aktivitas:
+1006	Dunia
+1007	Teman
+1008	Pemain
+1009	Masukkan minimal 2 huruf nama
+1010	Kamu
+1011	Kamu →
+1012	Kamu belum masuk aliansi
+1013	Ketuk untuk membuka obrolan
+1014	Belum ada pesan: jadilah yang pertama!
+1015	Tidak ada koneksi ke server obrolan.
+1016	Pesan untuk semua pemain…
+1017	Obrolan aliansi akan muncul saat kamu bergabung dengan aliansi atau membuat aliansi sendiri. Aliansi adalah langkah berikutnya dalam game.
+1018	Mulailah percakapan.
+1019	Pesan pribadi…
+1020	Belum ada obrolan pribadi. Ketuk nama pemain di obrolan «Dunia» dan pilih «Pesan».
+1021	Sematkan di baris bawah
+1022	Tutup obrolan
+1023	Tunggu beberapa detik
+1024	Gagal mengirim
+1025	Masuk ke akunmu
+1026	Jangan terlalu cepat: tunggu beberapa detik
+1027	Kekuatan {0} · Aula {1}
+1028	Memuat teman…
+1029	Cari pemain berdasarkan nama…
+1030	Ditemukan ({0})
+1031	✓ teman
+1032	permintaan
+1033	Tidak ada yang ditemukan.
+1034	Permintaan pertemanan
+1035	Terima
+1036	Teman ({0})
+1037	Belum ada teman. Ketuk nama pemain di obrolan dan pilih «Tambah teman».
+1038	Permintaan terkirim
+1039	Batal
+1040	Kalian sekarang berteman!
+1041	Permintaan pertemanan terkirim
+1042	Gagal mengirim permintaan
+1043	Selesai
+1044	Gagal
+1045	Penguasa
+1046	Memuat…
+1047	{0} · Aula level {1}
+1048	Ini kamu.
+1049	✓ Berteman
+1050	Permintaan terkirim
+1051	Terima permintaan
+1052	Tambah teman
+1053	Pesan
+1054	Hapus teman
+1055	Kepada: {0}
+1056	Isi pesan…
+1057	Kirim
+1058	Tulis pesan
+1059	Pesan terkirim
+1060	Dari
+1061	Kepada
+1062	Balas
+1063	Disematkan di baris bawah obrolan
+1064	Kapal berlayar ke seberang lautan dan kembali membawa rampasan. Di setiap era baru pelayaran makin lama, tetapi rampasannya jauh lebih besar.
+1065	Kapal sudah di level tertinggi
+1066	Butuh era Aula berikutnya (level {0})
+1067	Kapal naik ke level {0}: rampasan +{1}%
+1068	Kapal berangkat: {0}
+1069	Kapal pulang dari pelayaran
+1070	Item:
+1071	Semuanya sudah di gudang.
+1072	; item:
+1073	Kapal sedang berlayar
+1076	Kapal sudah pulang!
+1077	Ambil rampasan
+1078	Rampasan saat ini: sekitar
+1079	Berlayar
+1080	Bonus era
+1081	Di setiap era Aula yang baru, pelayaran makin lama dan rampasan makin besar. Pengali di tabel berlaku untuk level pertama era; setelah itu rampasan bertambah tiap level Aula.
+1082	lv. {0}–{1}
+1083	{0} j
+1084	Kapal sudah mencapai level tertinggi.
+1087	Kapal · level {0} dari {1}
+1088	Tiap level memberi +15% rampasan. Di setiap era kapal bisa naik 2 level.
+1089	Datanglah setiap hari: hadiahnya makin besar. Jika melewatkan sehari, hitungan dimulai dari awal.
+1090	Hari {0}
+1091	Hadiah hari ini sudah diambil. Berikutnya besok.
+1092	Kemenangan!
+1093	Kemah perampok hancur
+1094	Pasukan mundur
+1095	Gugur:
+1096	Di Rumah penyembuhan:
+1097	Terluka:
+1098	(akan kembali)
+1099	Pengalaman:
+1100	Rampasan dalam perjalanan pulang: {0}{1}
+1101	Kumpulkan pasukan yang lebih kuat atau kembangkan komandanmu, lalu coba lagi.
+1102	Lanjut
+1103	Pembangun {0}
+1104	Bangun
+1105	Siap diriset
+1106	Siap melatih
+1107	Penyembuhan: {0}
+1108	Terluka: {0}
+1109	Sembuhkan
+1110	Ekspedisi
+1111	{0} dari {1}
+1112	Ke peta
+1113	Pengintai
+1114	Sedang mengintai
+1115	Siap mengintai
+1116	Antrean
+1117	Pembangun
+1118	{0} dari 2 bebas
+1119	Sibuk · yang terdekat bebas dalam {0}
+1120	Bebas
+1121	{0} dari {1} bebas
+1122	Sibuk · yang terdekat bebas dalam {0}
+1123	Penyembuhan · {0}
+1124	Yang terluka menunggu penyembuhan: {0}
+1125	Semua pasukan sedang dalam ekspedisi
+1126	Sedang mengintai · {0}
+1127	Bebas: ketuk untuk mengirim
+1128	Pengintai sudah dalam perjalanan
+1129	Pengintai dikirim ({0})
+1130	Pengintai sudah kembali
+1131	Pengintai menjelajahi sekitar dan membawa:
+1132	Pengintai kembali:
+1133	{0}Hadiah
+1134	{0}Toko
+1135	Pelayaran
+1136	Aktivitas {0}/100
+1137	Hadiah: {0}
+1138	Semua misi selesai!
+1139	Terus kembangkan kerajaanmu.
+1140	Pembayaran
+1141	Kode disalin:
+1142	{0}: bangun gedung ini dulu
+1143	Hadiah harian
+1144	Bangsamu: {0}
+1145	Bangsa
+1146	Dibatalkan
+1147	Profil
+1148	Pilih bangsa
+1149	Bangsa memberi bonus permukiman, unit khusus di «Pertempuran», dan warna panjimu.
+1150	Buat akun
+1151	Email atau kata sandi salah.
+1152	Email ini sudah terdaftar: silakan masuk.
+1153	Pendaftaran ditutup untuk sementara: game sedang uji tertutup.
+1154	Konfirmasi email lewat tautan di pesan.
+1155	Kata sandi terlalu sederhana.
+1156	Terlalu banyak percobaan. Tunggu satu menit.
+1157	Gagal:
+1158	galat
+1159	penguasa
+1160	Masukkan nama penguasa (minimal 2 karakter).
+1161	Periksa email.
+1162	Kata sandi minimal 6 karakter.
+1163	Membuat akun…
+1164	Sedang masuk…
+1165	Akun dibuat. Konfirmasi email lewat tautan di pesan, lalu masuk.
+1166	Tidak ada koneksi ke server. Periksa internetmu.
+1167	belum pernah disimpan
+1169	masuk lagi
+1170	Game terbuka di perangkat lain
+1171	Agar kemajuan tidak hilang, game hanya bisa dimainkan di satu tempat sekaligus. Di sini game dijeda.
+1172	Main di sini
+1173	tidak ada koneksi
+1174	gagal, akan dicoba lagi
+1175	Di iPhone, game dipasang lewat Safari:
+1178	«Bagikan»
+1181	«Tambah ke Layar Utama»
+1183	«Tambah»
+1185	«Era Mahkota»
+1189	«Instal aplikasi»
+1191	«Tambahkan ke layar utama»
+1192	Memuat kemajuan…
+1193	Viking
+1194	Inggris
+1195	Prancis
+1196	Jerman
+1197	Mongol
+1198	Tiongkok
+1199	Kesultanan Delhi
+1200	Abbasiyah
+1201	Utsmaniyah
+1202	Mali
+1203	Bizantium
+1204	Jepang
+1205	untuk kecepatan pembangunan
+1206	untuk kecepatan riset
+1207	infanteri
+1208	pemanah
+1209	kavaleri
+1210	pengepungan dan mesiu
+1211	Tembakan api
+1212	Busur panjang
+1213	Landsknecht
+1214	Pemanah berkuda
+1215	Pemanah unta
+1216	Yanisari
+1217	Pelempar lembing
+1218	Samurai
+1219	{0}, biaya {1}
+1220	Seri
+1221	{0} lawan: {1}
+1222	Mahkota sama: pemenang ditentukan oleh kerusakan pada menara.
+1223	Piala:
+1224	menang {0}, kalah {1}
+1225	Bertarung lagi
+1226	Ke permukiman
+1227	Pilih dulu kartu di kanan
+1228	Pilih dulu kartu di bawah
+1229	Unit hanya bisa ditempatkan di sisi sungaimu
+1230	Emas tidak cukup
+1231	Pertempuran Jembatan
+1232	Emas terkumpul sendiri. Pilih kartu dan tempatkan unit di sisi sungaimu; setelah itu mereka menyerang sendiri. Hancurkan menara dan Aula musuh dalam 3 menit. Di menit terakhir emas mengalir dua kali lebih cepat.
+1233	Bangsamu:
+1234	kartu khusus:
+1235	. Lawan selalu bangsa acak.
+1236	Menang:
+1237	Kalah:
+1238	Taktik dan Zirah dari Kuil Rune memperkuat unitmu. Setiap kemenangan membuat musuh makin kuat.
+1239	Bertempur!
+1240	Lambang: {0}
+1241	Bangsa memberi bonus permukiman dan kartu khusus di «Pertempuran». Warna panji juga berubah. Dalam prototipe, kamu bisa mengganti bangsa kapan saja lewat Menu.
+1242	bangsamu
+1243	Kartu khusus:
+1244	({0} emas)
+1245	Pilih
+1246	Semua pasukan sedang dalam ekspedisi ({0}). Pasukan baru terbuka di Aula level 5, 11, 17, dan 22, serta di Kuil Rune.
+1247	{0} {1} +5%
+1248	{0} no. {1}
+1249	{0} mnt lalu
+1250	{0} j lalu
+1251	{0} h lalu
+1252	Sisa hari: {0}. Hari ini: {1}
+1253	Kembali dalam {0}. Rampasan: {1}.
+1254	Level berikutnya: rampasan {0} (sekarang +{1}%).
+1255	disimpan pukul {0}
+1256	Buka game di {0}.
+1257	Ketuk {0} (kotak dengan panah ke atas).
+1258	Pilih {0} lalu ketuk {1}.
+1259	Buka game lewat ikon {0} di layar utama.
+1260	Ketuk menu {0} di kanan atas.
+1261	Pilih {0} atau {1}.
