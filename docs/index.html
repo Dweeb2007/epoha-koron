@@ -774,7 +774,7 @@ function barrel(g,x,y){g.fillStyle='#7a4a2a';g.fillRect(x-5,y-11,10,11);E(g,x,y,
 /* ===== Картинки зданий народа (img/b/<civ>/<type>_<эпоха>.webp, 384×384, якорь — передний угол основания) ===== */
 const BSPR={},BTOP={academy:234,barracks:396,clan:325,farm:355,gate:453,hall:194,hospital:345,lumber:328,mine:285,quarry:431,range:486,siege:383,stable:423,store:382,tavern:283,trade:383,wall:581,warhall:307,watch:112,wtower:248};
 const BCIVS=new Set(['vik']);
-function bspr(t,e){const c=BCIVS.has(S&&S.civ)?S.civ:'vik',k=c+'/'+t+'_'+e;let im=BSPR[k];if(!im){im=BSPR[k]=new Image();im.src=`img/b/${k}.webp`}return im.complete&&im.naturalWidth?im:null}
+function bspr(t,e){const c=BCIVS.has(S&&S.civ)?S.civ:'vik',k=c+'/'+t+'_'+e;let im=BSPR[k];if(!im){im=BSPR[k]=new Image();im.src=`img/b/${k}.webp?v=3`}return im.complete&&im.naturalWidth?im:null}
 const bEra=()=>eraOf(hallL());
 function wallIdx(){let i=S.b.findIndex(b=>b&&b.type==='wall');if(i<0){S.b.push({type:'wall',l:1,sto:0,last:now()});i=S.b.length-1}return i}
 const wallL=()=>{const w=S&&S.b.find(b=>b&&b.type==='wall');return w?w.l:1};
@@ -782,7 +782,7 @@ const wEra=()=>eraOf(wallL());
 function gateIdx(){let i=S.b.findIndex(b=>b&&b.type==='gate');if(i<0){S.b.push({type:'gate',l:1,sto:0,last:now()});i=S.b.length-1}return i}
 const gateL=()=>{const w=S&&S.b.find(b=>b&&b.type==='gate');return w?w.l:1};
 const gEra=()=>eraOf(gateL());
-function thumbSrc(t){const c=BCIVS.has(S&&S.civ)?S.civ:'vik';if(t==='wall')return`img/b/${c}/wtower_${wEra()}.webp`;if(t==='gate')return`img/b/${c}/gate_${gEra()}.webp`;return BTOP[t]?`img/b/${c}/${t}_${bEra()}.webp`:thumb(t)}
+function thumbSrc(t){const c=BCIVS.has(S&&S.civ)?S.civ:'vik';if(t==='wall')return`img/b/${c}/wtower_${wEra()}.webp?v=3`;if(t==='gate')return`img/b/${c}/gate_${gEra()}.webp?v=3`;return BTOP[t]?`img/b/${c}/${t}_${bEra()}.webp?v=3`:thumb(t)}
 /* рисует спрайт так, что точка (512,915) исходника ложится в (ax,ay); масштаб k — мировых единиц на пиксель исходника */
 function drawSpr(g,im,ax,ay,k,flip,skew){g.save();g.translate(ax,ay);if(flip)g.scale(-1,1);if(skew)g.transform(1,skew,0,1,0,0);g.drawImage(im,-512*k,-915*k,1024*k,1024*k);g.restore()}
 function drawB(g,t,l,cx,cy,s,tm){
