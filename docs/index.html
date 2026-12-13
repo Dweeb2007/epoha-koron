@@ -236,6 +236,20 @@ kbd{display:none}
 .amsg:empty{display:none}
 .etab{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.etab div{border:2px solid #c9a96b;border-radius:10px;padding:6px 4px;text-align:center;background:#fff8e6;display:flex;flex-direction:column;gap:2px}.etab b{font-size:11px;line-height:1.15;overflow-wrap:anywhere;hyphens:auto}.etab small{font-size:11px;opacity:.75}.etab span{font:400 16px 'Russo One',Rubik,sans-serif;color:#6e140f}.etab .cur{border-color:#2f7a2b;background:#eef8e6;box-shadow:0 0 0 2px #2f7a2b55}.etab .got{opacity:.6}
 section span.bad{color:#b3261e;font-weight:700}
+#nav{pointer-events:none}#nav>*{pointer-events:auto}
+#chatLine{position:fixed;z-index:6;left:calc(env(safe-area-inset-left) + 100px);bottom:calc(env(safe-area-inset-bottom) + 12px);width:min(320px,calc(100% - 520px));min-width:180px;display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:12px;border:1px solid #e8a91e88;background:#1d140dcc;color:#f4e7c9;font:500 13px Rubik,sans-serif;text-align:left;white-space:nowrap;overflow:hidden;cursor:pointer;box-shadow:0 3px 8px #0007}#chatLine b{color:#ffd24a}#chatLine span:last-child{overflow:hidden;text-overflow:ellipsis}.clic{flex:none}
+body.placing #chatLine,body.bbar #chatLine,body.chat #chatLine{display:none}
+@media (max-width:900px){#chatLine{width:min(280px,calc(100% - 480px))}}@media (orientation:landscape) and (max-height:500px){#chatLine{left:calc(env(safe-area-inset-left) + 86px);padding:6px 10px;font-size:12px}}
+#chatPanel{position:fixed;z-index:9;left:0;top:0;bottom:0;width:min(400px,62vw);display:flex;flex-direction:column;background:linear-gradient(#2b1d13f7,#1d140dfa);border-right:3px solid #e8a91e;box-shadow:8px 0 24px #000a;padding-left:env(safe-area-inset-left);animation:chin .18s ease-out}#chatPanel[hidden]{display:none}@keyframes chin{from{transform:translateX(-40px);opacity:.5}}
+.chd{display:flex;gap:6px;align-items:center;padding:8px}.ctb{min-height:32px;padding:0 14px;border-radius:9px;border:1px solid #e8a91e66;background:#3a2617;color:#f4e7c9;font:700 13px Rubik,sans-serif;position:relative}.ctb.on{background:linear-gradient(#c0392b,#8f1c16);color:#fff;border-color:#e8a91e}.ctb i{font-style:normal;margin-left:5px;background:#e53935;border-radius:8px;padding:0 5px;font-size:11px}.ccl{margin-left:auto;width:34px;height:34px;border-radius:50%;border:2px solid #e8a91e;background:#8f1c16;color:#fff;font:700 18px Rubik,sans-serif;padding:0;cursor:pointer}
+.clist{flex:1;overflow-y:auto;padding:4px 8px 8px;display:flex;flex-direction:column;gap:6px}.clist.fr{color:#f4e7c9}.clist h4{margin:8px 2px 4px;color:#ffd24a;font:400 14px 'Russo One',Rubik,sans-serif}
+.cm{display:flex;gap:6px;align-items:flex-start}.cm img{width:30px;height:30px;object-fit:contain;flex:none;margin-top:2px}.cb{background:#f4e7c9;border-radius:4px 12px 12px 12px;padding:5px 9px;max-width:85%;color:#2b1d13}.cm.mine{flex-direction:row-reverse}.cm.mine .cb{background:#d9f2c9;border-radius:12px 4px 12px 12px}.ch{display:flex;gap:8px;align-items:baseline}.ch small{font-size:10.5px;color:#7a5a3a}.cb p{margin:1px 0 0;font-size:13.5px;word-wrap:break-word;overflow-wrap:anywhere}
+.cname{border:0;background:none;padding:0;font:700 12.5px Rubik,sans-serif;color:#8f1c16;cursor:pointer;text-align:left}.cm.mine .cname{color:#2f7a2b}
+.cin{display:flex;gap:6px;padding:8px;border-top:1px solid #e8a91e55}.cin input{flex:1;min-height:38px;border-radius:10px;border:2px solid #c9a96b;padding:0 10px;font:500 14px Rubik,sans-serif;background:#fffdf6}
+.frr{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;background:#3a2617;margin-bottom:5px}.frr img{width:32px;height:32px;object-fit:contain}.frr .cname{color:#ffe9a8;display:flex;flex-direction:column}.frr .cname small{color:#f4e7c9aa;font-weight:500}
+.pill2{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:10px;background:#eef8e6;color:#2f7a2b;font-weight:700;border:1px solid #2f7a2b}
+.pmta{width:100%;min-height:110px;border-radius:10px;border:2px solid #c9a96b;padding:8px;font:500 14px Rubik,sans-serif;background:#fffdf6;resize:vertical}.pmr .pmb{display:block;font-size:13px;color:#3a2817;white-space:normal}.pmr .mt b{white-space:normal}.pmr .cname{font-size:14px}
+
 #buildBar{position:fixed;z-index:8;left:0;right:0;bottom:0;padding:6px calc(env(safe-area-inset-right) + 8px) calc(env(safe-area-inset-bottom) + 6px) calc(env(safe-area-inset-left) + 8px);background:linear-gradient(#2b1d13f0,#1d140df5);border-top:3px solid #e8a91e;box-shadow:0 -8px 20px #0008;animation:bbup .18s ease-out}#buildBar[hidden]{display:none}@keyframes bbup{from{transform:translateY(40px);opacity:.5}}
 .bbtabs{display:flex;align-items:center;gap:6px;margin-bottom:6px}.bbt{min-height:32px;padding:0 14px;border-radius:9px;border:1px solid #e8a91e66;background:#3a2617;color:#f4e7c9;font:700 13px Rubik,sans-serif;position:relative}.bbt.on{background:linear-gradient(#c0392b,#8f1c16);border-color:#e8a91e;color:#fff}.bbt i{font-style:normal;margin-left:5px;background:#2f9e3a;color:#fff;border-radius:8px;padding:0 5px;font-size:11px}
 .bbinfo{flex:1;text-align:right;color:#f4e7c9cc;font-size:12px;display:flex;align-items:center;justify-content:flex-end;gap:4px}.bbinfo svg{width:16px;height:16px}.bbx{width:34px;height:34px;border-radius:50%;border:2px solid #e8a91e;background:#8f1c16;color:#fff;font:700 18px Rubik,sans-serif;padding:0;cursor:pointer}
@@ -357,6 +371,8 @@ body.placing #nav,body.placing #nbBuild,body.placing #quest,body.placing #nbMap,
 <button id="dqBtn" aria-label="Задания"><span class="dqi"><svg viewBox="0 0 24 24"><path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6z" fill="#f4e7c9"/><path d="M4 5a2 2 0 0 1 2-2v18a2 2 0 0 1-2-2z" fill="#c48a4a"/><path d="M9 8h7M9 12h7M9 16h5" stroke="#8a5a30" stroke-width="1.8" stroke-linecap="round"/><path d="M7 8l.6.6L9 7.2" stroke="#2f7a2b" stroke-width="1.4" fill="none"/></svg><i class="nbadge" id="dqBadge" hidden></i></span><span class="dql"><b>Задания</b><small id="dqTxt"></small></span></button>
 <div id="placeBar" hidden></div>
 <div id="buildBar" hidden></div>
+<button id="chatLine" aria-label="Открыть чат"></button>
+<div id="chatPanel" hidden></div>
 <div id="side"></div>
 <div id="quest" role="button" tabindex="0"></div>
 <nav id="nav">
@@ -1183,17 +1199,19 @@ function openBag(tab){if(tab)bagTab=tab;bagShop=false;openSheet('Сумка',shB
 const MCAT={battle:'Отчёт о бое',trip:'Отчёт о походе',sys:'Система',pm:'Личное',ally:'Альянс',sent:'Отправленное'};
 const MTABS=[['pm','Личные'],['rep','Отчёты'],['ally','Альянс'],['sys','Система'],['sent','Отправленные']];
 const mTab=m=>m.cat==='battle'||m.cat==='trip'?'rep':m.cat;
-const MEMPTY={pm:'Личных сообщений пока нет. Переписка с другими правителями появится, когда в игру придут другие игроки.',rep:'Отчётов пока нет. Здесь будут бои с разбойниками, сбор ресурсов и морские походы.',ally:'Вы пока не состоите в альянсе. Здесь будут письма от союзников и объявления лидера.',sys:'Системных писем нет.',sent:'Вы ещё ничего не отправляли.'};
+const MEMPTY={pm:'Личных сообщений пока нет. Чтобы написать игроку, нажмите на его имя в чате.',rep:'Отчётов пока нет. Здесь будут бои с разбойниками, сбор ресурсов и морские походы.',ally:'Вы пока не состоите в альянсе. Здесь будут письма от союзников и объявления лидера.',sys:'Системных писем нет.',sent:'Вы ещё ничего не отправляли.'};
 function mailAdd(cat,title,body,att){S.mail=S.mail||[];S.mail.unshift({id:(S.nid++),t:now(),cat,title,body,att:att||null,read:false,got:false});if(S.mail.length>60)S.mail.length=60;mailSig=''}
-const mailUnread=()=>(S.mail||[]).filter(m=>!m.read).length;
+const mailUnread=()=>(S.mail||[]).filter(m=>!m.read).length+(typeof pmUnread==='number'?pmUnread:0);
 function agoTxt(t){const s=(now()-t)/1000;if(s<60)return'только что';if(s<3600)return Math.floor(s/60)+' мин назад';if(s<86400)return Math.floor(s/3600)+' ч назад';return Math.floor(s/86400)+' дн назад'}
 const MICO={battle:`<svg ${X}><path d="M4 3l9 9-2 2-9-9V3zM20 3l-9 9 2 2 9-9V3z" fill="#e8d3a6"/><path d="M3 17l4 4M21 17l-4 4" stroke="#f4e7c9" stroke-width="2.4" stroke-linecap="round"/></svg>`,trip:`<svg ${X}><path d="M12 2v14M12 3l8 10h-8zM12 5l-6 9h6z" fill="#e8d3a6"/><path d="M3 18c3 2 15 2 18 0l-2 4H5z" fill="#c48a4a"/></svg>`,sys:`<svg ${X}><path d="M3 6h18v12H3z" fill="#e8d3a6"/><path d="M3 6l9 7 9-7" stroke="#8f1c16" stroke-width="2" fill="none"/></svg>`,pm:`<svg ${X}><circle cx="12" cy="8" r="4" fill="#e8d3a6"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7z" fill="#e8d3a6"/></svg>`,ally:`<svg ${X}><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z" fill="#e8d3a6"/><path d="M8 12l3 3 5-6" stroke="#1f4f9e" stroke-width="2.2" fill="none"/></svg>`,sent:`<svg ${X}><path d="M2 12l20-9-6 19-4-8z" fill="#e8d3a6"/></svg>`};
 let mailTab='rep',mailOpen=null,mailSig='';
 function shMail(){const all=S.mail||[];
  if(mailOpen){const m=all.find(x=>x.id===mailOpen);if(m){m.read=true;const a=m.att;return`<div class="row" style="justify-content:flex-start;gap:8px;margin-bottom:6px"><button class="btn sm" data-a="mback">‹ Назад</button><small class="hint">${MCAT[m.cat]} · ${agoTxt(m.t)}</small></div><section><h3>${m.title}</h3><div class="mbody">${m.body}</div>${a?`<div class="matt"><b>Вложение:</b> ${[a.r?lootTxt(a.r):'',a.i?itTxt(a.i):''].filter(Boolean).join('; ')}</div>`:''}</section><div class="row" style="justify-content:flex-end;gap:6px">${a&&!m.got?`<button class="btn ok" data-a="mget" data-k="${m.id}">Забрать</button>`:a?'<span class="hint">Получено ✓</span>':''}<button class="btn" data-a="mdel" data-k="${m.id}">Удалить</button></div>`}mailOpen=null}
- const list=all.filter(m=>mTab(m)===mailTab),cnt=c=>all.filter(m=>!m.read&&mTab(m)===c).length;
+ const list=all.filter(m=>mTab(m)===mailTab),cnt=c=>all.filter(m=>!m.read&&mTab(m)===c).length+(c==='pm'?pmUnread:0);
+ if(mailTab==='pm'&&pmUnread){pmUnread=0;pmList.forEach(m=>{if(m.to_id===ME())m.read=true});sbRest('POST','rpc/pm_mark_read',{}).catch(()=>{});mailSig=''}
+ const srv=mailTab==='pm'?pmListHTML('in'):mailTab==='sent'?pmListHTML('out'):'';
  return`<div class="ctabs">${MTABS.map(([k,n])=>`<button class="ct ${k===mailTab?'on':''}" data-a="mtab" data-k="${k}">${n}${cnt(k)?`<i>${cnt(k)}</i>`:''}</button>`).join('')}</div>
- ${list.length?`<div class="mlist">${list.map(m=>`<button class="mrow ${m.read?'':'new'}" data-a="mopen" data-k="${m.id}"><span class="mic ${m.cat}">${MICO[m.cat]}</span><span class="mt"><b>${m.title}</b><small>${agoTxt(m.t)}${m.att&&!m.got?' · 🎁 есть вложение':''}</small></span>${m.read?'':'<i class="mdot"></i>'}</button>`).join('')}</div>`:`<p class="hint">${MEMPTY[mailTab]}</p>`}
+ ${srv}${list.length?`<div class="mlist">${list.map(m=>`<button class="mrow ${m.read?'':'new'}" data-a="mopen" data-k="${m.id}"><span class="mic ${m.cat}">${MICO[m.cat]}</span><span class="mt"><b>${m.title}</b><small>${agoTxt(m.t)}${m.att&&!m.got?' · 🎁 есть вложение':''}</small></span>${m.read?'':'<i class="mdot"></i>'}</button>`).join('')}</div>`:srv?'':`<p class="hint">${MEMPTY[mailTab]}</p>`}
  ${list.length?`<div class="row" style="justify-content:flex-end;gap:6px;margin-top:8px"><button class="btn sm" data-a="mreadall">Прочитать все</button><button class="btn sm" data-a="mclean">Удалить прочитанные</button></div>`:''}`}
 function mailGet(id){const m=(S.mail||[]).find(x=>x.id===+id);if(!m||!m.att||m.got)return;if(m.att.r)give(m.att.r);if(m.att.i)giveItems(m.att.i);m.got=true;SFX.chest();toast('Получено из письма','ok');save();renderSheet()}
 function mailInit(s){if(!s.mail){s.mail=[];const S0=S;S=s;mailAdd('sys','Добро пожаловать, правитель!',`<p>Ваше поселение основано. Стройте, собирайте ресурсы, обучайте войска и отправляйте корабль в морские походы.</p><p>Примите скромный дар для начала пути.</p>`,{r:{food:2000,wood:2000},i:{u15:1,xp500:1}});S=S0}}
@@ -1283,6 +1301,61 @@ function shDQ(){const d=dqGet(),max=DQC[DQC.length-1].at;
  DQ.map(q=>{const c=Math.min(q.need,d.c[q.k]||0),done=d.done[q.k];return`<div class="dqrow ${done?'done':''}"><div class="grow"><b>${q.n}</b><div class="dqp"><i style="width:${c/q.need*100}%"></i><span>${fmt(c)} / ${fmt(q.need)}</span></div></div><span class="dqpts">+${q.p}</span>${done?'<span class="dqok">✓</span>':''}</div>`}).join('')}
 function actDQChest(i){const d=dqGet(),c=DQC[+i];if(!c)return;if(d.got[i])return toast('Уже получено');if(d.pts<c.at)return toast(`Нужно ${c.at} очков активности. В сундуке: ${[c.r?lootTxt(c.r):'',c.g?c.g+' самоцветов':'',itTxt(c.i)].filter(Boolean).join(', ')}`);
  d.got[i]=1;if(c.r)give(c.r);if(c.g)S.gems+=c.g;giveItems(c.i);SFX.chest();toast('Сундук активности: '+[c.r?lootTxt(c.r):'',c.g?c.g+' самоцветов':'',itTxt(c.i)].filter(Boolean).join(', '),'ok');save();renderSheet();dqSig=''}
+
+/* ===== Онлайн: игроки, чат «Мир», друзья, личные сообщения (Supabase) ===== */
+const ME=()=>SESS&&SESS.id;
+let chatMsgs=[],chatLast=0,chatOpen=false,chatTab='world',chatBusy=false,chatT=0,friendsData=null,pmList=[],pmUnread=0,netOk=true;
+async function playerSync(){if(!ME()||!S)return;try{await sbRest('POST','players?on_conflict=user_id',{user_id:ME(),name:(SESS.name||'Ярл').slice(0,20),civ:S.civ||null,power:power(),hall:hallL(),updated_at:new Date().toISOString()},{Prefer:'resolution=merge-duplicates,return=minimal'})}catch(e){}}
+async function chatPoll(){if(!ME()||chatBusy)return;chatBusy=true;try{const q=chatLast?`&id=gt.${chatLast}&order=id.asc&limit=100`:'&order=id.desc&limit=60';let rows=await sbRest('GET','chat_messages?select=id,user_id,name,civ,body,created_at&channel=eq.world'+q)||[];if(!chatLast)rows=rows.reverse();
+ if(rows.length){chatMsgs=chatMsgs.concat(rows).slice(-150);chatLast=rows[rows.length-1].id;renderChatLine();if(chatOpen&&chatTab==='world')renderChat(true)}netOk=true}catch(e){netOk=false}chatBusy=false}
+async function pmPoll(){if(!ME())return;try{pmList=await sbRest('GET','pm?select=id,from_id,to_id,from_name,to_name,body,read,created_at&order=id.desc&limit=60')||[];pmUnread=pmList.filter(m=>m.to_id===ME()&&!m.read).length;mailSig=''}catch(e){}}
+function netLoop(){clearTimeout(chatT);chatPoll();chatT=setTimeout(netLoop,chatOpen?3000:15000)}
+function startNet(){playerSync();netLoop();pmPoll();setInterval(pmPoll,30000);setInterval(playerSync,120000)}
+const civImg=c=>`img/civ/${CIVS[c]?c:'vik'}_gerb.webp`;
+const hhmm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+function renderChatLine(){const el=$('chatLine');if(!el)return;const m=chatMsgs[chatMsgs.length-1];el.innerHTML=`<span class="clic">💬</span>${m?`<b>${esc(m.name)}:</b> <span>${esc(m.body)}</span>`:'<span>Чат королевства — нажмите, чтобы написать</span>'}`}
+function chatMsgHTML(m){const mine=m.user_id===ME();return`<div class="cm ${mine?'mine':''}"><img src="${civImg(m.civ)}" alt=""><div class="cb"><div class="ch"><button class="cname" data-c="who" data-k="${m.user_id}">${esc(m.name)}</button><small>${hhmm(m.created_at)}</small></div><p>${esc(m.body)}</p></div></div>`}
+function renderChat(keepBottom){const p=$('chatPanel');if(!chatOpen){p.hidden=true;return}p.hidden=false;
+ const list=p.querySelector('.clist'),atBottom=list&&list.scrollHeight-list.scrollTop-list.clientHeight<40;
+ const fr=friendsData?friendsData.inc.length:0;
+ p.innerHTML=`<div class="chd"><button class="ctb ${chatTab==='world'?'on':''}" data-c="tab" data-k="world">Мир</button><button class="ctb ${chatTab==='fr'?'on':''}" data-c="tab" data-k="fr">Друзья${fr?`<i>${fr}</i>`:''}</button><button class="ccl" data-c="close" aria-label="Закрыть чат">×</button></div>`+
+ (chatTab==='world'?`<div class="clist">${chatMsgs.length?chatMsgs.map(chatMsgHTML).join(''):`<p class="hint" style="padding:10px">${netOk?'Сообщений пока нет — напишите первым!':'Нет связи с сервером чата.'}</p>`}</div><form class="cin" data-c="form"><input id="chatIn" maxlength="300" placeholder="Сообщение всем игрокам…" autocomplete="off" enterkeyhint="send"><button class="btn ok sm" type="submit">➤</button></form>`
+ :`<div class="clist fr">${friendsHTML()}</div>`);
+ const nl=p.querySelector('.clist');if(nl&&(keepBottom===true?atBottom||!list:true)&&chatTab==='world')nl.scrollTop=nl.scrollHeight}
+function openChat(){chatOpen=true;document.body.classList.add('chat');renderChat();netLoop();const i=$('chatIn');if(i&&matchMedia('(pointer:fine)').matches)i.focus()}
+function closeChat(){chatOpen=false;document.body.classList.remove('chat');renderChat();netLoop()}
+async function chatSend(){const i=$('chatIn'),v=(i&&i.value||'').trim();if(!v)return;if(!ME())return toast('Войдите в аккаунт','bad');i.value='';
+ try{await sbRest('POST','chat_messages',{body:v.slice(0,300),civ:S.civ||null},{Prefer:'return=minimal'});await chatPoll()}catch(e){i.value=v;toast(String(e.message).includes('slow_down')?'Не так быстро — подождите пару секунд':'Не удалось отправить','bad')}}
+/* друзья */
+async function friendsLoad(){if(!ME())return;try{const rows=await sbRest('GET','friends?select=user_id,friend_id,status')||[];const ids=[...new Set(rows.flatMap(r=>[r.user_id,r.friend_id]).filter(x=>x!==ME()))];
+ let pl=[];if(ids.length)pl=await sbRest('GET',`players?select=user_id,name,civ,power,hall&user_id=in.(${ids.join(',')})`)||[];const P=Object.fromEntries(pl.map(p=>[p.user_id,p])),pp=id=>P[id]||{user_id:id,name:'Игрок',civ:null,power:0,hall:1};
+ friendsData={acc:rows.filter(r=>r.user_id===ME()&&r.status==='accepted').map(r=>pp(r.friend_id)),inc:rows.filter(r=>r.friend_id===ME()&&r.status==='pending'&&!rows.some(x=>x.user_id===ME()&&x.friend_id===r.user_id)).map(r=>pp(r.user_id)),out:rows.filter(r=>r.user_id===ME()&&r.status==='pending').map(r=>pp(r.friend_id))}}catch(e){friendsData={acc:[],inc:[],out:[],err:1}}if(chatOpen)renderChat()}
+function frRow(p,btns){return`<div class="frr"><img src="${civImg(p.civ)}" alt=""><button class="cname grow" data-c="who" data-k="${p.user_id}"><b>${esc(p.name)}</b><small>Мощь ${fmt(p.power)} · Чертог ${p.hall}</small></button>${btns}</div>`}
+function friendsHTML(){if(!friendsData){friendsLoad();return'<p class="hint" style="padding:10px">Загружаем друзей…</p>'}const d=friendsData;
+ return`${d.inc.length?`<h4>Запросы в друзья</h4>${d.inc.map(p=>frRow(p,`<button class="btn ok sm" data-c="facc" data-k="${p.user_id}">Принять</button><button class="btn sm" data-c="frem" data-k="${p.user_id}">✕</button>`)).join('')}`:''}
+ <h4>Друзья (${d.acc.length})</h4>${d.acc.length?d.acc.map(p=>frRow(p,`<button class="btn sm ok" data-c="pmw" data-k="${p.user_id}" data-n="${esc(p.name)}">✉</button>`)).join(''):'<p class="hint">Пока нет друзей. Нажмите на имя игрока в чате и выберите «В друзья».</p>'}
+ ${d.out.length?`<h4>Отправленные запросы</h4>${d.out.map(p=>frRow(p,`<button class="btn sm" data-c="frem" data-k="${p.user_id}">Отменить</button>`)).join('')}`:''}`}
+async function friendReq(id){try{const r=await sbRest('POST','rpc/friend_request',{p_to:id});toast(r==='accepted'?'Вы теперь друзья!':'Запрос в друзья отправлен','ok')}catch(e){toast('Не удалось отправить запрос','bad')}friendsData=null;await friendsLoad();if(sheetR)renderSheet()}
+async function friendRem(id){try{await sbRest('POST','rpc/friend_remove',{p_other:id});toast('Готово')}catch(e){toast('Не удалось','bad')}friendsData=null;await friendsLoad();if(sheetR)renderSheet()}
+/* карточка игрока */
+let whoP=null;
+async function openWho(id){if(!id)return;whoP={user_id:id,loading:1};openSheet('Правитель',shWho);try{const r=await sbRest('GET',`players?select=user_id,name,civ,power,hall,updated_at&user_id=eq.${id}`)||[];whoP=r[0]||{user_id:id,name:'Игрок',civ:null,power:0,hall:1}}catch(e){whoP={user_id:id,name:'Игрок',err:1}}if(!friendsData)await friendsLoad();if(sheetR)renderSheet()}
+function shWho(){const p=whoP;if(!p)return'';if(p.loading)return'<p class="hint">Загрузка…</p>';const mine=p.user_id===ME(),d=friendsData||{acc:[],inc:[],out:[]},isF=d.acc.some(x=>x.user_id===p.user_id),isO=d.out.some(x=>x.user_id===p.user_id),isI=d.inc.some(x=>x.user_id===p.user_id);
+ return`<div class="prof2"><div class="pav"><img src="${civImg(p.civ)}" alt=""></div><div class="pin"><h2>${esc(p.name)}</h2><p>${CIVS[p.civ]?CIVS[p.civ].n:'—'} · Чертог ${p.hall||1} ур.</p><p class="pw">${ic('power')} Мощь <b>${fmt(p.power||0)}</b></p></div></div>
+ ${mine?'<p class="hint">Это вы.</p>':`<div class="row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap">${isF?'<span class="pill2">✓ В друзьях</span>':isO?'<span class="pill2">Запрос отправлен</span>':`<button class="btn ok" data-c="freq" data-k="${p.user_id}">${isI?'Принять в друзья':'В друзья'}</button>`}<button class="btn" data-c="pmw" data-k="${p.user_id}" data-n="${esc(p.name)}">Написать</button>${isF?`<button class="btn sm" data-c="frem" data-k="${p.user_id}">Удалить из друзей</button>`:''}</div>`}`}
+/* личные сообщения */
+let pmTo=null;
+function shPMW(){return`<section><h3>Кому: ${esc(pmTo.n)}</h3><textarea id="pmBody" class="pmta" maxlength="1000" placeholder="Текст сообщения…"></textarea><div class="row" style="justify-content:flex-end;margin-top:6px"><button class="btn ok" data-c="pmsend">Отправить</button></div></section>`}
+async function pmSend(){const v=($('pmBody')?.value||'').trim();if(!v)return toast('Напишите текст','bad');try{await sbRest('POST','rpc/send_pm',{p_to:pmTo.id,p_body:v});toast('Сообщение отправлено','ok');closeSheet();await pmPoll()}catch(e){toast(String(e.message).includes('slow_down')?'Подождите пару секунд':'Не удалось отправить','bad')}}
+function pmListHTML(dir){const L=pmList.filter(m=>dir==='in'?m.to_id===ME():m.from_id===ME());if(!L.length)return'';
+ return`<div class="mlist">${L.map(m=>{const other=dir==='in'?m.from_name:m.to_name,oid=dir==='in'?m.from_id:m.to_id;return`<div class="mrow pmr ${dir==='in'&&!m.read?'new':''}"><span class="mic pm">${MICO.pm}</span><span class="mt"><b>${dir==='in'?'От':'Кому'}: <button class="cname" data-c="who" data-k="${oid}">${esc(other)}</button></b><span class="pmb">${esc(m.body)}</span><small>${agoTxt(new Date(m.created_at).getTime())}</small></span>${dir==='in'?`<button class="btn sm" data-c="pmw" data-k="${oid}" data-n="${esc(other)}">Ответить</button>`:''}</div>`}).join('')}</div>`}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-c]');if(!b||!S)return;const c=b.dataset.c,k=b.dataset.k;
+ if(c==='form')return;if(b.tagName==='BUTTON')SFX.click();
+ if(c==='tab'){chatTab=k;if(k==='fr')friendsLoad();renderChat()}else if(c==='close')closeChat();
+ else if(c==='who'){openWho(k)}else if(c==='freq'||c==='facc')friendReq(k);else if(c==='frem')friendRem(k);
+ else if(c==='pmw'){pmTo={id:k,n:b.dataset.n||'Игрок'};openSheet('Личное сообщение',shPMW);setTimeout(()=>$('pmBody')?.focus(),50)}
+ else if(c==='pmsend')pmSend()});
+document.addEventListener('submit',e=>{if(e.target.matches('[data-c=form]')){e.preventDefault();chatSend()}});
 
 /* ---- Морские походы (корабль у пристани) ---- */
 const VOY=[{k:'raid',n:'Морской поход',d:'Корабль уходит за море и возвращается с добычей. В каждой новой эпохе плавание дольше, но добыча намного больше.',t:3*3600e3,b:{food:3000,wood:3000,stone:1800,gold:600,gems:50}}];
@@ -1404,7 +1477,7 @@ $('navTog').onclick=()=>{document.body.classList.toggle('navc');try{localStorage
 $('buildBar').addEventListener('click',e=>{const b=e.target.closest('[data-bb]');if(!b)return;SFX.click();const a=b.dataset.bb;if(a==='close')closeBuildBar();else if(a==='tab'){bbTab=b.dataset.k;renderBuildBar()}else if(a==='pick')bbPick(b.dataset.bt)});
 $('placeBar').addEventListener('click',e=>{const b=e.target.closest('[data-pl]');if(!b)return;if(b.dataset.pl==='ok')confirmPlace();else{const wasNew=PLACE&&PLACE.isNew;endPlace();if(wasNew)openBuildBar();else toast('Отменено')}});
 $('nbBattle').onclick=()=>openSheet('Битва',shArenaIntro);
-$('prof').onclick=()=>openSheet('Профиль',shProfile);$('dqBtn').onclick=()=>{dqTab=mainRdy()&&!dqReady()?'main':'day';openSheet('Задания',shDQ)};
+$('prof').onclick=()=>openSheet('Профиль',shProfile);$('chatLine').onclick=()=>openChat();renderChatLine();$('dqBtn').onclick=()=>{dqTab=mainRdy()&&!dqReady()?'main':'day';openSheet('Задания',shDQ)};
 $('rcol').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;SFX.click();const r=b.dataset.r;
  if(r==='daily')openSheet('Награда дня',shDaily);else if(r==='shop')openShop()
  else if(r==='battle')openSheet('Битва',shArenaIntro);
@@ -1414,7 +1487,7 @@ addEventListener('keydown',e=>{if(!started||A)return;const t=e.target;if(t&&(t.t
  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyS','KeyD'].includes(e.code)&&!(t&&t.type==='range')){keys.add(e.code);camT=null;e.preventDefault();return}
  if(e.repeat)return;
  switch(e.code){
-  case'Escape':if(PLACE){endPlace();break}if(document.body.classList.contains('bbar')){closeBuildBar();break}if(sheetR)closeSheet();else openSheet('Меню',shMenu);break;
+  case'Escape':if(PLACE){endPlace();break}if(chatOpen){closeChat();break}if(document.body.classList.contains('bbar')){closeBuildBar();break}if(sheetR)closeSheet();else openSheet('Меню',shMenu);break;
   case'KeyM':closeSheet();setView(view==='city'?'map':'city');break;
   case'KeyA':openSheet('Армия',shArmy);break;
   case'KeyC':openSheet('Командиры',shCmd);break;
@@ -1525,7 +1598,7 @@ function goFull(){if(isApp()||!isMobile)return;const d=document.documentElement,
 let starting=0;
 async function startGame(){if(starting||started)return;starting=1;goFull();ac();startMusic();try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}
  const pb=$('play');if(pb){pb.disabled=true;pb.textContent='Загружаем прогресс…'}
- S=(await pickState())||newState();fixObjs(S);invInit(S);mailInit(S);payInit(S);checkAdmin();S.uid=SESS&&SESS.id;save();if(S.civ&&!CIVS[S.civ])delete S.civ;if(!S.civ)showCivPick();else enterGame()}
+ S=(await pickState())||newState();fixObjs(S);invInit(S);mailInit(S);payInit(S);checkAdmin();startNet();S.uid=SESS&&SESS.id;save();if(S.civ&&!CIVS[S.civ])delete S.civ;if(!S.civ)showCivPick();else enterGame()}
 $('play').onclick=()=>{if(SESS)startGame();else showLogin()};
 (async()=>{const x=sGet();if(!x||!x.rt)return;SESS=x;showSigned();
  if(x.exp-60>Date.now()/1000)return;
