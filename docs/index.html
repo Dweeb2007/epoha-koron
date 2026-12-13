@@ -762,7 +762,11 @@ const fxv=(v,L)=>Array.isArray(v)?(L>0?v[Math.min(L,v.length)-1]:0):v*L;
 /* чего не хватает, чтобы изучить уровень L технологии k */
 function techNeed(k,L){const d=T[k],o=[];if(L>d.mx)return o;const ac=scaleL(tGate(k,L));if(maxLvl('academy')<ac)o.push({b:'academy',l:ac});
  for(const[pk,pl]of[...(d.pre||[]),...(d.lp&&d.lp[L]||[])])if(tech(pk)<pl&&!o.some(x=>x.t===pk&&x.l>=pl))o.push({t:pk,l:pl});
- if(d.tier){const bk=UBLD[d.u],bl=scaleL(TBL[d.tier-2]);if(maxLvl(bk)<bl)o.push({b:bk,l:bl})}return o}
+ if(d.tier){const bk=UBLD[d.u],bl=scaleL(TBL[d.tier-2]);if(maxLvl(bk)<bl)o.push({b:bk,l:bl})}
+ if(d.tier===5){const e=ecoLeft();if(e.n)o.push({eco:1,t:e.first,l:tech(e.first)+1,lv:e.lv,tot:e.tot})}return o}
+/* Войска T5, как в RoK, открываются только при полностью изученной ветке «Хозяйство» (вместе с особой технологией народа).
+   ecoLeft: сколько технологий и уровней хозяйства осталось и с какой начать (самая левая в дереве). */
+function ecoLeft(){const c=civK();let n=0,lv=0,tot=0,first=null;for(const k in T){const d=T[k];if(d.tr!=='eco'||(d.civ&&d.civ!==c))continue;tot+=d.mx;const r=d.mx-tech(k);if(r>0){n++;lv+=r;if(!first||d.col<T[first].col||(d.col===T[first].col&&d.row<T[first].row))first=k}}return{n,lv,tot,first}}
 /* сумма бонусов изученных технологий по ключу эффекта (кэш сбрасывает applyTiers) */
 let TBN=0,TBC={};
 function tfx(f){if(!S||!S.tech)return 0;if(TBC.s!==S.tech||TBC.c!==S.civ||TBC.n!==TBN){const o={},c=civK();let pw=0;for(const k in S.tech){const d=T[k],L=S.tech[k];if(!d||!L)continue;for(let i=1;i<=L;i++)pw+=techPow(k,i);if(d.civ&&d.civ!==c)continue;for(const x in d.fx||{})o[x]=(o[x]||0)+fxv(d.fx[x],L)}TBC={s:S.tech,c:S.civ,n:TBN,o,pw}}return f==='_pow'?TBC.pw:TBC.o[f]||0}
@@ -1511,13 +1515,14 @@ function tPopHTML(k){const d=T[k],L=tech(k),Lv=L+1,done=L>=d.mx,cur=!!(S.rs&&S.r
  let h=`<div class="tpc" role="dialog" aria-label="${tName(k)}"><div class="tph">${d.tier&&uPort(d.u,d.tier)?`<img class="upic" src="${uPort(d.u,d.tier)}" alt="" draggable="false">`:`<span class="tic">${tIcon(k)}</span>`}<div class="grow"><b>${uq?'<i class="star">★</i> ':''}${tName(k)}</b><small>${sub}</small></div><button class="x sm" data-a="tsel" data-k="" aria-label="Закрыть">×</button></div>`;
  if(d.tier){const u=d.u,ct=tierOf(u),a=uStat(u,d.tier),c0=uStat(u,ct),up=d.tier>ct,st=(n,x,y)=>`<span>${n} <b>${Math.round(x)}</b>${up?` <em>сейчас ${Math.round(y)}</em>`:''}</span>`;
   h+=`<p>${up?`Переводит род войск «${UB[u].n}» на уровень T${d.tier}: «${uName(u,ct)}» → «${tName(k)}». Меняются сразу все воины, и уже обученные, и новые.`:`Ваш род войск «${UB[u].n}» уже на уровне T${ct}: «${uName(u,ct)}».`}</p><div class="stats">${st('Атака',a.atk,c0.atk)}${st('Защита',a.def,c0.def)}${st('Здоровье',a.hp,c0.hp)}<span>Сильнее против: <b>${UB[UB[u].vs].n.toLowerCase()}</b></span></div>`;
-  if(uq)h+=`<p class="tuq">★ Особый отряд народа «${CIVS[cv].n}»: +${pc(UQB-1)}% к ${SNA[CIVS[cv].m[1]]} по сравнению с обычным отрядом T${d.tier}.</p>`}
+  if(uq)h+=`<p class="tuq">★ Особый отряд народа «${CIVS[cv].n}»: +${pc(UQB-1)}% к ${SNA[CIVS[cv].m[1]]} по сравнению с обычным отрядом T${d.tier}.</p>`;
+  if(d.tier===5&&!done){const e=ecoLeft();h+=`<p class="hint">Войска T5 открываются, когда ветка «Хозяйство» изучена полностью: сейчас ${e.tot-e.lv} из ${e.tot} ур.</p>`}}
  else if(!d.fx)h+=`<p>${d.ds}</p>`;
  else h+=`${d.ds?`<p>${d.ds}</p>`:''}<div class="tfx">${d.mx===1?`<span class="nx">${done?'Действует':'Даёт'}: <b>${fxTxt(d,1)}</b></span>`:`${L?`<span>Сейчас: <b>${fxTxt(d,L)}</b></span>`:'<span>Сейчас бонуса нет</span>'}${done?'':`<span class="nx">После изучения: <b>${fxTxt(d,Lv)}</b></span>`}${!done&&Lv<d.mx?`<span class="mx">На ${d.mx} уровне: ${fxTxt(d,d.mx)}</span>`:''}`}</div>`;
  if(done)h+='<p class="tdone">Изучено полностью</p>';
  else if(cur)h+=`<div class="bar"><i data-s="${S.rs.t0}" data-e="${S.rs.t1}" style="width:${clamp((now()-S.rs.t0)/(S.rs.t1-S.rs.t0),0,1)*100}%"></i></div><div class="row"><span class="tm">${ic('clock')} <b data-end="${S.rs.t1}">${fmtT((S.rs.t1-now())/1000)}</b></span><span class="tbtn"><button class="btn" data-a="qspd" data-k="res">Предметы</button><button class="btn g" data-a="speed" data-k="rs" data-key="0"><span data-gem="${S.rs.t1}">${gemLabel(S.rs.t1)}</span></button></span></div>`;
  else{const c=techCost(k,Lv),busy=!!S.rs,gq=QT[S.q]&&QT[S.q][2]==='topen'&&Q[S.q]&&!Q[S.q][1]();
-  if(nd.length)h+=`<div class="treq"><b>Нужно:</b> ${nd.map(n=>n.b?reqLink(n.b,n.l,`${B[n.b].n} ${n.l} ур.`):`<button class="rq" data-a="tsel" data-k="${n.t}">${tName(n.t)}${T[n.t].mx>1?' '+n.l+' ур.':''} ›</button>`).join(' ')}</div>`;
+  if(nd.length)h+=`<div class="treq"><b>Нужно:</b> ${nd.map(n=>n.b?reqLink(n.b,n.l,`${B[n.b].n} ${n.l} ур.`):n.eco?`<button class="rq" data-a="tsel" data-k="${n.t}">Всё «Хозяйство»: осталось ${n.lv} ур. ›</button>`:`<button class="rq" data-a="tsel" data-k="${n.t}">${tName(n.t)}${T[n.t].mx>1?' '+n.l+' ур.':''} ›</button>`).join(' ')}</div>`;
   h+=`<div class="ucost">${Object.keys(c).map(r=>{const ok=have(r)>=c[r];return`<span class="${ok?'':'no'}">${ic(r)} ${fmtC(c[r])}${ok?'':`<button class="uget" data-a="getres" data-k="${r}" aria-label="Получить ещё">+</button>`}</span>`}).join('')}</div><div class="row"><span class="tm">${ic('clock')} ${fmtT(techTime(k,Lv))}</span><button class="btn${gq&&!busy&&!nd.length&&can(c)?' hl':''}" data-a="res" data-k="${k}" ${busy||nd.length||!can(c)?'disabled':''}>${busy?'Идёт другое исследование':'Изучить'}</button></div>`}
  return h+'</div>'}
 function renderTech(){if(!techOpen||!S)return;const ac=maxLvl('academy'),sc=$('tvS');
