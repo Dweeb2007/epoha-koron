@@ -1,0 +1,1046 @@
+#en-ok: 188-375,378,381,384,387
+1	Misiones
+2	Mapa
+3	Construir
+4	Ejército
+5	Comandantes
+6	Investigación
+7	Batalla
+8	Bolsa
+9	Correo
+10	Menú
+11	Santuario de runas
+12	Gira el teléfono en horizontal
+13	El juego está hecho para pantalla horizontal
+14	La Era de las Coronas
+15	Entrar
+16	Registro
+17	Nombre del soberano
+18	Contraseña
+19	Entrar
+20	Has entrado como
+21	Jugar
+22	Cerrar sesión
+23	📲 Instalar en el teléfono
+24	Instalar el juego
+25	Entendido
+26	Campo de juego
+27	Perfil y menú
+28	Abrir el chat
+29	Plegar el menú
+30	Cerrar
+31	Rendirse y salir
+32	La Era de las Coronas: una corona de oro sobre una fortaleza
+33	Por ejemplo, Ragnar
+34	al menos 6 caracteres
+36	Idioma
+37	Comida
+38	Madera
+39	Piedra
+40	Oro
+41	Gemas
+42	comida
+43	madera
+44	piedra
+45	oro
+46	gemas
+47	{0}d {1}h
+48	{0}h {1}m
+49	{0}m {1}s
+50	{0}s
+51	Salón del jarl
+52	El corazón del asentamiento. El nivel del Salón limita el de todos los demás edificios.
+53	Granja
+54	Produce comida para las tropas y las obras.
+55	Aserradero
+56	Proporciona madera.
+57	Cantera
+58	Extrae piedra para edificios sólidos.
+59	Mina de oro
+60	Extrae oro, necesario para la caballería y la investigación.
+61	Casa de guerreros
+62	Entrena infantería: portadores de escudo con hachas.
+63	Campo de tiro
+64	Entrena arqueros de ataque potente.
+65	Establo
+66	Entrena caballería, una fuerza de choque rápida.
+67	Sacerdotes y escaldos estudian saberes que fortalecen la economía y el ejército.
+68	Salón del hidromiel
+69	Aquí se celebra, se abren cofres y se encuentran nuevos comandantes.
+70	Casa de curación
+71	Los sanadores atienden a los heridos graves: los guerreros que habrían muerto en marcha vienen aquí y se curan por menos de lo que cuesta entrenar otros nuevos.
+72	Almacén
+73	Aumenta la reserva de granjas, aserraderos, cantera y mina, y protege parte de los recursos del saqueo.
+74	Atalaya
+75	De aquí salen los exploradores. Cuanto más alta la torre, más rápida la exploración y más ricos los hallazgos.
+76	Casa del clan
+77	Lugar de reunión de los aliados. La ayuda del clan acelera la construcción y la investigación.
+78	Taller de asedio
+79	Los artesanos construyen máquinas de asedio. En combate son más débiles que otras tropas, pero traen la mayor cantidad de recursos del mapa.
+80	Salón de guerra
+81	Aquí se reúne el consejo de guerra. Cada nivel aumenta el ejército en marcha.
+82	Mercado
+83	Los mercaderes cambian un recurso por otro. Cuanto más alto el nivel, menor la comisión.
+84	Muralla
+85	El muro y las torres de esquina alrededor del asentamiento. Cada nivel da +0,5% de defensa a las tropas, y en cada nueva era el muro se reconstruye.
+86	Puerta de la ciudad
+87	La entrada principal del asentamiento. Cada nivel da +0,5% de ataque a las tropas. La puerta no puede superar el nivel del muro.
+88	Infantería
+89	Arqueros
+90	Caballería
+91	Asedio
+92	Artesanía
+93	Desbloquea la economía y la recolección de piedra en el mapa.
+94	Agricultura
+95	Silvicultura
+96	Rastreadores
+97	Cosecha
+98	Arquitectura
+99	Leñadores
+100	Minería
+101	Desbloquea la recolección de oro en el mapa.
+102	Acuñación
+103	Crónicas
+104	Canteros
+105	Navegación
+106	Buscadores de oro
+107	Graneros
+108	Picos
+109	Corrientes favorables
+110	Albardas
+111	Joyería
+112	El explorador ahora también encuentra gemas.
+113	Rotación trienal
+114	Molinos de sierra
+115	Viajes lejanos
+116	Segadores
+117	Ingeniería
+118	Transporte fluvial
+119	Almacenes del puerto
+120	Escuelas de sabios
+121	Casas de la moneda
+122	Gremios
+123	Canteras a cielo abierto
+124	Galerías de mina
+125	Caravanas de carros
+126	Trineos de arrastre
+127	Edad de oro
+128	a la producción de todos los recursos
+129	Instrucción
+130	Botín
+131	Campamento de marcha
+132	Patrullas
+133	Marcha rápida
+134	Estandartes
+135	Gran campamento
+136	Sagas de batalla
+137	Resistencia
+138	Orden de batalla
+139	Táctica
+140	Sanadores de campaña
+141	Guías
+142	Consejo de guerra
+143	Pendones
+144	Trofeos de guerra
+145	Hospitales de campaña
+146	Golpe conjunto
+147	Fortificaciones de campaña
+148	Hojas afiladas
+149	Escudos herrados
+150	Acero de Damasco
+151	Armadura de placas
+152	Emplumado
+153	Gambesones
+154	Puntas perforantes
+155	Paveses
+156	Equitación
+157	Barda de caballo
+158	Carga
+159	Arnés ecuestre
+160	Puntería precisa
+161	Bastidores firmes
+162	Contrapesos
+163	Blindaje de hierro
+164	Drakares
+165	Incursiones
+166	Tierras comunales
+167	Arcos de tejo
+168	Gremios de canteros
+169	Código de caballería
+170	Universidades
+171	Arsenales imperiales
+172	Rebaños nómadas
+173	Postas del Yam
+174	Gran Canal
+175	Talleres de pólvora
+176	Pozos escalonados
+177	Escuela de generales
+178	Casa de la Sabiduría
+179	Furusiyya
+180	Gran bazar
+181	Devshirme
+182	Campos auríferos
+183	Flechas envenenadas
+184	Cisternas
+185	Fuego griego
+186	Terrazas de arroz
+187	Bushido
+376	Escudo del Norte
+377	ataque y defensa de la infantería
+379	Tormenta de los fiordos
+380	ataque de la caballería y velocidad de marcha
+382	Ojo certero
+383	ataque de los arqueros
+385	Señor de los caminos
+386	velocidad de recolección y carga
+388	Hija del trueno
+389	ataque de todas las tropas
+390	Recoge la cosecha de la Granja
+391	Toca la burbuja con espigas sobre la Granja
+392	Mejora el Salón del jarl al nivel 2
+393	Toca el Salón en el centro del asentamiento y luego «Mejorar»
+394	Mejora la Granja al nivel 2
+395	Toca la Granja y luego «Mejorar»
+396	Entrena 40 guerreros
+397	Abre la Casa de guerreros y toca «Entrenar»
+398	Abre un cofre en el Salón del hidromiel
+399	Toca el Salón del hidromiel: el cofre de madera es gratis
+400	Mejora la Muralla al nivel 2
+401	Toca el muro o una torre de esquina alrededor del asentamiento y luego «Mejorar»
+402	Mejora el Salón del jarl al nivel 3
+403	Para el Salón nivel 3 hace falta la Muralla nivel 2
+404	Vence a bandidos en el mapa
+405	Toca «Mapa» y elige un campamento de bandidos de nivel 1
+406	Construye un Campo de tiro
+407	Toca «Construir» y elige el Campo de tiro
+408	Recolecta 10.000 recursos en el mapa
+409	En el mapa, toca un campo, un bosque o una cantera y luego «Recolectar»
+410	Mejora el Salón del jarl al nivel 4
+411	Para el Salón nivel 4 hace falta la Muralla nivel 3
+412	Construye el Santuario de runas
+413	Disponible desde el Salón nivel 4. Toca «Construir»
+414	Investiga cualquier tecnología
+415	Abre el Santuario de runas o el botón «Investigación» de abajo
+416	Construye una Cantera
+417	Disponible desde el Salón nivel 4. La piedra se necesita desde el nivel 6 de los edificios
+418	Construye un Establo
+419	Construye una Casa de curación
+420	Toca «Construir», pestaña «Militar». La Casa de curación salva a los heridos graves
+421	Mejora el Salón del jarl al nivel 5
+422	Hacen falta la Muralla nivel 4 y la Casa de curación nivel 4
+423	Vence a bandidos de nivel 4
+424	Reúne un ejército mayor y lleva un comandante fuerte
+425	Mejora el Salón del jarl al nivel 8
+426	Los requisitos de cada nivel están en la ventana del Salón
+427	Vence a bandidos de nivel 8
+428	Investiga Táctica y Armaduras, mejora a tus comandantes
+429	Mejora el Salón del jarl al nivel 16
+430	En el nivel 16 aparecen las tropas T3
+431	Mejora el Salón del jarl al nivel 25
+432	El nivel máximo: el camino a las tropas T5
+433	nivel máximo
+434	{0} nivel {1}
+435	Salón
+436	No hay sitio para nuevos edificios
+437	Los dos constructores están ocupados
+438	Se alcanzó el límite de edificios de este tipo
+439	Recursos insuficientes
+440	En construcción: {0}
+441	Requisitos:
+442	Mejora: {0} → nivel {1}
+443	Espera primero a que termine la investigación actual
+444	Cumple primero los requisitos
+445	Investigación: {0}
+446	No hay suficientes gemas
+447	¡{0} alcanza el nivel {1}!
+448	¡Nuevo comandante: {0}, {1}!
+449	{0} recibe {1} de experiencia
+450	En el cofre:
+451	Elige un comandante
+452	Añade soldados al ejército
+453	Límite del ejército: {0}
+454	No hay ejércitos libres
+455	{0} sale de marcha
+456	{0} da media vuelta
+457	Recompensa:
+458	Ha empezado una nueva partida
+459	{0}: bandidos nivel {1}
+460	Victoria
+461	Derrota
+462	Comandante:
+463	(+{0} de experiencia).
+464	Muertos: {0}{1}, heridos: {2}; los heridos volverán a filas.
+465	, en la Casa de curación: {0}
+466	Botín (lo traerán a casa):
+467	Encontrado:
+468	El ejército se retiró. Reúne más tropas o lleva un comandante más fuerte.
+469	¡Victoria sobre bandidos de nivel {0}!
+470	Derrota: los bandidos de nivel {0} eran más fuertes
+471	Recolección terminada: {0}
+472	{0} volvió de recolectar.
+473	Trajo:
+474	{0} ha vuelto: {1}
+475	{0} ha vuelto a casa
+476	{0}: ¡nivel {1}!
+477	nv. {0}
+478	Nueva era: la ciudad ha crecido y hay más sitio para construir
+479	{0}: todas las tropas son ahora «{1}» (T{2})
+480	Investigado: {0}{1}
+481	nv.
+482	Construir
+483	En marcha
+484	¡Botín!
+485	⚓ Expedición naval
+486	Bandidos
+487	Tu asentamiento · {0}
+488	¡Combate!
+489	Expedición naval
+490	Tu asentamiento
+491	No queda sitio libre dentro del muro
+492	traslado
+493	Lugar ocupado
+494	Colocar
+495	Cancelar
+496	{0} trasladado
+497	Economía
+498	Militar
+499	Otros
+500	{0} Constructores libres: {1}
+501	Otro más: Salón {0}
+502	Construido
+503	Salón nivel {0}
+504	Requiere el Salón del jarl nivel {0}
+505	Ya están construidos todos los edificios de este tipo
+506	Construcción
+507	Bandidos · nv. {0}
+508	{0} · nv. {1}
+509	Campo
+510	Bosque
+511	Cantera
+512	Veta de oro
+513	Acelerar {0} {1}
+514	Gratis
+515	Objetos
+516	Otro más: Salón nivel {0}
+517	Construidos {0}/{1}
+518	Los dos constructores están ocupados: espera a que termine una obra o acelérala.
+519	Producción:
+520	{0}/h
+521	{0} · capacidad {1}
+522	→ {0}/h
+523	Por tanda:
+524	{0} · velocidad de entrenamiento +{1}%
+525	Marchas simultáneas:
+526	límite del ejército ≈
+527	Velocidad de investigación:
+528	{0} · desbloquea nuevas tecnologías
+529	Un cofre gratis cada 5 minutos.
+530	Plazas para heridos:
+531	{0} · curar cuesta el 40% del precio de un guerrero
+532	Reserva en los edificios:
+533	{0} · {1} de cada recurso protegidos
+534	Hallazgos del explorador:
+535	{0} · exploración un {1}% más rápida
+536	Construcción e investigación más rápidas en
+537	Tamaño del ejército:
+538	Comisión de cambio:
+539	{0} aún no está construido: constrúyelo
+540	Producción por hora
+541	Capacidad
+542	Por tanda
+543	Límite del ejército
+544	Marchas simultáneas
+545	Velocidad de investigación, %
+546	Defensa de las tropas, %
+547	Ataque de las tropas, %
+548	Plazas para heridos
+549	Reserva en los edificios, %
+550	Hallazgos del explorador, %
+551	Construcción e investigación, %
+552	Tamaño del ejército, %
+553	Comisión, %
+554	Poder
+555	Conseguir más
+556	Empezar
+557	Nivel {0}
+558	Mejorar
+559	Los dos constructores están ocupados.
+560	Nivel {0}{1}
+561	máximo
+562	En construcción
+563	Mejora al nivel {0}
+564	Reserva del edificio
+565	Recoger
+566	No hay heridos
+567	Curación: {0} guerreros
+568	Guerreros curados: {0}
+569	Heridos
+570	Plazas ocupadas:
+571	de {0}{1}
+572	esperan curación: {0}
+573	Curar a todos
+574	No hay heridos. Tras un combate, aquí llegan los guerreros que habrían muerto. Cuando faltan plazas, el resto muere.
+575	Nada que cambiar
+576	Muy poco para cambiar
+577	Cambio: entregado {0}, recibido {1}
+578	Cambio de recursos
+579	Comisión {0}%. La piedra vale 1,33 veces más que la comida y la madera, y el oro el doble.
+580	Doy
+581	Recibo
+582	Cantidad
+583	Cambiar
+584	Construcción
+585	En entrenamiento
+586	Entrenar
+587	Entrenamiento
+588	Entrenados
+589	Fuerte contra:
+590	Carga:
+591	por máquina (infantería: {0}) · más débil en combate que el resto
+592	Ataque
+593	Defensa
+594	Vida
+595	En la ciudad:
+596	siguiente nivel:
+597	Cantidad:
+598	a la producción de comida
+599	a la producción de madera
+600	a la producción de piedra
+601	a la producción de oro
+602	a la reserva de los edificios
+603	a la velocidad de construcción
+604	a la velocidad de investigación
+605	a la velocidad de recolección en el mapa
+606	a la carga de las tropas
+607	al botín de las expediciones navales
+608	a los hallazgos del explorador
+609	a la velocidad de entrenamiento
+610	a la velocidad de marcha
+611	al ataque de todas las tropas
+612	a la defensa de todas las tropas
+613	a la vida de todas las tropas
+614	al ataque de la infantería
+615	a la defensa de la infantería
+616	a la vida de la infantería
+617	al ataque de los arqueros
+618	a la defensa de los arqueros
+619	a la vida de los arqueros
+620	al ataque de la caballería
+621	a la defensa de la caballería
+622	a la vida de la caballería
+623	al ataque de las máquinas de asedio
+624	a la defensa de las máquinas de asedio
+625	a la vida de las máquinas de asedio
+626	al botín de los bandidos
+627	a la experiencia de los comandantes
+628	al tamaño del ejército
+629	a la velocidad de recolección de comida en el mapa
+630	a la velocidad de recolección de madera en el mapa
+631	a la velocidad de recolección de piedra en el mapa
+632	a la velocidad de recolección de oro en el mapa
+633	ataque
+634	defensa
+635	vida
+636	+{0} {1} en marcha
+637	ejército
+638	ejércitos
+639	−{0}% de muertos en marcha
+640	−{0}% de duración de la expedición naval
+641	−{0}% de duración de la exploración
+642	investigado
+643	clave
+644	sin investigar
+645	Tecnología especial · {0} · {1}/{2}
+646	Economía
+647	Arte de la guerra
+648	tecnología clave
+649	un nivel
+650	{0} · nivel {1}/{2}
+651	ahora {0}
+652	Sube la rama «{0}» a T{1}: «{2}» → «{3}». Cambian al instante todos los {4}.
+653	máquinas, las ya construidas y las nuevas,
+654	guerreros, los ya entrenados y los nuevos,
+655	Tu rama «{0}» ya está en T{1}: «{2}».
+656	★ Unidad especial del pueblo «{0}»: +{1}% de {2} frente a una unidad T{3} normal.
+657	Las tropas T5 se desbloquean cuando la ciudad tiene un edificio de cada tipo al nivel {0} (ahora {1} de {2}; basta con una Granja y un Aserradero) y la rama «Economía» está investigada por completo ({3} de {4} niveles).
+658	Efecto
+659	Da
+660	Ahora:
+661	Aún sin bonificación
+662	Tras la investigación:
+663	En el nivel {0}: {1}
+664	Investigado por completo
+665	Requisitos:
+666	Todos los tipos de edificio al nivel {0}: faltan {1} ›
+667	Toda la «Economía»: faltan {0} niveles ›
+668	Hay otra investigación en curso
+669	Investigar
+670	Santuario nivel {0} · investigación +{1}%
+671	Construye primero el Santuario de runas
+672	Investigando:
+673	Acelerar ›
+674	Investigando: {0}{1}
+675	Investigación
+676	Dos ramas: Economía y Arte de la guerra. Cuanto más alto el Santuario, más tecnologías disponibles y más rápida la investigación.
+677	Niveles investigados:
+678	Abrir el árbol
+679	Cofres
+680	Cofre de madera
+681	Recursos, experiencia para comandantes y a veces un nuevo comandante.
+682	Abrir
+683	Cofre de oro
+684	Gran probabilidad de un nuevo comandante, incluida la legendaria Freydis.
+685	Ciudad
+686	El Salón ha alcanzado el nivel máximo.
+689	un ejército más para las marchas
+690	nueva era: los edificios y los muros lucen más ricos y la ciudad crece
+691	Qué desbloquea el nivel {0}
+692	{0}todos los edificios podrán subir hasta el nivel {1}; límite del ejército +40.
+693	Tropas en la ciudad
+694	Marchas {0}/{1}
+695	Va contra los bandidos {0}
+696	Va a por recursos
+697	Recolecta recursos
+698	¡Combate!
+699	Regresa
+700	{0} · {1} guerreros
+701	Retirar
+702	No hay marchas activas. Abre el mapa y toca un campamento de bandidos o unos recursos.
+703	Informes de combate
+704	{0} · bandidos nv. {1}
+705	{0}: +{1} de experiencia. Muertos {2}{3}, heridos {4} (volverán).
+706	, en la Casa de curación {0}
+707	Botín: {0}{1}
+708	objetos:
+709	Aún no hay combates.
+710	{0}. Se encuentra en los cofres del Salón del hidromiel{1}.
+711	(solo en el de oro)
+712	nivel máximo
+713	Experiencia {0} / {1}
+714	Libre
+715	Los comandantes ganan experiencia en combate y recolectando recursos. Los nuevos se encuentran en el Salón del hidromiel.
+716	Sobre el prototipo
+717	«La Era de las Coronas» es un título provisional. Esta es la primera versión jugable: ciudad, recursos, construcción, tropas, investigación, comandantes y un mapa con bandidos. El tiempo corre más rápido para ver el progreso enseguida.
+718	Controles
+719	Arrastra el campo con el ratón o el dedo; acerca con la rueda, las teclas + y − o con dos dedos. Las flechas mueven la cámara. Teclas: M — mapa, A — ejército, C — comandantes, R — investigación, H — volver al asentamiento, Espacio — recompensa de misión, Esc — menú. Toca un edificio para mejorarlo o un solar «+» para construir uno nuevo. Las burbujas sobre los edificios son recursos listos.
+720	Pueblo
+721	Cambiar
+722	Sonido y consejos
+723	Sonidos: {0}
+724	sí
+725	no
+726	Música: {0}
+727	Consejos: {0}
+728	Cuenta
+729	{0} El progreso se guarda en la nube y se abre en cualquier dispositivo. Nube:
+730	Guardar ahora
+731	Progreso
+732	Poder:
+733	, victorias sobre bandidos:
+734	Tropas en la ciudad:
+735	marchas {0}/{1}
+736	Entrar al asentamiento
+737	El objetivo ya no está en el mapa.
+738	Campamento de bandidos
+739	Fuerza:
+740	{0} guerreros
+741	Botín: {0}
+742	Distancia: {0} casillas
+743	Reserva:
+744	de {0}
+745	Tu ejército ya trabaja aquí.
+746	Para recolectar {0} en el mapa, investiga «{1}» en el Santuario de runas.
+747	oro
+748	piedra
+750	Todos los comandantes están en marcha.
+751	No hay tropas en la ciudad. Entrénalas en la Casa de guerreros, el Campo de tiro, el Establo o el Taller de asedio.
+752	Ejército
+753	nv. {0} · {1}
+754	Las máquinas de asedio son más débiles en combate y frenan al ejército, por eso no se envían contra bandidos por defecto.
+755	Las máquinas de asedio cargan de 2 a 3 veces más, por eso van primero a recolectar. Un ejército con ellas es más lento.
+756	Atacar
+757	Recolectar
+758	Ejército:
+759	{0} Viaje:
+760	Tu fuerza:
+761	Enemigo:
+762	Victoria fácil
+763	Combate igualado: puede haber bajas
+764	Gran riesgo de derrota
+765	Traerán:
+766	Recolectar:
+767	Recompensa del día:
+768	Comida 1.000
+769	Comida 10.000
+770	Comida 50.000
+771	Comida 150.000
+772	Comida 500.000
+773	Comida 1.500.000
+774	Madera 1.000
+775	Madera 10.000
+776	Madera 50.000
+777	Madera 150.000
+778	Madera 500.000
+779	Madera 1.500.000
+780	Piedra 750
+781	Piedra 7.500
+782	Piedra 37.500
+783	Piedra 112.500
+784	Piedra 375.000
+785	Oro 300
+786	Oro 3.000
+787	Oro 15.000
+788	Oro 50.000
+789	Oro 200.000
+790	Aceleración 1 min
+791	Aceleración 5 min
+792	Aceleración 15 min
+793	Aceleración 60 min
+794	Aceleración 3 h
+795	Aceleración 8 h
+796	Aceleración 24 h
+797	Construcción −5 min
+798	Construcción −60 min
+799	Investigación −5 min
+800	Investigación −60 min
+801	Investigación −8 h
+802	Entrenamiento −5 min
+803	Entrenamiento −60 min
+804	Cosecha abundante
+805	+25% de producción de recursos en la ciudad durante 8 h.
+806	Manos ágiles
+807	+50% de velocidad de recolección en el mapa durante 8 h.
+808	Furia berserker
+809	+10% de ataque de las tropas durante 8 h.
+810	Muro de escudos
+811	+10% de defensa de las tropas durante 8 h.
+812	Rollo de saga
+813	+500 de experiencia para el comandante que elijas.
+814	Libro de sagas
+815	+2.000 de experiencia para el comandante que elijas.
+816	Viento de popa
+817	El barco en expedición vuelve 1 hora antes.
+818	Cofre del escaldo
+819	Contiene 3 objetos al azar.
+820	Recursos
+821	Aceleraciones
+822	Refuerzos
+823	Universal
+824	h
+825	m
+826	8h
+827	Da {0}.
+828	Reduce {0} en {1}.
+829	cualquier cola (construcción, investigación, entrenamiento)
+830	min
+831	{0} → nivel {1}
+832	Investigación: {0}
+833	Mis objetos
+834	Tienda {0}
+835	Activo: {0}
+836	Aún no hay nada. Los objetos llegan de expediciones navales, victorias sobre bandidos y recompensas diarias, o de la tienda.
+837	Precio: {0} gemas · tienes {1}
+838	Tienes: {0}
+839	Comprar por {0}
+840	×10 por {0}
+841	Usar
+842	Todo ({0})
+843	Recibido:
+844	{0}: activo durante 8 h
+845	No hay colas que acelerar ({0})
+846	Acelerar
+847	No hay comandantes
+848	¿A quién dar la experiencia?
+849	El barco no está en expedición
+850	Viento de popa: el barco vuelve una hora antes
+851	{0} · objetos restantes:
+852	. Elige una cola: cada toque gasta 1 objeto.
+853	Restante:
+854	Todas las colas ya han terminado.
+855	A la bolsa
+856	{0} (+{1} de experiencia) · quedan:
+857	Experiencia: {0} / {1}
+858	Dar
+859	Comprado: {0}{1}
+860	Informe de combate
+861	Informe de marcha
+862	Sistema
+863	Personal
+864	Alianza
+865	Enviados
+866	Personal
+867	Informes
+868	Enviados
+869	Aún no hay mensajes personales. Para escribir a un jugador, toca su nombre en el chat.
+870	Aún no hay informes. Aquí aparecerán los combates con bandidos, las recolecciones y las expediciones navales.
+871	Aún no estás en una alianza. Aquí aparecerán las cartas de los aliados y los anuncios del líder.
+872	No hay correo del sistema.
+873	Aún no has enviado nada.
+874	ahora mismo
+878	‹ Atrás
+879	Adjunto:
+880	Recoger
+881	Recogido ✓
+882	Borrar
+883	🎁 con adjunto
+884	Leer todo
+885	Borrar los leídos
+886	Recibido por correo
+887	¡Bienvenido, soberano!
+888	Tu asentamiento está fundado. Construye, recolecta recursos, entrena tropas y envía tu barco a expediciones.
+889	Acepta un modesto regalo para empezar.
+890	Edificios
+891	Tropas
+892	Jarl
+893	{0} · {1} · Salón nivel {2}
+894	{0} Poder
+895	Guardar
+896	De qué se compone el poder
+897	Bonificaciones del pueblo · {0}
+898	Cambiar de pueblo
+899	Refuerzos activos
+900	Crónica
+901	Victorias sobre bandidos
+902	Campamento más fuerte
+903	Recolectado en el mapa
+904	Guerreros entrenados
+905	Investigaciones completadas
+906	Cofres abiertos
+907	Expediciones navales
+908	Barco
+909	El nombre debe tener al menos 2 caracteres
+910	Nombre guardado
+911	Pack de inicio
+912	Una vez por cuenta. Valor ×10.
+913	Mecenas (30 días)
+914	300 gemas al instante y 100 más cada día durante 30 días: 3.300 en total.
+915	Pack del constructor
+916	Una vez por semana. Aceleraciones de construcción y materiales.
+917	Pack del caudillo
+918	Una vez por semana. Experiencia de comandantes y refuerzos para el ejército.
+919	Regalos: {0}
+920	Era de los Colonos
+921	Era de los Jarls
+922	Era de la Piedra
+923	Era del Hierro
+924	Se desbloquea en la era {0} (Salón {1}+). Solo una vez.
+925	{0} gemas
+926	🧪 Modo de prueba: vales de prueba en lugar de pago real. Introduce el código de un vale y el importe se sumará a tu saldo de prueba.
+927	Saldo de prueba:
+928	Código del vale
+929	Canjear vale
+930	Especiales
+931	Vales (admin)
+932	×2 primera compra
+933	+{0} de bonificación
+934	Mecenas activo
+937	recibido ✓
+938	100 gemas te esperan
+939	Recoger 100
+940	Era {0}
+941	Comprado
+942	Esta semana ✓
+943	Activo
+944	🧪 Pago con el saldo de prueba (ahora {0}).
+945	Recibirás:
+946	y 100 gemas al día durante 30 días
+947	A pagar
+948	🧾 Saldo de prueba: {0}
+949	Fondos insuficientes: canjea un vale de prueba en la tienda.
+950	Procesando el pago…
+951	Pagar
+952	Saldo de prueba insuficiente
+953	Compra: {0}
+954	¡Gracias por apoyar el juego!
+955	Abonado:
+956	Cargado al saldo de prueba: {0}. Quedan: {1}.
+957	Compra completada: +{0} gemas
+958	Tienda
+959	Mecenas: +100 gemas
+960	Introduce el código de un vale
+961	Vale aceptado: +{0} al saldo de prueba
+962	Vale de prueba {0}
+963	Añadido al saldo de prueba:
+964	Saldo:
+965	Vale no encontrado o ya usado
+966	Vuelve a entrar en tu cuenta
+967	No se pudo comprobar el vale: sin conexión
+968	No se pudieron cargar los vales
+969	Cargando vales…
+970	Crear un vale de prueba
+971	Importe, $
+972	Para quién (opcional)
+973	Crear
+974	Vales emitidos
+975	usado
+976	sin usar
+977	Copiar
+978	Aún no hay vales.
+979	Importe de 1 $ a 1000 $
+980	Vale {0} por {1} creado
+981	No se pudo crear el vale
+982	Vale borrado
+983	No se pudo borrar
+984	Recoge recursos en la ciudad
+985	Construye o mejora edificios
+986	Entrena guerreros
+987	Vence a bandidos
+988	Vuelve de recolectar en el mapa
+989	Empieza una investigación
+990	Envía el barco a una expedición
+991	Juega a «Batalla»
+992	Misión diaria cumplida: {0} (+{1} de actividad)
+993	Diarias{0}
+994	Principales{0}
+995	Misión principal · {0}/{1}
+996	Recoger la recompensa
+997	Mostrar qué hacer
+998	¡Todas las misiones principales cumplidas!
+999	El camino del soberano
+1000	{0} puntos
+1001	Actividad: {0}
+1002	Se reinicia en
+1003	Ya recibido
+1004	Hacen falta {0} puntos de actividad. En el cofre: {1}
+1005	Cofre de actividad:
+1006	Mundo
+1007	Amigos
+1008	Jugador
+1009	Escribe al menos 2 letras del nombre
+1010	Tú
+1011	Tú →
+1012	Aún no estás en una alianza
+1013	Toca para abrir el chat
+1014	Aún no hay mensajes: ¡escribe el primero!
+1015	Sin conexión con el servidor del chat.
+1016	Mensaje para todos los jugadores…
+1017	El chat de alianza aparecerá cuando te unas a una alianza o crees la tuya. Las alianzas son el siguiente paso del juego.
+1018	Empieza la conversación.
+1019	Mensaje personal…
+1020	No hay chats personales. Toca el nombre de un jugador en el chat «Mundo» y elige «Mensaje».
+1021	Fijar en la línea inferior
+1022	Cerrar el chat
+1023	Espera un par de segundos
+1024	No se pudo enviar
+1025	Entra en tu cuenta
+1026	No tan rápido: espera un par de segundos
+1027	Poder {0} · Salón {1}
+1028	Cargando amigos…
+1029	Buscar jugador por nombre…
+1030	Encontrados ({0})
+1031	✓ amigo
+1032	solicitud
+1033	No se encontró a nadie.
+1034	Solicitudes de amistad
+1035	Aceptar
+1036	Amigos ({0})
+1037	Aún no tienes amigos. Toca el nombre de un jugador en el chat y elige «Añadir amigo».
+1038	Solicitudes enviadas
+1039	Cancelar
+1040	¡Ahora sois amigos!
+1041	Solicitud de amistad enviada
+1042	No se pudo enviar la solicitud
+1043	Hecho
+1044	Error
+1045	Soberano
+1046	Cargando…
+1047	{0} · Salón nivel {1}
+1048	Eres tú.
+1049	✓ Amigos
+1050	Solicitud enviada
+1051	Aceptar solicitud
+1052	Añadir amigo
+1053	Mensaje
+1054	Quitar de amigos
+1055	Para: {0}
+1056	Texto del mensaje…
+1057	Enviar
+1058	Escribir un mensaje
+1059	Mensaje enviado
+1060	De
+1061	Para
+1062	Responder
+1063	Fijado en la línea inferior del chat
+1064	El barco navega más allá del mar y vuelve con botín. En cada nueva era el viaje es más largo, pero el botín es mucho mayor.
+1065	El barco ya está al nivel máximo
+1066	Hace falta la siguiente era del Salón (nivel {0})
+1067	Barco mejorado al nivel {0}: botín +{1}%
+1068	El barco ha zarpado: {0}
+1069	El barco ha vuelto de la expedición
+1070	Objetos:
+1071	Todo está ya en el almacén.
+1072	; objetos:
+1073	Barco en expedición
+1076	¡El barco ha vuelto!
+1077	Recoger el botín
+1078	Botín ahora: unos
+1079	Zarpar
+1080	Bonificación de la era
+1081	Con cada nueva era del Salón el viaje dura más y el botín crece más. El multiplicador de la tabla es para el primer nivel de la era; después el botín crece con cada nivel del Salón.
+1082	nv. {0}–{1}
+1083	{0} h
+1084	El barco ha alcanzado el nivel máximo.
+1087	Barco · nivel {0} de {1}
+1088	Cada nivel da +15% de botín. En cada era el barco puede subir 2 niveles.
+1089	Vuelve cada día: las recompensas crecen. Si te saltas un día, la cuenta empieza de nuevo.
+1090	Día {0}
+1091	La recompensa de hoy ya se ha recogido. La siguiente, mañana.
+1092	¡Victoria!
+1093	El campamento de bandidos ha sido destruido
+1094	El ejército se ha retirado
+1095	Muertos:
+1096	En la Casa de curación:
+1097	Heridos:
+1098	(volverán)
+1099	Experiencia:
+1100	Botín camino a casa: {0}{1}
+1101	Reúne un ejército más fuerte o mejora a tu comandante e inténtalo de nuevo.
+1102	Continuar
+1103	Constructor {0}
+1104	Construir
+1105	Listo para investigar
+1106	Listo para entrenar
+1107	Curación: {0}
+1108	Heridos: {0}
+1109	Curar
+1110	Marchas
+1111	{0} de {1}
+1112	Al mapa
+1113	Explorador
+1114	Explorando
+1115	Listo para explorar
+1116	Colas
+1117	Constructores
+1118	{0} de 2 libres
+1119	Ocupados · el próximo, libre en {0}
+1120	Libre
+1121	{0} de {1} libres
+1122	Ocupadas · la próxima, libre en {0}
+1123	Curación · {0}
+1124	Heridos esperando curación: {0}
+1125	Todos los ejércitos están en marcha
+1126	Explorando · {0}
+1127	Libre: toca para enviarlo
+1128	El explorador ya está en camino
+1129	Explorador enviado ({0})
+1130	El explorador ha vuelto
+1131	El explorador recorrió los alrededores y trajo:
+1132	El explorador ha vuelto:
+1133	{0}Recompensa
+1134	{0}Tienda
+1135	Expedición
+1136	Actividad {0}/100
+1137	Recompensa: {0}
+1138	¡Todas las misiones cumplidas!
+1139	Sigue desarrollando tu reino.
+1140	Pago
+1141	Código copiado:
+1142	{0}: construye primero este edificio
+1143	Recompensa diaria
+1144	Tu pueblo: {0}
+1145	Pueblos
+1146	Cancelado
+1147	Perfil
+1148	Elige un pueblo
+1149	El pueblo da una bonificación al asentamiento, una unidad especial en «Batalla» y el color de tus estandartes.
+1150	Crear cuenta
+1151	Correo o contraseña incorrectos.
+1152	Este correo ya está registrado: entra.
+1153	El registro está cerrado por ahora: el juego está en prueba cerrada.
+1154	Confirma tu correo con el enlace del mensaje.
+1155	La contraseña es demasiado simple.
+1156	Demasiados intentos. Espera un minuto.
+1157	Error:
+1158	error
+1159	soberano
+1160	Escribe un nombre de soberano (al menos 2 caracteres).
+1161	Revisa el correo.
+1162	La contraseña debe tener al menos 6 caracteres.
+1163	Creando la cuenta…
+1164	Entrando…
+1165	Cuenta creada. Confirma tu correo con el enlace del mensaje y luego entra.
+1166	Sin conexión con el servidor. Revisa tu internet.
+1167	aún no se ha guardado
+1169	vuelve a entrar
+1170	El juego está abierto en otro dispositivo
+1171	Para no perder tu progreso, solo puedes jugar en un sitio a la vez. Aquí el juego está en pausa.
+1172	Jugar aquí
+1173	sin conexión
+1174	error, se reintentará
+1175	En iPhone el juego se instala desde Safari:
+1178	«Compartir»
+1181	«Añadir a pantalla de inicio»
+1183	«Añadir»
+1185	«La Era de las Coronas»
+1189	«Instalar aplicación»
+1191	«Añadir a la pantalla de inicio»
+1192	Cargando el progreso…
+1193	Vikingos
+1194	Ingleses
+1195	Franceses
+1196	Alemanes
+1197	Mongoles
+1198	Chinos
+1199	Sultanato de Delhi
+1200	Abasíes
+1201	Otomanos
+1202	Malí
+1203	Bizancio
+1204	Japoneses
+1205	a la velocidad de construcción
+1206	a la velocidad de investigación
+1207	de la infantería
+1208	de los arqueros
+1209	de la caballería
+1210	del asedio y la pólvora
+1211	Andanada de fuego
+1212	Arcos largos
+1213	Lansquenetes
+1214	Arqueros a caballo
+1215	Arqueros en camello
+1216	Jenízaros
+1217	Lanzadores de jabalinas
+1218	Samuráis
+1219	{0}, coste {1}
+1220	Empate
+1221	{0} contra: {1}
+1222	Coronas igualadas: gana quien más daño hizo a las torres.
+1223	Trofeos:
+1224	victorias {0}, derrotas {1}
+1225	Luchar otra vez
+1226	Al asentamiento
+1227	Elige primero una carta a la derecha
+1228	Elige primero una carta abajo
+1229	Las unidades solo se colocan en tu lado del río
+1230	No hay suficiente oro
+1231	Batalla de los puentes
+1232	El oro se acumula solo. Elige una carta y coloca unidades en tu lado del río; después atacan por sí solas. Destruye las torres y el Salón enemigos en 3 minutos. En el último minuto el oro fluye el doble de rápido.
+1233	Tu pueblo:
+1234	carta especial:
+1235	. El rival es cada vez un pueblo al azar.
+1236	Victorias:
+1237	Derrotas:
+1238	La Táctica y las Armaduras del Santuario de runas refuerzan tus unidades. Con cada victoria el enemigo se hace más fuerte.
+1239	¡Al combate!
+1240	Escudo: {0}
+1241	El pueblo da una bonificación al asentamiento y una carta especial en «Batalla». También cambia el color de los estandartes. En el prototipo puedes cambiar de pueblo en cualquier momento desde el Menú.
+1242	tu pueblo
+1243	Carta especial:
+1244	({0} de oro)
+1245	Elegir
+1246	Todos los ejércitos están en marcha ({0}). Se desbloquean nuevos ejércitos en el Salón niveles 5, 11, 17 y 22 y en el Santuario de runas.
+1247	{0} {1} +5%
+1248	{0} n.º {1}
+1249	hace {0} min
+1250	hace {0} h
+1251	hace {0} d
+1252	Días restantes: {0}. Hoy: {1}
+1253	Vuelve en {0}. Botín: {1}.
+1254	Siguiente nivel: botín {0} (ahora +{1}%).
+1255	guardado a las {0}
+1256	Abre el juego en {0}.
+1257	Toca {0} (un cuadrado con una flecha hacia arriba).
+1258	Elige {0} y toca {1}.
+1259	Abre el juego con el icono {0} de la pantalla de inicio.
+1260	Toca el menú {0} arriba a la derecha.
+1261	Elige {0} o {1}.

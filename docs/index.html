@@ -127,7 +127,7 @@ input[type=range]{width:100%;height:36px;accent-color:#b3261e;margin:0}
 .st{font-size:12.5px;font-weight:700;color:#6a5038;white-space:nowrap}
 .rep.win{border-left:6px solid #3d8b3d}.rep.loss{border-left:6px solid var(--red)}
 .res-msg{padding:8px 10px;border-radius:10px;background:#fff3c9;font-weight:700}
-.chest>svg{width:56px;height:56px;flex:none}
+.chest>svg,.chest>img.cimg{width:64px;height:64px;flex:none;object-fit:contain;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important}
 body.so #toasts{bottom:auto;top:calc(env(safe-area-inset-top) + 50px);flex-direction:column}
 #toasts{position:fixed;z-index:20;bottom:calc(env(safe-area-inset-bottom) + 160px);left:50%;transform:translateX(-50%);display:flex;flex-direction:column-reverse;align-items:center;gap:6px;pointer-events:none;width:min(420px,92%)}
 .toast{background:#2b1d13f0;color:#fff;padding:9px 14px;border-radius:12px;font-size:14px;border:1px solid var(--line);box-shadow:0 4px 12px #0006;text-align:center;transition:opacity .35s,transform .35s;animation:tin .22s ease-out}
@@ -498,7 +498,7 @@ body.tv #toasts{bottom:auto;top:calc(env(safe-area-inset-top) + 90px);flex-direc
 <script>
 /* Язык игры. Выбор хранится в localStorage 'epoha-lang'. Новому игроку ставится язык телефона (если такого перевода нет — английский),
    а тем, кто играл до появления языков, остаётся русский. Список языков и версии файлов ниже обновляет tools/i18n.py build. */
-(function(){var LV=/*LV*/{"uk":"e53eaefb","en":"5c70338e","de":"798ec158","fr":"c5572f41"}/*LV*/,l=null,st=null;
+(function(){var LV=/*LV*/{"uk":"e53eaefb","en":"5c70338e","de":"798ec158","fr":"c5572f41","es":"b1e0ff0f","pt":"5cf1b4b6"}/*LV*/,l=null,st=null;
 try{st=localStorage;l=st.getItem('epoha-lang')}catch(e){}
 if(l!=='ru'&&!LV[l]){l=null;var old=false;try{old=!!(st.getItem('epoha-koron-v1')||st.getItem('epoha-auth'))}catch(e){}
  if(old)l='ru';else{var n=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'en'];
@@ -1703,7 +1703,7 @@ function academyHTML(){let h='';if(S.rs&&T[S.rs.k])h+=progHTML(`${TX("Изуча
  const n=Object.keys(S.tech).reduce((a,k)=>a+(T[k]?S.tech[k]:0),0);
  return h+`<section><h3>${TX("Исследования")}</h3><p>${TX("Две ветки: хозяйство и военное дело. Чем выше Святилище, тем больше технологий открыто и тем быстрее идёт наука.")}</p><div class="row"><span>${TX("Изучено уровней:")} <b>${n}</b></span><button class="btn" data-a="topen">${TX("Открыть дерево")}</button></div></section>`}
 const chestSVG=(c1,c2)=>`<svg viewBox="0 0 48 48"><ellipse cx="24" cy="42" rx="18" ry="4" fill="#0002"/><path d="M6 20h36v20H6z" fill="${c1}"/><path d="M6 20c0-8 6-12 18-12s18 4 18 12z" fill="${c2}"/><path d="M6 20h36v4H6zM22 8h4v32h-4z" fill="#e8a91e"/><rect x="20" y="22" width="8" height="8" rx="2" fill="#5a3a1e"/></svg>`;
-function tavernHTML(){const free=now()>=S.tav;return`<section><h3>${TX("Сундуки")}</h3><div class="card chest">${chestSVG('#8b5a2b','#a86d38')}<div class="grow"><b>${TX("Деревянный сундук")}</b><p>${TX("Ресурсы, опыт командиров, иногда — новый командир.")}</p></div>${free?`<button class="btn ok" data-a="chest" data-k="free">${TX("Открыть")}</button>`:`<span class="lock">${ic('clock')} <b data-end="${S.tav}">${fmtT((S.tav-now())/1000)}</b></span>`}</div><div class="card chest">${chestSVG('#b8860b','#e0aa2a')}<div class="grow"><b>${TX("Золотой сундук")}</b><p>${TX("Высокий шанс нового командира, включая легендарную Фрейдис.")}</p></div><button class="btn g" data-a="chest" data-k="gold" ${S.gems<120?'disabled':''}>${ic('gems')} 120</button></div>${lastChest?`<p class="res-msg">${lastChest}</p>`:''}</section>`}
+function tavernHTML(){const free=now()>=S.tav;return`<section><h3>${TX("Сундуки")}</h3><div class="card chest"><img class="cimg" src="img/ui/chest_wood.webp" alt="" draggable="false"><div class="grow"><b>${TX("Деревянный сундук")}</b><p>${TX("Ресурсы, опыт командиров, иногда — новый командир.")}</p></div>${free?`<button class="btn ok" data-a="chest" data-k="free">${TX("Открыть")}</button>`:`<span class="lock">${ic('clock')} <b data-end="${S.tav}">${fmtT((S.tav-now())/1000)}</b></span>`}</div><div class="card chest"><img class="cimg" src="img/ui/chest_gold.webp" alt="" draggable="false"><div class="grow"><b>${TX("Золотой сундук")}</b><p>${TX("Высокий шанс нового командира, включая легендарную Фрейдис.")}</p></div><button class="btn g" data-a="chest" data-k="gold" ${S.gems<120?'disabled':''}>${ic('gems')} 120</button></div>${lastChest?`<p class="res-msg">${lastChest}</p>`:''}</section>`}
 function hallHTML(){const n=hallL()+1;if(n>MAXL)return `<section><h3>${TX("Город")}</h3><p>${TX("Чертог достиг максимального уровня.")}</p></section>`;
  const un=[];for(const t of BORDER){const k=(UNL[t]||[1]).indexOf(n);if(k>=0)un.push(k?TX("{0} №{1}",B[t].n,k+1):B[t].n)}if([5,11,17,22].includes(n))un.push(TX("ещё один отряд для походов"));if(n%5===1)un.push(TX("новая эпоха — здания и стены выглядят богаче, а город становится больше"));
  return`<section><h3>${TX("Что откроет {0} уровень",n)}</h3><p>${TX("{0}все здания можно будет улучшить до {1} ур.; лимит отряда +40.",un.length?un.join(', ')+'; ':'',n)}</p></section>`}
