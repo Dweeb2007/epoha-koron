@@ -7,7 +7,8 @@
 Что делает:
   wall   — находит линию низа стены и её концы, наклоняет до уклона 0.5, масштабирует до 452 px,
            ближний конец ставит в якорь (512,915), убирает траву перед стеной (мягкий край);
-  wtower — срезает боковые отрезки стены, оставляет башню на клочке травы, центр основания в (512,829), ширина 300 px;
+  wtower — срезает боковые отрезки стены, оставляет башню на клочке травы, центр основания в (512,829), ширина 300 px
+           (широкие приземистые башни — крупнее, чтобы башня была выше стены);
   gate   — выравнивает ворота по линии стены (при необходимости зеркалит), длина 542.4 px (два отрезка стены),
            точка низа под проёмом в (512,779), трава плитки убрана.
 Запуск:  python3 tools/citywalls.py <src> docs/img/b [эпохи через запятую] [народы через запятую]
@@ -17,7 +18,7 @@ import os,sys,json
 import numpy as np,cv2
 AX,AY,LN=512,915,452
 OVL=34            # перекрытие столбов соседних отрезков
-TCX,TCY,TW=512,829,300
+TCX,TCY,TW,TWMAX=512,829,300,420
 OX_,OY_,GLEN=512,779,542.4
 
 def load(path):
@@ -134,8 +135,11 @@ def tower_analyze(im):
         xs=np.arange(x0,512) if side<0 else np.arange(x1,512,-1);xe0=x0 if side<0 else x1
         tile=B[xe0]-0.5*np.abs(xs-xe0);up=tile-T[xs];i0=int(np.argmax(up>35));xp=int(xs[i0])   # начало столба
         vals=[];xend=None
-        for x in xs[i0+3:]:
-            if len(vals)>=20 and T[x]<np.median(vals[-40:])-28:xend=int(x);break
+        for j,x in enumerate(xs[i0+3:]):
+            if len(vals)>=20 and T[x]<np.median(vals[-40:])-28:
+                # свес крыши — устойчивый подъём; узкий шпиль или шар на столбе отрезка пропускаем
+                if np.median(T[xs[i0+3+j:i0+3+j+40]])<np.median(vals[-40:])-28:xend=int(x);break
+                continue
             vals.append(T[x])
         if xend is None:xend=int(xs[min(len(xs)-1,i0+120)])
         z=np.arange(min(xp,xend)+4,max(xp,xend)-3)
@@ -177,8 +181,13 @@ def tower_cut(im,r):
     if n>2:
         big=1+int(np.argmax(st[1:,cv2.CC_STAT_AREA]));out[:,:,3]=np.where((lab==big)|(lab==0),out[:,:,3],0)
     return out
-def tower_norm(im,r):
-    Lb,Rb=r['Lb'],r['Rb'];cxb=(Lb+Rb)/2;s=TW/(Rb-Lb)
+def tower_norm(im,r,Hn=None):
+    """Hn — высота стены этого народа и эпохи после нормализации. Башня не должна быть ниже стены:
+    широкую приземистую башню уменьшаем меньше (до 1.35 высоты стены, но не шире TWMAX и не крупнее 0.95 исходника)."""
+    Lb,Rb=r['Lb'],r['Rb'];cxb=(Lb+Rb)/2;w=Rb-Lb;s=TW/w
+    if Hn:
+        wid=(im[:,:,3]>128).sum(1);top=int(np.argmax(wid>=40));Ht=r['cy']-top
+        s=max(s,min(0.95,1.35*Hn/Ht,TWMAX/w))
     M=np.array([[s,0,TCX-s*cxb],[0,s,TCY-s*r['cy']]],np.float32)
     f=im.astype(np.float32);al=f[:,:,3:4]/255;f[:,:,:3]*=al
     w=cv2.warpAffine(f,M,(1024,1024),flags=cv2.INTER_AREA if s<1 else cv2.INTER_LINEAR,borderValue=0)
@@ -269,8 +278,8 @@ if __name__=='__main__':
             if not all(os.path.exists(p(t)) for t in ('wall','wtower','gate')):print(c,e,'нет файлов');continue
             im=load(p('wall'));r,_=wall_analyze(im);N,s=wall_norm(im,r);tot+=save(N,os.path.join(dst,c,f'wall_{e}.webp'),384)
             wl=dict(L=r['L'],slope=r['mt'],H=r['H'],th=r['th'])
-            im=load(p('wtower'));r=tower_analyze(im);N,s=tower_norm(tower_cut(im,r),r);tot+=save(N,os.path.join(dst,c,f'wtower_{e}.webp'),384)
-            tl=dict(w=r['Rb']-r['Lb'])
+            im=load(p('wtower'));r=tower_analyze(im);N,s=tower_norm(tower_cut(im,r),r,wl['H']*LN/wl['L']);tot+=save(N,os.path.join(dst,c,f'wtower_{e}.webp'),384)
+            tl=dict(w=r['Rb']-r['Lb'],s=round(s,3))
             im=load(p('gate'));r,_,_=gate_analyze(im);fl=r['mg']<0
             if fl:im=np.ascontiguousarray(im[:,::-1]);r,_,_=gate_analyze(im)
             N,s=gate_norm(im,r);tot+=save(N,os.path.join(dst,c,f'gate_{e}.webp'),512)
