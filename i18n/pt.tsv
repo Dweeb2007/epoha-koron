@@ -503,7 +503,7 @@
 564	Estoque do edifício
 565	Coletar
 566	Nenhum ferido
-567	Cura: {0} guerreiros
+567	Cura: {0} {0#guerreiro|guerreiros}
 568	Guerreiros curados: {0}
 569	Feridos
 570	Vagas ocupadas:
@@ -634,7 +634,7 @@
 697	Coletando recursos
 698	Combate!
 699	Voltando
-700	{0} · {1} guerreiros
+700	{0} · {1} {1#guerreiro|guerreiros}
 701	Chamar de volta
 702	Nenhuma marcha ativa. Abra o mapa e toque num acampamento de bandidos ou em recursos.
 703	Relatórios de combate
@@ -674,9 +674,9 @@
 737	O alvo não está mais no mapa.
 738	Acampamento de bandidos
 739	Força:
-740	{0} guerreiros
+740	{0} {0#guerreiro|guerreiros}
 741	Saque: {0}
-742	Distância: {0} casas
+742	Distância: {0} {0#casa|casas}
 743	Estoque:
 744	de {0}
 745	Seu exército já está trabalhando aqui.
@@ -770,7 +770,7 @@
 834	Loja {0}
 835	Ativo: {0}
 836	Ainda não há nada. Itens vêm de expedições marítimas, vitórias sobre bandidos e recompensas diárias, ou da loja.
-837	Preço: {0} gemas · você tem {1}
+837	Preço: {0} {0#gema|gemas} · você tem {1}
 838	Você tem: {0}
 839	Comprar por {0}
 840	×10 por {0}
@@ -855,7 +855,7 @@
 922	Era da Pedra
 923	Era do Ferro
 924	Liberado na era {0} (Salão {1}+). Só uma vez.
-925	{0} gemas
+925	{0} {0#gema|gemas}
 926	🧪 Modo de teste: vales de teste no lugar de pagamento real. Digite o código de um vale e o valor será somado ao seu saldo de teste.
 927	Saldo de teste:
 928	Código do vale
@@ -885,7 +885,7 @@
 954	Obrigado por apoiar o jogo!
 955	Creditado:
 956	Debitado do saldo de teste: {0}. Restante: {1}.
-957	Compra concluída: +{0} gemas
+957	Compra concluída: +{0} {0#gema|gemas}
 958	Loja
 959	Patrono: +100 gemas
 960	Digite o código de um vale
@@ -928,11 +928,11 @@
 997	Mostrar o que fazer
 998	Todas as missões principais concluídas!
 999	O caminho do governante
-1000	{0} pontos
+1000	{0} {0#ponto|pontos}
 1001	Atividade: {0}
 1002	Renova em
 1003	Já recebido
-1004	São necessários {0} pontos de atividade. No baú: {1}
+1004	São necessários {0} {0#ponto|pontos} de atividade. No baú: {1}
 1005	Baú de atividade:
 1006	Mundo
 1007	Amigos

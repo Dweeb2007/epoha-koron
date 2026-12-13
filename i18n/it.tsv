@@ -500,7 +500,7 @@
 564	Scorta dell’edificio
 565	Raccogli
 566	Nessun ferito
-567	Cura: {0} guerrieri
+567	Cura: {0} {0#guerriero|guerrieri}
 568	Guerrieri curati: {0}
 569	Feriti
 570	Posti occupati:
@@ -631,7 +631,7 @@
 697	Raccoglie risorse
 698	Battaglia!
 699	Sta tornando
-700	{0} · {1} guerrieri
+700	{0} · {1} {1#guerriero|guerrieri}
 701	Richiama
 702	Nessuna marcia attiva. Apri la mappa e tocca un accampamento di briganti o delle risorse.
 703	Rapporti di battaglia
@@ -671,9 +671,9 @@
 737	L’obiettivo non è più sulla mappa.
 738	Accampamento di briganti
 739	Forza:
-740	{0} guerrieri
+740	{0} {0#guerriero|guerrieri}
 741	Bottino: {0}
-742	Distanza: {0} caselle
+742	Distanza: {0} {0#casella|caselle}
 743	Scorta:
 744	su {0}
 745	Il tuo esercito lavora già qui.
@@ -767,7 +767,7 @@
 834	Negozio {0}
 835	Attivo: {0}
 836	Qui non c’è ancora nulla. Gli oggetti arrivano dalle spedizioni navali, dalle vittorie sui briganti e dalle ricompense giornaliere, oppure dal negozio.
-837	Prezzo: {0} gemme · ne hai {1}
+837	Prezzo: {0} {0#gemma|gemme} · ne hai {1}
 838	Ne hai: {0}
 839	Compra per {0}
 840	×10 per {0}
@@ -852,7 +852,7 @@
 922	Era della Pietra
 923	Era del Ferro
 924	Si sblocca nell’era {0} (Sala {1}+). Una sola volta.
-925	{0} gemme
+925	{0} {0#gemma|gemme}
 926	🧪 Modalità test: buoni di prova invece di un pagamento reale. Inserisci il codice di un buono e l’importo verrà aggiunto al tuo saldo di prova.
 927	Saldo di prova:
 928	Codice del buono
@@ -882,7 +882,7 @@
 954	Grazie per sostenere il gioco!
 955	Accreditato:
 956	Addebitato sul saldo di prova: {0}. Restano: {1}.
-957	Acquisto completato: +{0} gemme
+957	Acquisto completato: +{0} {0#gemma|gemme}
 958	Negozio
 959	Mecenate: +100 gemme
 960	Inserisci il codice di un buono
@@ -925,11 +925,11 @@
 997	Mostra cosa fare
 998	Tutte le missioni principali sono completate!
 999	La via del sovrano
-1000	{0} punti
+1000	{0} {0#punto|punti}
 1001	Attività: {0}
 1002	Si rinnova tra
 1003	Già ricevuto
-1004	Servono {0} punti attività. Nel forziere: {1}
+1004	Servono {0} {0#punto|punti} attività. Nel forziere: {1}
 1005	Forziere dell’attività:
 1006	Mondo
 1007	Amici

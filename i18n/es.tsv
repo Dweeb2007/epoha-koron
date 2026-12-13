@@ -503,7 +503,7 @@
 564	Reserva del edificio
 565	Recoger
 566	No hay heridos
-567	Curación: {0} guerreros
+567	Curación: {0} {0#guerrero|guerreros}
 568	Guerreros curados: {0}
 569	Heridos
 570	Plazas ocupadas:
@@ -634,7 +634,7 @@
 697	Recolecta recursos
 698	¡Combate!
 699	Regresa
-700	{0} · {1} guerreros
+700	{0} · {1} {1#guerrero|guerreros}
 701	Retirar
 702	No hay marchas activas. Abre el mapa y toca un campamento de bandidos o unos recursos.
 703	Informes de combate
@@ -674,9 +674,9 @@
 737	El objetivo ya no está en el mapa.
 738	Campamento de bandidos
 739	Fuerza:
-740	{0} guerreros
+740	{0} {0#guerrero|guerreros}
 741	Botín: {0}
-742	Distancia: {0} casillas
+742	Distancia: {0} {0#casilla|casillas}
 743	Reserva:
 744	de {0}
 745	Tu ejército ya trabaja aquí.
@@ -770,7 +770,7 @@
 834	Tienda {0}
 835	Activo: {0}
 836	Aún no hay nada. Los objetos llegan de expediciones navales, victorias sobre bandidos y recompensas diarias, o de la tienda.
-837	Precio: {0} gemas · tienes {1}
+837	Precio: {0} {0#gema|gemas} · tienes {1}
 838	Tienes: {0}
 839	Comprar por {0}
 840	×10 por {0}
@@ -855,7 +855,7 @@
 922	Era de la Piedra
 923	Era del Hierro
 924	Se desbloquea en la era {0} (Salón {1}+). Solo una vez.
-925	{0} gemas
+925	{0} {0#gema|gemas}
 926	🧪 Modo de prueba: vales de prueba en lugar de pago real. Introduce el código de un vale y el importe se sumará a tu saldo de prueba.
 927	Saldo de prueba:
 928	Código del vale
@@ -885,7 +885,7 @@
 954	¡Gracias por apoyar el juego!
 955	Abonado:
 956	Cargado al saldo de prueba: {0}. Quedan: {1}.
-957	Compra completada: +{0} gemas
+957	Compra completada: +{0} {0#gema|gemas}
 958	Tienda
 959	Mecenas: +100 gemas
 960	Introduce el código de un vale
@@ -928,11 +928,11 @@
 997	Mostrar qué hacer
 998	¡Todas las misiones principales cumplidas!
 999	El camino del soberano
-1000	{0} puntos
+1000	{0} {0#punto|puntos}
 1001	Actividad: {0}
 1002	Se reinicia en
 1003	Ya recibido
-1004	Hacen falta {0} puntos de actividad. En el cofre: {1}
+1004	Hacen falta {0} {0#punto|puntos} de actividad. En el cofre: {1}
 1005	Cofre de actividad:
 1006	Mundo
 1007	Amigos

@@ -563,7 +563,7 @@
 564	Building storage
 565	Collect
 566	No wounded
-567	Healing: {0} warriors
+567	Healing: {0} {0#warrior|warriors}
 568	Warriors healed: {0}
 569	Wounded
 570	Beds taken:
@@ -694,7 +694,7 @@
 697	Gathering resources
 698	Fighting!
 699	Returning
-700	{0} · {1} warriors
+700	{0} · {1} {1#warrior|warriors}
 701	Recall
 702	No active marches. Open the map and tap a bandit camp or resources.
 703	Battle reports
@@ -734,9 +734,9 @@
 737	The target is no longer on the map.
 738	Bandit camp
 739	Strength:
-740	{0} warriors
+740	{0} {0#warrior|warriors}
 741	Loot: {0}
-742	Distance: {0} tiles
+742	Distance: {0} {0#tile|tiles}
 743	Reserve:
 744	of {0}
 745	Your march is already working here.
@@ -830,7 +830,7 @@
 834	Shop {0}
 835	Active: {0}
 836	Nothing here yet. Items come from sea voyages, victories over bandits and daily rewards — or buy them in the shop.
-837	Price: {0} gems · you have {1}
+837	Price: {0} {0#gem|gems} · you have {1}
 838	You have: {0}
 839	Buy for {0}
 840	×10 for {0}
@@ -915,7 +915,7 @@
 922	Age of Stone
 923	Age of Iron
 924	Unlocks in era {0} (Hall {1}+). One time only.
-925	{0} gems
+925	{0} {0#gem|gems}
 926	🧪 Test mode: test vouchers instead of real payment. Enter a voucher code and the amount will be added to your test balance.
 927	Test balance:
 928	Voucher code
@@ -945,7 +945,7 @@
 954	Thank you for supporting the game!
 955	Credited:
 956	Charged to the test balance: {0}. Remaining: {1}.
-957	Purchase complete: +{0} gems
+957	Purchase complete: +{0} {0#gem|gems}
 958	Shop
 959	Patron: +100 gems
 960	Enter a voucher code
@@ -988,11 +988,11 @@
 997	Show me what to do
 998	All main quests are complete!
 999	The Ruler's Path
-1000	{0} points
+1000	{0} {0#point|points}
 1001	Activity: {0}
 1002	Resets in
 1003	Already claimed
-1004	Requires {0} activity points. In the chest: {1}
+1004	Requires {0} activity {0#point|points}. In the chest: {1}
 1005	Activity chest:
 1006	World
 1007	Friends

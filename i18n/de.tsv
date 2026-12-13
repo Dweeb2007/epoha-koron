@@ -677,7 +677,7 @@
 739	Stärke:
 740	{0} Krieger
 741	Beute: {0}
-742	Entfernung: {0} Felder
+742	Entfernung: {0} {0#Feld|Felder}
 743	Vorrat:
 744	von {0}
 745	Hier arbeitet bereits dein Trupp.
@@ -771,7 +771,7 @@
 834	Laden {0}
 835	Aktiv: {0}
 836	Hier ist noch nichts. Gegenstände bringen Seefahrten, Siege über Räuber und Tagesbelohnungen — oder kaufe sie im Laden.
-837	Preis: {0} Edelsteine · du hast {1}
+837	Preis: {0} {0#Edelstein|Edelsteine} · du hast {1}
 838	Du hast: {0}
 839	Kaufen für {0}
 840	×10 für {0}
@@ -856,7 +856,7 @@
 922	Zeitalter des Steins
 923	Zeitalter des Eisens
 924	Wird im Zeitalter {0} freigeschaltet (Halle {1}+). Nur einmal.
-925	{0} Edelsteine
+925	{0} {0#Edelstein|Edelsteine}
 926	🧪 Testmodus: Testgutscheine statt echter Zahlung. Gib einen Gutscheincode ein, und der Betrag wird deinem Testguthaben gutgeschrieben.
 927	Testguthaben:
 928	Gutscheincode
@@ -886,7 +886,7 @@
 954	Danke, dass du das Spiel unterstützt!
 955	Gutgeschrieben:
 956	Vom Testguthaben abgebucht: {0}. Rest: {1}.
-957	Kauf abgeschlossen: +{0} Edelsteine
+957	Kauf abgeschlossen: +{0} {0#Edelstein|Edelsteine}
 958	Laden
 959	Gönner: +100 Edelsteine
 960	Gib einen Gutscheincode ein
@@ -929,11 +929,11 @@
 997	Zeigen, was zu tun ist
 998	Alle Hauptaufgaben sind erfüllt!
 999	Der Weg des Herrschers
-1000	{0} Punkte
+1000	{0} {0#Punkt|Punkte}
 1001	Aktivität: {0}
 1002	Neu in
 1003	Schon erhalten
-1004	Benötigt {0} Aktivitätspunkte. In der Truhe: {1}
+1004	Benötigt {0} {0#Aktivitätspunkt|Aktivitätspunkte}. In der Truhe: {1}
 1005	Aktivitätstruhe:
 1006	Welt
 1007	Freunde

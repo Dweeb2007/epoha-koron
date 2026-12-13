@@ -506,7 +506,7 @@
 564	Zapas budynku
 565	Zbierz
 566	Brak rannych
-567	Leczenie: {0} wojowników
+567	Leczenie: {0} {0#wojownik|wojowników|wojowników}
 568	Wyleczeni wojownicy: {0}
 569	Ranni
 570	Zajęte miejsca:
@@ -637,7 +637,7 @@
 697	Zbiera zasoby
 698	Walka!
 699	Wraca
-700	{0} · wojowników: {1}
+700	{0} · {1} {1#wojownik|wojowników|wojowników}
 701	Odwołaj
 702	Brak aktywnych wypraw. Otwórz mapę i dotknij obozu zbójców lub zasobów.
 703	Raporty z walk
@@ -677,9 +677,9 @@
 737	Celu nie ma już na mapie.
 738	Obóz zbójców
 739	Siła:
-740	wojowników: {0}
+740	{0} {0#wojownik|wojowników|wojowników}
 741	Łupy: {0}
-742	Odległość: {0} pól
+742	Odległość: {0} {0#pole|pola|pól}
 743	Zapas:
 744	z {0}
 745	Twój oddział już tu pracuje.
@@ -773,7 +773,7 @@
 834	Sklep {0}
 835	Aktywne: {0}
 836	Na razie nic tu nie ma. Przedmioty dają wyprawy morskie, zwycięstwa nad zbójcami i nagrody dnia — można je też kupić w sklepie.
-837	Cena: {0} klejnotów · masz {1}
+837	Cena: {0} {0#klejnot|klejnoty|klejnotów} · masz {1}
 838	Masz: {0}
 839	Kup za {0}
 840	×10 za {0}
@@ -858,7 +858,7 @@
 922	Era Kamienia
 923	Era Żelaza
 924	Dostępne w erze {0} (Hala {1}+). Tylko raz.
-925	Klejnoty: {0}
+925	{0} {0#klejnot|klejnoty|klejnotów}
 926	🧪 Tryb testowy: bony testowe zamiast prawdziwej płatności. Wpisz kod bonu, a kwota trafi na twoje saldo testowe.
 927	Saldo testowe:
 928	Kod bonu
@@ -888,7 +888,7 @@
 954	Dziękujemy za wsparcie gry!
 955	Zaksięgowano:
 956	Pobrano z salda testowego: {0}. Pozostało: {1}.
-957	Zakup udany: +{0} klejnotów
+957	Zakup udany: +{0} {0#klejnot|klejnoty|klejnotów}
 958	Sklep
 959	Mecenas: +100 klejnotów
 960	Wpisz kod bonu
@@ -931,11 +931,11 @@
 997	Pokaż, co zrobić
 998	Wszystkie zadania główne wykonane!
 999	Droga władcy
-1000	Punkty: {0}
+1000	{0} {0#punkt|punkty|punktów}
 1001	Aktywność: {0}
 1002	Odnowi się za
 1003	Już odebrano
-1004	Potrzeba {0} pkt aktywności. W skrzyni: {1}
+1004	Potrzeba {0} {0#punktu|punktów|punktów} aktywności. W skrzyni: {1}
 1005	Skrzynia aktywności:
 1006	Świat
 1007	Znajomi

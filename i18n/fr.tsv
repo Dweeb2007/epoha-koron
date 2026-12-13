@@ -514,7 +514,7 @@
 564	Réserve du bâtiment
 565	Récolter
 566	Aucun blessé
-567	Soins : {0} guerriers
+567	Soins : {0} {0#guerrier|guerriers}
 568	Guerriers soignés : {0}
 569	Blessés
 570	Places occupées :
@@ -645,7 +645,7 @@
 697	Récolte des ressources
 698	Combat !
 699	Rentre
-700	{0} · {1} guerriers
+700	{0} · {1} {1#guerrier|guerriers}
 701	Rappeler
 702	Aucune marche en cours. Ouvre la carte et touche un camp de brigands ou des ressources.
 703	Rapports de combat
@@ -685,9 +685,9 @@
 737	La cible n’est plus sur la carte.
 738	Camp de brigands
 739	Force :
-740	{0} guerriers
+740	{0} {0#guerrier|guerriers}
 741	Butin : {0}
-742	Distance : {0} cases
+742	Distance : {0} {0#case|cases}
 743	Réserve :
 744	sur {0}
 745	Ton armée travaille déjà ici.
@@ -781,7 +781,7 @@
 834	Boutique {0}
 835	Actif : {0}
 836	Rien ici pour l’instant. Les objets viennent des expéditions navales, des victoires sur les brigands et des récompenses du jour — ou de la boutique.
-837	Prix : {0} gemmes · tu en as {1}
+837	Prix : {0} {0#gemme|gemmes} · tu en as {1}
 838	Tu as : {0}
 839	Acheter pour {0}
 840	×10 pour {0}
@@ -866,7 +866,7 @@
 922	Âge de la Pierre
 923	Âge du Fer
 924	Se débloque à l’âge {0} (Halle {1}+). Une seule fois.
-925	{0} gemmes
+925	{0} {0#gemme|gemmes}
 926	🧪 Mode test : des bons de test au lieu d’un vrai paiement. Saisis le code d’un bon et le montant sera ajouté à ton solde de test.
 927	Solde de test :
 928	Code du bon
@@ -896,7 +896,7 @@
 954	Merci de soutenir le jeu !
 955	Crédité :
 956	Débité du solde de test : {0}. Reste : {1}.
-957	Achat effectué : +{0} gemmes
+957	Achat effectué : +{0} {0#gemme|gemmes}
 958	Boutique
 959	Mécène : +100 gemmes
 960	Saisis le code d’un bon
@@ -939,11 +939,11 @@
 997	Montrer quoi faire
 998	Toutes les quêtes principales sont accomplies !
 999	La voie du souverain
-1000	{0} points
+1000	{0} {0#point|points}
 1001	Activité : {0}
 1002	Réinitialisation dans
 1003	Déjà reçu
-1004	Il faut {0} points d’activité. Dans le coffre : {1}
+1004	Il faut {0} {0#point|points} d’activité. Dans le coffre : {1}
 1005	Coffre d’activité :
 1006	Monde
 1007	Amis
