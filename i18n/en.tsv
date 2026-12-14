@@ -1245,3 +1245,9 @@
 1269	Settings
 1270	Avatar
 1271	Sea voyages
+1272	Kill data
+1273	Kills
+1274	Kill points
+1275	Total: {0}
+1276	Archer points
+1277	Points are given for every enemy killed or severely wounded: T1 — 0.2, T2 — 2, T3 — 4, T4 — 10, T5 — 20. Bandits of level 1–3 count as T1, 4–6 as T2, 7–9 as T3, 10–12 as T4, 13–15 as T5. Archer points are the share of points earned by your archers.

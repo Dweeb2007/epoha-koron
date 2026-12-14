@@ -502,6 +502,10 @@ html.nf body #spTitle span{font-family:'Noto Serif','Noto Serif CJK SC','Songti 
 .gpb2.red .gpi{background:radial-gradient(circle at 40% 35%,#e0483c,#7a1410)}
 .gava{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}.gava button{border:3px solid #c9a45a;border-radius:50%;padding:0;aspect-ratio:1;overflow:hidden;background:#2a1a10;cursor:pointer}.gava button.on{border-color:#2f9a2b;box-shadow:0 0 0 3px #2f9a2b66}.gava img{width:100%;height:100%;object-fit:cover}
 @media (max-height:430px){.gpl{flex-basis:30%;padding:8px}.gpav2{width:min(120px,30vh);border-width:4px}.gplv2{margin-top:6px;font-size:12px}.gr{padding:1px 8px}.gr span{font-size:12px}.gr b{font-size:13px}.gname{padding:3px 8px}.gname b{font-size:16px}.gname .gped{width:26px;height:26px}.gsw{width:24px;height:22px;font-size:13px}.gcards{margin-top:3px}.gcards div{padding:2px;flex-direction:row;gap:4px;justify-content:center}.gcards span{font-size:15px}.gpbs2{margin-top:6px;gap:6px}.gpb2{width:72px}.gpb2 .gpi{width:38px;height:38px;font-size:18px}.gpb2 small{font-size:10px}}
+.ginf{border:0;width:18px;height:18px;border-radius:50%;background:#3a7bd5;color:#fff;font:700 12px Georgia,serif;cursor:pointer;margin-left:4px;vertical-align:middle;padding:0}
+.gkt{background:#f3e4c4;border-radius:10px;padding:4px 10px;margin:6px 0}.gkh,.gkr{display:flex;justify-content:space-between;align-items:center;padding:4px 0}.gkh{font-weight:700;color:#8a5a1a;border-bottom:1px solid #d9c49c}.gkr{border-bottom:1px solid #e6d5b0}.gks{border:0;color:#8a5a1a}
+.gkm{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#e8b54a,#8a5a1a);color:#3a1a08;font:700 10px Georgia,serif;font-style:normal;border:2px solid #5a3a12;margin-right:4px}
+.gkr2{display:flex;justify-content:space-between;font-weight:700;color:#8a5a1a;padding:8px 10px}
 </style>
 </head>
 <body>
@@ -558,7 +562,7 @@ html.nf body #spTitle span{font-family:'Noto Serif','Noto Serif CJK SC','Songti 
 <script>
 /* Язык игры. Выбор хранится в localStorage 'epoha-lang'. Новому игроку ставится язык телефона (если такого перевода нет — английский),
    а тем, кто играл до появления языков, остаётся русский. Список языков и версии файлов ниже обновляет tools/i18n.py build. */
-(function(){var LV=/*LV*/{"uk":"ae094068","en":"e6e679c3","de":"f3d5881e","fr":"422acdf2","es":"a086df7c","pt":"7731d217","it":"08b37045","pl":"4d115206","tr":"bc4b150f","id":"360e292d","ms":"e838d511","vi":"12d3f4d3","th":"9a172c0b","ar":"6d52cc58","ja":"c2b47f4b","ko":"077e0341","zh-CN":"aeb4c2ab","zh-TW":"558bb4cb"}/*LV*/,l=null,st=null;
+(function(){var LV=/*LV*/{"uk":"3d1c1b8d","en":"f529119d","de":"4e66d16b","fr":"780f157d","es":"c6137b97","pt":"19d60eaa","it":"b658b3fb","pl":"d8977905","tr":"77a1cbbd","id":"eff8fe74","ms":"226c953b","vi":"392f634c","th":"841a39ed","ar":"70155c7a","ja":"1a5ca954","ko":"a9e78d54","zh-CN":"71ffe16f","zh-TW":"e7e01244"}/*LV*/,l=null,st=null;
 try{st=localStorage;l=st.getItem('epoha-lang')}catch(e){}
 if(l!=='ru'&&!LV[l]){l=null;var old=false;try{old=!!(st.getItem('epoha-koron-v1')||st.getItem('epoha-auth'))}catch(e){}
  if(old)l='ru';else{var n=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'en'];
@@ -1051,6 +1055,11 @@ const travelS=(o,tr,k)=>dist(o)*2.4/armySpeed(tr,k);
 function loadCap(tr,k){let l=0;for(const u of UT)l+=tr[u]*U[u].ld;l*=1+tfx('load');if(k==='mir')l*=1+cb(k);return l*eco()}
 function gRate(tr,k,res){let r=sum(tr)*.35*(1+tfx('gather')+(res?tfx('g_'+res):0)+civB('gather')+bst('gath'));if(k==='mir')r*=1+cb(k)*2;return r*eco()}
 function armyPow(tr,am,dm,ST){ST=ST||U;let p=0;for(const u of UT)p+=tr[u]*(ST[u].atk*am(u)+ST[u].def*.6*dm(u)+ST[u].hp*.3);return Math.round(p)}
+/* очки убийств как в RoK: за каждого убитого врага по тиру (разбойники 1–15 ур. → т1…т5), «дальние» — доля убийств лучников */
+const KP=[.2,2,4,10,20];
+function kInit(){if(!S.kills)S.kills={n:[0,0,0,0,0],r:0};return S.kills}
+function addKills(lE,L,tr){const k=kInit(),n=Math.round(sum(lE)),t=clamp(Math.ceil(L/3),1,5)-1;if(!n)return;k.n[t]+=n;const all=sum(tr)||1;k.r+=n*KP[t]*(tr.arc||0)/all}
+function killPts(){const k=kInit();return Math.floor(k.n.reduce((a,v,i)=>a+v*KP[i],0))}
 function barbArmy(L){const n=Math.round(28*Math.pow(L,1.6)),a=Math.round(n*.4),b=Math.round(n*.3);return{inf:a,arc:b,cav:n-a-b,sie:0}}
 const bStr=L=>1+.06*L;
 const barbLootAvg=L=>{const f=(1+civB('loot')+tfx('loot'))*eco();return{food:nice(250*L*f),wood:nice(250*L*f),stone:nice(120*L*f),gold:nice(40*L*f)}};
@@ -1190,6 +1199,7 @@ function upMarch(m,t){
   {
    const r=battle(m.tr,barbArmy(o.lvl),u=>aMul(m.c,u),u=>dMul(m.c,u),bStr(o.lvl));
    const dead={},wnd={},hsp={};{let room=Math.max(0,hospCap()-hospN()-healN());for(const u of UT){const l=Math.round(r.lA[u]),d0=Math.round(l*.35*(1-Math.min(.8,civB('loss')+tfx('loss'))));wnd[u]=l-d0;m.tr[u]=Math.max(0,m.tr[u]-d0);const sv=Math.min(d0,room);room-=sv;hsp[u]=sv;dead[u]=d0-sv;if(sv)hosp()[u]+=sv}}
+   addKills(r.lE,o.lvl,m.tr);
    let xp=Math.round(50*Math.pow(o.lvl,1.3));
    if(r.win){m.loot=barbLoot(o.lvl);if(Math.random()<.4){const it=rollItems(1,era());giveItems(it);m.items=it}S.st.wins++;dqAdd('barb');S.st.maxWin=Math.max(S.st.maxWin,o.lvl);removeObj(o)}else xp=Math.round(xp*.3);
    addXp(m.c,xp);
@@ -1942,6 +1952,8 @@ function shProfile(){const civ=S.civ||'vik',nm=(SESS&&SESS.name)||TX("Ярл"),s
  if(profView==='acc')return`<div class="row" style="justify-content:flex-start;margin-bottom:6px"><button class="btn sm" data-a="pv" data-k="set">${TX("‹ Назад")}</button></div><section><h3>${TX("Аккаунт")}</h3><p>${TX("{0} Прогресс сохраняется в облаке и открывается на любом устройстве. Облако:",SESS?`${TX("Вы вошли как")} <b>${esc(SESS.name||SESS.email)}</b>${SESS.name?` (${esc(SESS.email||'')})`:''}.`:'')} <b>${cloudStat()}</b>.</p><div class="row"><button class="btn sm" data-a="cpush">${TX("Сохранить сейчас")}</button><button class="btn sm" data-a="logout">${TX("Выйти из аккаунта")}</button></div></section>`;
  if(profView==='help')return`<div class="row" style="justify-content:flex-start;margin-bottom:6px"><button class="btn sm" data-a="pv" data-k="set">${TX("‹ Назад")}</button></div>`+shMenuHelp();
  if(profView==='name')return back+`<section><h3>${TX("Имя правителя")}</h3><div class="row"><input id="pName" class="pinp" maxlength="20" value="${esc(nm)}" aria-label="${TX("Имя правителя")}"><button class="btn" data-a="pname">${TX("Сохранить")}</button></div></section>`;
+ if(profView==='kills'){const k=kInit(),nf=v=>{try{return Math.floor(v).toLocaleString(LANG)}catch(e){return String(Math.floor(v))}},rm=['I','II','III','IV','V'];
+  return back+`<section><h3>${TX("Данные по убийствам")}</h3><div class="gkt"><div class="gkh"><span>${TX("Убийства")}</span><span>${TX("Очки убийств")}</span></div>${k.n.map((v,i)=>`<div class="gkr"><span><i class="gkm">${rm[i]}</i> ${nf(v)}</span><b>${nf(Math.floor(v*KP[i]))}</b></div>`).join('')}<div class="gkr gks"><span></span><span>${TX("Всего: {0}",nf(killPts()))}</span></div></div><div class="gkt gkr2"><span>${TX("Очки лучников")}</span><b>${nf(Math.floor(k.r))}</b></div><p class="muted">${TX("Очки даются за каждого убитого или тяжело раненого врага: т1 — 0,2, т2 — 2, т3 — 4, т4 — 10, т5 — 20. Разбойники 1–3 ур. считаются т1, 4–6 — т2, 7–9 — т3, 10–12 — т4, 13–15 — т5. Очки лучников — часть очков, которую набрали ваши лучники.")}</p></section>`}
  if(profView==='ava'){const opts=[...Object.keys(CIVS).map(k=>`img/civ/${k}_gerb.webp`),...UT.flatMap(u=>[1,2,3,4,5].map(t=>`img/ui/unit_${civ}_${u}_${t}.webp`))];
   return back+`<section><h3>${TX("Аватар")}</h3><div class="gava">${opts.map(o=>`<button class="${avaSrc()===o?'on':''}" data-a="pava" data-k="${o}"><img src="${o}" alt="" loading="lazy"></button>`).join('')}</div></section>`}
  const uid=SESS&&SESS.id?String(SESS.id).replace(/-/g,'').slice(0,8).toUpperCase():'—',ar=S.arena||{tr:0};
@@ -1952,6 +1964,7 @@ function shProfile(){const civ=S.civ||'vik',nm=(SESS&&SESS.name)||TX("Ярл"),s
   ${row(TX("Народ"),`${civEmblem(civ,20)} ${CIVS[civ].n}`,`<button class="gsw" data-a="civsh" aria-label="${TX("Сменить народ")}">⇄</button>`)}
   ${row(TX("Альянс"),'—')}
   ${row(TX("Мощь"),`${fmt(power())} ${ic('power')}`)}
+  ${row(TX("Очки убийств")+` <button class="ginf" data-a="pv" data-k="kills" aria-label="${TX("Данные по убийствам")}">i</button>`,fmt(killPts()))}
   ${row(TX("Побед над разбойниками"),fmt(st.wins))}
   ${row(TX("Сильнейший лагерь"),st.maxWin?TX("{0} ур.",st.maxWin):'—')}
   <div class="gcards"><div><span>⚔️</span><small>${TX("Битва")}</small><b>${ar.tr||0}</b></div><div><span>⛵</span><small>${TX("Морские походы")}</small><b>${st.voy||0}</b></div><div><span>📜</span><small>${TX("Исследований")}</small><b>${st.research||0}</b></div></div>
@@ -2559,7 +2572,7 @@ function civEmblem(k,sz=52){return`<span class="civem" style="width:${sz}px;heig
 function shCiv(){const cur=S.civ;return`<p class="hint">${TX("Народ даёт бонус поселению и особую карту в «Битве». Цвет знамён тоже меняется. В прототипе народ можно сменить в любой момент через Меню.")}</p>${Object.keys(CIVS).map(k=>{const c=CIVS[k],u=CARD[c.u];return`<div class="card ${cur===k?'cur':''}">${civEmblem(k)}<div class="grow"><b>${c.n}</b>${cur===k?` <span class="pill">${TX("ваш народ")}</span>`:''}<p>${civLines(k).join("<br>")}</p><p>${TX("Особая карта:")} <b>${u.n}</b> ${TX("({0} зол.)",u.c)}</p></div>${cur===k?'':`<button class="btn sm" data-a="civ" data-k="${k}">${TX("Выбрать")}</button>`}</div>`}).join('')}`}
 
 initArena();
-window.__game={get cam(){return cam},UT,unitMig,loadCap,armySpeed,uName,costFor,reqs,eco,xo,lvMig,limit,slots,rateH:b=>rate(b)*60,trainMax,marchCap,actCollect,tGate,scaleL,timeFor,baseTime,applyTiers,openTech,closeTech,techMig,techTime,techCost,techNeed,bldLeft,cityR,tfx,T,U,UB,uStat,UNAME,CIVS,civSg,fxTxt,TMUL,armyPow,aMul,dMul,battle,barbArmy,bStr,get techOpen(){return techOpen},bScr:i=>{const[x,y]=iso(pos(i)[0],pos(i)[1]),c=cam.city;return[(x-c.x)*c.z+W/2,(y-20-c.y)*c.z+H/2]},get PLACE(){return PLACE},shipScr:()=>{if(!SHIPH)return null;const c=cam.city;return[((SHIPH.x0+SHIPH.x1)/2-c.x)*c.z+W/2,(SHIPH.y0*.4+SHIPH.y1*.6-c.y)*c.z+H/2]},arenaStart,get A(){return A},bubScreen:()=>BUB.map(b=>{const c=cam.city;return[(b.x-c.x)*c.z+W/2,(b.y-c.y)*c.z+H/2]}),power,get S(){return S},tick,uiTick,actBuild,actUp,actTrain,actMarch,openObj,openPlot,setView};
+window.__game={2,{inf:1,arc:1});addKills({inf:300,arc:0,cav:0,sie:0},14,{inf:1,arc:0})},get cam(){return cam},UT,unitMig,loadCap,armySpeed,uName,costFor,reqs,eco,xo,lvMig,limit,slots,rateH:b=>rate(b)*60,trainMax,marchCap,actCollect,tGate,scaleL,timeFor,baseTime,applyTiers,openTech,closeTech,techMig,techTime,techCost,techNeed,bldLeft,cityR,tfx,T,U,UB,uStat,UNAME,CIVS,civSg,fxTxt,TMUL,armyPow,aMul,dMul,battle,barbArmy,bStr,get techOpen(){return techOpen},bScr:i=>{const[x,y]=iso(pos(i)[0],pos(i)[1]),c=cam.city;return[(x-c.x)*c.z+W/2,(y-20-c.y)*c.z+H/2]},get PLACE(){return PLACE},shipScr:()=>{if(!SHIPH)return null;const c=cam.city;return[((SHIPH.x0+SHIPH.x1)/2-c.x)*c.z+W/2,(SHIPH.y0*.4+SHIPH.y1*.6-c.y)*c.z+H/2]},arenaStart,get A(){return A},bubScreen:()=>BUB.map(b=>{const c=cam.city;return[(b.x-c.x)*c.z+W/2,(b.y-c.y)*c.z+H/2]}),power,get S(){return S},tick,uiTick,actBuild,actUp,actTrain,actMarch,openObj,openPlot,setView};
 }
 
 if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{})})}
