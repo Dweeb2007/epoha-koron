@@ -1686,10 +1686,11 @@ function drawMarcher(g,m,x,y,tm,t){const k=m.c,[mx,my]=marchPos(m,t),walk=m.ph==
  const bob=walk?-Math.abs(Math.sin(tm/150+m.id))*2.4:0,H=50;
  /* войска: по одному значку двух самых многочисленных родов, идут чуть позади командира */
  const us=UT.filter(u=>(m.tr[u]||0)>0).sort((a,b)=>m.tr[b]-m.tr[a]).slice(0,2),L2=Math.hypot(dx,dy)||1,ux=dx/L2,uy=dy/L2;
- us.forEach((u,i)=>{const sd=i?1:-1,tx=x-ux*14+(-uy)*12*sd,ty=y-uy*10+ux*8*sd,tb=walk?-Math.abs(Math.sin(tm/150+m.id+1.7*(i+1)))*2:0,src=uPort(u,U[u].tier||1,1);
+ const q3=C3D.has(k)&&m3.st===2?1.7:1;us.forEach((u,i)=>{const sd=i?1:-1,tx=x-ux*14*q3+(-uy)*12*q3*sd,ty=y-uy*10*q3+ux*8*q3*sd,tb=walk?-Math.abs(Math.sin(tm/150+m.id+1.7*(i+1)))*2:0,src=uPort(u,U[u].tier||1,1);
   E(g,tx,ty+2,8,3,'rgba(0,0,0,.3)');const im=src&&mImg(src);E(g,tx,ty-9+tb,9.5,9.5,'#fff');if(im){g.save();g.beginPath();g.arc(tx,ty-9+tb,8.5,0,Math.PI*2);g.clip();g.drawImage(im,tx-8.5,ty-17.5+tb,17,17);g.restore()}else E(g,tx,ty-9+tb,8.5,8.5,C[k].col)});
  if(selMar===m.id){g.save();g.setLineDash([5,4]);g.lineDashOffset=-tm/60;g.strokeStyle='rgba(255,255,255,.95)';g.lineWidth=2.2;g.beginPath();g.ellipse(x,y,30,15,0,0,Math.PI*2);g.stroke();g.restore()}
  E(g,x,y+1,11,4,'rgba(0,0,0,.35)');
+ if(C3D.has(k)){const r=m3Draw(g,m,k,x,y,dx,dy,tm);if(r)return r}
  let im=null,mir=false;
  if(CROT.has(k)){const R=rRing(CROT.get(k)),a=(Math.atan2(dx,dy)*180/Math.PI+360)%360,i=Math.round(a/(360/R.length))%R.length;im=mImg(`img/cmd/rot_${k}_${R[i][0]}.webp`);mir=R[i][1]}
  else if(CPF.has(k)){im=mImg(`img/cmd/full_${k}.webp`);mir=dx<0}
@@ -1703,6 +1704,33 @@ function drawMarcher(g,m,x,y,tm,t){const k=m.c,[mx,my]=marchPos(m,t),walk=m.ph==
  const cy=y-14+bob;E(g,x+2,cy+3,13,13,'rgba(0,0,0,.3)');E(g,x,cy,13,13,'#fff');const pi=CPI.has(k)&&mImg(`img/cmd/${k}.webp`);
  if(pi){g.save();g.beginPath();g.arc(x,cy,11,0,Math.PI*2);g.clip();g.drawImage(pi,x-11,cy-11,22,22);g.restore()}else{E(g,x,cy,11,11,C[k].col);g.fillStyle='#fff';g.font='400 12px "Russo One",Rubik,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(C[k].n[0],x,cy+1)}
  return 28}
+/* 3D-командиры на карте: модель со скелетом и анимациями (ходьба, стойка, удар) рисуется в маленьком WebGL-холсте и переносится на карту.
+   Модуль three.js грузится только когда такой командир впервые вышел на карту; пока он не загрузился (или WebGL нет) — рисуется прежняя картинка. */
+const C3D=new Set(['ael']);
+const m3={st:0,T:null,gl:null,sc:null,cam:null,base:{},inst:new Map(),fy:0,hy:0};globalThis.__m3=m3;
+const M3W=256,M3H=320,M3S=35; /* размер холста и сколько пикселей карты на метр модели */
+function m3Load(){if(m3.st)return;m3.st=1;
+ import('./lib/m3d.js?v=1').then(T=>{const cv=document.createElement('canvas');cv.width=M3W;cv.height=M3H;
+  const gl=new T.WebGLRenderer({canvas:cv,alpha:true,antialias:true,preserveDrawingBuffer:true});gl.outputColorSpace=T.SRGBColorSpace;gl.setClearColor(0,0);
+  const sc=new T.Scene();sc.add(new T.HemisphereLight(0xfff2dc,0x4a3a28,2.1));const d=new T.DirectionalLight(0xffffff,1.6);d.position.set(-2,5,4);sc.add(d);
+  const el=.55,hw=.74,hh=hw*M3H/M3W,cam=new T.OrthographicCamera(-hw,hw,hh+.04,-hh+.04,.1,30);cam.position.set(0,.9+Math.sin(el)*8,Math.cos(el)*8);cam.lookAt(0,.9,0);cam.updateMatrixWorld();cam.updateProjectionMatrix();
+  const pr=v=>(1-v.project(cam).y)/2*M3H;m3.fy=pr(new T.Vector3(0,0,0));m3.hy=pr(new T.Vector3(0,1.8,0));
+  Object.assign(m3,{T,gl,sc,cam,st:2})}).catch(()=>{m3.st=-1})}
+function m3Base(k){const b=m3.base[k];if(b)return b.ok?b:null;m3.base[k]={};
+ new m3.T.GLTFLoader().load(`img/cmd/3d_${k}.glb?v=1`,G=>{G.scene.traverse(o=>{if(o.isMesh){o.frustumCulled=false;const mt=o.material;if(mt){mt.metalness=0;mt.roughness=.9}}});m3.base[k]={ok:1,scene:G.scene,clips:G.animations}},undefined,()=>{m3.base[k]={bad:1}});return null}
+function m3Draw(g,m,k,x,y,dx,dy,tm){if(m3.st===0)m3Load();if(m3.st!==2)return 0;const B=m3Base(k);if(!B)return 0;const T=m3.T;
+ let I=m3.inst.get(m.id);
+ if(!I||I.k!==k){const o=T.skClone(B.scene),mx=new T.AnimationMixer(o),A={};for(const c of B.clips)A[c.name]=mx.clipAction(c);I={k,o,mx,A,cur:null,last:tm,yaw:Math.atan2(dx,dy)};m3.inst.set(m.id,I)}
+ const want=m.ph==='fight'?'attack':(m.ph==='go'||m.ph==='move'||m.ph==='back')?'walk':'idle',a=I.A[want]||I.A.idle;
+ if(a&&I.cur!==a){a.reset().setEffectiveWeight(1).play();if(I.cur)I.cur.crossFadeTo(a,.25,false);else a.time=(m.id*.37)%a.getClip().duration;I.cur=a}
+ I.mx.update(clamp((tm-I.last)/1000,0,.1));I.last=tm;
+ /* поворот плавно, кратчайшим путём */
+ const ty=Math.atan2(dx,dy);let dd=ty-I.yaw;dd=Math.atan2(Math.sin(dd),Math.cos(dd));I.yaw+=dd*.2;I.o.rotation.y=I.yaw;
+ m3.sc.add(I.o);m3.gl.render(m3.sc,m3.cam);m3.sc.remove(I.o);
+ const dw=(m3.cam.right-m3.cam.left)*M3S,dh=(m3.cam.top-m3.cam.bottom)*M3S,sy=dh/M3H;
+ g.drawImage(m3.gl.domElement,x-dw/2,y-m3.fy*sy,dw,dh);
+ if(Math.random()<.02)for(const id of m3.inst.keys())if(!S.mar.some(q=>q.id===id))m3.inst.delete(id);
+ return (m3.fy-m3.hy)*sy}
 let selMar=null;
 function marHit(wx,wy){const t=now();let best=null,bd=1e9;for(const m of S.mar){const[mx,my]=marchPos(m,t),x=(mx+.5)*TS,y=(my+.5)*TS+10;if(Math.abs(wx-x)<24&&wy>y-56&&wy<y+12){const d=Math.abs(wx-x)+Math.abs(wy-y+20);if(d<bd){bd=d;best=m}}}return best}
 function marBar(){let b=$('marBar');if(!b){b=document.createElement('div');b.id='marBar';document.body.appendChild(b)}
