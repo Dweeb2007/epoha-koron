@@ -17,7 +17,7 @@ k = re.match(r'rot_([a-z]+)', os.path.basename(src).lower()).group(1)
 im = Image.open(src).convert('RGBA')
 a = im.getchannel('A').point(lambda v: 255 if v > 24 else 0)
 w, h = im.size
-cols = [any(a.getpixel((x, y)) for y in range(0, h, 3)) for x in range(w)]
+cols = [sum(1 for y in range(0, h, 2) if a.getpixel((x, y))) * 2 > h * .008 for x in range(w)]  # почти пустой столбец = промежуток
 segs, x = [], 0
 while x < w:
     if cols[x]:
@@ -30,7 +30,7 @@ while x < w:
 # склеить куски одной фигуры, разделённые узкой щелью (оружие, плащ)
 merged = []
 for s in segs:
-    if merged and s[0] - merged[-1][1] < w * .02:
+    if merged and s[0] - merged[-1][1] < w * .004:
         merged[-1][1] = s[1]
     else:
         merged.append(s)

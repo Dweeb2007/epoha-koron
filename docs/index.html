@@ -1930,7 +1930,7 @@ const spH=k=>C[k].sp.map(x=>`<span class="csp" title="${SPC[x][0]}">${SPC[x][1]}
 const CPF=new Set(['ael']);
 /* поворот героя пальцем. Если есть разворот от ChatGPT (rot_<код>_0..4.webp: спереди, 3/4 вправо, бок, 3/4 сзади, сзади),
    кадры сменяются по кругу на 360° (виды слева — зеркало видов справа). Без разворота герой наклоняется в объёме и возвращается. */
-const CROT=new Set([]);
+const CROT=new Set(['ael']);
 let cRot=0;
 function cRotApply(el,a,k){const b=el.classList.contains('cfart')?'translateX(calc(-50% - 30px)) ':'';if(CROT.has(k)){a=((a%360)+360)%360;const i=Math.round(a/45)%8,f=[0,1,2,3,4,3,2,1][i],mir=i>4;const src=`img/cmd/rot_${k}_${f}.webp`;if(!el.src.endsWith(src))el.src=src;el.style.transform=`${b}scaleX(${mir?-1:1})`}
  else{const t=Math.max(-40,Math.min(40,a));el.style.transform=`${b}perspective(900px) rotateY(${t}deg)`}}
@@ -1943,9 +1943,9 @@ let CMDBG=true;          /* есть ли фон экрана командиро
 const SKI={rage:'🔥',atk_inf:'⚔️',atk_cav:'⚔️',atk_arc:'🏹',atk_all:'⚔️',def_inf:'🛡️',def_cav:'🛡️',def_arc:'🛡️',def_all:'🛡️',barb:'🏕️',sp:'💨',gat:'⛏️',load:'📦',xp:'📜',loot:'💰',loss:'❤️',cap:'🚩'};
 const cOrder=()=>Object.keys(C).sort((a,b)=>(!S.cmds[a])-(!S.cmds[b])||RORD.indexOf(C[a].r)-RORD.indexOf(C[b].r)||((S.cmds[b]?.l||0)-(S.cmds[a]?.l||0))||(((S.scu[b]||0)-(S.scu[a]||0))));
 const hexH=(k,on)=>{const c=C[k],m=S.cmds[k],sc=S.scu[k]||0;return`<button class="chx${on?' on':''}${m?'':' lk'}" data-a="cmv" data-k="${k}" style="--rc:${RAR[c.r].c}" aria-label="${c.n}"><span class="chi">${CPI.has(k)?`<img src="img/cmd/${k}.webp" alt="">`:`<b>${c.n[0]}</b>`}</span>${m?`<i class="chl">${m.l}</i><i class="chs">${'★'.repeat(m.st)}</i>`:`<i class="chc${sc>=CUNL?' ok':''}">${sc}/${CUNL}</i>`}</button>`};
-function shCmd(){const ks=cOrder();if(!cmdView||!C[cmdView])cmdView=ks[0];const k=cmdView,c=C[k],m=S.cmds[k],sc=S.scu[k]||0,own=ks.filter(x=>S.cmds[x]),lock=ks.filter(x=>!S.cmds[x]);
+function shCmd(){const ks=cOrder();if(!cmdView||!C[cmdView])cmdView=ks[0];if(CROT.has(cmdView))for(let i=1;i<5;i++)(new Image).src=`img/cmd/rot_${cmdView}_${i}.webp`;const k=cmdView,c=C[k],m=S.cmds[k],sc=S.scu[k]||0,own=ks.filter(x=>S.cmds[x]),lock=ks.filter(x=>!S.cmds[x]);
  const L=`<aside class="cfl"><div class="cflh"><button class="cfx" data-a="closeS" aria-label="${TX("Закрыть")}">‹</button><span>👤 ${own.length}</span></div><div class="cfls">${own.map(x=>hexH(x,x===k)).join('')}<p class="cflt">${TX("Ещё не нанят")}</p>${lock.map(x=>hexH(x,x===k)).join('')}</div></aside>`;
- const art=CPF.has(k)?`<img class="cfart${m?'':' lk'}" src="img/cmd/full_${k}.webp" alt="">`:CPI.has(k)?`<div class="cfpic${m?'':' lk'}" style="--rc:${RAR[c.r].c}"><img src="img/cmd/${k}.webp" alt=""></div>`:`<div class="cfph" style="--rc:${RAR[c.r].c}">${CPI.has(k)?`<img src="img/cmd/${k}.webp" alt="">`:`<b>${c.n[0]}</b>`}</div>`;
+ const art=CPF.has(k)?`<img class="cfart${m?'':' lk'}" src="img/cmd/${CROT.has(k)?`rot_${k}_0`:`full_${k}`}.webp" alt="">`:CPI.has(k)?`<div class="cfpic${m?'':' lk'}" style="--rc:${RAR[c.r].c}"><img src="img/cmd/${k}.webp" alt=""></div>`:`<div class="cfph" style="--rc:${RAR[c.r].c}">${CPI.has(k)?`<img src="img/cmd/${k}.webp" alt="">`:`<b>${c.n[0]}</b>`}</div>`;
  const C2=`<div class="cfc"><div class="cfplat" style="--rc:${RAR[c.r].c}"></div>${art}</div>`;
  const tabs=m?`<div class="cfic">${[['st','⭐',TX("Звёзды")],['tal','🌳',TX("Таланты")],['sk','📜',TX("Навыки")]].map(([t,i,n])=>`<button class="${cmdTab===t?'on':''}" data-a="ctab" data-k="${t}" aria-label="${n}" title="${n}">${i}${t==='tal'&&talPts(m)-talUsed(m)>0?`<span class="dot">${talPts(m)-talUsed(m)}</span>`:''}</button>`).join('')}</div>`:'';
  let R=`<div class="cfr">${tabs}<small class="cfti">${c.ti}</small><h2 class="cfn">${c.n}</h2><div class="cfsp">${c.sp.map(x=>`<span>${SPC[x][1]} ${SPC[x][0]}</span>`).join('')}</div><div class="cfst"><span class="crar" style="--rc:${RAR[c.r].c}">${RAR[c.r].n}</span>${starsH(m?m.st:0)}</div>`;
