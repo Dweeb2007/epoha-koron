@@ -1826,7 +1826,7 @@ function tap(sx,sy){const c=cam[view],wx=c.x+(sx-W/2)/c.z,wy=c.y+(sy-H/2)/c.z;if
  }else{
   const tx=wx/TS-.5,ty=wy/TS-.5;
   const hm=marHit(wx,wy);if(hm){selMar=selMar===hm.id?null:hm.id;marBar();return}
-  if(selMar&&S.mar.some(x=>x.id===selMar)){marOrder(selMar,wx,wy);return}
+  if(selMar){selMar=null;marBar();return} /* выделенный отряд касанием не ведём — только кнопка «Домой»; вести его можно перетаскиванием */
   if(Math.abs(tx-HX)<1.1&&Math.abs(ty-HY)<1.1){openSheet(TX("Ваше поселение"),shHome);return}
   const best=marTgt(tx,ty);if(best)openObj(best.id);else{const gx=Math.round(tx),gy=Math.round(ty);if(gx>=0&&gy>=0&&gx<MS&&gy<MS&&isLand(gx,gy)){gPt={x:gx,y:gy};gPop();SFX.click()}}
  }}
