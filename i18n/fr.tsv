@@ -1370,3 +1370,9 @@
 1445	Augmente les étoiles d'un commandant : niveau max plus élevé et nouvelles compétences. S'utilise dans la fenêtre du commandant.
 1446	Il faut {0} {0#sculpture|sculptures} pour invoquer ce commandant.
 1447	{0} {0#sculpture|sculptures}
+1448	Pas encore recruté
+1449	Niveau {0}/{1}
+1450	XP du sac
+1451	Troupes max. {0}
+1452	Puissance du commandant :
+1453	Pas de parchemins ni de livres de saga. Achetez-en à la boutique.

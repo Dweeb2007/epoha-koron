@@ -1419,3 +1419,9 @@
 1445	Raises a commander's stars: higher level cap and new skills. Used in the commander window.
 1446	You need {0} {0#sculpture|sculptures} to summon this commander.
 1447	{0} {0#sculpture|sculptures}
+1448	Not yet hired
+1449	Level {0}/{1}
+1450	XP from the bag
+1451	Max troops {0}
+1452	Commander power:
+1453	No saga scrolls or books. You can buy them in the shop.
