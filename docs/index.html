@@ -1662,6 +1662,7 @@ function drawMap(tm){const g=ctx,c=cam.map,z=c.z,t=now();loadMapHi();
   else{drawNode(g,cx,cy-4,o.res,tm);pill(g,cx,cy+27,`${o.lvl} · ${fmt(o.amount)}`,'rgba(43,29,19,.85)',o.by?'#ffd24a':'#fff',11);if(o.by)flag(g,cx+16,cy-6,16,'#3b6fd8',tm)}}
  if(!sheetR){const G=guideT();if(G&&G.v==='map')drawGuideArrow(g,(G.o.x+.5)*TS,(G.o.y+.5)*TS-36,tm)}
  drawHome(g,hx,hy-6,tm);pill(g,hx,hy+38,`${TX("Ваше поселение · {0}",fmt(power()))}`,'rgba(110,20,15,.92)','#ffe9a8',12);
+ drawMarDrag(g,tm);
  for(const m of [...S.mar].sort((a,b)=>marchPos(a,t)[1]-marchPos(b,t)[1])){const[mx,my]=marchPos(m,t),x=(mx+.5)*TS,y=(my+.5)*TS+10,h=drawMarcher(g,m,x,y,tm,t);
   if(m.ph==='work'){const p=clamp((t-m.t0)/(m.t1-m.t0),0,1);g.beginPath();g.arc(x,y+1,15,-Math.PI/2,-Math.PI/2+p*Math.PI*2);g.strokeStyle='#ffd24a';g.lineWidth=3;g.stroke()}
   {const ly=y-h-34,nm=C[m.c].n,cnt=fmt(sum(m.tr));g.font='700 11px Rubik,system-ui,sans-serif';const tw=Math.max(g.measureText(nm).width,g.measureText(cnt).width)+10,lx=x-tw/2+9;g.fillStyle='rgba(10,40,20,.72)';g.beginPath();g.roundRect(lx-2,ly-12,tw+4,24,5);g.fill();
@@ -1708,7 +1709,7 @@ function drawMarcher(g,m,x,y,tm,t){const k=m.c,[mx,my]=marchPos(m,t),walk=m.ph==
    Модуль three.js грузится только когда такой командир впервые вышел на карту; пока он не загрузился (или WebGL нет) — рисуется прежняя картинка. */
 const C3D=new Set(['ael']);
 const m3={st:0,T:null,gl:null,sc:null,cam:null,base:{},inst:new Map(),fy:0,hy:0};globalThis.__m3=m3;
-const M3W=256,M3H=320,M3S=35; /* размер холста и сколько пикселей карты на метр модели */
+const M3W=256,M3H=320,M3S=26; /* размер холста и сколько пикселей карты на метр модели */
 function m3Load(){if(m3.st)return;m3.st=1;
  import('./lib/m3d.js?v=1').then(T=>{const cv=document.createElement('canvas');cv.width=M3W;cv.height=M3H;
   const gl=new T.WebGLRenderer({canvas:cv,alpha:true,antialias:true,preserveDrawingBuffer:true});gl.outputColorSpace=T.SRGBColorSpace;gl.setClearColor(0,0);
@@ -1731,7 +1732,19 @@ function m3Draw(g,m,k,x,y,dx,dy,tm){if(m3.st===0)m3Load();if(m3.st!==2)return 0;
  g.drawImage(m3.gl.domElement,x-dw/2,y-m3.fy*sy,dw,dh);
  if(Math.random()<.02)for(const id of m3.inst.keys())if(!S.mar.some(q=>q.id===id))m3.inst.delete(id);
  return (m3.fy-m3.hy)*sy}
-let selMar=null;
+let selMar=null,marDrag=null;
+/* приказ отряду: точка на карте -> домой / к разбойникам или ресурсам / просто идти туда. Общий для касания и перетаскивания. */
+const marTgt=(tx,ty)=>{let best=null,bd=.75;for(const o of S.objs){const d=Math.hypot(o.x-tx,o.y-ty);if(d<bd){bd=d;best=o}}return best};
+function marOrder(id,wx,wy){const tx=wx/TS-.5,ty=wy/TS-.5;selMar=id;
+ if(Math.abs(tx-HX)<1.1&&Math.abs(ty-HY)<1.1)actRecall(id);else{const o=marTgt(tx,ty);if(o)actSendTo(id,o.id);else actMoveTo(id,tx,ty)}marBar()}
+/* пока тянем палец от отряда — стрелка к цели, цель подсвечена (красным разбойники, жёлтым ресурсы, зелёным дом) */
+function drawMarDrag(g,tm){const d=marDrag;if(!d||!d.on)return;const m=S.mar.find(x=>x.id===d.id);if(!m){marDrag=null;return}
+ const[mx,my]=marchPos(m,now()),x0=(mx+.5)*TS,y0=(my+.5)*TS+10,tx=d.wx/TS-.5,ty=d.wy/TS-.5,home=Math.abs(tx-HX)<1.1&&Math.abs(ty-HY)<1.1,o=!home&&marTgt(tx,ty);
+ let x1=d.wx,y1=d.wy;const col=home?'#7be08a':o?(o.k==='barb'?'#ff5a4a':'#ffd24a'):'#ffffff';if(o){x1=(o.x+.5)*TS;y1=(o.y+.5)*TS}else if(home){x1=(HX+.5)*TS;y1=(HY+.5)*TS}
+ g.save();g.lineCap='round';g.setLineDash([9,7]);g.lineDashOffset=-tm/40;g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=7;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();g.strokeStyle=col;g.lineWidth=4;g.stroke();g.setLineDash([]);
+ const a=Math.atan2(y1-y0,x1-x0);g.fillStyle=col;g.beginPath();g.moveTo(x1+Math.cos(a)*4,y1+Math.sin(a)*4);g.lineTo(x1-Math.cos(a-.5)*16,y1-Math.sin(a-.5)*16);g.lineTo(x1-Math.cos(a+.5)*16,y1-Math.sin(a+.5)*16);g.closePath();g.fill();
+ if(o||home){g.strokeStyle=col;g.lineWidth=3;g.globalAlpha=.6+.4*Math.sin(tm/150);g.beginPath();g.arc(x1,y1,home?46:30,0,Math.PI*2);g.stroke()}
+ g.restore()}
 function marHit(wx,wy){const t=now();let best=null,bd=1e9;for(const m of S.mar){const[mx,my]=marchPos(m,t),x=(mx+.5)*TS,y=(my+.5)*TS+10;if(Math.abs(wx-x)<24&&wy>y-56&&wy<y+12){const d=Math.abs(wx-x)+Math.abs(wy-y+20);if(d<bd){bd=d;best=m}}}return best}
 function marBar(){let b=$('marBar');if(!b){b=document.createElement('div');b.id='marBar';document.body.appendChild(b)}
  const m=selMar&&S.mar.find(x=>x.id===selMar);if(!m||view!=='map'){selMar=m&&view==='map'?selMar:null;b.classList.remove('on');return}
@@ -1758,15 +1771,16 @@ function pick(sx,sy){const c=cam[view],wx=c.x+(sx-W/2)/c.z,wy=c.y+(sy-H/2)/c.z;
  const tx=wx/TS-.5,ty=wy/TS-.5;if(Math.abs(tx-HX)<1.1&&Math.abs(ty-HY)<1.1)return{k:'home'};let best=null,bd=.75;for(const o of S.objs){const d=Math.hypot(o.x-tx,o.y-ty);if(d<bd){bd=d;best=o}}return best?{k:'obj',id:best.id}:null}
 cv.addEventListener('mousemove',e=>{if(!started||ptr.size)return;hov=pick(e.clientX,e.clientY);cv.classList.toggle('hov',!!hov)});
 cv.addEventListener('mouseleave',()=>{hov=null;cv.classList.remove('hov')});
-cv.addEventListener('pointerdown',e=>{if(!started)return;camT=null;cv.classList.add('drag');try{cv.setPointerCapture(e.pointerId)}catch(_){}ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});clearTimeout(lpT);lpFired=false;if(ptr.size===1&&view==='city'&&!PLACE){const ex=e.clientX,ey=e.clientY;lpT=setTimeout(()=>{if(moved||ptr.size!==1||PLACE)return;const c=cam.city,wx=c.x+(ex-W/2)/c.z,wy=c.y+(ey-H/2)/c.z;let best=null;for(const h of HB)if(wx>=h.x0&&wx<=h.x1&&wy>=h.y0&&wy<=h.y1&&(!best||h.d>best.d))best=h;if(!best||!S.b[best.i])return;lpFired=true;if(sheetR)closeSheet();startPlace(S.b[best.i].type,best.i,false,true);ghostDrag=true;try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}SFX.click()},550)}if(ptr.size===1){moved=false;downT=now();sx0=e.clientX;sy0=e.clientY;ghostDrag=false;if(PLACE&&view==='city'){const c=cam.city,[gx,gy]=uniso(c.x+(e.clientX-W/2)/c.z,c.y+(e.clientY-H/2)/c.z);ghostDrag=Math.abs(gx-PLACE.x)<PLACE.sz*.75&&Math.abs(gy-PLACE.y)<PLACE.sz*.75}}else if(ptr.size===2){const[a,b]=[...ptr.values()];pinch={d:Math.max(10,Math.hypot(a.x-b.x,a.y-b.y)),z:cam[view].z};moved=true}});
+cv.addEventListener('pointerdown',e=>{if(!started)return;camT=null;cv.classList.add('drag');try{cv.setPointerCapture(e.pointerId)}catch(_){}ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});clearTimeout(lpT);lpFired=false;if(ptr.size===1&&view==='city'&&!PLACE){const ex=e.clientX,ey=e.clientY;lpT=setTimeout(()=>{if(moved||ptr.size!==1||PLACE)return;const c=cam.city,wx=c.x+(ex-W/2)/c.z,wy=c.y+(ey-H/2)/c.z;let best=null;for(const h of HB)if(wx>=h.x0&&wx<=h.x1&&wy>=h.y0&&wy<=h.y1&&(!best||h.d>best.d))best=h;if(!best||!S.b[best.i])return;lpFired=true;if(sheetR)closeSheet();startPlace(S.b[best.i].type,best.i,false,true);ghostDrag=true;try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}SFX.click()},550)}if(ptr.size===1){moved=false;downT=now();sx0=e.clientX;sy0=e.clientY;ghostDrag=false;marDrag=null;if(view==='map'&&!sheetR){const c=cam.map,wx=c.x+(e.clientX-W/2)/c.z,wy=c.y+(e.clientY-H/2)/c.z,hm=marHit(wx,wy);if(hm&&hm.ph!=='fight')marDrag={id:hm.id,wx,wy,on:0}}if(PLACE&&view==='city'){const c=cam.city,[gx,gy]=uniso(c.x+(e.clientX-W/2)/c.z,c.y+(e.clientY-H/2)/c.z);ghostDrag=Math.abs(gx-PLACE.x)<PLACE.sz*.75&&Math.abs(gy-PLACE.y)<PLACE.sz*.75}}else if(ptr.size===2){marDrag=null;const[a,b]=[...ptr.values()];pinch={d:Math.max(10,Math.hypot(a.x-b.x,a.y-b.y)),z:cam[view].z};moved=true}});
 cv.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;const c=cam[view];
  if(ptr.size===1&&ghostDrag&&PLACE){placeAt(c.x+(e.clientX-W/2)/c.z,c.y+(e.clientY-H/2)/c.z-PLACE.sz*8);if(Math.hypot(e.clientX-sx0,e.clientY-sy0)>9)moved=true}
+ else if(ptr.size===1&&marDrag){marDrag.wx=c.x+(e.clientX-W/2)/c.z;marDrag.wy=c.y+(e.clientY-H/2)/c.z;if(Math.hypot(e.clientX-sx0,e.clientY-sy0)>9){moved=true;marDrag.on=1}}
  else if(ptr.size===1){if(Math.hypot(e.clientX-sx0,e.clientY-sy0)>9)clearTimeout(lpT);c.x-=(e.clientX-p.x)/c.z;c.y-=(e.clientY-p.y)/c.z;if(Math.hypot(e.clientX-sx0,e.clientY-sy0)>9)moved=true;clampCam()}
  p.x=e.clientX;p.y=e.clientY;
  if(ptr.size===2&&pinch){const[a,b]=[...ptr.values()];zoomAt((a.x+b.x)/2,(a.y+b.y)/2,pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d)}});
 let lpT=0,lpFired=false;
-function endPtr(e){cv.classList.remove('drag');clearTimeout(lpT);const had=ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;if(lpFired){lpFired=false;ghostDrag=false;return}if(had&&ptr.size===0&&!moved&&now()-downT<650)tap(e.clientX,e.clientY)}
-cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',e=>{clearTimeout(lpT);ptr.delete(e.pointerId);moved=true;if(ptr.size<2)pinch=null});
+function endPtr(e){cv.classList.remove('drag');clearTimeout(lpT);const had=ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;if(marDrag){const d=marDrag;marDrag=null;if(d.on&&had&&ptr.size===0){marOrder(d.id,d.wx,d.wy);return}}if(lpFired){lpFired=false;ghostDrag=false;return}if(had&&ptr.size===0&&!moved&&now()-downT<650)tap(e.clientX,e.clientY)}
+cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',e=>{clearTimeout(lpT);marDrag=null;ptr.delete(e.pointerId);moved=true;if(ptr.size<2)pinch=null});
 cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,cam[view].z*Math.exp(-e.deltaY*.0015))},{passive:false});
 function tap(sx,sy){const c=cam[view],wx=c.x+(sx-W/2)/c.z,wy=c.y+(sy-H/2)/c.z;
  if(view==='city'&&PLACE){placeAt(wx,wy);return}
@@ -1779,11 +1793,9 @@ function tap(sx,sy){const c=cam[view],wx=c.x+(sx-W/2)/c.z,wy=c.y+(sy-H/2)/c.z;
  }else{
   const tx=wx/TS-.5,ty=wy/TS-.5;
   const hm=marHit(wx,wy);if(hm){selMar=selMar===hm.id?null:hm.id;marBar();return}
-  const sm=selMar&&S.mar.find(x=>x.id===selMar);
-  if(Math.abs(tx-HX)<1.1&&Math.abs(ty-HY)<1.1){if(sm){actRecall(sm.id);marBar();return}openSheet(TX("Ваше поселение"),shHome);return}
-  let best=null,bd=.75;for(const o of S.objs){const d=Math.hypot(o.x-tx,o.y-ty);if(d<bd){bd=d;best=o}}
-  if(sm){if(best)actSendTo(sm.id,best.id);else actMoveTo(sm.id,tx,ty);marBar();return}
-  if(best)openObj(best.id);
+  if(selMar&&S.mar.some(x=>x.id===selMar)){marOrder(selMar,wx,wy);return}
+  if(Math.abs(tx-HX)<1.1&&Math.abs(ty-HY)<1.1){openSheet(TX("Ваше поселение"),shHome);return}
+  const best=marTgt(tx,ty);if(best)openObj(best.id);
  }}
 
 /* ===== UI: sheets ===== */
