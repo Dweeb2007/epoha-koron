@@ -548,7 +548,7 @@ html.nf body #spTitle span{font-family:'Noto Serif','Noto Serif CJK SC','Songti 
 .chx{position:relative;border:0;background:none;padding:0;cursor:pointer;color:#fff;aspect-ratio:1/1.1;width:100%}
 .chi{position:absolute;inset:0;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--rc);display:grid;place-items:center}
 .chi::after{content:'';position:absolute;inset:3px;clip-path:inherit;background:radial-gradient(circle at 40% 30%,color-mix(in srgb,var(--rc) 50%,#fff),color-mix(in srgb,var(--rc) 60%,#000))}
-.chi img,.chi b{position:relative;z-index:1}.chi img{width:100%;height:100%;object-fit:cover;clip-path:polygon(50% 3%,97% 26%,97% 74%,50% 97%,3% 74%,3% 26%)}.chi b{font:400 24px 'Russo One',sans-serif;text-shadow:0 2px 3px #0008}
+.chi img,.chi b{position:relative;z-index:1}.chi img{width:100%;height:100%;object-fit:cover;object-position:50% 18%;clip-path:polygon(50% 3%,97% 26%,97% 74%,50% 97%,3% 74%,3% 26%)}.chi b{font:400 24px 'Russo One',sans-serif;text-shadow:0 2px 3px #0008}
 .chx.on .chi{background:#ffe27a;filter:drop-shadow(0 0 6px #ffd54a)}.chx.lk .chi::after{filter:grayscale(.85) brightness(.75)}.chx.lk .chi img,.chx.lk .chi b{filter:grayscale(.9) brightness(.8)}
 .chx i{position:absolute;z-index:2;font-style:normal;font:700 11px Rubik,sans-serif;text-shadow:0 1px 2px #000}
 .chl{left:50%;bottom:4%;transform:translateX(-50%);background:#1c120c;border-radius:8px;padding:0 6px}.chs{left:6%;top:4%;color:#ffd54a;font-size:9px!important;letter-spacing:-2px}
@@ -574,6 +574,8 @@ html.nf body #spTitle span{font-family:'Noto Serif','Noto Serif CJK SC','Songti 
 .cskpop{color:#3a2a1a}.cskpop .cpip i{width:12px;height:12px}
 @media (max-height:430px){.cfn{font-size:24px}.cfst .cst{font-size:19px}.cski2{width:46px;height:46px;font-size:22px}.cfic button{width:36px;height:36px;font-size:17px}.cfr{padding-top:6px}.cflv{margin-top:4px}.cfmx{margin:4px 0}}
 .cfpan.big{position:fixed;left:calc(max(150px,19%) + 10px);right:calc(env(safe-area-inset-right) + 10px);top:58px;bottom:46px;overflow-y:auto;z-index:5;margin:0}.cfpan .hint,.cfpan p{color:#5a3a1a;text-shadow:none}
+.cfpic{position:relative;z-index:1;width:min(70%,330px,62vh);aspect-ratio:1;margin-bottom:11%;border-radius:18px;border:5px solid var(--rc);box-shadow:0 0 0 3px #3a2414,0 0 0 6px #e8a91e,0 0 46px var(--rc),0 10px 20px #0007;overflow:hidden}.cfpic img{width:100%;height:100%;object-fit:cover;display:block}.cfpic.lk img{filter:grayscale(.7) brightness(.85)}
+.cport img{object-position:50% 20%}
 </style>
 </head>
 <body>
@@ -1911,7 +1913,7 @@ function shArmy(){let h=`<section><h3>${TX("Войска в городе")}</h3>
  h+=`<section><h3>${TX("Походы {0}/{1}",S.mar.length,slots())}</h3>${S.mar.length?S.mar.map(m=>{const o=S.objs.find(x=>x.id===m.oid);const what=m.ph==='go'?(m.kind==='atk'?`${TX("Идёт на разбойников {0}",o?o.lvl+(" "+TX("ур.")):'')}`:TX("Идёт к ресурсам")):m.ph==='work'?TX("Собирает ресурсы"):m.ph==='fight'?TX("Сражается!"):TX("Возвращается");return`<div class="card">${port(m.c)}<div class="grow"><b>${C[m.c].n}${m.c2&&C[m.c2]?' + '+C[m.c2].n:''}</b><p>${TX("{0} · {1} {1#воин|воина|воинов}",what,fmt(sum(m.tr)))}</p><span class="tm">${ic('clock')} <b data-end="${m.t1}">${fmtT((m.t1-now())/1000)}</b></span></div>${m.ph!=='back'&&m.ph!=='fight'?`<button class="btn sm" data-a="recall" data-id="${m.id}">${TX("Вернуть")}</button>`:''}</div>`}).join(''):`<p class="hint">${TX("Нет активных походов. Откройте карту и нажмите на лагерь разбойников или ресурсы.")}</p>`}</section>`;
  h+=`<section><h3>${TX("Отчёты о боях")}</h3>${S.rep.length?S.rep.map(r=>`<div class="card rep ${r.win?'win':'loss'}"><div class="grow"><b>${TX("{0} · разбойники {1} ур.",r.win?TX("Победа"):TX("Поражение"),r.L)}</b><p>${TX("{0}: +{1} опыта. Погибло {2}{3}, ранено {4} (вернутся в строй).",C[r.c].n,r.xp,sum(r.dead),r.hsp&&sum(r.hsp)?`${TX(", в Лечебнице {0}",sum(r.hsp))}`:'',sum(r.wnd))}</p>${r.loot?`<p>${TX("Добыча: {0}{1}",lootTxt(r.loot),r.items?(" · "+TX("предметы:")+" ")+itTxt(r.items):'')}</p>`:''}</div></div>`).join(''):`<p class="hint">${TX("Пока сражений не было.")}</p>`}</section>`;return h}
 let cmdView=null,cmdTab='sk';
-const CPI=new Set([]); /* у кого уже есть портрет img/cmd/<код>.webp */
+const CPI=new Set(['ael','bor','isa','khan','sun','yar']); /* у кого уже есть портрет img/cmd/<код>.webp */
 function cPort(k,cls){const c=C[k];return`<div class="cport ${cls||''}" style="--rc:${RAR[c.r].c}">${CPI.has(k)?`<img src="img/cmd/${k}.webp" alt="">`:`<span>${c.n[0]}</span>`}</div>`}
 const starsH=(n,mx=6)=>`<span class="cst">${'★'.repeat(n)}<i>${'★'.repeat(mx-n)}</i></span>`;
 const spH=k=>C[k].sp.map(x=>`<span class="csp" title="${SPC[x][0]}">${SPC[x][1]} ${SPC[x][0]}</span>`).join('');
@@ -1922,7 +1924,7 @@ const cOrder=()=>Object.keys(C).sort((a,b)=>(!S.cmds[a])-(!S.cmds[b])||RORD.inde
 const hexH=(k,on)=>{const c=C[k],m=S.cmds[k],sc=S.scu[k]||0;return`<button class="chx${on?' on':''}${m?'':' lk'}" data-a="cmv" data-k="${k}" style="--rc:${RAR[c.r].c}" aria-label="${c.n}"><span class="chi">${CPI.has(k)?`<img src="img/cmd/${k}.webp" alt="">`:`<b>${c.n[0]}</b>`}</span>${m?`<i class="chl">${m.l}</i><i class="chs">${'★'.repeat(m.st)}</i>`:`<i class="chc${sc>=CUNL?' ok':''}">${sc}/${CUNL}</i>`}</button>`};
 function shCmd(){const ks=cOrder();if(!cmdView||!C[cmdView])cmdView=ks[0];const k=cmdView,c=C[k],m=S.cmds[k],sc=S.scu[k]||0,own=ks.filter(x=>S.cmds[x]),lock=ks.filter(x=>!S.cmds[x]);
  const L=`<aside class="cfl"><div class="cflh"><button class="cfx" data-a="closeS" aria-label="${TX("Закрыть")}">‹</button><span>👤 ${own.length}</span></div><div class="cfls">${own.map(x=>hexH(x,x===k)).join('')}<p class="cflt">${TX("Ещё не нанят")}</p>${lock.map(x=>hexH(x,x===k)).join('')}</div></aside>`;
- const art=CPF.has(k)?`<img class="cfart" src="img/cmd/full_${k}.webp" alt="">`:`<div class="cfph" style="--rc:${RAR[c.r].c}">${CPI.has(k)?`<img src="img/cmd/${k}.webp" alt="">`:`<b>${c.n[0]}</b>`}</div>`;
+ const art=CPF.has(k)?`<img class="cfart" src="img/cmd/full_${k}.webp" alt="">`:CPI.has(k)?`<div class="cfpic${m?'':' lk'}" style="--rc:${RAR[c.r].c}"><img src="img/cmd/${k}.webp" alt=""></div>`:`<div class="cfph" style="--rc:${RAR[c.r].c}">${CPI.has(k)?`<img src="img/cmd/${k}.webp" alt="">`:`<b>${c.n[0]}</b>`}</div>`;
  const C2=`<div class="cfc"><div class="cfplat" style="--rc:${RAR[c.r].c}"></div>${art}</div>`;
  const tabs=m?`<div class="cfic">${[['st','⭐',TX("Звёзды")],['tal','🌳',TX("Таланты")],['sk','📜',TX("Навыки")]].map(([t,i,n])=>`<button class="${cmdTab===t?'on':''}" data-a="ctab" data-k="${t}" aria-label="${n}" title="${n}">${i}${t==='tal'&&talPts(m)-talUsed(m)>0?`<span class="dot">${talPts(m)-talUsed(m)}</span>`:''}</button>`).join('')}</div>`:'';
  let R=`<div class="cfr">${tabs}<small class="cfti">${c.ti}</small><h2 class="cfn">${c.n}</h2><div class="cfsp">${c.sp.map(x=>`<span>${SPC[x][1]} ${SPC[x][0]}</span>`).join('')}</div><div class="cfst"><span class="crar" style="--rc:${RAR[c.r].c}">${RAR[c.r].n}</span>${starsH(m?m.st:0)}</div>`;
