@@ -3,7 +3,7 @@
 
   python3 tools/cmdart.py <папка с cmd_<код>.png> docs/img/cmd
 
-Из каждого cmd_<код>.png (герой в полный рост на прозрачном фоне) получаются:
+Из каждого full_<код>.png (герой в полный рост на прозрачном фоне; старое имя cmd_<код>.png тоже годится) получаются:
   full_<код>.webp — арт в полный рост для экрана командира (высота до 1100 px);
   <код>.webp      — квадратный портрет головы и плеч для списка и походов (256 px).
 fon.png / bg.png в той же папке становится bg.webp — фон экрана командиров.
@@ -23,7 +23,7 @@ for f in sorted(os.listdir(src)):
         im.save(os.path.join(dst, 'bg.webp'), quality=82)
         print('фон ->', 'bg.webp', im.size)
         continue
-    m = re.match(r'cmd_([a-z]+)\.(png|webp)$', low)
+    m = re.match(r'full_([a-z]+)\.(png|webp)$', low)
     if not m:
         continue
     k = m.group(1)
@@ -48,7 +48,8 @@ for f in sorted(os.listdir(src)):
     por = Image.new('RGBA', (side, side), (0, 0, 0, 0))
     por.paste(fig.crop(box), (0, 0))
     por = por.resize((256, 256), Image.LANCZOS)
-    por.save(os.path.join(dst, f'{k}.webp'), quality=88)
+    if not os.path.exists(os.path.join(dst, f'{k}.webp')):  # портрет по плечи от ChatGPT важнее вырезанного
+        por.save(os.path.join(dst, f'{k}.webp'), quality=88)
     done.append(k)
     print(k, '-> full', full.size, '+ портрет')
 if done:

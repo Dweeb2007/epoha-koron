@@ -578,6 +578,8 @@ html.nf body #spTitle span{font-family:'Noto Serif','Noto Serif CJK SC','Songti 
 .cport img{object-position:50% 20%}
 .cski2.cexp{background:radial-gradient(circle at 40% 30%,#fff3b0,#e8a91e 55%,#8a5a10);border-color:#ffe27a;box-shadow:0 0 10px #ffd54a;color:#5a3a08;font-weight:700}.cski2.cexp.lk{box-shadow:none}
 .cf.bgi{background:url(img/cmd/bg.webp) 40% 72%/cover}.cf.bgi .cfplat{display:none}.cf.bgi .cfc{padding:0 60px 19vh 0}.cf.bgi .cfpic,.cf.bgi .cfph{margin-bottom:0;width:min(60%,290px,48vh)}.cf.bgi .cfr{background:linear-gradient(90deg,#0000,#0003 30%)}
+.cf.bgi .cfc{position:relative}.cf.bgi .cfart{position:absolute;left:50%;bottom:15vh;transform:translateX(calc(-50% - 30px));height:min(80vh,calc(100% - 15vh - 8px));max-height:none;max-width:none;width:auto;margin:0;filter:drop-shadow(0 6px 6px #0007)}.cf.bgi .cfart.lk{filter:grayscale(.7) brightness(.85) drop-shadow(0 6px 6px #0007)}
+@media (max-aspect-ratio:2/1){.cf.bgi .cfart{bottom:23vh;height:min(72vh,calc(100% - 23vh - 8px))}}
 </style>
 </head>
 <body>
@@ -1924,14 +1926,14 @@ const CPI=new Set(Object.keys(C)); /* портреты всех 20 команд�
 function cPort(k,cls){const c=C[k];return`<div class="cport ${cls||''}" style="--rc:${RAR[c.r].c}">${CPI.has(k)?`<img src="img/cmd/${k}.webp" alt="">`:`<span>${c.n[0]}</span>`}</div>`}
 const starsH=(n,mx=6)=>`<span class="cst">${'★'.repeat(n)}<i>${'★'.repeat(mx-n)}</i></span>`;
 const spH=k=>C[k].sp.map(x=>`<span class="csp" title="${SPC[x][0]}">${SPC[x][1]} ${SPC[x][0]}</span>`).join('');
-const CPF=new Set([]); /* у кого есть арт в полный рост img/cmd/full_<код>.webp */
+const CPF=new Set(['ael']); /* у кого есть арт в полный рост img/cmd/full_<код>.webp */
 let CMDBG=true;          /* есть ли фон экрана командиров img/cmd/bg.webp */
 const SKI={rage:'🔥',atk_inf:'⚔️',atk_cav:'⚔️',atk_arc:'🏹',atk_all:'⚔️',def_inf:'🛡️',def_cav:'🛡️',def_arc:'🛡️',def_all:'🛡️',barb:'🏕️',sp:'💨',gat:'⛏️',load:'📦',xp:'📜',loot:'💰',loss:'❤️',cap:'🚩'};
 const cOrder=()=>Object.keys(C).sort((a,b)=>(!S.cmds[a])-(!S.cmds[b])||RORD.indexOf(C[a].r)-RORD.indexOf(C[b].r)||((S.cmds[b]?.l||0)-(S.cmds[a]?.l||0))||(((S.scu[b]||0)-(S.scu[a]||0))));
 const hexH=(k,on)=>{const c=C[k],m=S.cmds[k],sc=S.scu[k]||0;return`<button class="chx${on?' on':''}${m?'':' lk'}" data-a="cmv" data-k="${k}" style="--rc:${RAR[c.r].c}" aria-label="${c.n}"><span class="chi">${CPI.has(k)?`<img src="img/cmd/${k}.webp" alt="">`:`<b>${c.n[0]}</b>`}</span>${m?`<i class="chl">${m.l}</i><i class="chs">${'★'.repeat(m.st)}</i>`:`<i class="chc${sc>=CUNL?' ok':''}">${sc}/${CUNL}</i>`}</button>`};
 function shCmd(){const ks=cOrder();if(!cmdView||!C[cmdView])cmdView=ks[0];const k=cmdView,c=C[k],m=S.cmds[k],sc=S.scu[k]||0,own=ks.filter(x=>S.cmds[x]),lock=ks.filter(x=>!S.cmds[x]);
  const L=`<aside class="cfl"><div class="cflh"><button class="cfx" data-a="closeS" aria-label="${TX("Закрыть")}">‹</button><span>👤 ${own.length}</span></div><div class="cfls">${own.map(x=>hexH(x,x===k)).join('')}<p class="cflt">${TX("Ещё не нанят")}</p>${lock.map(x=>hexH(x,x===k)).join('')}</div></aside>`;
- const art=CPF.has(k)?`<img class="cfart" src="img/cmd/full_${k}.webp" alt="">`:CPI.has(k)?`<div class="cfpic${m?'':' lk'}" style="--rc:${RAR[c.r].c}"><img src="img/cmd/${k}.webp" alt=""></div>`:`<div class="cfph" style="--rc:${RAR[c.r].c}">${CPI.has(k)?`<img src="img/cmd/${k}.webp" alt="">`:`<b>${c.n[0]}</b>`}</div>`;
+ const art=CPF.has(k)?`<img class="cfart${m?'':' lk'}" src="img/cmd/full_${k}.webp" alt="">`:CPI.has(k)?`<div class="cfpic${m?'':' lk'}" style="--rc:${RAR[c.r].c}"><img src="img/cmd/${k}.webp" alt=""></div>`:`<div class="cfph" style="--rc:${RAR[c.r].c}">${CPI.has(k)?`<img src="img/cmd/${k}.webp" alt="">`:`<b>${c.n[0]}</b>`}</div>`;
  const C2=`<div class="cfc"><div class="cfplat" style="--rc:${RAR[c.r].c}"></div>${art}</div>`;
  const tabs=m?`<div class="cfic">${[['st','⭐',TX("Звёзды")],['tal','🌳',TX("Таланты")],['sk','📜',TX("Навыки")]].map(([t,i,n])=>`<button class="${cmdTab===t?'on':''}" data-a="ctab" data-k="${t}" aria-label="${n}" title="${n}">${i}${t==='tal'&&talPts(m)-talUsed(m)>0?`<span class="dot">${talPts(m)-talUsed(m)}</span>`:''}</button>`).join('')}</div>`:'';
  let R=`<div class="cfr">${tabs}<small class="cfti">${c.ti}</small><h2 class="cfn">${c.n}</h2><div class="cfsp">${c.sp.map(x=>`<span>${SPC[x][1]} ${SPC[x][0]}</span>`).join('')}</div><div class="cfst"><span class="crar" style="--rc:${RAR[c.r].c}">${RAR[c.r].n}</span>${starsH(m?m.st:0)}</div>`;
