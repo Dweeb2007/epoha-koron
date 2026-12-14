@@ -576,6 +576,8 @@ html.nf body #spTitle span{font-family:'Noto Serif','Noto Serif CJK SC','Songti 
 .cfpan.big{position:fixed;left:calc(max(150px,19%) + 10px);right:calc(env(safe-area-inset-right) + 10px);top:58px;bottom:46px;overflow-y:auto;z-index:5;margin:0}.cfpan .hint,.cfpan p{color:#5a3a1a;text-shadow:none}
 .cfpic{position:relative;z-index:1;width:min(70%,330px,62vh);aspect-ratio:1;margin-bottom:11%;border-radius:18px;border:5px solid var(--rc);box-shadow:0 0 0 3px #3a2414,0 0 0 6px #e8a91e,0 0 46px var(--rc),0 10px 20px #0007;overflow:hidden}.cfpic img{width:100%;height:100%;object-fit:cover;display:block}.cfpic.lk img{filter:grayscale(.7) brightness(.85)}
 .cport img{object-position:50% 20%}
+.cski2.cexp{background:radial-gradient(circle at 40% 30%,#fff3b0,#e8a91e 55%,#8a5a10);border-color:#ffe27a;box-shadow:0 0 10px #ffd54a;color:#5a3a08;font-weight:700}.cski2.cexp.lk{box-shadow:none}
+.cf.bgi{background:url(img/cmd/bg.webp) 40% 72%/cover}.cf.bgi .cfplat{display:none}.cf.bgi .cfc{padding:0 60px 19vh 0}.cf.bgi .cfpic,.cf.bgi .cfph{margin-bottom:0;width:min(60%,290px,48vh)}.cf.bgi .cfr{background:linear-gradient(90deg,#0000,#0003 30%)}
 </style>
 </head>
 <body>
@@ -632,7 +634,7 @@ html.nf body #spTitle span{font-family:'Noto Serif','Noto Serif CJK SC','Songti 
 <script>
 /* Язык игры. Выбор хранится в localStorage 'epoha-lang'. Новому игроку ставится язык телефона (если такого перевода нет — английский),
    а тем, кто играл до появления языков, остаётся русский. Список языков и версии файлов ниже обновляет tools/i18n.py build. */
-(function(){var LV=/*LV*/{"uk":"cbdd187f","en":"4749611c","de":"3f33079d","fr":"5df353c0","es":"879b2d9c","pt":"e6ce3b36","it":"dfa64b34","pl":"350ca3cc","tr":"c004ebef","id":"eb1fdcf3","ms":"0feb98a5","vi":"c0ccfd8a","th":"fda4a48d","ar":"c9c9e835","ja":"2d8649d9","ko":"ada9d5b8","zh-CN":"52fbbb0a","zh-TW":"5dfb9688"}/*LV*/,l=null,st=null;
+(function(){var LV=/*LV*/{"uk":"e14c684a","en":"09c2d683","de":"c0d2d105","fr":"ee5f70f1","es":"adc889ce","pt":"69c4465f","it":"3a194c6d","pl":"f82a2144","tr":"6f96a8a7","id":"1e852edc","ms":"a05e7fec","vi":"e634945a","th":"b4f24cde","ar":"5cb6c33d","ja":"9c0a306a","ko":"910d0696","zh-CN":"8cc481ac","zh-TW":"9a858f1e"}/*LV*/,l=null,st=null;
 try{st=localStorage;l=st.getItem('epoha-lang')}catch(e){}
 if(l!=='ru'&&!LV[l]){l=null;var old=false;try{old=!!(st.getItem('epoha-koron-v1')||st.getItem('epoha-auth'))}catch(e){}
  if(old)l='ru';else{var n=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'en'];
@@ -1079,6 +1081,10 @@ const TAL={
  gath:[['gat',5,3],['load',5,3],['sp',3,2],['gat',3,4],['load',3,4],['gat',1,15]],
  mob:[['sp',5,2],['def_all',5,1],['cap',3,2],['loss',3,1],['sp',3,3],['sp',1,10]],
  sup:[['xp',5,4],['loss',5,1],['def_all',3,1],['cap',3,2],['xp',3,5],['loss',1,5]]};
+/* экспертиза (5-й навык) как в RoK: только у эпических и легендарных, открывается сама, когда все 4 навыка на 5 ур.;
+   усиливает 2-й навык (+50% к его эффектам) и добавляет бонус по главной специализации */
+const EXB={inf:['def_inf',10],cav:['sp',10],arc:['atk_arc',8],lead:['cap',6],peace:['loot',20],gath:['load',30],mob:['sp',10],sup:['loss',5]};
+const hasExp=k=>C[k].r==='leg'||C[k].r==='epi',expOn=k=>hasExp(k)&&S.cmds[k]&&S.cmds[k].sk.every(l=>l>=5);
 const skVal=(r,key,l,f)=>Math.max(1,Math.round(SKB[key][l-1]*RMUL[r]*(f||1)));
 const cMax=c=>Math.min(60,10*(c.st||1));
 const talPts=c=>c.l-1,talUsed=c=>Object.values(c.tal||{}).reduce((a,v)=>a+v,0);
@@ -1087,9 +1093,10 @@ function cmdMig(s){s.cmds=s.cmds||{};s.scu=s.scu||{};for(const k in s.cmds){cons
 function cmdFx(k,k2){const o={};const add=(kk,v)=>o[kk]=(o[kk]||0)+v;
  [[k,0],[k2,1]].forEach(([kk,sec])=>{if(!kk||!S.cmds[kk]||!C[kk])return;const c=S.cmds[kk],d=C[kk];
   d.sk.forEach((sk,i)=>{const l=c.sk[i]|0;if(l)sk.slice(1).forEach((key,j)=>add(key,skVal(d.r,key,l,j?.6:1)))});
+  if(expOn(kk)){d.sk[1].slice(1).forEach((key,j)=>add(key,Math.round(skVal(d.r,key,5,j?.6:1)*.5)));const e=EXB[d.sp[0]];add(e[0],e[1])}
   if(!sec)for(const id in c.tal){const[sp,ni]=id.split('.'),nd=TAL[sp]&&TAL[sp][+ni];if(nd)add(nd[0],nd[2]*c.tal[id])}});
  return o}
-const cmdPow=k=>{const c=S.cmds[k];return c.l*50+c.st*300+c.sk.reduce((a,v)=>a+v,0)*150};
+const cmdPow=k=>{const c=S.cmds[k];return c.l*50+c.st*300+c.sk.reduce((a,v)=>a+v,0)*150+(expOn(k)?1500:0)};
 for(const k in C)C[k].col=RAR[C[k].r].c;
 const Q=[
  [TX("Соберите урожай с Фермы"),()=>S.st.collect>=1,{wood:1000},TX("Нажмите на пузырёк с колосьями над Фермой")],
@@ -1918,7 +1925,7 @@ function cPort(k,cls){const c=C[k];return`<div class="cport ${cls||''}" style="-
 const starsH=(n,mx=6)=>`<span class="cst">${'★'.repeat(n)}<i>${'★'.repeat(mx-n)}</i></span>`;
 const spH=k=>C[k].sp.map(x=>`<span class="csp" title="${SPC[x][0]}">${SPC[x][1]} ${SPC[x][0]}</span>`).join('');
 const CPF=new Set([]); /* у кого есть арт в полный рост img/cmd/full_<код>.webp */
-let CMDBG=false;          /* есть ли фон экрана командиров img/cmd/bg.webp */
+let CMDBG=true;          /* есть ли фон экрана командиров img/cmd/bg.webp */
 const SKI={rage:'🔥',atk_inf:'⚔️',atk_cav:'⚔️',atk_arc:'🏹',atk_all:'⚔️',def_inf:'🛡️',def_cav:'🛡️',def_arc:'🛡️',def_all:'🛡️',barb:'🏕️',sp:'💨',gat:'⛏️',load:'📦',xp:'📜',loot:'💰',loss:'❤️',cap:'🚩'};
 const cOrder=()=>Object.keys(C).sort((a,b)=>(!S.cmds[a])-(!S.cmds[b])||RORD.indexOf(C[a].r)-RORD.indexOf(C[b].r)||((S.cmds[b]?.l||0)-(S.cmds[a]?.l||0))||(((S.scu[b]||0)-(S.scu[a]||0))));
 const hexH=(k,on)=>{const c=C[k],m=S.cmds[k],sc=S.scu[k]||0;return`<button class="chx${on?' on':''}${m?'':' lk'}" data-a="cmv" data-k="${k}" style="--rc:${RAR[c.r].c}" aria-label="${c.n}"><span class="chi">${CPI.has(k)?`<img src="img/cmd/${k}.webp" alt="">`:`<b>${c.n[0]}</b>`}</span>${m?`<i class="chl">${m.l}</i><i class="chs">${'★'.repeat(m.st)}</i>`:`<i class="chc${sc>=CUNL?' ok':''}">${sc}/${CUNL}</i>`}</button>`};
@@ -1931,11 +1938,14 @@ function shCmd(){const ks=cOrder();if(!cmdView||!C[cmdView])cmdView=ks[0];const 
  if(m){const mx=cMax(m),need=xpNeed(m.l);
   if(cmdTab==='tal')R+=`<div class="cfpan big">${cTal(k)}</div>`;
   else if(cmdTab==='st')R+=`<div class="cfpan">${cStars(k)}</div>`;
-  else R+=`<p class="cflv">${TX("Уровень {0}/{1}",m.l,mx)}</p><div class="cfxp"><div class="bar"><i style="width:${Math.min(100,m.x/need*100)}%"></i><span>${m.l>=mx?(mx<60?TX("Лимит уровня — повысьте звезду"):TX("Максимальный уровень")):`${fmt(m.x)}/${fmt(need)}`}</span></div><button class="cfplus" data-a="cxp" data-k="${k}" aria-label="${TX("Опыт из сумки")}">+</button></div><p class="cfmx">${TX("Макс. число воинов {0}",fmt(marchCap(k)))}</p><h4>${TX("Навыки")}</h4><div class="cfsk">${c.sk.map((sk,i)=>{const l=m.sk[i]|0;return`<button class="cski2${l?'':' lk'}" data-a="cskp" data-k="${k}" data-i="${i}" style="--rc:${RAR[c.r].c}"><span>${SKI[sk[1]]||'📜'}</span>${l?`<i>${l}</i>`:''}</button>`}).join('')}</div><p class="hint">${TX("Скульптуры: {0}",sc)} · ${TX("Звёздные статуэтки: {0}",inv('star'))}</p>`}
- else R+=`<p class="cflv">${TX("Скульптуры {0}/{1}",sc,CUNL)}</p><div class="cfxp"><div class="bar"><i style="width:${Math.min(100,sc/CUNL*100)}%"></i></div></div><p class="hint">${TX("Скульптуры и звёздные статуэтки выпадают из сундуков Медового зала. Опыт командиры получают в походах и из свитков саг.")}</p><button class="btn ok" data-a="cunl" data-k="${k}" ${sc>=CUNL?'':'disabled'}>${TX("Призвать")}</button><h4>${TX("Навыки")}</h4><div class="cfsk">${c.sk.map((sk,i)=>`<button class="cski2 lk" data-a="cskp" data-k="${k}" data-i="${i}" style="--rc:${RAR[c.r].c}"><span>${SKI[sk[1]]||'📜'}</span></button>`).join('')}</div>`;
+  else R+=`<p class="cflv">${TX("Уровень {0}/{1}",m.l,mx)}</p><div class="cfxp"><div class="bar"><i style="width:${Math.min(100,m.x/need*100)}%"></i><span>${m.l>=mx?(mx<60?TX("Лимит уровня — повысьте звезду"):TX("Максимальный уровень")):`${fmt(m.x)}/${fmt(need)}`}</span></div><button class="cfplus" data-a="cxp" data-k="${k}" aria-label="${TX("Опыт из сумки")}">+</button></div><p class="cfmx">${TX("Макс. число воинов {0}",fmt(marchCap(k)))}</p><h4>${TX("Навыки")}</h4><div class="cfsk">${c.sk.map((sk,i)=>{const l=m.sk[i]|0;return`<button class="cski2${l?'':' lk'}" data-a="cskp" data-k="${k}" data-i="${i}" style="--rc:${RAR[c.r].c}"><span>${SKI[sk[1]]||'📜'}</span>${l?`<i>${l}</i>`:''}</button>`}).join('')}${hasExp(k)?`<button class="cski2 cexp${expOn(k)?'':' lk'}" data-a="cskp" data-k="${k}" data-i="4" style="--rc:${RAR[c.r].c}" aria-label="${TX("Экспертиза")}"><span>✦</span></button>`:''}</div><p class="hint">${TX("Скульптуры: {0}",sc)} · ${TX("Звёздные статуэтки: {0}",inv('star'))}</p>`}
+ else R+=`<p class="cflv">${TX("Скульптуры {0}/{1}",sc,CUNL)}</p><div class="cfxp"><div class="bar"><i style="width:${Math.min(100,sc/CUNL*100)}%"></i></div></div><p class="hint">${TX("Скульптуры и звёздные статуэтки выпадают из сундуков Медового зала. Опыт командиры получают в походах и из свитков саг.")}</p><button class="btn ok" data-a="cunl" data-k="${k}" ${sc>=CUNL?'':'disabled'}>${TX("Призвать")}</button><h4>${TX("Навыки")}</h4><div class="cfsk">${c.sk.map((sk,i)=>`<button class="cski2 lk" data-a="cskp" data-k="${k}" data-i="${i}" style="--rc:${RAR[c.r].c}"><span>${SKI[sk[1]]||'📜'}</span></button>`).join('')}${hasExp(k)?`<button class="cski2 cexp lk" data-a="cskp" data-k="${k}" data-i="4" style="--rc:${RAR[c.r].c}"><span>✦</span></button>`:''}</div>`;
  R+='</div>';
  return`<div class="cf${CMDBG?' bgi':''}">${L}${C2}${R}<div class="cfpow">${TX("Мощь командира:")} <b>${m?fmt(cmdPow(k)):'—'}</b></div></div>`}
-function cSkillPop(k,i){const c=C[k],m=S.cmds[k],sk=c.sk[i],l=m?m.sk[i]|0:0,open=m&&m.st>i,sc=S.scu[k]||0,cost=l&&l<5?SKC[c.r][l-1]:0;
+function cExpPop(k){const c=C[k],on=expOn(k),s1=c.sk[1],e=EXB[c.sp[0]];
+ const ef=s1.slice(1).map((key,j)=>fxT(key,Math.round(skVal(c.r,key,5,j?.6:1)*.5))).join('<br>')+'<br>'+fxT(e[0],e[1]);
+ return`<div class="gpop cskpop" role="dialog"><h3>✦ ${TX("Экспертиза")}</h3><p>${TX("Усиливает навык «{0}»: его эффекты +50%. Дополнительно:",s1[0])}</p><p>${ef}</p><p class="${on?'':'req'}">${on?TX("Экспертиза открыта."):TX("Откроется сама, когда все 4 навыка достигнут 5 уровня.")}</p></div>`}
+function cSkillPop(k,i){if(i===4)return cExpPop(k);const c=C[k],m=S.cmds[k],sk=c.sk[i],l=m?m.sk[i]|0:0,open=m&&m.st>i,sc=S.scu[k]||0,cost=l&&l<5?SKC[c.r][l-1]:0;
  const ef=sk.slice(1).map((key,j)=>{const v=skVal(c.r,key,Math.max(1,l),j?.6:1),nx=l&&l<5?skVal(c.r,key,l+1,j?.6:1):0;return fxT(key,v)+(nx?` <em>→ ${nx}%</em>`:'')}).join('<br>');
  return`<div class="gpop cskpop" role="dialog"><h3>${SKI[sk[1]]||'📜'} ${sk[0]}</h3>${i?'':`<p><span class="pill">${TX("Ярость")}</span></p>`}<p class="cpip">${[1,2,3,4,5].map(x=>`<i class="${x<=l?'on':''}"></i>`).join('')}</p><p>${ef}</p>${!m?'':open?(l<5?`<div class="row"><span>${TX("Скульптуры: {0}",sc)}</span><button class="btn ok" data-a="cskl" data-k="${k}" data-i="${i}" ${sc>=cost?'':'disabled'}>${TX("Улучшить")} · ${TX("{0} {0#скульптура|скульптуры|скульптур}",cost)}</button></div>`:`<p>${TX("Максимальный уровень")}</p>`):`<p class="req">${TX("Откроется на {0}★",i+1)}</p>`}</div>`}
 function cSkills(k){const c=C[k],m=S.cmds[k],sc=S.scu[k]||0;return c.sk.map((sk,i)=>{const l=m?m.sk[i]|0:0,open=m&&m.st>i,cost=l&&l<5?SKC[c.r][l-1]:0;
