@@ -1709,7 +1709,7 @@ function drawMarcher(g,m,x,y,tm,t){const k=m.c,[mx,my]=marchPos(m,t),walk=m.ph==
    Модуль three.js грузится только когда такой командир впервые вышел на карту; пока он не загрузился (или WebGL нет) — рисуется прежняя картинка. */
 const C3D=new Set(['ael']);
 const m3={st:0,T:null,gl:null,sc:null,cam:null,base:{},inst:new Map(),fy:0,hy:0};globalThis.__m3=m3;
-const M3W=256,M3H=320,M3S=26; /* размер холста и сколько пикселей карты на метр модели */
+const M3W=256,M3H=320,M3S=21; /* размер холста и сколько пикселей карты на метр модели */
 function m3Load(){if(m3.st)return;m3.st=1;
  import('./lib/m3d.js?v=1').then(T=>{const cv=document.createElement('canvas');cv.width=M3W;cv.height=M3H;
   const gl=new T.WebGLRenderer({canvas:cv,alpha:true,antialias:true,preserveDrawingBuffer:true});gl.outputColorSpace=T.SRGBColorSpace;gl.setClearColor(0,0);
