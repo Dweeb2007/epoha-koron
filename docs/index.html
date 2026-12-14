@@ -1930,7 +1930,7 @@ const spH=k=>C[k].sp.map(x=>`<span class="csp" title="${SPC[x][0]}">${SPC[x][1]}
 const CPF=new Set(['ael']);
 /* поворот героя пальцем. Если есть разворот от ChatGPT (rot_<код>_0..4.webp: спереди, 3/4 вправо, бок, 3/4 сзади, сзади),
    кадры сменяются по кругу на 360° (виды слева — зеркало видов справа). Без разворота герой наклоняется в объёме и возвращается. */
-const CROT=new Map([['ael',5]]); /* код героя -> сколько видов от лица до спины (5 = шаг 45°, 9 = шаг 22,5°) */
+const CROT=new Map([['ael',9]]); /* код героя -> сколько видов от лица до спины (5 = шаг 45°, 9 = шаг 22,5°) */
 let cRot=0,cRotAnim=0;
 const rRing=n=>{const r=[];for(let i=0;i<n;i++)r.push([i,0]);for(let i=n-2;i>0;i--)r.push([i,1]);return r}; /* виды по кругу: вправо до спины, потом зеркалом обратно */
 function cRotSet(el,f,mir,ry,op){const src=`img/cmd/rot_${el.dataset.k}_${f}.webp`;if(!el.src.endsWith(src))el.src=src;el.style.opacity=op;el.style.transform=`translateX(calc(-50% - 30px)) scaleX(${mir?-1:1})`}
