@@ -1192,3 +1192,171 @@
 1275	Gesamt: {0}
 1276	Bogenschützenpunkte
 1277	Punkte gibt es für jeden getöteten oder schwer verwundeten Feind: T1 — 0,2, T2 — 2, T3 — 4, T4 — 10, T5 — 20. Räuber der Stufe 1–3 zählen als T1, 4–6 als T2, 7–9 als T3, 10–12 als T4, 13–15 als T5. Bogenschützenpunkte sind der Anteil, den deine Bogenschützen erzielt haben.
+1278	Donnerhammer
+1279	Eid des Nordens
+1280	Freydis' Banner
+1281	Schrecken der Räuber
+1282	Temur Khan
+1283	Steppenwirbel
+1284	Hordenschlag
+1285	Steigbügel an Steigbügel
+1286	Tausend Hufe
+1287	Steppenjagd
+1288	Isabella
+1289	Eiserne Königin
+1290	Königlicher Ansturm
+1291	Speerwall
+1292	Gnade der Krone
+1293	Wille der Königin
+1294	Sun Lian
+1295	Tausend Pfeile
+1296	Pfeilregen
+1297	Drachensehne
+1298	Vorpostenformation
+1299	Nachtwache
+1300	Fjordsturm
+1301	Seeross
+1302	Raubzug
+1303	Schildstoß
+1304	Zähe Knochen
+1305	Alter Krieger
+1306	Oda Kagetora
+1307	Stille Klinge
+1308	Schwerthieb
+1309	Weg der Klinge
+1310	Leichter Schritt
+1311	Nächtlicher Hinterhalt
+1312	Amira
+1313	Sandpfeil
+1314	Sandsturm
+1315	Wüstenpfeil
+1316	Karawanenpfad
+1317	Trugbild
+1318	Baldwin
+1319	Bannerträger
+1320	Unter den Bannern
+1321	Geschlossene Reihen
+1322	Feldscher
+1323	Kriegshorn
+1324	Gezielter Schuss
+1325	Scharfes Auge
+1326	Waldpfad
+1327	Schwere Karren
+1328	Wegekundiger
+1329	Abkürzung
+1330	Erfahren
+1331	Kasim
+1332	Karawanenführer
+1333	Karawane
+1334	Handelsweg
+1335	Kamelschritt
+1336	Großzügiger Anteil
+1337	Marin
+1338	Söldnerhauptmann
+1339	Söldnerschlag
+1340	Vorkasse
+1341	Erfahrener Hauptmann
+1342	Renier
+1343	Ritter des Tals
+1344	Schwere Lanze
+1345	Pferdepanzer
+1346	Ritterehre
+1347	Muso
+1348	Sohn der Savanne
+1349	Savannenspeere
+1350	Leichter Bogen
+1351	Wasser und Salz
+1352	Gepardenlauf
+1353	Agna
+1354	Torwächterin
+1355	Speerstoß
+1356	Standhaftigkeit
+1357	Verband
+1358	Formation
+1359	Bran
+1360	Fährtenleser
+1361	Hinterhalt
+1362	Wildpfade
+1363	Versorger
+1364	Gespür
+1365	Mei
+1366	Handwerkerin
+1367	Flinke Hände
+1368	Feste Körbe
+1369	Schneller Schritt
+1370	Lehrling
+1371	Tariq
+1372	Ansturm
+1373	Leichtes Geschirr
+1374	Botschaft
+1375	Erkundung
+1376	Ida
+1377	Luchs
+1378	Salve
+1379	Treffsicherheit
+1380	Waldumhang
+1381	Jagd
+1382	Legendär
+1383	Episch
+1384	Elite
+1385	Fortgeschritten
+1386	Führung
+1387	Gegen Räuber
+1388	Sammeln
+1389	Mobilität
+1390	Unterstützung
+1391	Infanterieangriff +{0}%
+1392	Kavallerieangriff +{0}%
+1393	Bogenschützenangriff +{0}%
+1394	Angriff aller Truppen +{0}%
+1395	Infanterieverteidigung +{0}%
+1396	Kavallerieverteidigung +{0}%
+1397	Bogenschützenverteidigung +{0}%
+1398	Verteidigung aller Truppen +{0}%
+1399	Wut: Truppenschaden im Kampf +{0}%
+1400	Schaden gegen Räuber +{0}%
+1401	Marschtempo +{0}%
+1402	Sammeltempo +{0}%
+1403	Tragkraft +{0}%
+1404	Kommandanten-EP +{0}%
+1405	Beute von Räubern +{0}%
+1406	Gefallene im Kampf −{0}%
+1407	Truppenlimit +{0}%
+1408	Skulpturen von {0}: +{1}
+1409	Sternstatuetten: +{0}
+1410	Skulpturen fortgeschrittener und Elite-Kommandanten, Sternstatuetten, EP und Ressourcen.
+1411	Skulpturen epischer und legendärer Kommandanten, manchmal ein ganzer Kommandant. Mehr Sternstatuetten.
+1412	Kommandanten: {0} von {1}. Die Spezialisierungen zeigen, mit welchen Truppen und Aufgaben ein Kommandant am stärksten ist.
+1413	Kann gerufen werden
+1414	Skulpturen {0}/{1}
+1415	Skulpturen und Sternstatuetten gibt es in den Truhen der Methalle. EP bekommen Kommandanten auf Märschen und aus Sagarollen.
+1416	Zurück
+1417	Stufe {0} von {1}
+1418	Stufenlimit — Stern erhöhen
+1419	Skulpturen: {0}
+1420	Sternstatuetten: {0}
+1422	Rufen
+1423	Fähigkeiten
+1424	Talente
+1425	Sterne
+1426	Wut
+1427	Ab {0}★
+1429	Talentpunkte: {0} von {1}
+1430	Zurücksetzen
+1431	Ein Punkt pro Kommandantenstufe. Das nächste Talent eines Zweigs öffnet sich, wenn das vorherige voll ist. Talente wirken nur, wenn der Kommandant als Hauptkommandant führt.
+1432	Der Kommandant hat alle 6 Sterne.
+1433	Aufstieg auf {0}★
+1434	Das Stufenlimit steigt von {0} auf {1}.
+1435	Schaltet die Fähigkeit „{0}“ frei.
+1436	Stufe {0} nötig
+1437	Sternstatuetten: {0} von {1}
+1438	Stern erhöhen
+1439	„{0}“ — Stufe {1}
+1440	{0}: {1}★
+1441	Hauptkommandant
+1442	Zweiter Kommandant (gibt Fähigkeiten, keine Talente)
+1443	— ohne zweiten —
+1444	Sternstatuette
+1445	Erhöht die Sterne eines Kommandanten: höheres Stufenlimit und neue Fähigkeiten. Wird im Kommandantenfenster benutzt.
+1446	Du brauchst {0} {0#Skulptur|Skulpturen}, um diesen Kommandanten zu rufen.
+1447	{0} {0#Skulptur|Skulpturen}

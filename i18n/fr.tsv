@@ -1202,3 +1202,171 @@
 1275	Total : {0}
 1276	Points d'archers
 1277	Des points sont donnés pour chaque ennemi tué ou gravement blessé : T1 — 0,2, T2 — 2, T3 — 4, T4 — 10, T5 — 20. Les bandits de niveau 1–3 comptent comme T1, 4–6 comme T2, 7–9 comme T3, 10–12 comme T4, 13–15 comme T5. Les points d'archers sont la part gagnée par vos archers.
+1278	Marteau du Tonnerre
+1279	Serment du Nord
+1280	Bannière de Freydis
+1281	Fléau des bandits
+1282	Temur Khan
+1283	Tourbillon des steppes
+1284	Frappe de la Horde
+1285	Étrier contre étrier
+1286	Mille sabots
+1287	Chasse des steppes
+1288	Isabella
+1289	Reine de fer
+1290	Assaut royal
+1291	Mur de lances
+1292	Grâce de la couronne
+1293	Volonté de la reine
+1294	Sun Lian
+1295	Mille Flèches
+1296	Pluie de flèches
+1297	Corde du dragon
+1298	Formation d'avant-poste
+1299	Garde de nuit
+1300	Tempête du fjord
+1301	Destrier des mers
+1302	Razzia
+1303	Coup de bouclier
+1304	Os solides
+1305	Vieux guerrier
+1306	Oda Kagetora
+1307	Lame silencieuse
+1308	Trait d'épée
+1309	Voie de la lame
+1310	Pas léger
+1311	Embuscade nocturne
+1312	Amira
+1313	Flèche des sables
+1314	Tempête de sable
+1315	Flèche du désert
+1316	Piste caravanière
+1317	Mirage
+1318	Baldwin
+1319	Porte-étendard
+1320	Sous les bannières
+1321	Rangs unis
+1322	Médecin de campagne
+1323	Cor de guerre
+1324	Tir précis
+1325	Œil perçant
+1326	Sentier forestier
+1327	Lourds chariots
+1328	Maître des routes
+1329	Raccourci
+1330	Aguerri
+1331	Kasim
+1332	Caravanier
+1333	Caravane
+1334	Route commerciale
+1335	Pas du chameau
+1336	Part généreuse
+1337	Marin
+1338	Capitaine mercenaire
+1339	Frappe mercenaire
+1340	Payé d'avance
+1341	Capitaine expérimenté
+1342	Renier
+1343	Chevalier du Val
+1344	Lance lourde
+1345	Caparaçon
+1346	Honneur chevaleresque
+1347	Muso
+1348	Fils de la savane
+1349	Javelots de la savane
+1350	Arc léger
+1351	Eau et sel
+1352	Course du guépard
+1353	Agna
+1354	Gardienne des portes
+1355	Coup de lance
+1356	Ténacité
+1357	Pansement
+1358	Formation
+1359	Bran
+1360	Pisteur
+1361	Embuscade
+1362	Pistes sauvages
+1363	Pourvoyeur
+1364	Instinct
+1365	Mei
+1366	Artisane
+1367	Mains agiles
+1368	Paniers solides
+1369	Pas rapide
+1370	Apprentie
+1371	Tariq
+1372	Charge
+1373	Harnais léger
+1374	Nouvelles
+1375	Reconnaissance
+1376	Ida
+1377	Lynx
+1378	Volée
+1379	Précision
+1380	Cape forestière
+1381	Chasse
+1382	Légendaire
+1383	Épique
+1384	Élite
+1385	Avancé
+1386	Commandement
+1387	Contre les bandits
+1388	Collecte
+1389	Mobilité
+1390	Soutien
+1391	Attaque de l'infanterie +{0}%
+1392	Attaque de la cavalerie +{0}%
+1393	Attaque des archers +{0}%
+1394	Attaque de toutes les troupes +{0}%
+1395	Défense de l'infanterie +{0}%
+1396	Défense de la cavalerie +{0}%
+1397	Défense des archers +{0}%
+1398	Défense de toutes les troupes +{0}%
+1399	Rage : dégâts de la troupe au combat +{0}%
+1400	Dégâts contre les bandits +{0}%
+1401	Vitesse de marche +{0}%
+1402	Vitesse de collecte +{0}%
+1403	Capacité de charge +{0}%
+1404	XP des commandants +{0}%
+1405	Butin des bandits +{0}%
+1406	Morts au combat −{0}%
+1407	Limite de troupe +{0}%
+1408	Sculptures de {0} : +{1}
+1409	Statuettes étoilées : +{0}
+1410	Sculptures de commandants avancés et d'élite, statuettes étoilées, XP et ressources.
+1411	Sculptures de commandants épiques et légendaires, parfois un commandant entier. Plus de statuettes étoilées.
+1412	Commandants : {0} sur {1}. Les spécialités indiquent avec quelles troupes et tâches un commandant est le plus fort.
+1413	Peut être invoqué
+1414	Sculptures {0}/{1}
+1415	Les sculptures et les statuettes étoilées se trouvent dans les coffres de la Salle de l'hydromel. Les commandants gagnent de l'XP en marche et grâce aux parchemins de saga.
+1416	Retour
+1417	Niveau {0} sur {1}
+1418	Niveau max — augmentez l'étoile
+1419	Sculptures : {0}
+1420	Statuettes étoilées : {0}
+1422	Invoquer
+1423	Compétences
+1424	Talents
+1425	Étoiles
+1426	Rage
+1427	Débloquée à {0}★
+1429	Points de talent : {0} sur {1}
+1430	Réinitialiser
+1431	Un point par niveau du commandant. Le talent suivant d'une branche s'ouvre quand le précédent est au maximum. Les talents n'agissent que si le commandant est principal.
+1432	Le commandant a les 6 étoiles.
+1433	Passage à {0}★
+1434	Le niveau max passera de {0} à {1}.
+1435	Débloque la compétence « {0} ».
+1436	Niveau {0} requis
+1437	Statuettes étoilées : {0} sur {1}
+1438	Augmenter l'étoile
+1439	« {0} » — niveau {1}
+1440	{0} : {1}★
+1441	Commandant principal
+1442	Commandant secondaire (donne ses compétences, pas ses talents)
+1443	— sans secondaire —
+1444	Statuette étoilée
+1445	Augmente les étoiles d'un commandant : niveau max plus élevé et nouvelles compétences. S'utilise dans la fenêtre du commandant.
+1446	Il faut {0} {0#sculpture|sculptures} pour invoquer ce commandant.
+1447	{0} {0#sculpture|sculptures}

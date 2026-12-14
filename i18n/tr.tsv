@@ -1202,3 +1202,171 @@
 1275	Toplam: {0}
 1276	Okçu puanı
 1277	Öldürülen veya ağır yaralanan her düşman için puan verilir: T1 — 0,2, T2 — 2, T3 — 4, T4 — 10, T5 — 20. 1–3. seviye haydutlar T1, 4–6 T2, 7–9 T3, 10–12 T4, 13–15 T5 sayılır. Okçu puanı, okçularınızın kazandığı puan payıdır.
+1278	Gök Gürültüsü Çekici
+1279	Kuzey Yemini
+1280	Freydis'in Sancağı
+1281	Haydutların Belası
+1282	Temur Khan
+1283	Bozkır Kasırgası
+1284	Orda Darbesi
+1285	Üzengi Üzengiye
+1286	Bin Toynak
+1287	Bozkır Avı
+1288	Isabella
+1289	Demir Kraliçe
+1290	Kraliyet Hücumu
+1291	Mızrak Duvarı
+1292	Tacın Lütfu
+1293	Kraliçenin İradesi
+1294	Sun Lian
+1295	Bin Ok
+1296	Ok Yağmuru
+1297	Ejderha Kirişi
+1298	Karakol Düzeni
+1299	Gece Nöbeti
+1300	Fiyort Fırtınası
+1301	Deniz Atı
+1302	Akın
+1303	Kalkan Darbesi
+1304	Sağlam Kemik
+1305	Yaşlı Savaşçı
+1306	Oda Kagetora
+1307	Sessiz Kılıç
+1308	Kılıç Darbesi
+1309	Kılıcın Yolu
+1310	Hafif Adım
+1311	Gece Pususu
+1312	Amira
+1313	Kum Oku
+1314	Kum Fırtınası
+1315	Çöl Oku
+1316	Kervan Yolu
+1317	Serap
+1318	Baldwin
+1319	Sancaktar
+1320	Sancaklar Altında
+1321	Birleşik Saflar
+1322	Sahra Hekimi
+1323	Savaş Borusu
+1324	İsabetli Atış
+1325	Keskin Göz
+1326	Orman Patikası
+1327	Ağır Arabalar
+1328	Yol Ustası
+1329	Kestirme
+1330	Kurt
+1331	Kasim
+1332	Kervanbaşı
+1333	Kervan
+1334	Ticaret Yolu
+1335	Deve Adımı
+1336	Cömert Pay
+1337	Marin
+1338	Paralı Asker Yüzbaşısı
+1339	Paralı Darbe
+1340	Peşin Ödeme
+1341	Deneyimli Yüzbaşı
+1342	Renier
+1343	Vadi Şövalyesi
+1344	Ağır Mızrak
+1345	At Zırhı
+1346	Şövalye Onuru
+1347	Muso
+1348	Savananın Oğlu
+1349	Savana Ciritleri
+1350	Hafif Yay
+1351	Su ve Tuz
+1352	Çita Koşusu
+1353	Agna
+1354	Kapı Bekçisi
+1355	Mızrak Saplaması
+1356	Dayanıklılık
+1357	Sargı
+1358	Düzen
+1359	Bran
+1360	İz Sürücü
+1361	Pusu
+1362	Hayvan Yolları
+1363	Avcı
+1364	Sezgi
+1365	Mei
+1366	Usta Kadın
+1367	Çevik Eller
+1368	Sağlam Sepetler
+1369	Hızlı Adım
+1370	Çırak
+1371	Tariq
+1372	Hücum
+1373	Hafif Koşum
+1374	Haber
+1375	Keşif
+1376	Ida
+1377	Vaşak
+1378	Yaylım
+1379	Nişancılık
+1380	Orman Pelerini
+1381	Av
+1382	Efsanevi
+1383	Destansı
+1384	Seçkin
+1385	İleri
+1386	Liderlik
+1387	Haydutlara Karşı
+1388	Toplama
+1389	Hareketlilik
+1390	Destek
+1391	Piyade saldırısı +%{0}
+1392	Süvari saldırısı +%{0}
+1393	Okçu saldırısı +%{0}
+1394	Tüm birliklerin saldırısı +%{0}
+1395	Piyade savunması +%{0}
+1396	Süvari savunması +%{0}
+1397	Okçu savunması +%{0}
+1398	Tüm birliklerin savunması +%{0}
+1399	Öfke: savaşta birlik hasarı +%{0}
+1400	Haydutlara hasar +%{0}
+1401	Sefer hızı +%{0}
+1402	Toplama hızı +%{0}
+1403	Taşıma kapasitesi +%{0}
+1404	Komutan TP +%{0}
+1405	Haydut ganimeti +%{0}
+1406	Savaşta ölenler −%{0}
+1407	Birlik sınırı +%{0}
+1408	{0} heykelleri: +{1}
+1409	Yıldız heykelcikleri: +{0}
+1410	İleri ve seçkin komutan heykelleri, yıldız heykelcikleri, TP ve kaynaklar.
+1411	Destansı ve efsanevi komutan heykelleri, bazen tam bir komutan. Daha fazla yıldız heykelciği.
+1412	Komutanlar: {0}/{1}. Uzmanlıklar, komutanın hangi birlik ve işlerde en güçlü olduğunu gösterir.
+1413	Çağrılabilir
+1414	Heykeller {0}/{1}
+1415	Heykeller ve yıldız heykelcikleri Bal Şarabı Salonu sandıklarından çıkar. Komutanlar seferlerde ve destan parşömenlerinden TP kazanır.
+1416	Geri
+1417	Seviye {0}/{1}
+1418	Seviye sınırı — yıldız yükseltin
+1419	Heykeller: {0}
+1420	Yıldız heykelcikleri: {0}
+1422	Çağır
+1423	Yetenekler
+1424	Yetenek ağacı
+1425	Yıldızlar
+1426	Öfke
+1427	{0}★ ile açılır
+1429	Yetenek puanı: {0}/{1}
+1430	Sıfırla
+1431	Komutanın her seviyesi için bir puan. Daldaki sonraki yetenek, öncekisi tamamlanınca açılır. Yetenek ağacı yalnızca komutan ana komutan olduğunda çalışır.
+1432	Komutan 6 yıldızın hepsine sahip.
+1433	{0}★ seviyesine yükseltme
+1434	Seviye sınırı {0} → {1} olacak.
+1435	«{0}» yeteneği açılacak.
+1436	Seviye {0} gerekli
+1437	Yıldız heykelcikleri: {0}/{1}
+1438	Yıldızı yükselt
+1439	«{0}» — seviye {1}
+1440	{0}: {1}★
+1441	Ana komutan
+1442	İkinci komutan (yeteneklerini verir, yetenek ağacını değil)
+1443	— ikinci yok —
+1444	Yıldız heykelciği
+1445	Komutanın yıldızlarını yükseltir: daha yüksek seviye sınırı ve yeni yetenekler. Komutan penceresinde kullanılır.
+1446	Bu komutanı çağırmak için {0} heykel gerekir.
+1447	{0} heykel

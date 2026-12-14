@@ -1182,3 +1182,171 @@
 1275	Total: {0}
 1276	Poin pemanah
 1277	Poin diberikan untuk setiap musuh yang terbunuh atau terluka parah: T1 — 0,2, T2 — 2, T3 — 4, T4 — 10, T5 — 20. Bandit level 1–3 dihitung T1, 4–6 T2, 7–9 T3, 10–12 T4, 13–15 T5. Poin pemanah adalah bagian poin yang didapat pemanahmu.
+1278	Palu Guntur
+1279	Sumpah Utara
+1280	Panji Freydis
+1281	Momok Bandit
+1282	Temur Khan
+1283	Pusaran Stepa
+1284	Hantaman Gerombolan
+1285	Sanggurdi ke Sanggurdi
+1286	Seribu Kuku
+1287	Perburuan Stepa
+1288	Isabella
+1289	Ratu Besi
+1290	Serbuan Kerajaan
+1291	Dinding Tombak
+1292	Rahmat Mahkota
+1293	Kehendak Ratu
+1294	Sun Lian
+1295	Seribu Panah
+1296	Hujan Panah
+1297	Tali Busur Naga
+1298	Formasi Pos
+1299	Jaga Malam
+1300	Badai Fyord
+1301	Kuda Laut
+1302	Serbuan
+1303	Hantaman Perisai
+1304	Tulang Kuat
+1305	Prajurit Tua
+1306	Oda Kagetora
+1307	Pedang Sunyi
+1308	Tebasan Pedang
+1309	Jalan Pedang
+1310	Langkah Ringan
+1311	Sergapan Malam
+1312	Amira
+1313	Panah Pasir
+1314	Badai Pasir
+1315	Panah Gurun
+1316	Jalur Karavan
+1317	Fatamorgana
+1318	Baldwin
+1319	Pembawa Panji
+1320	Di Bawah Panji
+1321	Barisan Bersatu
+1322	Tabib Lapangan
+1323	Terompet Perang
+1324	Tembakan Tepat
+1325	Mata Tajam
+1326	Jalur Hutan
+1327	Gerobak Berat
+1328	Ahli Jalan
+1329	Jalan Pintas
+1330	Berpengalaman
+1331	Kasim
+1332	Pemimpin Karavan
+1333	Karavan
+1334	Jalur Dagang
+1335	Langkah Unta
+1336	Bagian Murah Hati
+1337	Marin
+1338	Kapten Bayaran
+1339	Serangan Bayaran
+1340	Bayar di Muka
+1341	Kapten Veteran
+1342	Renier
+1343	Ksatria Lembah
+1344	Tombak Berat
+1345	Zirah Kuda
+1346	Kehormatan Ksatria
+1347	Muso
+1348	Putra Sabana
+1349	Lembing Sabana
+1350	Busur Ringan
+1351	Air dan Garam
+1352	Lari Cheetah
+1353	Agna
+1354	Penjaga Gerbang
+1355	Tusukan Tombak
+1356	Ketabahan
+1357	Perban
+1358	Formasi
+1359	Bran
+1360	Penjejak
+1361	Sergapan
+1362	Jalur Satwa
+1363	Pencari Nafkah
+1364	Naluri
+1365	Mei
+1366	Perajin
+1367	Tangan Cekatan
+1368	Keranjang Kokoh
+1369	Langkah Cepat
+1370	Murid
+1371	Tariq
+1372	Terjangan
+1373	Pelana Ringan
+1374	Kabar
+1375	Pengintaian
+1376	Ida
+1377	Lynx
+1378	Salvo
+1379	Ketepatan
+1380	Jubah Hutan
+1381	Berburu
+1382	Legendaris
+1383	Epik
+1384	Elit
+1385	Lanjutan
+1386	Kepemimpinan
+1387	Melawan Bandit
+1388	Pengumpulan
+1389	Mobilitas
+1390	Dukungan
+1391	Serangan infanteri +{0}%
+1392	Serangan kavaleri +{0}%
+1393	Serangan pemanah +{0}%
+1394	Serangan semua pasukan +{0}%
+1395	Pertahanan infanteri +{0}%
+1396	Pertahanan kavaleri +{0}%
+1397	Pertahanan pemanah +{0}%
+1398	Pertahanan semua pasukan +{0}%
+1399	Amarah: kerusakan pasukan dalam pertempuran +{0}%
+1400	Kerusakan ke bandit +{0}%
+1401	Kecepatan pawai +{0}%
+1402	Kecepatan mengumpulkan +{0}%
+1403	Daya angkut +{0}%
+1404	EXP komandan +{0}%
+1405	Rampasan bandit +{0}%
+1406	Gugur dalam pertempuran −{0}%
+1407	Batas pasukan +{0}%
+1408	Patung {0}: +{1}
+1409	Patung bintang: +{0}
+1410	Patung komandan lanjutan dan elit, patung bintang, EXP, dan sumber daya.
+1411	Patung komandan epik dan legendaris, kadang satu komandan utuh. Lebih banyak patung bintang.
+1412	Komandan: {0} dari {1}. Spesialisasi menunjukkan pasukan dan tugas apa yang paling cocok untuk komandan.
+1413	Bisa dipanggil
+1414	Patung {0}/{1}
+1415	Patung dan patung bintang didapat dari peti Aula Mead. Komandan mendapat EXP dari pawai dan gulungan hikayat.
+1416	Kembali
+1417	Level {0} dari {1}
+1418	Batas level — naikkan bintang
+1419	Patung: {0}
+1420	Patung bintang: {0}
+1422	Panggil
+1423	Keterampilan
+1424	Talenta
+1425	Bintang
+1426	Amarah
+1427	Terbuka di {0}★
+1429	Poin talenta: {0} dari {1}
+1430	Atur ulang
+1431	Satu poin untuk setiap level komandan. Talenta berikutnya di cabang terbuka setelah yang sebelumnya penuh. Talenta hanya berlaku saat komandan menjadi utama.
+1432	Komandan sudah punya 6 bintang.
+1433	Naik ke {0}★
+1434	Batas level naik dari {0} ke {1}.
+1435	Membuka keterampilan «{0}».
+1436	Perlu level {0}
+1437	Patung bintang: {0} dari {1}
+1438	Naikkan bintang
+1439	«{0}» — level {1}
+1440	{0}: {1}★
+1441	Komandan utama
+1442	Komandan kedua (memberi keterampilan, bukan talenta)
+1443	— tanpa komandan kedua —
+1444	Patung bintang
+1445	Menaikkan bintang komandan: batas level lebih tinggi dan keterampilan baru. Digunakan di jendela komandan.
+1446	Perlu {0} patung untuk memanggil komandan ini.
+1447	{0} patung

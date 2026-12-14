@@ -1191,3 +1191,171 @@
 1275	Total: {0}
 1276	Puntos de arqueros
 1277	Se otorgan puntos por cada enemigo muerto o gravemente herido: T1 — 0,2, T2 — 2, T3 — 4, T4 — 10, T5 — 20. Los bandidos de nivel 1–3 cuentan como T1, 4–6 como T2, 7–9 como T3, 10–12 como T4, 13–15 como T5. Los puntos de arqueros son la parte obtenida por tus arqueros.
+1278	Martillo del Trueno
+1279	Juramento del Norte
+1280	Estandarte de Freydis
+1281	Azote de bandidos
+1282	Temur Khan
+1283	Torbellino de la estepa
+1284	Golpe de la Horda
+1285	Estribo con estribo
+1286	Mil cascos
+1287	Caza de la estepa
+1288	Isabella
+1289	Reina de Hierro
+1290	Embestida real
+1291	Muro de lanzas
+1292	Gracia de la corona
+1293	Voluntad de la reina
+1294	Sun Lian
+1295	Mil Flechas
+1296	Lluvia de flechas
+1297	Cuerda del dragón
+1298	Formación de puesto
+1299	Guardia nocturna
+1300	Tormenta del fiordo
+1301	Corcel marino
+1302	Saqueo
+1303	Golpe de escudo
+1304	Huesos duros
+1305	Viejo guerrero
+1306	Oda Kagetora
+1307	Hoja Silenciosa
+1308	Tajo de espada
+1309	Camino de la hoja
+1310	Paso ligero
+1311	Emboscada nocturna
+1312	Amira
+1313	Flecha de Arena
+1314	Tormenta de arena
+1315	Flecha del desierto
+1316	Ruta de caravanas
+1317	Espejismo
+1318	Baldwin
+1319	Abanderado
+1320	Bajo los estandartes
+1321	Filas unidas
+1322	Médico de campaña
+1323	Cuerno de guerra
+1324	Disparo preciso
+1325	Ojo agudo
+1326	Senda del bosque
+1327	Carros pesados
+1328	Maestro de caminos
+1329	Atajo
+1330	Curtido
+1331	Kasim
+1332	Caravanero
+1333	Caravana
+1334	Ruta comercial
+1335	Paso de camello
+1336	Parte generosa
+1337	Marin
+1338	Capitán mercenario
+1339	Golpe mercenario
+1340	Pago por adelantado
+1341	Capitán veterano
+1342	Renier
+1343	Caballero del Valle
+1344	Lanza pesada
+1345	Barda
+1346	Honor caballeresco
+1347	Muso
+1348	Hijo de la sabana
+1349	Dardos de la sabana
+1350	Arco ligero
+1351	Agua y sal
+1352	Carrera del guepardo
+1353	Agna
+1354	Guardiana de la Puerta
+1355	Lanzada
+1356	Firmeza
+1357	Vendaje
+1358	Formación
+1359	Bran
+1360	Rastreador
+1361	Emboscada
+1362	Sendas salvajes
+1363	Proveedor
+1364	Instinto
+1365	Mei
+1366	Artesana
+1367	Manos ágiles
+1368	Cestas resistentes
+1369	Paso rápido
+1370	Aprendiz
+1371	Tariq
+1372	Carga
+1373	Arnés ligero
+1374	Noticias
+1375	Exploración
+1376	Ida
+1377	Lince
+1378	Andanada
+1379	Puntería
+1380	Capa del bosque
+1381	Caza
+1382	Legendario
+1383	Épico
+1384	Élite
+1385	Avanzado
+1386	Liderazgo
+1387	Contra bandidos
+1388	Recolección
+1389	Movilidad
+1390	Apoyo
+1391	Ataque de infantería +{0}%
+1392	Ataque de caballería +{0}%
+1393	Ataque de arqueros +{0}%
+1394	Ataque de todas las tropas +{0}%
+1395	Defensa de infantería +{0}%
+1396	Defensa de caballería +{0}%
+1397	Defensa de arqueros +{0}%
+1398	Defensa de todas las tropas +{0}%
+1399	Furia: daño de la tropa en combate +{0}%
+1400	Daño a bandidos +{0}%
+1401	Velocidad de marcha +{0}%
+1402	Velocidad de recolección +{0}%
+1403	Capacidad de carga +{0}%
+1404	EXP de comandantes +{0}%
+1405	Botín de bandidos +{0}%
+1406	Muertos en combate −{0}%
+1407	Límite de tropa +{0}%
+1408	Esculturas de {0}: +{1}
+1409	Estatuillas estelares: +{0}
+1410	Esculturas de comandantes avanzados y de élite, estatuillas estelares, EXP y recursos.
+1411	Esculturas de comandantes épicos y legendarios, a veces un comandante entero. Más estatuillas estelares.
+1412	Comandantes: {0} de {1}. Las especialidades muestran con qué tropas y tareas es más fuerte cada comandante.
+1413	Se puede invocar
+1414	Esculturas {0}/{1}
+1415	Las esculturas y estatuillas estelares salen de los cofres del Salón del hidromiel. Los comandantes ganan EXP en marchas y con pergaminos de sagas.
+1416	Atrás
+1417	Nivel {0} de {1}
+1418	Nivel máximo — sube una estrella
+1419	Esculturas: {0}
+1420	Estatuillas estelares: {0}
+1422	Invocar
+1423	Habilidades
+1424	Talentos
+1425	Estrellas
+1426	Furia
+1427	Se desbloquea con {0}★
+1429	Puntos de talento: {0} de {1}
+1430	Reiniciar
+1431	Un punto por cada nivel del comandante. El siguiente talento de la rama se abre cuando el anterior está al máximo. Los talentos solo funcionan si el comandante va como principal.
+1432	El comandante tiene las 6 estrellas.
+1433	Subir a {0}★
+1434	El nivel máximo subirá de {0} a {1}.
+1435	Desbloquea la habilidad «{0}».
+1436	Requiere nivel {0}
+1437	Estatuillas estelares: {0} de {1}
+1438	Subir estrella
+1439	«{0}» — nivel {1}
+1440	{0}: {1}★
+1441	Comandante principal
+1442	Comandante secundario (da habilidades, no talentos)
+1443	— sin secundario —
+1444	Estatuilla estelar
+1445	Sube las estrellas de un comandante: más nivel máximo y nuevas habilidades. Se usa en la ventana del comandante.
+1446	Necesitas {0} {0#escultura|esculturas} para invocar a este comandante.
+1447	{0} {0#escultura|esculturas}

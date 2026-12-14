@@ -1186,3 +1186,171 @@
 1275	Tổng: {0}
 1276	Điểm cung thủ
 1277	Nhận điểm cho mỗi kẻ địch bị giết hoặc trọng thương: T1 — 0,2, T2 — 2, T3 — 4, T4 — 10, T5 — 20. Thổ phỉ cấp 1–3 tính là T1, 4–6 là T2, 7–9 là T3, 10–12 là T4, 13–15 là T5. Điểm cung thủ là phần điểm do cung thủ của bạn giành được.
+1278	Búa Sấm
+1279	Lời thề phương Bắc
+1280	Cờ của Freydis
+1281	Khắc tinh thổ phỉ
+1282	Temur Khan
+1283	Lốc thảo nguyên
+1284	Đòn của Đại quân
+1285	Kề vai sát cánh
+1286	Ngàn vó ngựa
+1287	Săn trên thảo nguyên
+1288	Isabella
+1289	Nữ hoàng Sắt
+1290	Xung phong hoàng gia
+1291	Tường giáo
+1292	Ân điển vương miện
+1293	Ý chí Nữ hoàng
+1294	Tôn Lương
+1295	Ngàn Mũi Tên
+1296	Mưa tên
+1297	Dây cung rồng
+1298	Trận đồn biên
+1299	Canh đêm
+1300	Bão vịnh hẹp
+1301	Ngựa biển
+1302	Đột kích
+1303	Đập khiên
+1304	Xương cứng
+1305	Lão chiến binh
+1306	Oda Kagetora
+1307	Lưỡi Kiếm Lặng
+1308	Nhát kiếm
+1309	Đạo của kiếm
+1310	Bước nhẹ
+1311	Phục kích đêm
+1312	Amira
+1313	Mũi Tên Cát
+1314	Bão cát
+1315	Mũi tên sa mạc
+1316	Đường lữ đoàn
+1317	Ảo ảnh
+1318	Baldwin
+1319	Người cầm cờ
+1320	Dưới ngọn cờ
+1321	Hàng ngũ thống nhất
+1322	Quân y dã chiến
+1323	Tù và chiến
+1324	Phát bắn chuẩn
+1325	Mắt tinh
+1326	Đường rừng
+1327	Xe nặng
+1328	Thông thạo đường
+1329	Đường tắt
+1330	Dày dạn
+1331	Kasim
+1332	Trưởng lữ đoàn
+1333	Lữ đoàn
+1334	Đường thương mại
+1335	Bước lạc đà
+1336	Phần hào phóng
+1337	Marin
+1338	Đội trưởng lính đánh thuê
+1339	Đòn đánh thuê
+1340	Trả trước
+1341	Đội trưởng lão luyện
+1342	Renier
+1343	Hiệp sĩ Thung lũng
+1344	Thương nặng
+1345	Giáp ngựa
+1346	Danh dự hiệp sĩ
+1347	Muso
+1348	Con trai thảo nguyên
+1349	Lao thảo nguyên
+1350	Cung nhẹ
+1351	Nước và muối
+1352	Bước báo săn
+1353	Agna
+1354	Nữ gác cổng
+1355	Đâm giáo
+1356	Kiên cường
+1357	Băng bó
+1358	Đội hình
+1359	Bran
+1360	Người dò đường
+1361	Phục kích
+1362	Lối thú
+1363	Người kiếm ăn
+1364	Linh cảm
+1365	Mai
+1366	Nữ thợ
+1367	Đôi tay khéo
+1368	Giỏ chắc chắn
+1369	Bước nhanh
+1370	Học trò
+1371	Tariq
+1372	Xông lên
+1373	Yên cương nhẹ
+1374	Tin tức
+1375	Trinh sát
+1376	Ida
+1377	Linh miêu
+1378	Loạt bắn
+1379	Chính xác
+1380	Áo choàng rừng
+1381	Săn bắn
+1382	Huyền thoại
+1383	Sử thi
+1384	Tinh nhuệ
+1385	Cao cấp
+1386	Lãnh đạo
+1387	Chống thổ phỉ
+1388	Thu thập
+1389	Cơ động
+1390	Hỗ trợ
+1391	Tấn công bộ binh +{0}%
+1392	Tấn công kỵ binh +{0}%
+1393	Tấn công cung thủ +{0}%
+1394	Tấn công mọi quân +{0}%
+1395	Phòng thủ bộ binh +{0}%
+1396	Phòng thủ kỵ binh +{0}%
+1397	Phòng thủ cung thủ +{0}%
+1398	Phòng thủ mọi quân +{0}%
+1399	Nộ: sát thương của đội khi chiến đấu +{0}%
+1400	Sát thương lên thổ phỉ +{0}%
+1401	Tốc độ hành quân +{0}%
+1402	Tốc độ thu thập +{0}%
+1403	Sức chở +{0}%
+1404	KN chỉ huy +{0}%
+1405	Chiến lợi phẩm từ thổ phỉ +{0}%
+1406	Tử trận −{0}%
+1407	Giới hạn đội +{0}%
+1408	Tượng của {0}: +{1}
+1409	Tượng sao: +{0}
+1410	Tượng chỉ huy cao cấp và tinh nhuệ, tượng sao, KN và tài nguyên.
+1411	Tượng chỉ huy sử thi và huyền thoại, đôi khi cả một chỉ huy. Nhiều tượng sao hơn.
+1412	Chỉ huy: {0}/{1}. Chuyên môn cho biết chỉ huy mạnh nhất với loại quân và việc gì.
+1413	Có thể triệu hồi
+1414	Tượng {0}/{1}
+1415	Tượng và tượng sao rơi ra từ rương Sảnh Rượu Mật. Chỉ huy nhận KN khi hành quân và từ cuộn sử thi.
+1416	Quay lại
+1417	Cấp {0}/{1}
+1418	Giới hạn cấp — hãy nâng sao
+1419	Tượng: {0}
+1420	Tượng sao: {0}
+1422	Triệu hồi
+1423	Kỹ năng
+1424	Thiên phú
+1425	Sao
+1426	Nộ
+1427	Mở ở {0}★
+1429	Điểm thiên phú: {0}/{1}
+1430	Đặt lại
+1431	Mỗi cấp chỉ huy cho một điểm. Thiên phú tiếp theo của nhánh mở khi thiên phú trước đã tối đa. Thiên phú chỉ có hiệu lực khi chỉ huy đi làm chính.
+1432	Chỉ huy đã có đủ 6 sao.
+1433	Nâng lên {0}★
+1434	Giới hạn cấp tăng từ {0} lên {1}.
+1435	Mở kỹ năng «{0}».
+1436	Cần cấp {0}
+1437	Tượng sao: {0}/{1}
+1438	Nâng sao
+1439	«{0}» — cấp {1}
+1440	{0}: {1}★
+1441	Chỉ huy chính
+1442	Chỉ huy phụ (cho kỹ năng, không cho thiên phú)
+1443	— không có chỉ huy phụ —
+1444	Tượng sao
+1445	Nâng sao chỉ huy: giới hạn cấp cao hơn và kỹ năng mới. Dùng trong cửa sổ chỉ huy.
+1446	Cần {0} tượng để triệu hồi chỉ huy này.
+1447	{0} tượng

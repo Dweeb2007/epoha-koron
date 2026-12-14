@@ -1188,3 +1188,171 @@
 1275	Totale: {0}
 1276	Punti arcieri
 1277	Si ottengono punti per ogni nemico ucciso o gravemente ferito: T1 — 0,2, T2 — 2, T3 — 4, T4 — 10, T5 — 20. I banditi di livello 1–3 contano come T1, 4–6 come T2, 7–9 come T3, 10–12 come T4, 13–15 come T5. I punti arcieri sono la parte ottenuta dai tuoi arcieri.
+1278	Martello del Tuono
+1279	Giuramento del Nord
+1280	Stendardo di Freydis
+1281	Flagello dei banditi
+1282	Temur Khan
+1283	Turbine della steppa
+1284	Colpo dell'Orda
+1285	Staffa contro staffa
+1286	Mille zoccoli
+1287	Caccia della steppa
+1288	Isabella
+1289	Regina di Ferro
+1290	Assalto reale
+1291	Muro di lance
+1292	Grazia della corona
+1293	Volontà della regina
+1294	Sun Lian
+1295	Mille Frecce
+1296	Pioggia di frecce
+1297	Corda del drago
+1298	Formazione d'avamposto
+1299	Guardia notturna
+1300	Tempesta del fiordo
+1301	Destriero del mare
+1302	Razzia
+1303	Colpo di scudo
+1304	Ossa dure
+1305	Vecchio guerriero
+1306	Oda Kagetora
+1307	Lama Silenziosa
+1308	Fendente
+1309	Via della lama
+1310	Passo leggero
+1311	Imboscata notturna
+1312	Amira
+1313	Freccia di Sabbia
+1314	Tempesta di sabbia
+1315	Freccia del deserto
+1316	Pista carovaniera
+1317	Miraggio
+1318	Baldwin
+1319	Portabandiera
+1320	Sotto gli stendardi
+1321	Ranghi uniti
+1322	Medico da campo
+1323	Corno di guerra
+1324	Tiro preciso
+1325	Occhio acuto
+1326	Sentiero nel bosco
+1327	Carri pesanti
+1328	Maestro delle strade
+1329	Scorciatoia
+1330	Navigato
+1331	Kasim
+1332	Carovaniere
+1333	Carovana
+1334	Via commerciale
+1335	Passo del cammello
+1336	Parte generosa
+1337	Marin
+1338	Capitano mercenario
+1339	Colpo mercenario
+1340	Paga anticipata
+1341	Capitano esperto
+1342	Renier
+1343	Cavaliere della Valle
+1344	Lancia pesante
+1345	Bardatura
+1346	Onore cavalleresco
+1347	Muso
+1348	Figlio della savana
+1349	Dardi della savana
+1350	Arco leggero
+1351	Acqua e sale
+1352	Corsa del ghepardo
+1353	Agna
+1354	Custode della Porta
+1355	Affondo di lancia
+1356	Tenacia
+1357	Bendaggio
+1358	Formazione
+1359	Bran
+1360	Segugio
+1361	Imboscata
+1362	Sentieri selvaggi
+1363	Procacciatore
+1364	Fiuto
+1365	Mei
+1366	Artigiana
+1367	Mani agili
+1368	Cesti robusti
+1369	Passo svelto
+1370	Apprendista
+1371	Tariq
+1372	Carica
+1373	Finimenti leggeri
+1374	Notizie
+1375	Ricognizione
+1376	Ida
+1377	Lince
+1378	Raffica
+1379	Mira
+1380	Mantello del bosco
+1381	Caccia
+1382	Leggendario
+1383	Epico
+1384	Élite
+1385	Avanzato
+1386	Comando
+1387	Contro i banditi
+1388	Raccolta
+1389	Mobilità
+1390	Supporto
+1391	Attacco fanteria +{0}%
+1392	Attacco cavalleria +{0}%
+1393	Attacco arcieri +{0}%
+1394	Attacco di tutte le truppe +{0}%
+1395	Difesa fanteria +{0}%
+1396	Difesa cavalleria +{0}%
+1397	Difesa arcieri +{0}%
+1398	Difesa di tutte le truppe +{0}%
+1399	Furia: danno della truppa in battaglia +{0}%
+1400	Danno ai banditi +{0}%
+1401	Velocità di marcia +{0}%
+1402	Velocità di raccolta +{0}%
+1403	Capacità di carico +{0}%
+1404	EXP comandanti +{0}%
+1405	Bottino dai banditi +{0}%
+1406	Morti in battaglia −{0}%
+1407	Limite truppa +{0}%
+1408	Sculture di {0}: +{1}
+1409	Statuette stellari: +{0}
+1410	Sculture di comandanti avanzati ed élite, statuette stellari, EXP e risorse.
+1411	Sculture di comandanti epici e leggendari, a volte un comandante intero. Più statuette stellari.
+1412	Comandanti: {0} su {1}. Le specializzazioni mostrano con quali truppe e compiti un comandante rende al meglio.
+1413	Si può evocare
+1414	Sculture {0}/{1}
+1415	Sculture e statuette stellari escono dai forzieri della Sala dell'idromele. I comandanti ottengono EXP nelle marce e dai rotoli di saghe.
+1416	Indietro
+1417	Livello {0} di {1}
+1418	Livello massimo — aumenta la stella
+1419	Sculture: {0}
+1420	Statuette stellari: {0}
+1422	Evoca
+1423	Abilità
+1424	Talenti
+1425	Stelle
+1426	Furia
+1427	Si sblocca a {0}★
+1429	Punti talento: {0} di {1}
+1430	Azzera
+1431	Un punto per ogni livello del comandante. Il talento successivo di un ramo si apre quando il precedente è al massimo. I talenti funzionano solo se il comandante è il principale.
+1432	Il comandante ha tutte le 6 stelle.
+1433	Passa a {0}★
+1434	Il livello massimo salirà da {0} a {1}.
+1435	Sblocca l'abilità «{0}».
+1436	Serve il livello {0}
+1437	Statuette stellari: {0} di {1}
+1438	Aumenta stella
+1439	«{0}» — livello {1}
+1440	{0}: {1}★
+1441	Comandante principale
+1442	Comandante secondario (dà abilità, non talenti)
+1443	— nessun secondario —
+1444	Statuetta stellare
+1445	Aumenta le stelle di un comandante: livello massimo più alto e nuove abilità. Si usa nella finestra del comandante.
+1446	Servono {0} {0#scultura|sculture} per evocare questo comandante.
+1447	{0} {0#scultura|sculture}
