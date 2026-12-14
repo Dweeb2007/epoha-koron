@@ -1761,7 +1761,7 @@ function mapOverlay(tm){const g=ctx,c=cam.map;g.setTransform(DPR,0,0,DPR,0,0);ho
  const d=Math.hypot(c.x/TS-.5-HX,c.y/TS-.5-HY);pill(g,px,py+28,TX("{0} км",Math.max(1,Math.round(d))),'rgba(28,18,12,.85)','#fff',11)}
 /* справа: все отряды на карте; касание — камера летит к отряду */
 let mlSig='';function marList(){let el=$('marList');if(!el){el=document.createElement('div');el.id='marList';document.body.appendChild(el)}
- const on=view==='map'&&started;el.classList.toggle('on',on);if(!on)return;const sl=slots(),sig=S.mar.map(m=>m.id+m.ph).join()+'|'+selMar+'|'+sl;if(sig===mlSig)return;mlSig=sig;
+ const on=view==='map'&&started&&S.mar.length>0;el.classList.toggle('on',on);if(!on)return;const sl=slots(),sig=S.mar.map(m=>m.id+m.ph).join()+'|'+selMar+'|'+sl;if(sig===mlSig)return;mlSig=sig;
  el.innerHTML=`<small>${S.mar.length}/${sl}</small>`+S.mar.map(m=>`<button data-a="mgo" data-k="${m.id}" class="${selMar===m.id?'sel':''}" title="${C[m.c].n}">${CPI.has(m.c)?`<img src="img/cmd/${m.c}.webp" alt="">`:C[m.c].n[0]}${m.ph==='fight'?'<b>⚔</b>':m.ph==='back'?'<b>↩</b>':m.ph==='work'?'<b>⛏</b>':''}</button>`).join('')+(S.mar.length<sl?`<button data-a="mplus">+</button>`:'')}
 function marGo(id){const m=S.mar.find(x=>x.id===id);if(!m)return;if(view!=='map')setView('map');const[mx,my]=marchPos(m,now());camT={v:'map',x:(mx+.5)*TS,y:(my+.5)*TS};selMar=id;marBar();mlSig=''}
 /* приказ отряду: точка на карте -> домой / к разбойникам или ресурсам / просто идти туда. Общий для касания и перетаскивания. */
