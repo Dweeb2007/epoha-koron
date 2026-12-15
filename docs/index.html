@@ -590,7 +590,8 @@ html.nf body #spTitle span{font-family:'Noto Serif','Noto Serif CJK SC','Songti 
 .cski2.cexp{background:radial-gradient(circle at 40% 30%,#fff3b0,#e8a91e 55%,#8a5a10);border-color:#ffe27a;box-shadow:0 0 10px #ffd54a;color:#5a3a08;font-weight:700}.cski2.cexp.lk{box-shadow:none}
 .cf.bgi{background:url(img/cmd/bg.webp) 40% 100%/cover}.cf.bgi .cfplat{display:none}.cf.bgi .cfc{padding:0 60px 15vh 0}.cf.bgi .cfpic,.cf.bgi .cfph{margin-bottom:0;width:min(60%,290px,48vh)}.cf.bgi .cfr{background:linear-gradient(90deg,#0000,#0003 30%)}
 .cf.bgi .cfc{position:relative}.cf.bgi .cfart{position:absolute;left:50%;bottom:21vh;transform:translateX(calc(-50% - 30px));height:min(76vh,calc(100% - 21vh - 8px));max-height:none;max-width:none;width:auto;margin:0;filter:drop-shadow(0 6px 6px #0007)}.cf.bgi .cfart.lk{filter:grayscale(.7) brightness(.85) drop-shadow(0 6px 6px #0007)}
-@media (max-aspect-ratio:2/1){.cf.bgi .cfart{bottom:19vh;height:min(74vh,calc(100% - 19vh - 8px))}}
+@media (max-aspect-ratio:2/1){.cf.bgi .cfart{bottom:19vh;height:min(74vh,calc(100% - 19vh - 8px))}
+.cfart.c3d{width:min(70vw,620px);bottom:12vh;touch-action:none}}
 .cfc{touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}.cfc img{-webkit-user-drag:none;pointer-events:none}.cfpic{transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
 #marBar{position:fixed;left:50%;top:50%;transform:translate(-50%,6px) scale(.8);z-index:8;display:flex;align-items:flex-start;gap:10px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 .hexb{width:52px;height:58px;border:0;padding:0;background:none;display:flex;flex-direction:column;align-items:center;cursor:pointer;color:#5a3a12;font:700 10px Rubik,system-ui,sans-serif}.hexb i{width:52px;height:46px;display:grid;place-items:center;font:700 24px Rubik,sans-serif;font-style:normal;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);background:linear-gradient(#fff6dc,#e9c886);box-shadow:inset 0 0 0 3px #c9a45a;color:#b07a1e}.hexb span{margin-top:-4px;background:rgba(28,18,12,.85);color:#fff;border-radius:6px;padding:1px 6px;white-space:nowrap}.hexb:disabled{opacity:.45}
@@ -1738,7 +1739,7 @@ function m3Load(){if(m3.st)return;m3.st=1;
   const pr=v=>(1-v.project(cam).y)/2*M3H;m3.fy=pr(new T.Vector3(0,0,0));m3.hy=pr(new T.Vector3(0,1.8,0));
   Object.assign(m3,{T,gl,sc,cam,st:2})}).catch(()=>{m3.st=-1})}
 function m3Base(k){const b=m3.base[k];if(b)return b.ok?b:null;m3.base[k]={};
- new m3.T.GLTFLoader().load(`img/cmd/3d_${k}.glb?v=1`,G=>{G.scene.traverse(o=>{if(o.isMesh){o.frustumCulled=false;const mt=o.material;if(mt){mt.metalness=0;mt.roughness=.9}}});m3.base[k]={ok:1,scene:G.scene,clips:G.animations}},undefined,()=>{m3.base[k]={bad:1}});return null}
+ new m3.T.GLTFLoader().load(`img/cmd/3d_${k}.glb?v=2`,G=>{G.scene.traverse(o=>{if(o.isMesh){o.frustumCulled=false;const mt=o.material;if(mt){mt.metalness=0;mt.roughness=.9}}});m3.base[k]={ok:1,scene:G.scene,clips:G.animations}},undefined,()=>{m3.base[k]={bad:1}});return null}
 function m3Draw(g,m,k,x,y,dx,dy,tm){if(m3.st===0)m3Load();if(m3.st!==2)return 0;const B=m3Base(k);if(!B)return 0;const T=m3.T;
  let I=m3.inst.get(m.id);
  if(!I||I.k!==k){const o=T.skClone(B.scene),mx=new T.AnimationMixer(o),A={};for(const c of B.clips)A[c.name]=mx.clipAction(c);I={k,o,mx,A,cur:null,last:tm,yaw:Math.atan2(dx,dy)};m3.inst.set(m.id,I)}
@@ -1759,6 +1760,20 @@ function namePlate(g,x,y,nm,lv){g.save();g.font='700 12px Rubik,system-ui,sans-s
 let shareTxt='';const chatBody=t=>{const L=String(t).match(/^📍 (.*) X:(\d{1,2}) Y:(\d{1,2})$/);if(L)return`<button class="cgeo" data-c="goto" data-x="${L[2]}" data-y="${L[3]}"><span class="cgH">${TX("Делится координатами")}</span><span class="cgB"><b>${esc(L[1])}<br>X:${L[2]} Y:${L[3]}</b><svg viewBox="0 0 24 34"><path d="M12 1C6 1 1.5 5.4 1.5 11.2 1.5 19 12 33 12 33s10.5-14 10.5-21.8C22.5 5.4 18 1 12 1z" fill="#2b9fe8"/><circle cx="12" cy="11" r="4.2" fill="#fff"/></svg></span></button>`;return esc(t).replace(/X:(\d{1,2}) Y:(\d{1,2})/g,(m,x,y)=>`<button class="clnk" data-c="goto" data-x="${x}" data-y="${y}">${m}</button>`)};
 function shShare(){const T=(typeof pmThreads==='function'?pmThreads():[]).slice(0,8);return`<p class="hint">${esc(shareTxt)}</p><div class="shl"><button class="shc" data-a="shw"><span>🌐</span><b>${TX("Мир")}</b></button>${T.map(t=>`<button class="shc" data-a="shp" data-k="${t.id}"><span>✉️</span><b>${esc(t.n)}</b></button>`).join('')}</div>${T.length?'':`<p class="hint">${TX("Личных переписок пока нет — напишите кому-нибудь из чата «Мир».")}</p>`}`}
 async function shareSend(to){if(!shareTxt)return;if(!ME())return toast(TX("Войдите в аккаунт"),'bad');try{if(to)await sbRest('POST','rpc/send_pm',{p_to:to,p_body:shareTxt});else await sbRest('POST','chat_messages',{body:shareTxt.slice(0,300),civ:S.civ||null},{Prefer:'return=minimal'});closeSheet();toast(TX("Отправлено"),'ok');SFX.click()}catch(e){toast(String(e.message).includes('slow_down')?TX("Не так быстро — подождите пару секунд"):TX("Не удалось отправить"),'bad')}}
+/* экран командира: живая 3D-модель на площадке — дышит, крутится пальцем с инерцией */
+const cv3={gl:null,cv:null,raf:0,last:0};
+function cmd3D(cv){cv.dataset.on=1;const k=cv.dataset.k;if(m3.st===0)m3Load();
+ const go=()=>{if(!cv.isConnected)return;if(m3.st===-1)return;if(m3.st!==2)return setTimeout(go,150);const B=m3Base(k);if(!B){if(m3.base[k]&&m3.base[k].bad)return;return setTimeout(go,150)}
+  const T=m3.T;if(cv3.gl){cancelAnimationFrame(cv3.raf);cv3.gl.dispose()}
+  const gl=new T.WebGLRenderer({canvas:cv,alpha:true,antialias:true});gl.outputColorSpace=T.SRGBColorSpace;gl.setClearColor(0,0);
+  const sc=new T.Scene();sc.add(new T.HemisphereLight(0xfff4e2,0x5a4a38,3));const d=new T.DirectionalLight(0xfff0dc,2.4);d.position.set(-2,4,5);sc.add(d);const d2=new T.DirectionalLight(0xbfd8ff,1);d2.position.set(3,2,-4);sc.add(d2);
+  const cam=new T.OrthographicCamera(-.75,.75,1,-1,.1,40);cam.position.set(0,1.5,10);cam.lookAt(0,.95,0);
+  const o=T.skClone(B.scene),mx=new T.AnimationMixer(o),cl=B.clips.find(c=>c.name==='idle')||B.clips[0];if(cl)mx.clipAction(cl).play();sc.add(o);
+  Object.assign(cv3,{gl,cv,last:performance.now()});
+  const tick=t=>{if(!cv.isConnected||cv3.cv!==cv){gl.dispose();if(cv3.cv===cv)cv3.gl=null;return}
+   const dpr=Math.min(2,devicePixelRatio||1),w=Math.round(cv.clientWidth*dpr),h=Math.round(cv.clientHeight*dpr);if(w&&h&&(cv.width!==w||cv.height!==h)){gl.setSize(w,h,false);const a=w/h,hh=.96;cam.left=-hh*a;cam.right=hh*a;cam.top=hh;cam.bottom=-hh;cam.updateProjectionMatrix()}
+   mx.update(Math.min(.1,(t-cv3.last)/1000));cv3.last=t;o.rotation.y=cRot*Math.PI/180;gl.render(sc,cam);cv3.raf=requestAnimationFrame(tick)};
+  cv3.raf=requestAnimationFrame(tick)};go()}
 let telDrag=0,gTel=0,selMar=null,marDrag=null,gPt=null,curPt=null,homeInd=null;
 /* касание пустой земли на карте: маленькое окно «Телепорт / Марш», как в RoK */
 function gPop(){let el=$('gPop');if(!el){el=document.createElement('div');el.id='gPop';document.body.appendChild(el)}
@@ -2085,7 +2100,7 @@ const CROT=new Map([['ael',9]]); /* код героя -> сколько видо
 let cRot=0,cRotAnim=0;
 const rRing=n=>{const r=[];for(let i=0;i<n;i++)r.push([i,0]);for(let i=n-2;i>0;i--)r.push([i,1]);return r}; /* виды по кругу: вправо до спины, потом зеркалом обратно */
 function cRotSet(el,f,mir,ry,op){const src=`img/cmd/rot_${el.dataset.k}_${f}.webp`;if(!el.src.endsWith(src))el.src=src;el.style.opacity=op;el.style.transform=`translateX(calc(-50% - 30px)) scaleX(${mir?-1:1})`}
-function cRotApply(el,a,k){const b=el.classList.contains('cfart')?'translateX(calc(-50% - 30px)) ':'';
+function cRotApply(el,a,k){if(el.classList.contains('c3d'))return;const b=el.classList.contains('cfart')?'translateX(calc(-50% - 30px)) ':'';
  if(CROT.has(k)){const w=el.parentNode,A=w.querySelector('.cfart:not(.cfb)'),B=w.querySelector('.cfb');if(!A||!B)return;a=((a%360)+360)%360;const R=rRing(CROT.get(k)),st=360/R.length,p=a/st,i0=Math.floor(p)%R.length,i1=(i0+1)%R.length,t=p-Math.floor(p),u=Math.min(1,Math.max(0,(t-.32)/.36)),e=u*u*(3-2*u);
   /* два соседних вида: текущий уходит, следующий приходит; оба чуть доворачиваются в объёме — так поворот выглядит непрерывным */
   cRotSet(A,R[i0][0],R[i0][1],0,1-e);cRotSet(B,R[i1][0],R[i1][1],0,e)}
@@ -2095,6 +2110,7 @@ function cRotApply(el,a,k){const b=el.classList.contains('cfart')?'translateX(ca
  addEventListener('pointerdown',e=>{const el=e.target.closest('.cfc');if(!el)return;const img=el.querySelector('.cfart,.cfpic');if(!img)return;stop();st={x:e.clientX,a:cRot,img,k:cmdView,v:0,lx:e.clientX,lt:performance.now()};img.style.transition='none'},{passive:true});
  addEventListener('pointermove',e=>{if(!st)return;const now=performance.now(),dt=Math.max(1,now-st.lt);st.v=st.v*.6+((e.clientX-st.lx)/dt)*.4;st.lx=e.clientX;st.lt=now;cRot=st.a+(e.clientX-st.x)*.9;cRotApply(st.img,cRot,st.k)},{passive:true});
  const up=()=>{if(!st)return;const {img,k}=st;let v=(performance.now()-st.lt>80?0:st.v)*.9*16;st=null;
+  if(img.classList.contains('c3d')){let last=performance.now();const sp=now=>{const dt=Math.min(3,(now-last)/16);last=now;if(Math.abs(v)<.05){cRotAnim=0;return}cRot+=v*dt;v*=Math.pow(.93,dt);cRotAnim=requestAnimationFrame(sp)};cRotAnim=requestAnimationFrame(sp);return}
   if(!CROT.has(k)){cRot=0;img.style.transition='transform .45s cubic-bezier(.3,1.6,.5,1)';cRotApply(img,0,k);return}
   /* инерция: продолжает крутиться и плавно останавливается на ближайшем виде */
   let last=performance.now();const step=now=>{const dt=Math.min(3,(now-last)/16);last=now;
@@ -2107,7 +2123,7 @@ const cOrder=()=>Object.keys(C).sort((a,b)=>(!S.cmds[a])-(!S.cmds[b])||RORD.inde
 const hexH=(k,on)=>{const c=C[k],m=S.cmds[k],sc=S.scu[k]||0;return`<button class="chx${on?' on':''}${m?'':' lk'}" data-a="cmv" data-k="${k}" style="--rc:${RAR[c.r].c}" aria-label="${c.n}"><span class="chi">${CPI.has(k)?`<img src="img/cmd/${k}.webp" alt="">`:`<b>${c.n[0]}</b>`}</span>${m?`<i class="chl">${m.l}</i><i class="chs">${'★'.repeat(m.st)}</i>`:`<i class="chc${sc>=CUNL?' ok':''}">${sc}/${CUNL}</i>`}</button>`};
 function shCmd(){const ks=cOrder();if(!cmdView||!C[cmdView])cmdView=ks[0];if(CROT.has(cmdView))for(let i=1;i<CROT.get(cmdView);i++)(new Image).src=`img/cmd/rot_${cmdView}_${i}.webp`;const k=cmdView,c=C[k],m=S.cmds[k],sc=S.scu[k]||0,own=ks.filter(x=>S.cmds[x]),lock=ks.filter(x=>!S.cmds[x]);
  const L=`<aside class="cfl"><div class="cflh"><button class="cfx" data-a="closeS" aria-label="${TX("Закрыть")}">‹</button><span>👤 ${own.length}</span></div><div class="cfls">${own.map(x=>hexH(x,x===k)).join('')}<p class="cflt">${TX("Ещё не нанят")}</p>${lock.map(x=>hexH(x,x===k)).join('')}</div></aside>`;
- const art=CPF.has(k)?(CROT.has(k)?`<img class="cfart${m?'':' lk'}" data-k="${k}" src="img/cmd/rot_${k}_0.webp" alt=""><img class="cfart cfb${m?'':' lk'}" data-k="${k}" src="img/cmd/rot_${k}_1.webp" alt="" style="opacity:0">`:`<img class="cfart${m?'':' lk'}" src="img/cmd/full_${k}.webp" alt="">`):CPI.has(k)?`<div class="cfpic${m?'':' lk'}" style="--rc:${RAR[c.r].c}"><img src="img/cmd/${k}.webp" alt=""></div>`:`<div class="cfph" style="--rc:${RAR[c.r].c}">${CPI.has(k)?`<img src="img/cmd/${k}.webp" alt="">`:`<b>${c.n[0]}</b>`}</div>`;
+ const art=C3D.has(k)&&m3.st!==-1?`<canvas class="cfart c3d${m?'':' lk'}" data-k="${k}"></canvas>`:CPF.has(k)?(CROT.has(k)?`<img class="cfart${m?'':' lk'}" data-k="${k}" src="img/cmd/rot_${k}_0.webp" alt=""><img class="cfart cfb${m?'':' lk'}" data-k="${k}" src="img/cmd/rot_${k}_1.webp" alt="" style="opacity:0">`:`<img class="cfart${m?'':' lk'}" src="img/cmd/full_${k}.webp" alt="">`):CPI.has(k)?`<div class="cfpic${m?'':' lk'}" style="--rc:${RAR[c.r].c}"><img src="img/cmd/${k}.webp" alt=""></div>`:`<div class="cfph" style="--rc:${RAR[c.r].c}">${CPI.has(k)?`<img src="img/cmd/${k}.webp" alt="">`:`<b>${c.n[0]}</b>`}</div>`;
  const C2=`<div class="cfc"><div class="cfplat" style="--rc:${RAR[c.r].c}"></div>${art}</div>`;
  const tabs=m?`<div class="cfic">${[['st','⭐',TX("Звёзды")],['tal','🌳',TX("Таланты")],['sk','📜',TX("Навыки")]].map(([t,i,n])=>`<button class="${cmdTab===t?'on':''}" data-a="ctab" data-k="${t}" aria-label="${n}" title="${n}">${i}${t==='tal'&&talPts(m)-talUsed(m)>0?`<span class="dot">${talPts(m)-talUsed(m)}</span>`:''}</button>`).join('')}</div>`:'';
  let R=`<div class="cfr">${tabs}<small class="cfti">${c.ti}</small><h2 class="cfn">${c.n}</h2><div class="cfsp">${c.sp.map(x=>`<span>${SPC[x][1]} ${SPC[x][0]}</span>`).join('')}</div><div class="cfst"><span class="crar" style="--rc:${RAR[c.r].c}">${RAR[c.r].n}</span>${starsH(m?m.st:0)}</div>`;
@@ -2576,7 +2592,7 @@ function rcolHTML(){const d=dayIdx()>=0,st=shipSt();
  <button class="rb ${cardClaimable()?'hot':''}" data-r="shop"><span class="ri2"><img class="bimg" src="img/ui/btn_shop.webp?v=1" alt="" draggable="false"></span>${TX("{0}Магазин",cardClaimable()?'<i class="dot"></i>':'')}</button>
  <button class="rb ${st==='back'?'hot':''}" data-r="ship"><span class="ri2"><img class="bimg" src="img/ui/btn_voyage.webp?v=1" alt="" draggable="false"></span>${st==='back'?'<i class="dot"></i>':''}${st==='sail'?`<small data-end="${S.ship.t1}">${fmtT((S.ship.t1-now())/1000)}</small>`:TX("Поход")}</button>
  <button class="rb" data-r="battle"><span class="ri2"><img class="bimg" src="img/ui/btn_battle.webp?v=1" alt="" draggable="false"></span>${TX("Битва")}</button>`}
-function uiTick(){if(!S)return;const t=now();marList();if(selMar&&!S.mar.find(x=>x.id===selMar)){selMar=null;marBar()}
+function uiTick(){if(!S)return;const t=now();marList();for(const c of document.querySelectorAll('canvas.c3d:not([data-on])'))cmd3D(c);if(selMar&&!S.mar.find(x=>x.id===selMar)){selMar=null;marBar()}
  {const dd=dqGet(),dr=dqReady()+(mainRdy()?1:0),ds=dd.pts+'|'+dr;if(ds!==dqSig){dqSig=ds;const bd=$('dqBadge');bd.hidden=!dr;bd.textContent=dr;$('dqTxt').textContent=`${TX("Активность {0}/100",dd.pts)}`;$('dqBtn').classList.toggle('hot',!!dr)}}
  if(document.body.classList.contains('bbar')){const bs=bbTab+'|'+S.jobs.length+'|'+RES.map(k=>Math.floor(S.res[k]/50)).join()+'|'+S.b.map(b=>b?b.type:'').join();if(bs!==bbSig){bbSig=bs;renderBuildBar()}}
  {const mu=mailUnread(),ms=''+mu;if(ms!==mailSig){mailSig=ms;const bd=$('mailBadge');bd.hidden=!mu;bd.textContent=mu>9?'9+':mu}}
