@@ -1832,6 +1832,7 @@ function drawMarDrag(g,tm){const d=marDrag;if(!d||!d.on)return;const m=S.mar.fin
 function marHit(wx,wy){const t=now();let best=null,bd=1e9;for(const m of S.mar){const[mx,my]=marchPos(m,t),x=(mx+.5)*TS,y=(my+.5)*TS+10;if(Math.abs(wx-x)<24&&wy>y-56&&wy<y+12){const d=Math.abs(wx-x)+Math.abs(wy-y+20);if(d<bd){bd=d;best=m}}}return best}
 function marBar(){let b=$('marBar');if(!b){b=document.createElement('div');b.id='marBar';document.body.appendChild(b)}
  const m=selMar&&S.mar.find(x=>x.id===selMar);if(!m||view!=='map'){selMar=m&&view==='map'?selMar:null;b.classList.remove('on');return}
+ if(mulMode){b.classList.remove('on');return} /* в режиме галочек кнопки «Домой» нет — только при выборе касаниями по отряду */
  const gi=selIds(),gn=gi.length,ok=gn>1?gi.some(id=>{const q=S.mar.find(x=>x.id===id);return q.ph!=='back'&&q.ph!=='fight'}):m.ph!=='back'&&m.ph!=='fight';
  b.innerHTML=`<button class="hexb" data-a="mrec" ${ok?'':'disabled'}><i>↩</i><span>${gn>1?TX("Все домой"):TX("Домой")}</span></button>`;b.classList.add('on');marBarPos()}
 /* кнопки отряда висят прямо под ним и едут вместе с ним */
