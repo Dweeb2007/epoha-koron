@@ -1947,10 +1947,10 @@ function drawSites(g,z,tm){let gi=0;for(const[k,sx,sy]of SITES){const th=k==='th
   else{const h=s*(1+Math.sin(tm/600+sx)*.04),w=h*.6,top=y-h*.62,mid=y-h*.2,bot=y+h*.38;E(g,x,y+h*.42,w*.6,h*.09,'rgba(0,0,0,.3)');PO(g,[x,top,x+w/2,mid,x,bot,x-w/2,mid],s*.07,'rgba(30,24,40,.8)');P(g,[x,top,x+w/2,mid,x,bot,x-w/2,mid],col);
    P(g,[x,top,x+w/2,mid,x,mid+h*.07],'rgba(255,255,255,.4)');P(g,[x,top,x-w/2,mid,x,mid+h*.07],'rgba(255,255,255,.15)');P(g,[x-w/2,mid,x,bot,x,mid+h*.07],'rgba(0,0,0,.2)')}
   if(z>=.3)pill(g,x,y+s*.72,th?TX("Трон"):TX("Самоцвет короны"),'rgba(43,29,19,.85)','#ffe9a8',Math.max(12,11/z))}}
-let FMK=null,FMV=-1,FCL=null,FOGC=null;
+let FMK=null,FMV=-1,FCL=null,FOGC=null,FOGP=null;
 function fogMask(){if(FMV===fogVer&&FMK)return FMK;const c=FMK||document.createElement('canvas');c.width=c.height=FN+2;const g=c.getContext('2d'),d=g.createImageData(FN+2,FN+2);
  /* края дымки смягчаем (размытие 1-2-1 по обеим осям), чтобы издалека не было «ступенек» по блокам */
- const N=FN+2,A=new Float32Array(N*N),T=new Float32Array(N*N);for(let by=-1;by<=FN;by++)for(let bx=-1;bx<=FN;bx++)A[(by+1)*N+bx+1]=fogBit(bx,by)?0:250;
+ const N=FN+2,A=new Float32Array(N*N),T=new Float32Array(N*N);for(let by=-1;by<=FN;by++)for(let bx=-1;bx<=FN;bx++)A[(by+1)*N+bx+1]=fogBit(bx,by)?0:255;
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x;T[i]=(A[i-(x>0)]+2*A[i]+A[i+(x<N-1)])/4}
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x,v=(T[i-(y>0?N:0)]+2*T[i]+T[i+(y<N-1?N:0)])/4;d.data[i*4]=214;d.data[i*4+1]=220;d.data[i*4+2]=230;d.data[i*4+3]=v}
  g.putImageData(d,0,0);FMK=c;FMV=fogVer;return c}
@@ -1963,14 +1963,15 @@ function fogClouds(){if(FCL)return FCL;const n=256,c=document.createElement('can
 /* туман войны закрывает неразведанное на любом масштабе — и вблизи, и когда видна вся карта (18.12.2026: раньше издалека он становился прозрачной дымкой).
    Рисуется на отдельном слое размером с экран: маска блоков, поверх — облака. Рисунок облаков привязан к земле, размер клубов подстраивается
    под масштаб (два слоя плавно сменяют друг друга), облака медленно плывут. */
-function drawFog(g,vx0,vy0,vw,vh,tm){const m=fogMask(),B=FB*TS,c=cam.map,z=c.z;
- if(!FOGC)FOGC=document.createElement('canvas');if(FOGC.width!==W||FOGC.height!==H){FOGC.width=W;FOGC.height=H}
- const q=FOGC.getContext('2d'),ox=W/2-c.x*z,oy=H/2-c.y*z;q.setTransform(1,0,0,1,0,0);q.globalCompositeOperation='source-over';q.globalAlpha=1;q.clearRect(0,0,W,H);q.imageSmoothingEnabled=true;
- q.setTransform(z,0,0,z,ox,oy);q.drawImage(m,-B,-B,(FN+2)*B,(FN+2)*B);
- q.globalCompositeOperation='source-atop';q.fillStyle=q.createPattern(fogClouds(),'repeat');const lg=Math.log2(1.7/z),k0=Math.floor(lg),f=lg-k0,d=(tm/110)%256;
- for(let i=0;i<2;i++){const a=i?f:1-f;if(a<.02)continue;const S=Math.pow(2,k0+i);q.globalAlpha=a;q.setTransform(z*S,0,0,z*S,ox,oy);q.translate(d,d*.35);q.fillRect(vx0/S-d-2,vy0/S-d*.35-2,vw/S+4,vh/S+4)}
+function drawFog(g,vx0,vy0,vw,vh,tm){const m=fogMask(),B=FB*TS,c=cam.map,z=c.z,fw=Math.ceil(W/2),fh=Math.ceil(H/2);
+ /* слой вдвое мельче экрана: облака мягкие, разницы не видно, а рисуется в несколько раз быстрее */
+ if(!FOGC)FOGC=document.createElement('canvas');if(FOGC.width!==fw||FOGC.height!==fh){FOGC.width=fw;FOGC.height=fh}
+ const q=FOGC.getContext('2d'),zz=z*.5,ox=(W/2-c.x*z)*.5,oy=(H/2-c.y*z)*.5;q.setTransform(1,0,0,1,0,0);q.globalCompositeOperation='source-over';q.globalAlpha=1;q.clearRect(0,0,fw,fh);q.imageSmoothingEnabled=true;
+ q.setTransform(zz,0,0,zz,ox,oy);q.drawImage(m,-B,-B,(FN+2)*B,(FN+2)*B);
+ q.globalCompositeOperation='source-atop';q.fillStyle=FOGP||(FOGP=q.createPattern(fogClouds(),'repeat'));const lg=Math.log2(1.7/z),k0=Math.floor(lg),f=lg-k0,dx=(tm/110)%256,dy=(tm/314)%256;
+ for(let i=0;i<2;i++){const a=i?f:1-f;if(a<.02)continue;const S=Math.pow(2,k0+i);q.globalAlpha=a;q.setTransform(zz*S,0,0,zz*S,ox,oy);q.translate(dx,dy);q.fillRect(vx0/S-dx-2,vy0/S-dy-2,vw/S+4,vh/S+4)}
  q.globalAlpha=1;q.globalCompositeOperation='source-over';
- g.save();g.setTransform(DPR,0,0,DPR,0,0);g.globalAlpha=1;g.drawImage(FOGC,0,0,W,H);g.restore()}
+ g.save();g.setTransform(DPR,0,0,DPR,0,0);g.globalAlpha=1;g.imageSmoothingEnabled=true;g.drawImage(FOGC,0,0,fw*2,fh*2);g.restore()}
 function drawMap(tm){const g=ctx,c=cam.map,z=c.z,t=now();loadMapHi();
  const x0=Math.max(0,Math.floor((c.x-W/2/z)/TS)-1),x1=Math.min(MS-1,Math.ceil((c.x+W/2/z)/TS)+1),y0=Math.max(0,Math.floor((c.y-H/2/z)/TS)-1),y1=Math.min(MS-1,Math.ceil((c.y+H/2/z)/TS)+1);
  const MW=MS*TS,vx0=c.x-W/2/z,vy0=c.y-H/2/z,vw=W/z,vh=H/z;g.fillStyle='#004c99';g.fillRect(vx0-4,vy0-4,vw+8,vh+8);
