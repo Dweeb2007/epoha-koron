@@ -1824,7 +1824,7 @@ function drawMarcher(g,m,x,y,tm,t){const k=m.c,[mx,my]=marchPos(m,t),walk=m.ph==
  return 28}
 /* 3D-командиры на карте: модель со скелетом и анимациями (ходьба, стойка, удар) рисуется в маленьком WebGL-холсте и переносится на карту.
    Модуль three.js грузится только когда такой командир впервые вышел на карту; пока он не загрузился (или WebGL нет) — рисуется прежняя картинка. */
-const C3D=new Set(['ael','khan','isa','sun','yar','bor','oda','ami','bal','tam','mir','kas','mar','ren','mus','agn','bra']);
+const C3D=new Set(['ael','khan','isa','sun','yar','bor','oda','ami','bal','tam','mir','kas','mar','ren','mus','agn','bra','mei','tar']);
 const m3={st:0,T:null,gl:null,sc:null,cam:null,base:{},inst:new Map(),fy:0,hy:0};globalThis.__m3=m3;
 const M3W=256,M3H=320,M3S=21; /* размер холста и сколько пикселей карты на метр модели */
 function m3Load(){if(m3.st)return;m3.st=1;
@@ -1835,18 +1835,20 @@ function m3Load(){if(m3.st)return;m3.st=1;
   const pr=v=>(1-v.project(cam).y)/2*M3H;m3.fy=pr(new T.Vector3(0,0,0));m3.hy=pr(new T.Vector3(0,1.8,0));
   Object.assign(m3,{T,gl,sc,cam,st:2})}).catch(()=>{m3.st=-1})}
 function m3Base(k){const b=m3.base[k];if(b)return b.ok?b:null;m3.base[k]={};
- new m3.T.GLTFLoader().load(`img/cmd/3d_${k}.glb?v=7`,G=>{G.scene.traverse(o=>{if(o.isMesh){o.frustumCulled=false;const mt=o.material;if(mt){mt.metalness=0;mt.roughness=.9}}});m3.base[k]={ok:1,scene:G.scene,clips:G.animations}},undefined,()=>{m3.base[k]={bad:1}});return null}
+ new m3.T.GLTFLoader().load(`img/cmd/3d_${k}.glb?v=8`,G=>{G.scene.traverse(o=>{if(o.isMesh){o.frustumCulled=false;const mt=o.material;if(mt){mt.metalness=0;mt.roughness=.9}}});m3.base[k]={ok:1,scene:G.scene,clips:G.animations}},undefined,()=>{m3.base[k]={bad:1}});return null}
+/* конные герои выше и длиннее: камеру для них «отдаляем» (Z<1), а картинку рисуем на карте во столько же раз крупнее — масштаб мира тот же */
+function m3Z(B){if(B.Z)return B.Z;let Z=1;try{const bx=new m3.T.Box3().setFromObject(B.scene),sz=bx.getSize(new m3.T.Vector3());Z=Math.min(1,1.75/Math.max(.1,sz.y),1.35/Math.max(.1,sz.x,sz.z))}catch(e){}return B.Z=Z}
 function m3Draw(g,m,k,x,y,dx,dy,tm){if(m3.st===0)m3Load();if(m3.st!==2)return 0;const B=m3Base(k);if(!B)return 0;const T=m3.T;
  let I=m3.inst.get(m.id);
- if(!I||I.k!==k){const o=T.skClone(B.scene),mx=new T.AnimationMixer(o),A={};for(const c of B.clips)A[c.name]=mx.clipAction(c);I={k,o,mx,A,cur:null,last:tm,yaw:Math.atan2(dx,dy),ar:o.getObjectByName('Arrow'),av:0,fl:[]};m3.inst.set(m.id,I)}
+ if(!I||I.k!==k){const o=T.skClone(B.scene),mx=new T.AnimationMixer(o),A={};for(const c of B.clips)A[c.name]=mx.clipAction(c);I={k,o,mx,A,cur:null,last:tm,yaw:Math.atan2(dx,dy),ar:o.getObjectByName('Arrow'),av:0,fl:[],Z:m3Z(B)};m3.inst.set(m.id,I)}
  const want=m.ph==='fight'?'attack':(m.ph==='go'||m.ph==='move'||m.ph==='back')?'walk':'idle',a=I.A[want]||I.A.idle;
  if(a&&I.cur!==a){a.reset().setEffectiveWeight(1).play();if(I.cur)I.cur.crossFadeTo(a,.25,false);else a.time=(m.id*.37)%a.getClip().duration;I.cur=a}
  I.mx.update(clamp((tm-I.last)/1000,0,.1));I.last=tm;
  /* поворот плавно, кратчайшим путём */
  const ty=Math.atan2(dx,dy);let dd=ty-I.yaw;dd=Math.atan2(Math.sin(dd),Math.cos(dd));I.yaw+=dd*.2;I.o.rotation.y=I.yaw;
- m3.sc.add(I.o);m3.gl.render(m3.sc,m3.cam);m3.sc.remove(I.o);
- const dw=(m3.cam.right-m3.cam.left)*M3S,dh=(m3.cam.top-m3.cam.bottom)*M3S,sy=dh/M3H;
- g.drawImage(m3.gl.domElement,x-dw/2,y-m3.fy*sy,dw,dh);
+ const Z=I.Z||1;if(Z!==1){m3.cam.zoom=Z;m3.cam.updateProjectionMatrix()}m3.sc.add(I.o);m3.gl.render(m3.sc,m3.cam);m3.sc.remove(I.o);if(Z!==1){m3.cam.zoom=1;m3.cam.updateProjectionMatrix()}
+ const fyz=M3H/2+(m3.fy-M3H/2)*Z,dw=(m3.cam.right-m3.cam.left)*M3S/Z,dh=(m3.cam.top-m3.cam.bottom)*M3S/Z,sy=dh/M3H;
+ g.drawImage(m3.gl.domElement,x-dw/2,y-fyz*sy,dw,dh);
  /* лучники: в миг, когда стрела пропадает из лука (кость Arrow сжимается в анимации выстрела), из лука вылетает стрела и по дуге летит в цель */
  if(I.ar){const v=want==='attack'&&I.ar.scale.x>.5;if(I.av&&!v&&want==='attack'){const hh=(m3.fy-m3.hy)*sy;I.fl.push({x0:x+Math.sin(I.yaw)*8,y0:y-hh*.74,x1:(m.x+.5)*TS+(Math.random()-.5)*10,y1:(m.y+.5)*TS+(Math.random()-.5)*6,t0:tm})}I.av=v;
   I.fl=I.fl.filter(a=>{const D=Math.max(160,Math.hypot(a.x1-a.x0,a.y1-a.y0)*4),q=(tm-a.t0)/D;if(q>=1)return false;const H=Math.min(40,Math.hypot(a.x1-a.x0,a.y1-a.y0)*.35)+6,
@@ -1854,7 +1856,7 @@ function m3Draw(g,m,k,x,y,dx,dy,tm){if(m3.st===0)m3Load();if(m3.st!==2)return 0;
    g.save();g.translate(px,py);g.rotate(an);g.lineCap='round';g.strokeStyle='#5a3a1e';g.lineWidth=1.6;g.beginPath();g.moveTo(-9,0);g.lineTo(5,0);g.stroke();
    g.fillStyle='#d9dde2';g.beginPath();g.moveTo(8,0);g.lineTo(4,-2.2);g.lineTo(4,2.2);g.fill();g.fillStyle='#e9e4d6';g.fillRect(-10,-2,3,1.4);g.fillRect(-10,.6,3,1.4);g.restore();return true})}
  if(Math.random()<.02)for(const id of m3.inst.keys())if(!S.mar.some(q=>q.id===id))m3.inst.delete(id);
- return (m3.fy-m3.hy)*sy}
+ return (m3.fy-m3.hy)*sy*Z*(Z<1?1.39:1)}
 /* табличка под поселением, как в RoK: тёмная лента с ником игрока зелёным и маленький уровень Чертога */
 function namePlate(g,x,y,nm,lv,col){g.save();g.font='700 12px Rubik,system-ui,sans-serif';const tw=g.measureText(nm).width,w=tw+34,h=17;g.fillStyle='rgba(20,28,22,.82)';g.beginPath();g.moveTo(x-w/2-8,y);g.lineTo(x-w/2,y-h/2);g.lineTo(x+w/2,y-h/2);g.lineTo(x+w/2+8,y);g.lineTo(x+w/2,y+h/2);g.lineTo(x-w/2,y+h/2);g.closePath();g.fill();
  g.textAlign='center';g.textBaseline='middle';g.fillStyle=col||'#7dff6a';g.fillText(nm,x,y+.5);g.fillStyle='#e8e2d2';g.beginPath();g.roundRect(x-11,y+h/2+1,22,13,6);g.fill();g.fillStyle='#2b2b2b';g.font='700 10px Rubik,system-ui,sans-serif';g.fillText(lv,x,y+h/2+8);g.restore()}
@@ -1871,7 +1873,7 @@ function cmd3D(cv){cv.dataset.on=1;const k=cv.dataset.k;if(m3.st===0)m3Load();
   const gl=new T.WebGLRenderer({canvas:cv,alpha:true,antialias:true});gl.outputColorSpace=T.SRGBColorSpace;gl.setClearColor(0,0);
   const sc=new T.Scene();sc.add(new T.HemisphereLight(0xfff4e2,0x5a4a38,3));const d=new T.DirectionalLight(0xfff0dc,2.4);d.position.set(-2,4,5);sc.add(d);const d2=new T.DirectionalLight(0xbfd8ff,1);d2.position.set(3,2,-4);sc.add(d2);
   const cam=new T.OrthographicCamera(-.75,.75,1,-1,.1,40);cam.position.set(0,1.5,10);cam.lookAt(0,.95,0);
-  const o=T.skClone(B.scene),mx=new T.AnimationMixer(o),cl=B.clips.find(c=>c.name==='idle')||B.clips[0];if(cl)mx.clipAction(cl).play();sc.add(o);
+  const o=T.skClone(B.scene),mx=new T.AnimationMixer(o),cl=B.clips.find(c=>c.name==='idle')||B.clips[0];if(cl)mx.clipAction(cl).play();sc.add(o);{const Z=m3Z(B);if(Z<1){cam.zoom=Math.max(.6,Z*1.15);cam.position.y+=.5;cam.lookAt(0,1.45,0);cam.updateProjectionMatrix()}}
   Object.assign(cv3,{gl,cv,last:performance.now()});
   const tick=t=>{if(!cv.isConnected||cv3.cv!==cv){gl.dispose();if(cv3.cv===cv)cv3.gl=null;return}
    const dpr=Math.min(2,devicePixelRatio||1),w=Math.round(cv.clientWidth*dpr),h=Math.round(cv.clientHeight*dpr);if(w&&h&&(cv.width!==w||cv.height!==h)){gl.setSize(w,h,false);const a=w/h,hh=.96;cam.left=-hh*a;cam.right=hh*a;cam.top=hh;cam.bottom=-hh;cam.updateProjectionMatrix()}
@@ -2220,7 +2222,7 @@ const CPI=new Set(Object.keys(C)); /* портреты всех 20 команд�
 function cPort(k,cls){const c=C[k];return`<div class="cport ${cls||''}" style="--rc:${RAR[c.r].c}">${CPI.has(k)?`<img src="img/cmd/${k}.webp" alt="">`:`<span>${c.n[0]}</span>`}</div>`}
 const starsH=(n,mx=6)=>`<span class="cst">${'★'.repeat(n)}<i>${'★'.repeat(mx-n)}</i></span>`;
 const spH=k=>C[k].sp.map(x=>`<span class="csp" title="${SPC[x][0]}">${SPC[x][1]} ${SPC[x][0]}</span>`).join('');
-const CPF=new Set(['ael','khan','isa','sun','yar','bor','oda','ami','bal','tam','mir','kas','mar','ren','mus','agn','bra']);
+const CPF=new Set(['ael','khan','isa','sun','yar','bor','oda','ami','bal','tam','mir','kas','mar','ren','mus','agn','bra','mei','tar']);
 /* поворот героя пальцем. Если есть разворот от ChatGPT (rot_<код>_0..4.webp: спереди, 3/4 вправо, бок, 3/4 сзади, сзади),
    кадры сменяются по кругу на 360° (виды слева — зеркало видов справа). Без разворота герой наклоняется в объёме и возвращается. */
 const CROT=new Map([['ael',9]]); /* код героя -> сколько видов от лица до спины (5 = шаг 45°, 9 = шаг 22,5°) */
