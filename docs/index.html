@@ -1727,6 +1727,9 @@ function wColor(){if(WCOL)return WCOL;const im=MAPI.lo;if(!im.complete||!im.natu
  const nz=document.createElement('canvas');nz.width=nz.height=128;const ng=nz.getContext('2d'),id=ng.createImageData(128,128);for(let i=0;i<id.data.length;i+=4){const v=Math.random()*255;id.data[i]=id.data[i+1]=id.data[i+2]=v;id.data[i+3]=16}ng.putImageData(id,0,0);WNZ=nz;return WCOL}
 function wSprite(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'));return c}
 let WTREE=null,WPEAK=null;
+/* деревья от GPT (img/map/tree0..5: три лиственных, две ели, куст). Пока не загрузились — рисуются простые; после загрузки куски земли перерисовываются */
+const MTREE=[0,1,2,3,4,5].map(i=>{const im=new Image();im.onload=()=>{if(MTREE.every(t=>t.complete&&t.naturalWidth))WCH.clear()};im.src=`img/map/tree${i}.webp?v=1`;return im});
+const mtOk=()=>MTREE.every(t=>t.complete&&t.naturalWidth);
 function wSprites(){if(WTREE)return;WTREE=[0,1,2].map(v=>wSprite(40,48,g=>{const cl=[['#1f4d1c','#2f6b26','#4f8f38'],['#24521f','#3a7a2c','#62a043'],['#1d4521','#2c6230','#4a8a46']][v];
  g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.ellipse(22,42,13,5,0,0,7);g.fill();g.fillStyle='#4a3020';g.fillRect(18,32,4,10);
  const bl=(x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()};bl(20,24,13,cl[0]);bl(14,22,9,cl[1]);bl(25,18,10,cl[1]);bl(19,14,9,cl[1]);bl(17,16,5,cl[2]);bl(24,13,4,cl[2])}));
@@ -1742,10 +1745,10 @@ function wChunk(cx,cy){wSprites();const c=document.createElement('canvas');c.wid
   else if(t==='~'&&wh(x,y,5)<.5){const a=px+wh(x,y,6)*S2*.7,b=py+wh(x,y,7)*S2;g.strokeStyle='rgba(200,235,255,.28)';g.lineWidth=1.6;g.beginPath();g.arc(a+8,b,8,3.6,5.8);g.stroke()}}
  const L=[];for(let y=ty0-1;y<ty0+CHK+1;y++)for(let x=tx0-1;x<tx0+CHK+1;x++){const t=wT(x,y);
   if(t==='f'){const op=['.','^'],edge=op.includes(wT(x-1,y))+op.includes(wT(x+1,y))+op.includes(wT(x,y-1))+op.includes(wT(x,y+1)),cnt=edge>1?2:4;
-   for(let k=0;k<cnt;k++)L.push([y+wh(x,y,k+60),0,(x-tx0+wh(x,y,k+50)*.9)*S2-20,(y-ty0+wh(x,y,k+60)*.9)*S2-38,(wh(x,y,k+70)*3)|0,.85+wh(x,y,k+80)*.4])}
-  else if(t==='.'&&wh(x,y,90)<.05)L.push([y+.5,0,(x-tx0)*S2+wh(x,y,92)*30,(y-ty0)*S2+wh(x,y,93)*20-10,(wh(x,y,91)*3)|0,.75])
+   for(let k=0;k<cnt;k++)L.push([y+wh(x,y,k+60),0,(x-tx0+wh(x,y,k+50)*.9)*S2-20,(y-ty0+wh(x,y,k+60)*.9)*S2-38,(wh(x,y,k+70)*5)|0,.85+wh(x,y,k+80)*.4])}
+  else if(t==='.'&&wh(x,y,90)<.06)L.push([y+.5,0,(x-tx0)*S2+wh(x,y,92)*30,(y-ty0)*S2+wh(x,y,93)*20-10,wh(x,y,94)<.6?5:(wh(x,y,91)*5)|0,.75])
   else if((t==='^'||t==='*')&&wh(x,y,30)<.55)L.push([y+.6,1,(x-tx0+wh(x,y,31)*.5)*S2-14,(y-ty0+wh(x,y,32)*.4)*S2-20,t==='*'?1:0,.8+wh(x,y,33)*.5])}
- L.sort((a,b)=>a[0]-b[0]);for(const[,k,x,y,v,sc]of L){const im=k?WPEAK[v]:WTREE[v];g.drawImage(im,x,y,im.width*sc,im.height*sc)}
+ L.sort((a,b)=>a[0]-b[0]);const mt=mtOk();for(const[,k,x,y,v,sc]of L){if(!k&&mt){const im=MTREE[v],w=(v===5?34:48)*sc,h=w*im.naturalHeight/im.naturalWidth;g.drawImage(im,x+20-w/2,y+46-h,w,h);continue}const im=k?WPEAK[v]:WTREE[v%3];g.drawImage(im,x,y,im.width*sc,im.height*sc)}
  return c}
 let FMK=null,FMV=-1,FCL=null;
 function fogMask(){if(FMV===fogVer&&FMK)return FMK;const c=FMK||document.createElement('canvas');c.width=c.height=FN+2;const g=c.getContext('2d'),d=g.createImageData(FN+2,FN+2);
