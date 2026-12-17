@@ -1727,7 +1727,7 @@ function drawMarcher(g,m,x,y,tm,t){const k=m.c,[mx,my]=marchPos(m,t),walk=m.ph==
  return 28}
 /* 3D-командиры на карте: модель со скелетом и анимациями (ходьба, стойка, удар) рисуется в маленьком WebGL-холсте и переносится на карту.
    Модуль three.js грузится только когда такой командир впервые вышел на карту; пока он не загрузился (или WebGL нет) — рисуется прежняя картинка. */
-const C3D=new Set(['ael','khan','isa','sun','yar','bor','oda']);
+const C3D=new Set(['ael','khan','isa','sun','yar','bor','oda','ami']);
 const m3={st:0,T:null,gl:null,sc:null,cam:null,base:{},inst:new Map(),fy:0,hy:0};globalThis.__m3=m3;
 const M3W=256,M3H=320,M3S=21; /* размер холста и сколько пикселей карты на метр модели */
 function m3Load(){if(m3.st)return;m3.st=1;
@@ -2099,7 +2099,7 @@ const CPI=new Set(Object.keys(C)); /* портреты всех 20 команд�
 function cPort(k,cls){const c=C[k];return`<div class="cport ${cls||''}" style="--rc:${RAR[c.r].c}">${CPI.has(k)?`<img src="img/cmd/${k}.webp" alt="">`:`<span>${c.n[0]}</span>`}</div>`}
 const starsH=(n,mx=6)=>`<span class="cst">${'★'.repeat(n)}<i>${'★'.repeat(mx-n)}</i></span>`;
 const spH=k=>C[k].sp.map(x=>`<span class="csp" title="${SPC[x][0]}">${SPC[x][1]} ${SPC[x][0]}</span>`).join('');
-const CPF=new Set(['ael','khan','isa','sun','yar','bor','oda']);
+const CPF=new Set(['ael','khan','isa','sun','yar','bor','oda','ami']);
 /* поворот героя пальцем. Если есть разворот от ChatGPT (rot_<код>_0..4.webp: спереди, 3/4 вправо, бок, 3/4 сзади, сзади),
    кадры сменяются по кругу на 360° (виды слева — зеркало видов справа). Без разворота герой наклоняется в объёме и возвращается. */
 const CROT=new Map([['ael',9]]); /* код героя -> сколько видов от лица до спины (5 = шаг 45°, 9 = шаг 22,5°) */
