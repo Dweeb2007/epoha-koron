@@ -1258,7 +1258,8 @@ const fogged=(x,y)=>!!FOG&&!fogBit(Math.floor(x/FB),Math.floor(y/FB));
 function fogOpen(x,y,r){if(!FOG)return 0;let n=0;const b0x=Math.floor((x-r)/FB),b1x=Math.floor((x+r)/FB),b0y=Math.floor((y-r)/FB),b1y=Math.floor((y+r)/FB);
  for(let by=b0y;by<=b1y;by++)for(let bx=b0x;bx<=b1x;bx++){if(bx<0||by<0||bx>=FN||by>=FN)continue;const cx=bx*FB+1,cy=by*FB+1;if(Math.hypot(cx-x,cy-y)>r+1)continue;const i=by*FN+bx;if(!((FOG[i>>3]>>(i&7))&1)){FOG[i>>3]|=1<<(i&7);n++}}
  if(n){fogVer++;fogSave()}return n}
-function freeTile(s,x,y){return x>=1&&y>=1&&x<=MS-2&&y<=MS-2&&isLand(x,y)&&Math.hypot(x-(s.hx??HX),y-(s.hy??HY))>=2.2&&!NEAR.some(p=>Math.abs(p.hx-x)<2&&Math.abs(p.hy-y)<2)&&!s.objs.some(o=>Math.abs(o.x-x)<2&&Math.abs(o.y-y)<2)}
+const nearBridge=(x,y)=>MBR.some(b=>Math.hypot(b[1]-.5-x,b[2]-.5-y)<b[5]*1.05+.6); /* рядом с мостом: его картинка лежит и на берегах, лагеря и города тут не ставим */
+function freeTile(s,x,y){return x>=1&&y>=1&&x<=MS-2&&y<=MS-2&&isLand(x,y)&&!nearBridge(x,y)&&Math.hypot(x-(s.hx??HX),y-(s.hy??HY))>=2.2&&!NEAR.some(p=>Math.abs(p.hx-x)<2&&Math.abs(p.hy-y)<2)&&!s.objs.some(o=>Math.abs(o.x-x)<2&&Math.abs(o.y-y)<2)}
 function mkObj(s,kind,x,y,r,lvl,res){const d=Math.hypot(x-(s.hx??HX),y-(s.hy??HY));
  if(kind==='barb')return{id:s.nid++,k:'barb',x,y,lvl:lvl||clamp(Math.round(d/2.2+(r()-.5)*2),1,15)};
  if(!res){const q=r();res=q<.32?'food':q<.64?'wood':q<.88?'stone':'gold'}
@@ -1271,14 +1272,14 @@ function genMap(s){const r=rng(s.seed);
  for(let i=0;i<24;i++)spawn(s,'barb',r);for(let i=0;i<20;i++)spawn(s,'node',r)}
 /* место для нового поселения: случайный зубец (стартовые земли), луг 5×5, не вплотную к соседям */
 function homeSpot(r){for(let k=0;k<5000;k++){const x=6+((r()*188)|0),y=6+((r()*188)|0),q=zoneAt(x,y);if(q<'1'||q>'6')continue;let ok=true;for(let dy=-2;dy<=2&&ok;dy++)for(let dx=-2;dx<=2;dx++)if(!isLand(x+dx,y+dy)||zoneAt(x+dx,y+dy)!==q){ok=false;break}
-  if(ok&&!NEAR.some(p=>Math.abs(p.hx-x)<4&&Math.abs(p.hy-y)<4))return[x,y]}return HOME0.slice()}
+  if(ok&&!nearBridge(x,y)&&!NEAR.some(p=>Math.abs(p.hx-x)<4&&Math.abs(p.hy-y)<4))return[x,y]}return HOME0.slice()}
 /* 17.12.2026 новая карта мира — «корона». Город переезжает на случайный зубец, отряды сразу дома, объекты и туман создаются заново.
    (mv=2 был переход с 40×40 на 200×200 на прежней карте-материке.) */
 const MAPV=3;
 function mapMig(s){if((s.mv|0)>=MAPV)return;for(const m of s.mar||[]){for(const u of UT)s.tr[u]=(s.tr[u]||0)+(m.tr[u]||0);if(m.loot)for(const k in m.loot)s.res[k]=(s.res[k]||0)+m.loot[k]}s.mar=[];
  s.omap={mv:s.mv|0,hx:s.hx,hy:s.hy,fog:s.fog||null}; /* на всякий случай помним, где город стоял на прежней карте */
  const[a,b]=homeSpot(Math.random);s.hx=a;s.hy=b;HX=a;HY=b;s.objs=[];s.fog=null;s.scout=null;genMap(s);s.mv=MAPV}
-function fixObjs(s){if(!s||!s.objs)return;const busy=new Set((s.mar||[]).map(m=>m.oid));const bad=s.objs.filter(o=>!isLand(o.x,o.y)&&!busy.has(o.id)&&!o.by);if(!bad.length)return;s.objs=s.objs.filter(o=>!bad.includes(o));const r=Math.random;for(const o of bad)spawn(s,o.k,r)}
+function fixObjs(s){if(!s||!s.objs)return;const busy=new Set((s.mar||[]).map(m=>m.oid));const bad=s.objs.filter(o=>(!isLand(o.x,o.y)||nearBridge(o.x,o.y))&&!busy.has(o.id)&&!o.by);if(!bad.length)return;s.objs=s.objs.filter(o=>!bad.includes(o));const r=Math.random;for(const o of bad)spawn(s,o.k,r)}
 function removeObj(o){const i=S.objs.indexOf(o);if(i<0)return;S.objs.splice(i,1);spawn(S,o.k,Math.random)}
 function hsh(x,y){const s=Math.sin(x*127.1+y*311.7+(S?S.seed%10000:0)*.37)*43758.5453;return s-Math.floor(s)}
 function noise(x,y){const a=Math.floor(x/5),b=Math.floor(y/5),fx=x/5-a,fy=y/5-b,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy);return lerp(lerp(hsh(a,b),hsh(a+1,b),u),lerp(hsh(a,b+1),hsh(a+1,b+1),u),v)}
@@ -1829,6 +1830,12 @@ function drawPave(g){const pat=pavePat(g),K=.27;
   g.lineWidth=9;g.strokeStyle='#6d5b3d';g.stroke();g.scale(K,K);g.fillStyle=pat;g.fill();g.restore()}
  for(const[k,sx,sy]of SITES){const R=(k==='throne'?4.2:2.6)*TS,x=sx*TS,y=sy*TS;g.save();g.translate(x,y);g.beginPath();g.arc(0,0,R,0,Math.PI*2);g.lineWidth=14;g.strokeStyle='#6d5b3d';g.stroke();g.save();g.scale(K,K);g.fillStyle=pat;g.fill();g.restore();
   g.beginPath();g.arc(0,0,R-5,0,Math.PI*2);g.lineWidth=5;g.strokeStyle='rgba(255,240,200,.55)';g.stroke();g.beginPath();g.arc(0,0,R*.55,0,Math.PI*2);g.lineWidth=4;g.strokeStyle='rgba(90,70,40,.45)';g.stroke();g.restore()}}
+/* ===== мосты-спрайты (от GPT): три вида — поперёк экрана (0), вдоль (1) и наискось (2; в другую сторону — зеркально).
+   Вблизи стоят поверх нарисованных мостов. MBR: вид, центр в клетках, зеркально, поворот в градусах, ширина настила в клетках ===== */
+const MBI=['h','v','d'].map(k=>{const im=new Image();im.src=`img/map/br_${k}.webp?v=1`;return im}),MBW=[247,236,236],MBA=[[.492,.482],[.473,.49],[.491,.49]] /* где на картинке середина настила */;
+const MBR=[[0,92.68,34.89,0,4,2.45],[0,107.21,164.32,0,0,2.7],[1,134.89,102.89,0,4,3.2],[2,48.07,138.32,0,-10,3.2],[2,152.68,60.82,0,-1,2.9],[2,83.86,130.54,0,-24,3.6],[2,40.46,73.79,1,4,2.55],[2,159.39,125.68,1,-8,2.9],[2,80.89,70.46,1,14,2.9]]; /* подогнано под нарисованные мосты скриптом tools/crown/bridges_fit.py */
+function drawBridges(g){for(const[t,x,y,mir,rot,wc]of MBR){const im=MBI[t];if(!im.complete||!im.naturalWidth)continue;const k=wc*TS/MBW[t],w=im.naturalWidth*k,h=im.naturalHeight*k;
+  g.save();g.translate(x*TS,y*TS);if(rot)g.rotate(rot*Math.PI/180);if(mir)g.scale(-1,1);g.drawImage(im,-w*MBA[t][0],-h*MBA[t][1],w,h);g.restore()}}
 function tileGet(cx,cy){const key=cx+cy*100;let t=TILES.get(key);if(t){TILES.delete(key);TILES.set(key,t);return t.ok?t.im:null}
  if(tileBusy>=6)return null;const im=new Image();t={im,ok:0};TILES.set(key,t);tileBusy++;im.onload=()=>{t.ok=1;tileBusy--};im.onerror=()=>{tileBusy--;setTimeout(()=>{if(TILES.get(key)===t)TILES.delete(key)},5000)}; /* не загрузилась (плохая связь) — через 5 секунд можно попробовать снова */im.src=`img/map/t/${cx}_${cy}.webp?v=1`;return null}
 /* Трон и девять Самоцветов короны: пока только метки на каменных площадях (постройки и правила появятся вместе с альянсами).
@@ -1869,7 +1876,7 @@ function drawMap(tm){const g=ctx,c=cam.map,z=c.z,t=now();loadMapHi();
  {const EB=5*TS,gr=(ax,ay,bx,by)=>{const q=g.createLinearGradient(ax,ay,bx,by);q.addColorStop(0,'rgba(0,76,153,1)');q.addColorStop(1,'rgba(0,76,153,0)');return q};
   if(vx0<EB){g.fillStyle=gr(0,0,EB,0);g.fillRect(-2,-2,EB+2,MW+4)}if(vx0+vw>MW-EB){g.fillStyle=gr(MW,0,MW-EB,0);g.fillRect(MW-EB,-2,EB+2,MW+4)}
   if(vy0<EB){g.fillStyle=gr(0,0,0,EB);g.fillRect(-2,-2,MW+4,EB+2)}if(vy0+vh>MW-EB){g.fillStyle=gr(0,MW,0,MW-EB);g.fillRect(-2,MW-EB,MW+4,EB+2)}}
- if(z>.5){g.globalAlpha=clamp((z-.5)/.14,0,1);drawPave(g);drawTrees(g,x0,x1,y0,y1);g.globalAlpha=1} /* деревья-спрайты плавно проявляются при приближении */
+ if(z>.5){g.globalAlpha=clamp((z-.5)/.14,0,1);drawPave(g);drawBridges(g);drawTrees(g,x0,x1,y0,y1);g.globalAlpha=1} /* деревья-спрайты плавно проявляются при приближении */
  if(FOG)drawFog(g,vx0,vy0,vw,vh,tm);
  const hx=(HX+.5)*TS,hy=(HY+.5)*TS;
  for(const m of S.mar){if(m.ph==='idle')continue;const back=m.ph==='back';if(m.path&&m.path.length>=4&&(back||m.ph==='go'||m.ph==='move')){roadDots(g,pathRest(m.path,clamp((t-m.t0)/(m.t1-m.t0),0,1)),tm,back,vx0,vy0,vw,vh);continue}const[mx,my]=marchPos(m,t),ax=(mx+.5)*TS,ay=(my+.5)*TS,bx=back?hx:(m.x+.5)*TS,by=back?hy:(m.y+.5)*TS;marchDots(g,ax,ay,bx,by,tm,back)}
