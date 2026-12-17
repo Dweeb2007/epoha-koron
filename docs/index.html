@@ -2577,7 +2577,19 @@ async function chatPoll(){if(!ME()||chatBusy)return;chatBusy=true;try{const q=ch
  if(rows.length){chatMsgs=chatMsgs.concat(rows).slice(-150);chatLast=rows[rows.length-1].id;renderChatLine();if(chatOpen&&chatTab==='world')renderChat(true)}netOk=true}catch(e){netOk=false}chatBusy=false}
 async function pmPoll(){if(!ME())return;try{pmList=await sbRest('GET','pm?select=id,from_id,to_id,from_name,to_name,body,read,created_at&order=id.desc&limit=60')||[];pmUnread=pmList.filter(m=>m.to_id===ME()&&!m.read).length;mailSig='';renderChatLine();if(chatOpen&&chatTab==='pm')renderChat(true)}catch(e){}}
 function netLoop(){clearTimeout(chatT);chatPoll();if(chatOpen&&chatTab==='pm')pmPoll();chatT=setTimeout(netLoop,chatOpen?3000:15000)}
-function startNet(){setInterval(()=>{if(view==='map'&&now()-nearT>60000)nearLoad()},5000);playerSync();netLoop();pmPoll();setInterval(pmPoll,30000);setInterval(playerSync,120000)}
+/* живые соседи: постоянное соединение с Supabase Realtime. Сервер сам присылает изменения таблицы players — переезд города виден сразу.
+   Нужно один раз в базе: alter publication supabase_realtime add table public.players; Без этого соединение просто молчит, работает опрос раз в минуту */
+let RTW=null,RTref=0,RThb=0;
+async function rtStart(){if(RTW||!window.WebSocket||!ME())return;let t;try{t=await token()}catch(e){return}if(!t)return;
+ const ws=new WebSocket(SB_URL.replace(/^http/,'ws')+'/realtime/v1/websocket?apikey='+encodeURIComponent(SB_KEY)+'&vsn=1.0.0');RTW=ws;
+ const send=o=>{try{ws.send(JSON.stringify(Object.assign({ref:String(++RTref)},o)))}catch(e){}};
+ ws.onopen=()=>{send({topic:'realtime:epoha-players',event:'phx_join',join_ref:'1',payload:{config:{broadcast:{self:false},presence:{key:''},postgres_changes:[{event:'*',schema:'public',table:'players'}]},access_token:t}});
+  clearInterval(RThb);RThb=setInterval(()=>send({topic:'phoenix',event:'heartbeat',payload:{}}),25000)};
+ ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}if(m.event!=='postgres_changes')return;const d=m.payload&&m.payload.data,r=d&&(d.record||d.new);if(!r||!r.user_id||r.user_id===ME())return;
+  const i=NEAR.findIndex(p=>p.user_id===r.user_id),x=S.hx??HX,y=S.hy??HY,ok=r.hx!=null&&r.hy!=null&&Math.abs(r.hx-x)<=45&&Math.abs(r.hy-y)<=45;
+  if(ok){const p={user_id:r.user_id,name:r.name,civ:r.civ,power:r.power,hall:r.hall,hx:r.hx,hy:r.hy};if(i>=0)NEAR[i]=p;else NEAR.push(p);if(gPt&&gPt.pl===r.user_id)gPop()}else if(i>=0)NEAR.splice(i,1)};
+ ws.onclose=()=>{clearInterval(RThb);RTW=null;setTimeout(rtStart,15000)};ws.onerror=()=>{try{ws.close()}catch(_){}}}
+function startNet(){setTimeout(rtStart,2000);setInterval(()=>{if(view==='map'&&now()-nearT>60000)nearLoad()},5000);playerSync();netLoop();pmPoll();setInterval(pmPoll,30000);setInterval(playerSync,120000)}
 const civImg=c=>`img/civ/${CIVS[c]?c:'vik'}_gerb.webp`;
 const hhmm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 let chatPin='world',pmThread=null;try{chatPin=localStorage.getItem('epoha-chatpin')||'world'}catch(e){}
