@@ -1739,7 +1739,7 @@ function m3Load(){if(m3.st)return;m3.st=1;
   const pr=v=>(1-v.project(cam).y)/2*M3H;m3.fy=pr(new T.Vector3(0,0,0));m3.hy=pr(new T.Vector3(0,1.8,0));
   Object.assign(m3,{T,gl,sc,cam,st:2})}).catch(()=>{m3.st=-1})}
 function m3Base(k){const b=m3.base[k];if(b)return b.ok?b:null;m3.base[k]={};
- new m3.T.GLTFLoader().load(`img/cmd/3d_${k}.glb?v=4`,G=>{G.scene.traverse(o=>{if(o.isMesh){o.frustumCulled=false;const mt=o.material;if(mt){mt.metalness=0;mt.roughness=.9}}});m3.base[k]={ok:1,scene:G.scene,clips:G.animations}},undefined,()=>{m3.base[k]={bad:1}});return null}
+ new m3.T.GLTFLoader().load(`img/cmd/3d_${k}.glb?v=5`,G=>{G.scene.traverse(o=>{if(o.isMesh){o.frustumCulled=false;const mt=o.material;if(mt){mt.metalness=0;mt.roughness=.9}}});m3.base[k]={ok:1,scene:G.scene,clips:G.animations}},undefined,()=>{m3.base[k]={bad:1}});return null}
 function m3Draw(g,m,k,x,y,dx,dy,tm){if(m3.st===0)m3Load();if(m3.st!==2)return 0;const B=m3Base(k);if(!B)return 0;const T=m3.T;
  let I=m3.inst.get(m.id);
  if(!I||I.k!==k){const o=T.skClone(B.scene),mx=new T.AnimationMixer(o),A={};for(const c of B.clips)A[c.name]=mx.clipAction(c);I={k,o,mx,A,cur:null,last:tm,yaw:Math.atan2(dx,dy)};m3.inst.set(m.id,I)}
