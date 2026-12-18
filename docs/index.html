@@ -1877,7 +1877,7 @@ function drawGround(g,z,vx0,vy0,vw,vh){GRL=-1;if(!sprReady()||!txReady())return 
   for(const[,cx,cy]of miss){if(nb&&performance.now()-t0>9)break;const e=chunkBuild(L,cx,cy);T.set(key(cx,cy),e);g.drawImage(e,cx*S,cy*S,S+ov,S+ov);nb++}}
  const cap=L?Math.max(16,n1+6):Math.max(32,n0+16); /* сколько готовых кусков держим в памяти (каждый ~0,8 МБ) */while(T.size>cap){const k0=T.keys().next().value;T.delete(k0)}
  return true}
-const MTREE=[0,1,2,3,4,5].map(i=>{const im=new Image();im.src=`img/map/tree${i}.webp?v=1`;return im});
+const MTREE=[0,1,2,3,4,5].map(i=>{const im=new Image();im.src=`img/map/tree${i}.webp?v=2`;return im});
 /* деревья и горы — одним проходом по рядам сверху вниз: кто ближе к зрителю, тот рисуется поверх. Впечатываются в кусок земли (chunkBuild) */
 function drawTrees(g,x0,x1,y0,y1,L){const ye=Math.min(MS-1,y1+8),nt=L?1:3,ts=L?1.9:1,ys=Math.max(0,y0),GV=GAT.filter(G=>!(G.bx1<x0||G.bx0>x1||G.by1<y0||G.by0>ye));
  if(GV.length){g.imageSmoothingQuality='high';for(const G of GV)if(G.row<ys)gateDraw(g,G,0)}
