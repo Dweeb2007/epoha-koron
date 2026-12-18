@@ -1654,8 +1654,8 @@ function pine(g,x,y,s){E(g,x+4,y+2,9*s,4*s,'rgba(20,40,30,.25)');g.fillStyle='#5
 
 /* ===== City view ===== */
 /* фон поселения: картинка владельца, положение в мировых координатах (центр поляны = центр города) */
-const CB={x:-1120,y:-300,w:2000,h:1000},DOCK=19.8,CBG={hi:new Image(),lo:new Image()};CBG.lo.src='img/city_bg_lo.webp';
-function loadCityHi(){if(!CBG.hi.src)CBG.hi.src='img/city_bg.webp'}
+const CB={x:-1120,y:-300,w:2000,h:1000},DOCK=19.8,CBG={hi:new Image(),lo:new Image()};CBG.lo.src='img/city_bg_lo.webp?v=2';
+function loadCityHi(){if(!CBG.hi.src)CBG.hi.src='img/city_bg.webp?v=2'}
 function cityMinZ(){return Math.max(W/CB.w,H/CB.h,.3)}
 let TREES=[],SNOW=[];const HB=[],BUB=[],TOP=[],FL=[];
 function makeTrees(){TREES=[];SNOW=[];for(let gx=-9;gx<=24;gx++)for(let gy=-9;gy<=24;gy++){if(gx>=-1&&gx<=16&&gy>=-1&&gy<=16)continue;if(gx>=17)continue;const h=hsh(gx*3.1,gy*1.7);if(h>.48)TREES.push([gx+.5+(hsh(gx,gy*2)-.5)*.7,gy+.5+(hsh(gx*2,gy)-.5)*.7,.75+h*.45,h<.88]);else if(h<.12)SNOW.push([gx+.5,gy+.5,.6+h*4])}}
@@ -1761,7 +1761,7 @@ function drawCity(tm){const g=ctx;HB.length=0;BUB.length=0;const c=cam.city,vx0=
  {loadCityHi();const im=CBG.hi.complete&&CBG.hi.naturalWidth?CBG.hi:CBG.lo.complete&&CBG.lo.naturalWidth?CBG.lo:null;g.fillStyle='#53501c';g.fillRect(vx0-80,vy0-80,vx1-vx0+160,vy1-vy0+160);
   if(im){const k=im.naturalWidth/CB.w,ax=clamp(vx0,CB.x,CB.x+CB.w),ay=clamp(vy0,CB.y,CB.y+CB.h),bx=clamp(vx1,CB.x,CB.x+CB.w),by=clamp(vy1,CB.y,CB.y+CB.h);if(bx>ax&&by>ay)g.drawImage(im,(ax-CB.x)*k,(ay-CB.y)*k,(bx-ax)*k,(by-ay)*k,ax,ay,bx-ax,by-ay)}}
  {const a=iso(15,7.1),b=iso(DOCK,7.1),c=iso(DOCK,7.9),d=iso(15,7.9);P(g,[...a,...b,...c,...d],'#8a6a45');for(let q=1;q<Math.round((DOCK-15)*2.2);q++){const u=q/Math.round((DOCK-15)*2.2),x1=lerp(a[0],b[0],u),y1=lerp(a[1],b[1],u),x2=lerp(d[0],c[0],u),y2=lerp(d[1],c[1],u);L(g,[x1,y1,x2,y2],'#6b4f30',1)}for(let gx=16.5;gx<=DOCK;gx+=1.5){const[x,y]=iso(gx,7.9);L(g,[x,y,x,y+8],'#4a2e16',3)}}
- const CR=cityR();for(let i=CR.x0;i<CR.x1;i++)for(let j=CR.y0;j<CR.y1;j++){const road=((i===4||i===10)&&j>=4&&j<=10)||((j===4||j===10)&&i>=4&&i<=10)||(i===7&&j>10)||(j===7&&(i>10||(CR.d>0&&i<4&&i>CR.x0)));if(!road)continue;const[x,y]=iso(i+.5,j+.5);dia(g,x,y,32.5,16.5);g.fillStyle=(i+j)&1?'rgba(184,157,114,.92)':'rgba(174,147,105,.92)';g.fill()}
+ const CR=cityR();for(let i=CR.x0;i<CR.x1;i++)for(let j=CR.y0;j<CR.y1;j++){const road=((i===4||i===10)&&j>=4&&j<=10)||((j===4||j===10)&&i>=4&&i<=10)||(i===7&&j>10)||(j===7&&(i>10||(CR.d>0&&i<4&&i>CR.x0)));if(!road)continue;const[x,y]=iso(i+.5,j+.5);dia(g,x,y,32.5,16.5);g.fillStyle=(i+j)&1?'rgba(228,186,120,.96)':'rgba(220,177,110,.96)';g.fill()}
  const D=[];
  if(bspr('wall',wEra())&&bspr('wtower',wEra())&&bspr('gate',gEra()))cityWallsSpr(g,D);else{
  const R=cityR();for(let q=R.x0;q<R.x1;q++){D.push([-100+q,()=>wallSeg(g,[q,R.y0],[q+1,R.y0],0)]);D.push([R.y1+.51+q,()=>wallSeg(g,[q,R.y1],[q+1,R.y1],3,q===7)])}
