@@ -2469,7 +2469,8 @@ const TSVG={
 /* портреты войск: народы, для которых есть картинки img/ui/unit_<народ>_<род>_<уровень>.webp (портрет) и uniti_… (значок: голова и плечи).
    У остальных народов пока рисуются значки рода войск. */
 const UPC=new Set(['vik','eng','fra','hre','mon','abb','mal','byz','jap']);
-const uPort=(u,t,ico,c)=>{c=c||civK();return UPC.has(c)?`img/ui/unit${ico?'i':''}_${c}_${u}_${t}.webp?v=1`:null};
+const UPV={vik:2}; /* версия картинок народа: поднимать, когда его портреты заменены (викинги в стиле героев — 2) */
+const uPort=(u,t,ico,c)=>{c=c||civK();return UPC.has(c)?`img/ui/unit${ico?'i':''}_${c}_${u}_${t}.webp?v=${UPV[c]||1}`:null};
 function uIcon(u,t){const p=uPort(u,t,1);return p?`<img class="uport" src="${p}" alt="" draggable="false">`:`<span class="tu">${UNI[u]}<em>T${t}</em></span>`}
 function tIcon(k){const d=T[k];if(d.tier)return uIcon(d.u,d.tier);let h;
  if(d.civ)h=`<img src="img/civ/${d.civ}_gerb.webp" alt="" draggable="false">`;
