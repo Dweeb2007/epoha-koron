@@ -60,9 +60,9 @@ RIVER = np.array([30, 124, 226], np.float32)                                    
 for y0 in range(0, N * P, 600):                                                    # полосами, чтобы не держать всё во float
     d = dout[y0:y0 + 600]; a = G[y0:y0 + 600].astype(np.float32)
     wf = (sstep(3, 12, d) * .82)[..., None]; a += (DEEP - a) * wf
-    wg = (np.where(d > .6, (1 - sstep(.6, 26 if BOLD else 17, d)) ** 1.6, 0) * (.6 if BOLD else .42))[..., None]; a += (GLOW - a) * wg
-    if BOLD: ws = (np.where(d > .2, 1 - sstep(.2, 7, d), 0) * .5)[..., None]; a += (np.array([150, 226, 235], np.float32) - a) * ws      # светлая полоса у самого берега
-    a += (RIVER - a) * (inl[y0:y0 + 600] * .42)[..., None]
+    wg = (np.where(d > .6, (1 - sstep(.6, 30 if BOLD else 17, d)) ** 1.5, 0) * (.72 if BOLD else .42))[..., None]; a += (GLOW - a) * wg
+    if BOLD: ws = (np.where(d > .2, 1 - sstep(.2, 9, d), 0) * .78)[..., None]; a += (np.array([165, 236, 242], np.float32) - a) * ws      # светлая полоса у самого берега
+    a += ((np.array([44, 156, 238], np.float32) if BOLD else RIVER) - a) * (inl[y0:y0 + 600] * (.66 if BOLD else .42))[..., None]
     G[y0:y0 + 600] = np.clip(a, 0, 255).astype(np.uint8)
 cv = Image.fromarray(G).convert('RGBA'); del G
 
