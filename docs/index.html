@@ -2099,7 +2099,7 @@ function m3Load(){if(m3.st)return;m3.st=1;
 function m3Base(k){const b=m3.base[k];if(b)return b.ok?b:null;m3.base[k]={};
  new m3.T.GLTFLoader().load(`img/cmd/3d_${k}.glb?v=9`,G=>{G.scene.traverse(o=>{if(o.isMesh){o.frustumCulled=false;const mt=o.material;if(mt){mt.metalness=0;mt.roughness=.9}}});m3.base[k]={ok:1,scene:G.scene,clips:G.animations}},undefined,()=>{m3.base[k]={bad:1}});return null}
 /* конные герои выше и длиннее: камеру для них «отдаляем» (Z<1), а картинку рисуем на карте во столько же раз крупнее — масштаб мира тот же */
-function m3Z(B){if(B.Z)return B.Z;let Z=1;try{const bx=new m3.T.Box3().setFromObject(B.scene),sz=bx.getSize(new m3.T.Vector3());Z=Math.min(1,1.75/Math.max(.1,sz.y),1.35/Math.max(.1,sz.x,sz.z))}catch(e){}return B.Z=Z}
+function m3Z(B){if(B.Z)return B.Z;let Z=1;B.H=1.8;try{const bx=new m3.T.Box3().setFromObject(B.scene),sz=bx.getSize(new m3.T.Vector3());B.H=Math.max(1.5,bx.max.y);Z=Math.min(1,1.75/Math.max(.1,sz.y),1.35/Math.max(.1,sz.x,sz.z))}catch(e){}return B.Z=Z}
 function m3Draw(g,m,k,x,y,dx,dy,tm){if(m3.st===0)m3Load();if(m3.st!==2)return 0;const B=m3Base(k);if(!B)return 0;const T=m3.T;
  let I=m3.inst.get(m.id);
  if(!I||I.k!==k){const o=T.skClone(B.scene),mx=new T.AnimationMixer(o),A={};for(const c of B.clips)A[c.name]=mx.clipAction(c);I={k,o,mx,A,cur:null,last:tm,yaw:Math.atan2(dx,dy),ar:o.getObjectByName('Arrow'),av:0,fl:[],Z:m3Z(B)};m3.inst.set(m.id,I)}
@@ -2118,7 +2118,7 @@ function m3Draw(g,m,k,x,y,dx,dy,tm){if(m3.st===0)m3Load();if(m3.st!==2)return 0;
    g.save();g.translate(px,py);g.rotate(an);g.lineCap='round';g.strokeStyle='#5a3a1e';g.lineWidth=1.6;g.beginPath();g.moveTo(-9,0);g.lineTo(5,0);g.stroke();
    g.fillStyle='#d9dde2';g.beginPath();g.moveTo(8,0);g.lineTo(4,-2.2);g.lineTo(4,2.2);g.fill();g.fillStyle='#e9e4d6';g.fillRect(-10,-2,3,1.4);g.fillRect(-10,.6,3,1.4);g.restore();return true})}
  if(Math.random()<.02)for(const id of m3.inst.keys())if(!S.mar.some(q=>q.id===id))m3.inst.delete(id);
- return (m3.fy-m3.hy)*sy*Z*(Z<1?1.39:1)}
+ return (m3.fy-m3.hy)*sy*Z*B.H/1.8}
 /* табличка под поселением, как в RoK: тёмная лента с ником игрока зелёным и маленький уровень Чертога */
 function namePlate(g,x,y,nm,lv,col){g.save();g.font='700 12px Rubik,system-ui,sans-serif';const tw=g.measureText(nm).width,w=tw+34,h=17;g.fillStyle='rgba(20,28,22,.82)';g.beginPath();g.moveTo(x-w/2-8,y);g.lineTo(x-w/2,y-h/2);g.lineTo(x+w/2,y-h/2);g.lineTo(x+w/2+8,y);g.lineTo(x+w/2,y+h/2);g.lineTo(x-w/2,y+h/2);g.closePath();g.fill();
  g.textAlign='center';g.textBaseline='middle';g.fillStyle=col||'#7dff6a';g.fillText(nm,x,y+.5);g.fillStyle='#e8e2d2';g.beginPath();g.roundRect(x-11,y+h/2+1,22,13,6);g.fill();g.fillStyle='#2b2b2b';g.font='700 10px Rubik,system-ui,sans-serif';g.fillText(lv,x,y+h/2+8);g.restore()}
@@ -2135,10 +2135,13 @@ function cmd3D(cv){cv.dataset.on=1;const k=cv.dataset.k;if(m3.st===0)m3Load();
   const gl=new T.WebGLRenderer({canvas:cv,alpha:true,antialias:true});gl.outputColorSpace=T.SRGBColorSpace;gl.setClearColor(0,0);
   const sc=new T.Scene();sc.add(new T.HemisphereLight(0xfff4e2,0x5a4a38,3));const d=new T.DirectionalLight(0xfff0dc,2.4);d.position.set(-2,4,5);sc.add(d);const d2=new T.DirectionalLight(0xbfd8ff,1);d2.position.set(3,2,-4);sc.add(d2);
   const cam=new T.OrthographicCamera(-.75,.75,1,-1,.1,40);cam.position.set(0,1.5,10);cam.lookAt(0,.95,0);
-  const o=T.skClone(B.scene),mx=new T.AnimationMixer(o),cl=B.clips.find(c=>c.name==='idle')||B.clips[0];if(cl)mx.clipAction(cl).play();sc.add(o);{const Z=m3Z(B);if(Z<1){cam.zoom=Math.max(.6,Z*1.15);cam.position.y+=.5;cam.lookAt(0,1.45,0);cam.updateProjectionMatrix()}}
+  const o=T.skClone(B.scene),mx=new T.AnimationMixer(o),cl=B.clips.find(c=>c.name==='idle')||B.clips[0];if(cl)mx.clipAction(cl).play();sc.add(o);
+  /* кадр — по самой модели в её стойке (18.12.2026): ноги всегда на площадке, в кадре и макушка, и оружие, и конь.
+     Раньше «далёкая» камера всадников включалась у любого героя чуть выше 1,75 или шире 1,35 (молот, копьё, посох) и поднималась на полметра — пешим обрезало ноги */
+  let FH=1.8,FR=.6;try{mx.update(0);o.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(o,true);FH=Math.max(1.6,bb.max.y);FR=Math.max(.45,Math.hypot(Math.max(-bb.min.x,bb.max.x),Math.max(-bb.min.z,bb.max.z)))}catch(e){}
   Object.assign(cv3,{gl,cv,last:performance.now()});
   const tick=t=>{if(!cv.isConnected||cv3.cv!==cv){gl.dispose();if(cv3.cv===cv)cv3.gl=null;return}
-   const dpr=Math.min(2,devicePixelRatio||1),w=Math.round(cv.clientWidth*dpr),h=Math.round(cv.clientHeight*dpr);if(w&&h&&(cv.width!==w||cv.height!==h)){gl.setSize(w,h,false);const a=w/h,hh=.96;cam.left=-hh*a;cam.right=hh*a;cam.top=hh;cam.bottom=-hh;cam.updateProjectionMatrix()}
+   const dpr=Math.min(2,devicePixelRatio||1),w=Math.round(cv.clientWidth*dpr),h=Math.round(cv.clientHeight*dpr);if(w&&h&&(cv.width!==w||cv.height!==h)){gl.setSize(w,h,false);const a=w/h,hh=.96,z=Math.min(1,2*hh/(FH+.12),Math.max(.62,hh*a/(FR+.05)));cam.left=-hh*a;cam.right=hh*a;cam.top=hh;cam.bottom=-hh;cam.zoom=z;cam.position.set(0,hh/z+.54,10);cam.lookAt(0,hh/z-.01,0);cam.updateProjectionMatrix()}
    mx.update(Math.min(.1,(t-cv3.last)/1000));cv3.last=t;o.rotation.y=cRot*Math.PI/180;gl.render(sc,cam);cv3.raf=requestAnimationFrame(tick)};
   cv3.raf=requestAnimationFrame(tick)};go()}
 let selAll=null,mulMode=false;const isSel=id=>selMar===id||!!(selAll&&selAll.has(id)),selIds=()=>selAll?[...selAll].filter(id=>S.mar.some(m=>m.id===id)):selMar?[selMar]:[];
