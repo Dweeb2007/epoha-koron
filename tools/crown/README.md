@@ -7,9 +7,9 @@
    Пишет `big_grid.npy`, `big_zone.npy`, `big_meta.json` и проверяет связность («ПРОВЕРКА: OK»).
 2. `export6.py` — `docs/map/crown.js`: сетка и зоны, сжатые сериями, плюс Трон и Самоцветы, врата, мосты.
 3. Землю вблизи игра рисует сама (в `docs/index.html`: `chunkBuild`, `drawGround`) из текстур и спрайтов:
-   - `textures.py` — лист текстур от ChatGPT → `docs/img/map/tx_*.webp` (делает их бесшовными);
-   - `mountains.py` — лист гор → `mt0…5.webp`; деревья `tree0…5.webp`;
-   - мосты `br_h|v|d.webp` — три моста с листа ChatGPT целиком (вырезка середины из `bridges.py` была нужна только для карты 200×200).
+   - `textures.py` — лист текстур от ChatGPT (`world_map_textures2.png`) → `docs/img/map/tx_*.webp` (делает их бесшовными); кустики с травы вырезает в `tuft0…2.webp` — игра рассыпает их по лугам случайно, иначе на повторяющейся плитке они стоят ровной сеткой;
+   - `mountains.py` — лист гор (`world_map_mountains2.png`) → `mt0…5.webp`; `trees.py` — лист деревьев (`world_map_trees2.png`) → `tree0…5.webp`;
+   - `bridges6.py` — лист мостов (`world_map_bridges2.png`) → `br_h|v|d.webp`: три моста целиком (вырезка середины из `bridges.py` была нужна только для карты 200×200).
 4. Издалека видна нарисованная картина `docs/img/world_map.webp` (её ChatGPT нарисовал по схеме 200×200, см. ниже).
 5. Постройки (18.12.2026), по смыслу как в RoK: Трон — Затерянный храм, Самоцветы — святыни, Врата — перевалы.
    - `refs/shots.py` + `refs/mkrefs.py` — картинки-образцы нашей карты для ChatGPT (`ref_sites.png`, `ref_gates.png`): места под постройки
