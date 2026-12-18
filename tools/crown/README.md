@@ -11,6 +11,7 @@
    - `mountains.py` — лист гор (`world_map_mountains2.png`) → `mt0…5.webp`; `trees.py` — лист деревьев (`world_map_trees2.png`) → `tree0…5.webp`;
    - `bridges6.py` — лист мостов (`world_map_bridges2.png`) → `br_h|v|d.webp`: три моста целиком (вырезка середины из `bridges.py` была нужна только для карты 200×200).
    - `objects.py` — лист объектов (`world_map_objects.png`: лагерь разбойников, ферма, лесозаготовка, каменоломня, золотой рудник) → `obj_barb|food|wood|stone|gold.webp` (квадраты 384 px; идут и на карту, и в карточки объектов).
+   - `cities.py` — листы городов народов (`world_map_cities1.png`: vik eng fra hre mon abb; `world_map_cities2.png`: mal byz jap) → `city_<народ>.webp` (квадраты 384 px) и таблица `CTG` для `docs/index.html`.
 4. Издалека видна «картина» всей карты `docs/img/world_map.webp` (и уменьшенная `world_map_lo.webp`). С v177 её собирает сама игра и `far_map.py` из тех же текстур и спрайтов, что и карта вблизи, — порядок шагов в шапке `far_map.py` (`far_map.py --land` → `refs/clean_copy.py` + `far_ground.py` → `far_map.py`). Пересобирать после смены текстур, спрайтов или сетки карты. До v177 это была картина от ChatGPT по схеме 200×200 (см. ниже).
 5. Постройки (18.12.2026), по смыслу как в RoK: Трон — Затерянный храм, Самоцветы — святыни, Врата — перевалы.
    - `refs/shots.py` + `refs/mkrefs.py` — картинки-образцы нашей карты для ChatGPT (`ref_sites.png`, `ref_gates.png`): места под постройки
