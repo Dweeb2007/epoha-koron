@@ -1891,7 +1891,7 @@ function drawTrees(g,x0,x1,y0,y1,L){const ye=Math.min(MS-1,y1+8),nt=L?1:3,ts=L?1
    const h=w*im.naturalHeight/im.naturalWidth;g.drawImage(im,(x+(k>=0?wh(x,y,k+50):.5))*TS-w/2,(y+oy)*TS+10-h*ay,w,h)}}}
 /* ===== горы-спрайты (от GPT, 6 штук: 0–2 скалы, 3–5 со снегом). По краю хребта — валуны и невысокие скалы, чем глубже в хребет — тем выше вершины.
    Расстановка считается один раз по сетке LAND (mtBuild) и одинакова у всех игроков ===== */
-const MTI=[0,1,2,3,4,5].map(i=>{const im=new Image();im.src=`img/map/mt${i}.webp?v=1`;return im}),MTN=[2.6,3.1,2.5,2.7,3.2,2.6],MTH=[.83,.63,.46,.92,.58,.58] /* высота спрайта в долях ширины (до подножия) */,MTA=[[.466,.963],[.465,.959],[.471,.932],[.478,.969],[.478,.97],[.472,.954]];
+const MTI=[0,1,2,3,4,5].map(i=>{const im=new Image();im.src=`img/map/mt${i}.webp?v=2`;return im}),MTN=[2.6,3.1,2.5,2.7,3.2,2.6],MTH=[.83,.63,.46,.92,.58,.58] /* высота спрайта в долях ширины (до подножия) */,MTA=[[.466,.963],[.465,.959],[.471,.932],[.478,.969],[.478,.97],[.472,.954]];
 let MTR=null;
 function mtBuild(){const isM=(x,y)=>{const c=wT(x,y);return c==='^'||c==='*'},N=MS*MS,D=new Uint8Array(N),BS=new Uint32Array(N),cells=[];
  for(let y=0;y<MS;y++){const row=LAND[y];for(let x=0;x<MS;x++){const c=row[x];if(c==='^'||c==='*'){D[y*MS+x]=99;cells.push(y*MS+x)}}}
