@@ -59,8 +59,13 @@ def head(im):
     sz=ndi.sum(op,lab,range(1,n+1));m=lab==(1+int(np.argmax(sz)))
     ys=np.where(m.any(1))[0];y0=int(ys[0]);band=m[y0:y0+max(4,int((H-y0)*.2))]
     cols=band.sum(0);xs=np.where(cols>0)[0];return float((cols[xs]*xs).sum()/cols[xs].sum()),y0
-def icon(im,size=112):
-    w,h=im.size;cx,y0=head(im);s=int((h-y0)*.62);c=Image.new('RGBA',(s,s),(0,0,0,0));c.paste(im,(-int(cx-s/2),-int(y0-s*.08)));return c.resize((size,size),Image.LANCZOS)
+# ручная поправка значка, когда рядом с головой знамя или широкое оружие и голова уезжает к краю:
+# (народ, род, уровень) -> (x центра головы, y макушки) в долях вырезанного портрета
+HEAD_FIX={('eng','cav',5):(.70,.15)}
+def icon(im,size=112,fix=None):
+    w,h=im.size;cx,y0=head(im)
+    if fix:cx,y0=fix[0]*w,int(fix[1]*h)
+    s=int((h-y0)*.62);c=Image.new('RGBA',(s,s),(0,0,0,0));c.paste(im,(-int(cx-s/2),-int(y0-s*.08)));return c.resize((size,size),Image.LANCZOS)
 def main(src,out):
     got={}
     for f in sorted(glob.glob(os.path.join(src,'*.png'))):
@@ -75,7 +80,7 @@ def main(src,out):
             for t,p in enumerate(parts,1):got[(c,CLS[m.group(2)],t)]=p
     tot=0
     for (c,u,t),im in got.items():
-        for name,pic,q in ((f'unit_{c}_{u}_{t}',square(im,200),84),(f'uniti_{c}_{u}_{t}',square(im,112,.02) if u=='sie' else icon(im),86)):
+        for name,pic,q in ((f'unit_{c}_{u}_{t}',square(im,200),84),(f'uniti_{c}_{u}_{t}',square(im,112,.02) if u=='sie' else icon(im,fix=HEAD_FIX.get((c,u,t))),86)):
             p=os.path.join(out,name+'.webp');pic.save(p,'WEBP',quality=q,method=6);tot+=os.path.getsize(p)
     civs=sorted({k[0] for k in got});print('народы:',civs,'| портретов:',len(got),'| всего КБ:',tot//1024)
     for c in civs:
