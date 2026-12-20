@@ -291,6 +291,75 @@ body.placing #chatLine,body.bbar #chatLine,body.chat #chatLine{display:none}
 .alf label{display:block;font-size:12.5px;color:#7a5a3a;font-weight:700;margin-bottom:6px}.alf label input{display:block;width:100%;margin-top:2px}.alfr{display:flex;gap:14px;align-items:center}.alfi{flex:1;min-width:0}
 .alsw{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.alc,.ale{width:38px;height:38px;border-radius:10px;border:2px solid #0000;display:grid;place-items:center;font-size:20px;background:#f4e7c9;padding:0}.alc.on,.ale.on{border-color:#3a2617;box-shadow:0 0 0 2px #e9b93c}.ale{background:#5a4330}.ale img{width:30px;height:30px;object-fit:contain}
 .alw{background:#fbe9d2;border:1px solid #d9a05a;border-radius:10px;padding:7px 10px;margin:0 0 8px}.al0{text-align:center;padding:24px 10px;color:#5a3a1e}.al0 p{color:#7a5a3a}
+/* окно альянса: вход, список, создание, герб, главный экран с вкладками сбоку */
+body.so #toasts{z-index:40}
+.btn.au{background:linear-gradient(#f6cf5a,#dc9c1c);box-shadow:0 3px 0 #9a6a0c;color:#3a2208}.btn.au:disabled{background:#bcae8f;box-shadow:0 3px 0 #8d8064;color:#f6f1e6}
+.btn.au .ri,.alLb .ri{width:20px;height:20px;vertical-align:-5px}
+.alV{min-height:clamp(276px,58vh,430px)}.alL{display:flex;flex-direction:column;min-height:inherit}
+.alL4{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:8px}
+.alLc{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(3px,1.6vh,14px);text-align:center;background:linear-gradient(#fffaf0,#f3e3bd);border:1px solid #dcc596;border-radius:14px;padding:8px 6px 9px}
+.alLc b{font:400 clamp(15px,2.6vh,19px)/1.15 'Russo One',Rubik,sans-serif;color:#3a2617}
+.alLc img{width:clamp(52px,17vh,128px);height:clamp(52px,17vh,128px);object-fit:contain;filter:drop-shadow(0 3px 3px #0004)}
+.alLc span{font-size:clamp(12.5px,2vh,14.5px);line-height:1.25;color:#6a4a2a}
+.alLc i,.alg i{position:absolute;top:7px;right:-26px;transform:rotate(38deg);background:#3a2617;color:#ffe9a8;font:700 10px/1.7 Rubik,sans-serif;padding:0 28px;letter-spacing:.3px}
+.alLb{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;background:linear-gradient(90deg,#3a261700,#3a2617 16%,#3a2617 84%,#3a261700);color:#f4e7c9;padding:6px 10px;margin-bottom:8px;font-size:14px}
+.alLb b{color:#ffd24a;font:400 18px/1 'Russo One',Rubik,sans-serif}.alLb .ri{width:24px;height:24px}
+.alL3{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.alL3 .btn{flex:1;max-width:250px;min-width:120px}
+.alnd{display:flex;align-items:center;gap:10px;color:#7a5a3a;font-size:13.5px}.alnd span{flex:1}
+.alq2{display:flex;gap:8px;align-items:center;margin-bottom:8px}.alq2 .alq{flex:1;margin:0}
+.alrib{flex:1;text-align:center;background:linear-gradient(#b3261e,#8f1c16);color:#ffe9a8;font:400 15px/1.2 'Russo One',Rubik,sans-serif;padding:9px 12px;border-radius:9px;border:1px solid #e9b93c;box-shadow:0 2px 0 #6e140f}
+.al2{display:flex;gap:10px;align-items:flex-start}.alrs{flex:1;min-width:0}
+.alrh{display:grid;grid-template-columns:1fr 70px 62px;gap:6px;padding:0 11px 3px 53px;font-size:12px;font-weight:700;color:#8a6a45}.alrh span+span{text-align:center}
+.alr{display:grid;grid-template-columns:36px 1fr 70px 62px;gap:6px;align-items:center;width:100%;text-align:left;background:#fffaf0;border:1px solid #dcc596;border-radius:12px;padding:5px 10px;margin-bottom:5px;font:inherit;color:#3a2617}
+.alr.on{border-color:#e8a91e;box-shadow:0 0 0 2px #ffd24a;background:#fff6dc}
+.alrn{min-width:0}.alrn b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.alrn small{display:block;color:#7a5a3a;font-size:12px}
+.alrp,.alrm{text-align:center;font-weight:700;font-size:13.5px;white-space:nowrap}
+.alside{flex:none;width:250px;display:flex;flex-direction:column;align-items:center;gap:6px;background:#efe0bb;border:1px solid #c9a96b;border-radius:14px;padding:0 10px 10px;position:sticky;top:0}
+.alsh{align-self:stretch;display:flex;gap:10px;align-items:center;text-align:left}.alsh>div+div{min-width:0}.alsh b{display:block;color:#3a2617;overflow-wrap:anywhere;line-height:1.2}.alsh small{display:block;color:#7a5a3a;font-size:12.5px}.alside .btn,.alside .pill2{align-self:stretch;justify-content:center}
+.alsn{align-self:stretch;background:#fffaf0;border:1px solid #dcc596;border-radius:10px;padding:5px 8px;text-align:left}.alsn b{font-size:12.5px;color:#7a5a3a}
+.alsn p{margin:1px 0 0;font-size:13px;color:#5a3a1e;white-space:pre-wrap;overflow-wrap:anywhere;max-height:64px;overflow:auto}
+.alban{position:relative;flex:none;padding:8px 14px 24px;display:grid;place-items:center;background:#e9b93c;clip-path:polygon(0 0,100% 0,100% 100%,50% 86%,0 100%)}
+.alban::before{content:"";position:absolute;inset:0 3px 4px;background:linear-gradient(#c62f24,#8f1c16 70%,#7a1611);clip-path:polygon(0 0,100% 0,100% 100%,50% 86%,0 100%)}.alban>*{position:relative}
+.alN{display:flex;gap:12px;align-items:flex-start}.alNl{flex:1;min-width:0}.alN2{display:flex;gap:8px}.alN2 label{flex:1}.alN2 .alNt{flex:0 0 112px}
+.alf textarea{display:block;width:100%;margin-top:2px;border:1px solid #c9a96b;border-radius:10px;padding:6px 10px;font:inherit;background:#fff;color:#3a2617;resize:none}
+.alf input:disabled{background:#efe3c6;color:#7a5a3a;-webkit-text-fill-color:#7a5a3a;opacity:1}
+.alreq{display:flex;align-items:center;gap:6px;margin:0 0 8px}.alreq>span{font-size:12.5px;color:#7a5a3a;font-weight:700;min-width:50px}
+.alreq>b{flex:1;text-align:center;background:#efe0bb;border:1px solid #dcc596;border-radius:10px;padding:8px 6px;color:#3a2617;font-size:14px}.alreq .btn{min-width:42px;padding:0;font-size:20px}
+.alNb{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.alNb .btn{min-width:210px}
+.alNr{flex:none;width:150px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.aldl{display:grid;place-items:center;padding:4px 0}.aldlb{width:min(460px,100%);display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;background:#fffaf0;border:2px solid #c9a96b;border-radius:16px;padding:0 12px 12px}
+.aldlb h3{margin:0;color:#3a2617;font-size:17px;overflow-wrap:anywhere}.aldlb p{margin:0 0 6px;color:#5a3a1e}.aldlb .alL3{align-self:stretch}
+.alE{display:flex;gap:14px;align-items:flex-start}.alEl{flex:none;width:210px;display:flex;flex-direction:column;align-items:center;gap:10px}.alEl .alL3{align-self:stretch;gap:8px}.alEr{flex:1;min-width:0}
+.alEp{background:#efe0bb;border:1px solid #c9a96b;border-radius:14px;padding:7px 10px 9px;margin-bottom:8px}.alEp>b{display:block;color:#3a2617;margin-bottom:5px;font-size:13.5px}.alEp .alsw{margin:0}
+.alEp .ale,.alEp .alc{width:44px;height:44px}.alEp .ale img{width:36px;height:36px}
+.alL3 .alDice{flex:0 0 48px;min-width:48px;padding:0}.alDice svg{width:26px;height:26px}
+.alW{display:flex;gap:10px;align-items:flex-start;min-height:inherit}.alB{flex:1;min-width:0}
+.alT{flex:none;width:78px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0}
+.alt{display:flex;flex-direction:column;align-items:center;gap:1px;border:1px solid #c9a96b;border-radius:12px;background:#f4e7c9;padding:5px 2px 4px;font:700 11px/1.15 Rubik,sans-serif;color:#5a3a1e}
+.alt img{width:34px;height:34px;object-fit:contain;filter:drop-shadow(0 1px 1px #0006)}
+.alt.on{background:linear-gradient(#b3261e,#8f1c16);border-color:#e9b93c;color:#ffe9a8;box-shadow:0 2px 0 #6e140f}
+.alM{display:flex;gap:12px;align-items:flex-start}.alMl{flex:none;width:176px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:1px}
+.alMl h2{margin:3px 0 2px;font-size:16px;line-height:1.2;color:#3a2617;overflow-wrap:anywhere}.alMl p{margin:0;font-size:13.5px;color:#6a4a2a}.alMl p b{color:#3a2617}
+.alMr{flex:1;min-width:0}.alMr .aln p{max-height:66px;overflow:auto}
+.alG{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px}
+.alg{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:2px;background:#fffaf0;border:1px solid #dcc596;border-radius:12px;padding:6px 2px 5px;font:700 12px/1.15 Rubik,sans-serif;color:#3a2617}
+.alg img{width:42px;height:42px;object-fit:contain;filter:drop-shadow(0 2px 2px #0004)}.alg.soon{color:#8a7458;background:#f6ecd4}.alg.soon img{filter:grayscale(.6);opacity:.75}
+.alg i{font-size:9px;top:5px;right:-28px}
+.alLd{display:flex;align-items:center;gap:10px;background:linear-gradient(#f6cf5a,#dc9c1c);border:1px solid #9a6a0c;border-radius:12px;padding:5px 12px;margin-bottom:6px;color:#3a2208;box-shadow:0 2px 0 #9a6a0c}
+.alLd>img{width:42px;height:42px;border-radius:50%;border:2px solid #fff6dc;object-fit:cover;flex:none}.alLd .aln2{color:#3a2208}.alLd small{color:#5a3a10;font-weight:700}.alLd em{font-style:normal;font-weight:700;white-space:nowrap}
+.almq{display:block;width:100%;min-height:38px;border:1px solid #c9a96b;border-radius:10px;padding:0 10px;font:inherit;background:#fff;color:#3a2617;margin-bottom:6px}
+.alrg{display:flex;align-items:center;gap:8px;width:100%;background:#3a2617;color:#ffe9a8;border:0;border-radius:10px;padding:5px 10px;margin-bottom:5px;font:700 13.5px Rubik,sans-serif;text-align:left}
+.alrg b{flex:1}.alrg em{font-style:normal;width:14px;text-align:center}
+.alrd{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#cdb892;color:#3a2208;font:700 12px Rubik,sans-serif}.alrg.r4 .alrd{background:#6fc3dd}.alrg.r3 .alrd{background:#8fd97f}.alrg.r2 .alrd{background:#e9b93c}
+.alm[hidden]{display:none}.alm.top1{border-color:#e8a91e;background:#fff6dc}
+.alpl{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#efe0bb;color:#5a3a1e;font:700 13px Rubik,sans-serif;flex:none}.alpl.p1{background:#e9b93c;color:#3a2208}.alpl.p2{background:#cfd4db}.alpl.p3{background:#d9a377}
+.altp{flex:none;color:#3a2617;font-size:14px;white-space:nowrap}
+.alSx{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 8px}
+body:has(#sheet.wide.on) #toasts{left:50%}
+@media (min-height:600px){.alG{grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px}.alg{padding:10px 2px 8px;font-size:13px}.alg img{width:58px;height:58px}.alMl{width:200px}.alMr .aln p{max-height:110px}.alsn p{max-height:150px}
+ .alf textarea{min-height:104px}.alEp .ale,.alEp .alc{width:54px;height:54px}.alEp .ale img{width:44px;height:44px}.alEl{padding-top:18px;gap:26px}.alEl .alem{transform:scale(1.35)}.alside{width:280px}}
+@media (max-height:460px){.alf label{margin-bottom:4px}.alq2{margin-bottom:6px}.alf textarea{padding:4px 10px;line-height:1.25}.alreq{margin-bottom:6px}.alsn p{max-height:48px}}
+@media (max-width:620px){.alL4{grid-template-columns:repeat(2,1fr)}.al2,.alN,.alE,.alM,.alW{flex-direction:column}.alside,.alNr,.alEl,.alMl{width:auto;align-self:stretch;position:static}.alT{flex-direction:row;width:auto;align-self:stretch;position:static}.alt{flex:1}}
 .pill2{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:10px;background:#eef8e6;color:#2f7a2b;font-weight:700;border:1px solid #2f7a2b}
 .pmta{width:100%;min-height:110px;border-radius:10px;border:2px solid #c9a96b;padding:8px;font:500 14px Rubik,sans-serif;background:#fffdf6;resize:vertical}.pmr .pmb{display:block;font-size:13px;color:#3a2817;white-space:normal}.pmr .mt b{white-space:normal}.pmr .cname{font-size:14px}
 
@@ -687,7 +756,7 @@ body.so #marBar{display:none}
 <script>
 /* Язык игры. Выбор хранится в localStorage 'epoha-lang'. Новому игроку ставится язык телефона (если такого перевода нет — английский),
    а тем, кто играл до появления языков, остаётся русский. Список языков и версии файлов ниже обновляет tools/i18n.py build. */
-(function(){var LV=/*LV*/{"uk":"a9df55cd","en":"d9aad7fb","de":"44947953","fr":"4db9995e","es":"a8697112","pt":"f26b8f46","it":"3334a48a","pl":"956a6e2e","tr":"32725eb7","id":"bf3e58fe","ms":"c7a46f23","vi":"06d85ce4","th":"1285a489","ar":"0559ed80","ja":"fd9ae319","ko":"3e271eb6","zh-CN":"fd0b8d6d","zh-TW":"1a5079c1"}/*LV*/,l=null,st=null;
+(function(){var LV=/*LV*/{"uk":"c8919e39","en":"08801114","de":"5a39c813","fr":"4b0bfda2","es":"58f89589","pt":"ec82c5ba","it":"fc1bdd6b","pl":"9887a950","tr":"937fd468","id":"217727ec","ms":"148a0798","vi":"a75fb1c4","th":"89e81431","ar":"a6df7eef","ja":"e896ee3c","ko":"fca92518","zh-CN":"3f772f72","zh-TW":"acf95dd6"}/*LV*/,l=null,st=null;
 try{st=localStorage;l=st.getItem('epoha-lang')}catch(e){}
 if(l!=='ru'&&!LV[l]){l=null;var old=false;try{old=!!(st.getItem('epoha-koron-v1')||st.getItem('epoha-auth'))}catch(e){}
  if(old)l='ru';else{var n=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'en'];
@@ -2990,74 +3059,141 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-c]')
  else if(c==='who'){openWho(k)}else if(c==='freq'||c==='facc')friendReq(k);else if(c==='frem')friendRem(k);
  else if(c==='pmw'){closeSheet();pmThread={id:k,n:b.dataset.n||TX("Игрок")};chatTab='pm';if(!chatOpen){chatOpen=true;document.body.classList.add('chat')}markPM();renderChat()}
  else if(c==='pmsend')pmSend();else if(c==='al')allyAct(k,b)});
-document.addEventListener('submit',e=>{if(e.target.matches('[data-c=frform]')){e.preventDefault();frSearch();return}if(e.target.matches('[data-c=aform]')){e.preventDefault();allySend();return}if(e.target.matches('[data-c=alfind]')){e.preventDefault();allyQ=($('alQ')?.value||'').trim();allyList=null;renderSheet();allyFind();return}if(e.target.matches('[data-c=alnew]')){e.preventDefault();allyCreate();return}if(e.target.matches('[data-c=alnote]')){e.preventDefault();allyNote();return}if(e.target.matches('[data-c=form]')){e.preventDefault();chatSend()}else if(e.target.matches('[data-c=pmform]')){e.preventDefault();pmChatSend()}});
+document.addEventListener('submit',e=>{if(e.target.matches('[data-c=frform]')){e.preventDefault();frSearch();return}if(e.target.matches('[data-c=aform]')){e.preventDefault();allySend();return}if(e.target.matches('[data-c=alfind]')){e.preventDefault();allyQ=($('alQ')?.value||'').trim();allyList=null;renderSheet();allyFind();return}if(e.target.matches('[data-c=alnew]')){e.preventDefault();allyCreate();return}if(e.target.matches('[data-c=alcfg]')){e.preventDefault();allySave();return}if(e.target.matches('[data-c=form]')){e.preventDefault();chatSend()}else if(e.target.matches('[data-c=pmform]')){e.preventDefault();pmChatSend()}});
 
-/* ---- Альянсы (шаг 1: создать, вступить, состав, ранги, чат). Серверная часть — tools/sql/alliances_1.sql.
+/* ---- Альянсы (шаг 1: вход с наградой за первый альянс, создать, вступить, состав по рангам, управление, чат). Серверная часть — tools/sql/alliances_1.sql.
    Как в RoK: создание стоит 500 самоцветов и требует Дома клана (Alliance Center); глава — ранг 5, офицеры — ранг 4, они принимают решения.
    Таблицы альянсов меняют только функции сервера (rpc/alliance_*), игра их лишь читает. Пока SQL на сервере не выполнен, ALLYOK=false и окно говорит «скоро». ---- */
 const ALC=['#c0392b','#d4731c','#c9a227','#4f9a3a','#1f8a70','#2a7fc1','#2f4fa8','#6a3fa0','#a8327a','#7a5230','#4a5560','#20252b'],ALEN=12,alEI=i=>`img/ui/ally_em_${i>=0&&i<ALEN?i|0:0}.webp?v=1`; /* гербы: лев, орёл, волк, дракон, медведь, олень, корона, мечи, башня, якорь, солнце, дуб (tools/allyem.py) */
-const ALR=['',TX("Новобранец"),TX("Воин"),TX("Ветеран"),TX("Офицер"),TX("Глава")],ALCOST=500,ALMAX=50;
-let ALLYOK=null,ALLY=null,ALLYM=[],allyT=0,allyTab='',allyList=null,allyQ='',allyAsk='',allyEdit=0,allyF={name:'',tag:'',color:0,emblem:0},allyMsgs=[],allyLast=0,allyBusy=0,allyChatBusy=0;
+const ALR=['',TX("Новобранец"),TX("Воин"),TX("Ветеран"),TX("Офицер"),TX("Глава")],ALCOST=500,ALMAX=50,ALBONUS=500;
+let ALLYOK=null,ALLY=null,ALLYM=[],allyT=0,allyTab='',allyList=null,allyQ='',allyAsk='',allySel='',allyMQ='',allyFold={},allyE=null,allyD=null,allyF={name:'',tag:'',color:0,emblem:0,notice:'',open:true},allyMsgs=[],allyLast=0,allyBusy=0,allyChatBusy=0,allyWork=0;
 const hasClan=()=>S.b.some(b=>b&&b.type==='clan'&&b.l>0);
 const alEm=(a,s=44)=>`<span class="alem" style="width:${s}px;height:${Math.round(s*1.15)}px;font-size:${Math.round(s*.46)}px"><svg viewBox="0 0 40 46" aria-hidden="true"><path d="M3 3h34v25L20 43 3 28z" fill="${ALC[a.color]||ALC[0]}" stroke="#e9b93c" stroke-width="3" stroke-linejoin="round"/><path d="M6 6h28v5H6z" fill="#fff3"/></svg><img src="${alEI(a.emblem)}" alt="" draggable="false"></span>`;
+const alPic=n=>n.startsWith('ally_em_')?alEI(+n.slice(8)):`img/ui/${n}.webp?v=2`;
+const alBan=(a,s=72)=>`<div class="alban" style="padding:${Math.round(s*.1)}px ${Math.round(s*.18)}px ${Math.round(s*.3)}px">${alEm(a,s)}</div>`;
+const alDice=`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" fill="#fff6dc" stroke="#3a2617" stroke-width="1.6"/><g fill="#3a2617"><circle cx="8" cy="8" r="1.6"/><circle cx="16" cy="8" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="8" cy="16" r="1.6"/><circle cx="16" cy="16" r="1.6"/></g></svg>`;
+/* что даёт альянс (вход) и плитки главного экрана. Последняя цифра: 1 — уже есть в игре, 0 — пока только обещано, на плитке метка «скоро». */
+const ALPIL=[['btn_battle',TX("Соратники"),TX("Общий чат, тег и герб над городом"),1],['it_speed',TX("Помощь"),TX("Союзники ускоряют стройку и науку"),0],['btn_gift',TX("Дары"),TX("Сундуки с наградами для всех"),0],['ally_em_6',TX("Корона"),TX("Врата и святилища берут вместе"),0]];
+const ALTILE=[['chat','nav_mail',TX("Чат"),1],['soon','it_speed',TX("Помощь"),0],['soon','btn_gift',TX("Дары"),0],['soon','nav_army',TX("Сбор войск"),0],['soon','ally_em_8',TX("Врата"),0],['soon','ally_em_6',TX("Святилища"),0],['soon','nav_science',TX("Наука"),0],['soon','dq_chest3',TX("Казна"),0]];
+const alTile=([k,v,p,n,ok])=>`<button class="alg${ok?'':' soon'}" data-c="al" data-k="${k}" data-v="${ok?v:esc(n)}"><img src="${alPic(p)}" alt="" draggable="false"><span>${n}</span>${ok?'':`<i>${TX("скоро")}</i>`}</button>`;
+const alTyping=()=>{const e=document.activeElement;return !!e&&/^(INPUT|TEXTAREA)$/.test(e.tagName)&&$('shB').contains(e)};
+/* поля формы живут в черновике: окно перерисовывается целиком, и набранное не должно пропадать */
+function alGrab(){const n=$('alN'),t=$('alT'),x=$('alNt');if(allyTab==='new'){if(n)allyF.name=n.value;if(t)allyF.tag=t.value;if(x)allyF.notice=x.value}else if(allyTab==='cfg'&&allyD&&x)allyD.notice=x.value}
+const alReq=o=>o?TX("Вступить может каждый"):TX("Набор закрыт");
 function allyErr(e){const t=String(e&&e.message||e),M={already_in:TX("Вы уже состоите в альянсе."),name_taken:TX("Такое название уже занято."),tag_taken:TX("Такой тег уже занят."),bad_name:TX("Название: от 3 до 20 символов, без скобок и кавычек."),bad_tag:TX("Тег: 3–4 буквы или цифры, без пробелов."),closed:TX("Этот альянс закрыт для вступления."),full:TX("В альянсе нет свободных мест."),no_rights:TX("Недостаточно прав."),not_member:TX("Этот игрок уже не в альянсе."),no_alliance:TX("Альянс не найден."),slow_down:TX("Не так быстро — подождите пару секунд")};
  for(const k in M)if(t.includes(k))return M[k];return navigator.onLine===false?TX("Нет связи с сервером. Проверьте интернет."):TX("Не удалось")}
 async function allyLoad(){if(!ME()||allyBusy)return;allyBusy=1;const had=ALLY&&ALLY.id;
  try{const m=await sbRest('GET',`alliance_members?select=alliance_id,rank&user_id=eq.${ME()}`)||[];ALLYOK=true;
   if(m[0]){const id=m[0].alliance_id,[a,r]=await Promise.all([sbRest('GET',`alliance_list?id=eq.${id}`),sbRest('GET',`alliance_roster?alliance_id=eq.${id}&order=rank.desc,power.desc.nullslast`)]);
-   if(a&&a[0]){if(had!==id){allyMsgs=[];allyLast=0}ALLY=Object.assign(a[0],{rank:m[0].rank});ALLYM=r||[]}}
+   if(a&&a[0]){if(had!==id){allyMsgs=[];allyLast=0}ALLY=Object.assign(a[0],{rank:m[0].rank});ALLYM=r||[];
+    /* награда за первый альянс, один раз на игрока (как в RoK; там 300): и за вступление, и за создание своего */
+    if(S&&!S.allyBonus){S.allyBonus=1;S.gems+=ALBONUS;save();SFX.coin();toast(TX("Награда за первый альянс: +{0} самоцветов",ALBONUS),'ok')}}}
   else{ALLY=null;ALLYM=[];allyMsgs=[];allyLast=0;if(had&&!allyAsk)toast(TX("Вы больше не состоите в альянсе"))}}
  catch(e){if(/http 404|PGRST205|42P01/.test(String(e.message)))ALLYOK=false}
- allyBusy=0;allyT=now();if(sheetR===shAlly)renderSheet();renderChatLine();if(chatOpen&&chatTab==='ally')renderChat(true)}
+ allyBusy=0;allyT=now();if(sheetR===shAlly&&!alTyping())renderSheet();renderChatLine();if(chatOpen&&chatTab==='ally')renderChat(true)}
 async function allyFind(){const q=allyQ.replace(/[*,()%]/g,'').trim(),f=q?`&or=(name.ilike.*${encodeURIComponent(q)}*,tag.ilike.*${encodeURIComponent(q)}*)`:'';
  try{allyList=await sbRest('GET','alliance_list?select=id,name,tag,color,emblem,notice,is_open,members,power,leader_name'+f+'&order=power.desc,members.desc&limit=50')||[]}catch(e){allyList=[]}if(sheetR===shAlly)renderSheet()}
-function openAlly(){allyAsk='';allyEdit=0;openSheet(TX("Альянс"),shAlly);$('sheet').classList.add('wide');allyLoad();if(!ALLY){allyList=null;allyFind()}}
-const alAsk=(q,k,v)=>`<div class="alask"><span>${q}</span><button class="btn sm" data-c="al" data-k="${k}" data-v="${v}">${TX("Да")}</button><button class="btn sm g" data-c="al" data-k="ask" data-v="">${TX("Нет")}</button></div>`;
+function openAlly(){allyAsk='';allyE=null;allyD=null;allyTab='';allyMQ='';openSheet(TX("Альянс"),shAlly);$('sheet').classList.add('wide');allyLoad()}
+const alAsk=(q,k,v)=>`<div class="alask"><span>${q}</span><button class="btn sm" data-c="al" data-k="${k}" data-v="${v}">${TX("Да")}</button><button class="btn sm g" data-c="al" data-k="ask" data-v="">${TX("Отмена")}</button></div>`;
 function shAlly(){if(!ME())return`<p class="hint">${TX("Войдите в аккаунт, чтобы вступить в альянс.")}</p>`;
  if(ALLYOK===false)return`<div class="al0"><div style="font-size:40px">🛡️</div><b>${TX("Альянсы скоро откроются")}</b><p>${TX("Сервер игры обновляется. Загляните чуть позже.")}</p></div>`;
  if(ALLYOK===null)return`<p class="hint">${TX("Загрузка…")}</p>`;
- return ALLY?shAllyMine():shAllyNone()}
-function shAllyNone(){const nw=allyTab==='new',tabs=`<div class="ctabs"><button class="ct ${nw?'':'on'}" data-c="al" data-k="tab" data-v="join">${TX("Вступить")}</button><button class="ct ${nw?'on':''}" data-c="al" data-k="tab" data-v="new">${TX("Создать")}</button></div>`;
- const need=hasClan()?'':`<p class="hint alw">${TX("Чтобы вступить в альянс или создать свой, постройте Дом клана.")}</p>`;
- if(nw){const f=allyF,ok=hasClan()&&S.gems>=ALCOST;
-  return tabs+need+`<form class="alf" data-c="alnew"><div class="alfr">${alEm(f,64)}<div class="alfi"><label>${TX("Название альянса")}<input id="alN" maxlength="20" value="${esc(f.name)}" placeholder="${TX("от 3 до 20 символов")}" autocomplete="off"></label><label>${TX("Тег: 3–4 буквы, его видно перед именем")}<input id="alT" maxlength="4" value="${esc(f.tag)}" placeholder="ABC" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase"></label></div></div>
-   <div class="alsw">${ALC.map((c,i)=>`<button type="button" class="alc ${i===f.color?'on':''}" style="background:${c}" data-c="al" data-k="col" data-v="${i}" aria-label="${TX("Цвет {0}",i+1)}"></button>`).join('')}</div>
-   <div class="alsw">${Array.from({length:ALEN},(_,i)=>`<button type="button" class="ale ${i===f.emblem?'on':''}" data-c="al" data-k="emb" data-v="${i}" aria-label="${TX("Герб {0}",i+1)}"><img src="${alEI(i)}" alt="" draggable="false"></button>`).join('')}</div>
-   <div class="row"><span class="hint">${TX("Создание альянса стоит {0}",ALCOST)} ${ic('gems')}</span><button class="btn ok" type="submit" ${ok?'':'disabled'}>${TX("Создать альянс")}</button></div>${S.gems<ALCOST?`<p class="hint alw" style="margin-top:8px">${TX("Не хватает самоцветов: у вас {0}.",fmt(S.gems))}</p>`:''}</form>`}
- const L=allyList;
- return tabs+need+`<form class="alq" data-c="alfind"><input id="alQ" maxlength="20" value="${esc(allyQ)}" placeholder="${TX("Название или тег")}" autocomplete="off" enterkeyhint="search"><button class="btn sm" type="submit">${TX("Найти")}</button></form>`+
-  (!L?`<p class="hint">${TX("Загрузка…")}</p>`:!L.length?`<p class="hint">${allyQ?TX("Ничего не найдено."):TX("Альянсов пока нет — создайте первый!")}</p>`:L.map(a=>`<div class="card">${alEm(a)}<div class="ali"><b>[${esc(a.tag)}] ${esc(a.name)}</b><small>${TX("Глава: {0}",esc(a.leader_name||'—'))} · ${TX("{0} Мощь",ic('power'))} ${fmt(a.power||0)}</small>${a.notice?`<p>${esc(a.notice)}</p>`:''}</div><div class="alx"><small>👥 ${a.members}/${ALMAX}</small>${!a.is_open?`<span class="pill2 cl">${TX("Закрыт")}</span>`:a.members>=ALMAX?`<span class="pill2 cl">${TX("Мест нет")}</span>`:`<button class="btn ok sm" data-c="al" data-k="join" data-v="${a.id}" ${hasClan()?'':'disabled'}>${TX("Вступить")}</button>`}</div></div>`).join(''))}
-function shAllyMine(){const a=ALLY,r=a.rank,off=r>=4,me=ME(),st=allyTab==='set';
- const head=`<div class="alh">${alEm(a,56)}<div class="alhi"><h2>[${esc(a.tag)}] ${esc(a.name)}</h2><p>${TX("Глава: {0}",esc(a.leader_name||'—'))} · 👥 <b>${a.members}/${ALMAX}</b> · ${TX("{0} Мощь",ic('power'))} <b>${fmt(a.power||0)}</b></p></div></div>`;
- const note=allyEdit?`<form class="aln" data-c="alnote"><div class="alnh"><b>${TX("Объявление")}</b></div><textarea id="alNt" maxlength="300" rows="3" placeholder="${TX("Что важно знать участникам")}">${esc(a.notice||'')}</textarea><div class="row"><button class="btn sm g" type="button" data-c="al" data-k="noedit">${TX("Отмена")}</button><button class="btn ok sm" type="submit">${TX("Сохранить")}</button></div></form>`
-  :`<div class="aln"><div class="alnh"><b>${TX("Объявление")}</b>${off?`<button class="btn sm" data-c="al" data-k="edit">${TX("Изменить")}</button>`:''}</div><p>${a.notice?esc(a.notice):`<i>${TX("Пока пусто.")}</i>`}</p></div>`;
- const tabs=`<div class="ctabs"><button class="ct ${st?'':'on'}" data-c="al" data-k="tab" data-v="mem">${TX("Участники")}</button><button class="ct ${st?'on':''}" data-c="al" data-k="tab" data-v="set">${TX("Управление")}</button></div>`;
- let body;
- if(st)body=(off?`<div class="card"><div class="ali"><b>${TX("Приём в альянс")}</b><small>${a.is_open?TX("Открыт: вступить может любой игрок."):TX("Закрыт: новые игроки вступить не могут.")}</small></div><button class="btn sm" data-c="al" data-k="open" data-v="${a.is_open?0:1}">${a.is_open?TX("Закрыть"):TX("Открыть")}</button></div>`:'')+
-  `<div class="card"><div class="ali"><b>${TX("Чат альянса")}</b><small>${TX("Его видят только участники.")}</small></div><button class="btn sm" data-c="al" data-k="chat">${TX("Открыть чат")}</button></div>
-  <div class="card"><div class="ali"><b>${TX("Покинуть альянс")}</b><small>${r===5?(a.members>1?TX("Главой станет старший по рангу участник."):TX("Вы последний участник: альянс исчезнет.")):TX("Вернуться можно, пока альянс открыт.")}</small></div><button class="btn sm" data-c="al" data-k="ask" data-v="leave">${TX("Выйти")}</button></div>${allyAsk==='leave'?alAsk(TX("Точно выйти из альянса?"),'leave',''):''}`+
-  (r===5?`<div class="card"><div class="ali"><b>${TX("Распустить альянс")}</b><small>${TX("Все участники останутся без альянса. Отменить нельзя.")}</small></div><button class="btn sm" data-c="al" data-k="ask" data-v="disband">${TX("Распустить")}</button></div>${allyAsk==='disband'?alAsk(TX("Распустить альянс навсегда?"),'disband',''):''}`:'');
- else body=ALLYM.map(m=>{const mine=m.user_id===me,can=off&&!mine&&m.rank<r,seen=m.seen?Date.parse(m.seen):0,on=mine||seen&&Date.now()-seen<5*60e3,nm=esc(m.name||TX("Игрок"));
-   return`<div class="alm"><img src="${civImg(m.civ)}" alt=""><div class="ali"><button class="aln2" data-c="who" data-k="${m.user_id}">${nm}${mine?' · '+TX("вы"):''}</button><small><span class="alrk r${m.rank}">${ALR[m.rank]||''}</span> · ${TX("{0} Мощь",ic('power'))} ${fmt(m.power||0)} · ${on?`<span class="alon">${TX("в игре")}</span>`:seen?agoTxt(seen):'—'}</small></div>${can?`<div class="alb">${m.rank<r-1?`<button class="btn sm g" data-c="al" data-k="rank" data-v="${m.user_id}" data-r="${m.rank+1}" title="${TX("Повысить")}" aria-label="${TX("Повысить")}">▲</button>`:''}${m.rank>1?`<button class="btn sm g" data-c="al" data-k="rank" data-v="${m.user_id}" data-r="${m.rank-1}" title="${TX("Понизить")}" aria-label="${TX("Понизить")}">▼</button>`:''}${r===5?`<button class="btn sm g" data-c="al" data-k="ask" data-v="lead:${m.user_id}" title="${TX("Передать главенство")}" aria-label="${TX("Передать главенство")}">👑</button>`:''}<button class="btn sm" data-c="al" data-k="ask" data-v="kick:${m.user_id}" title="${TX("Исключить")}" aria-label="${TX("Исключить")}">✕</button></div>`:''}</div>${allyAsk==='kick:'+m.user_id?alAsk(TX("Исключить игрока {0} из альянса?",nm),'kick',m.user_id):allyAsk==='lead:'+m.user_id?alAsk(TX("Сделать игрока {0} главой альянса? Вы станете офицером.",nm),'lead',m.user_id):''}`}).join('')||`<p class="hint">${TX("Загрузка…")}</p>`;
- return head+note+tabs+body}
+ return`<div class="alV">${ALLY?shAllyMine():shAllyNone()}</div>`}
+/* --- без альянса: вход → список / создание / герб --- */
+function shAllyNone(){const t=allyTab;return t==='emb'&&allyE?shAllyEmb():t==='new'?shAllyNew():t==='join'?shAllyList(false):shAllyLand()}
+const alNeed=()=>hasClan()?'':`<div class="alw alnd"><span>${TX("Чтобы вступить в альянс или создать свой, постройте Дом клана.")}</span><button class="btn sm" data-c="al" data-k="clan">${TX("Построить")}</button></div>`;
+function shAllyLand(){return`<div class="alL"><div class="alL4">${ALPIL.map(([p,n,d,ok])=>`<div class="alLc${ok?'':' soon'}"><b>${n}</b><img src="${alPic(p)}" alt="" draggable="false"><span>${d}</span>${ok?'':`<i>${TX("скоро")}</i>`}</div>`).join('')}</div>`+
+ (S.allyBonus?'':`<div class="alLb"><span>${TX("Награда за первый альянс:")}</span>${ic('gems')}<b>${TX("{0} {0#самоцвет|самоцвета|самоцветов}",ALBONUS)}</b></div>`)+alNeed()+
+ `<div class="alL3"><button class="btn" data-c="al" data-k="tab" data-v="join">${TX("Вступить")}</button><button class="btn" data-c="al" data-k="tab" data-v="new">${TX("Создать")}</button><button class="btn au" data-c="al" data-k="quick">${TX("Быстрое вступление")}</button></div></div>`}
+function shAllyList(mine){const L=allyList,sel=L&&(L.find(a=>a.id===allySel)||L[0]);
+ const top=`<div class="alq2"><button class="btn sm g" data-c="al" data-k="tab" data-v="${mine?'set':''}">${TX("‹ Назад")}</button><form class="alq" data-c="alfind"><input id="alQ" maxlength="20" value="${esc(allyQ)}" placeholder="${TX("Название или тег")}" autocomplete="off" enterkeyhint="search"><button class="btn sm" type="submit">${TX("Найти")}</button></form></div>`;
+ if(!L)return top+`<p class="hint">${TX("Загрузка…")}</p>`;
+ if(!sel)return top+`<p class="hint">${allyQ?TX("Ничего не найдено."):TX("Альянсов пока нет — создайте первый!")}</p>`+(mine||allyQ?'':`<div class="alL3"><button class="btn" data-c="al" data-k="tab" data-v="new">${TX("Создать")}</button></div>`);
+ const rows=L.map(a=>`<button class="alr${a.id===sel.id?' on':''}" data-c="al" data-k="sel" data-v="${a.id}">${alEm(a,36)}<span class="alrn"><b>[${esc(a.tag)}] ${esc(a.name)}</b><small>${alReq(a.is_open)}</small></span><span class="alrp">${fmt(a.power||0)}</span><span class="alrm">${a.members}/${ALMAX}</span></button>`).join('');
+ const act=ALLY?(ALLY.id===sel.id?`<span class="pill2">${TX("Ваш альянс")}</span>`:''):!sel.is_open?`<span class="pill2 cl">${TX("Набор закрыт")}</span>`:sel.members>=ALMAX?`<span class="pill2 cl">${TX("Мест нет")}</span>`:`<button class="btn ok" data-c="al" data-k="join" data-v="${sel.id}" ${hasClan()?'':'disabled'}>${TX("Вступить")}</button>`;
+ return top+(mine?'':alNeed())+`<div class="al2"><div class="alrs"><div class="alrh"><span>${TX("Название")}</span><span>${TX("Мощь")}</span><span>${TX("Участники")}</span></div>${rows}</div><div class="alside"><div class="alsh">${alBan(sel,40)}<div><b>[${esc(sel.tag)}] ${esc(sel.name)}</b><small>${TX("Глава: {0}",esc(sel.leader_name||'—'))}</small><small>${alReq(sel.is_open)}</small></div></div><div class="alsn"><b>${TX("Объявление")}</b><p>${sel.notice?esc(sel.notice):`<i>${TX("Пока пусто.")}</i>`}</p></div>${act}</div></div>`}
+/* общая форма: создание (тег и название вводятся) и настройки (тег и название пока не меняются) */
+function alForm(d,nw){const a=ALLY||{};
+ return`<div class="alNl"><div class="alN2"><label class="alNt">${TX("Тег альянса")}<input ${nw?`id="alT" value="${esc(d.tag)}" placeholder="ABC" autocapitalize="characters" style="text-transform:uppercase"`:`value="${esc(a.tag)}" disabled`} maxlength="4" autocomplete="off"></label><label>${TX("Название")}<input ${nw?`id="alN" value="${esc(d.name)}" placeholder="${TX("от 3 до 20 символов")}"`:`value="${esc(a.name)}" disabled`} maxlength="20" autocomplete="off"></label></div>
+  <label>${TX("Объявление")}<textarea id="alNt" maxlength="300" rows="2" placeholder="${TX("Что важно знать участникам")}">${esc(d.notice)}</textarea></label>
+  <div class="alreq"><span>${TX("Приём")}</span><button type="button" class="btn sm g" data-c="al" data-k="req" aria-label="${TX("Сменить")}">‹</button><b>${alReq(d.open)}</b><button type="button" class="btn sm g" data-c="al" data-k="req" aria-label="${TX("Сменить")}">›</button></div>
+  <div class="alNb">${nw?`<button class="btn au" type="submit" ${hasClan()&&S.gems>=ALCOST?'':'disabled'}>${TX("Создать альянс")} ${ic('gems')} ${ALCOST}</button>${S.gems<ALCOST?`<small class="hint">${TX("Не хватает самоцветов: у вас {0}.",fmt(S.gems))}</small>`:''}`:`<button class="btn ok" type="submit">${TX("Сохранить")}</button>`}</div></div>
+  <div class="alNr">${alBan(d,84)}<button type="button" class="btn sm g" data-c="al" data-k="emb" data-v="${nw?'new':'cfg'}">${TX("Изменить герб")}</button></div>`}
+function shAllyNew(){const f=allyF;
+ if(allyAsk==='cost')return`<div class="aldl"><div class="aldlb">${alBan(f,60)}<h3>[${esc(f.tag)}] ${esc(f.name)}</h3><p>${TX("Создание альянса стоит {0} самоцветов. Продолжить?",ALCOST)}</p><div class="alL3"><button class="btn au" data-c="al" data-k="mk">${TX("Подтвердить")} ${ic('gems')} ${ALCOST}</button><button class="btn g" data-c="al" data-k="ask" data-v="">${TX("Отмена")}</button></div></div></div>`;
+ return`<div class="alq2"><button class="btn sm g" data-c="al" data-k="tab" data-v="">${TX("‹ Назад")}</button><div class="alrib">${TX("Соберите друзей под своим знаменем!")}</div></div>`+alNeed()+`<form class="alf alN" data-c="alnew">${alForm(f,true)}</form>`}
+function shAllyEmb(){const e=allyE;
+ return`<div class="alE"><div class="alEl">${alEm(e,104)}<div class="alL3"><button class="btn g alDice" data-c="al" data-k="dice" title="${TX("Случайный герб")}" aria-label="${TX("Случайный герб")}">${alDice}</button><button class="btn au" data-c="al" data-k="embok">${TX("Подтвердить")}</button></div><button class="btn sm g" data-c="al" data-k="embno">${TX("‹ Назад")}</button></div>
+  <div class="alEr"><div class="alEp"><b>${TX("Цвет знамени")}</b><div class="alsw">${ALC.map((c,i)=>`<button type="button" class="alc ${i===e.color?'on':''}" style="background:${c}" data-c="al" data-k="col" data-v="${i}" aria-label="${TX("Цвет {0}",i+1)}"></button>`).join('')}</div></div>
+  <div class="alEp"><b>${TX("Герб")}</b><div class="alsw">${Array.from({length:ALEN},(_,i)=>`<button type="button" class="ale ${i===e.emblem?'on':''}" data-c="al" data-k="emc" data-v="${i}" aria-label="${TX("Герб {0}",i+1)}"><img src="${alEI(i)}" alt="" draggable="false"></button>`).join('')}</div></div></div></div>`}
+/* --- свой альянс: вкладки сбоку (главная, участники, управление) --- */
+function shAllyMine(){const t=allyTab;if(t==='emb'&&allyE)return shAllyEmb();if(t==='list')return shAllyList(true);
+ const cur=t==='mem'?'mem':t==='set'||t==='cfg'||t==='top'?'set':'',tabs=[['','it_def',TX("Альянс")],['mem','nav_heroes',TX("Участники")],['set','it_scroll',TX("Управление")]];
+ return`<div class="alW"><div class="alT">${tabs.map(([k,p,n])=>`<button class="alt${k===cur?' on':''}" data-c="al" data-k="tab" data-v="${k}"><img src="${alPic(p)}" alt="" draggable="false"><span>${n}</span></button>`).join('')}</div><div class="alB">${t==='mem'?shAllyMem():t==='set'?shAllySet():t==='cfg'?shAllyCfg():t==='top'?shAllyTop():shAllyMain()}</div></div>`}
+function shAllyMain(){const a=ALLY,off=a.rank>=4;
+ return`<div class="alM"><div class="alMl">${alBan(a,72)}<h2>[${esc(a.tag)}] ${esc(a.name)}</h2><p>${TX("Мощь")}: <b>${fmt(a.power||0)}</b></p><p>${TX("Глава: {0}",`<b>${esc(a.leader_name||'—')}</b>`)}</p><p>${TX("Участники")}: <b>${a.members}/${ALMAX}</b></p><p>${TX("Приём")}: <b>${a.is_open?TX("открыт"):TX("закрыт")}</b></p></div>
+  <div class="alMr"><div class="aln"><div class="alnh"><b>${TX("Объявление")}</b>${off?`<button class="btn sm" data-c="al" data-k="tab" data-v="cfg">${TX("Изменить")}</button>`:''}</div><p>${a.notice?esc(a.notice):`<i>${TX("Пока пусто.")}</i>`}</p></div><div class="alG">${ALTILE.map(([k,p,n,ok])=>alTile([k,'',p,n,ok])).join('')}</div></div></div>`}
+function shAllyMem(){const a=ALLY,r=a.rank,off=r>=4,me=ME(),L=ALLYM,ld=L.find(m=>m.rank===5);
+ if(!L.length)return`<p class="hint">${TX("Загрузка…")}</p>`;
+ const row=m=>{const mine=m.user_id===me,can=off&&!mine&&m.rank<r,seen=m.seen?Date.parse(m.seen):0,on=mine||seen&&Date.now()-seen<5*60e3,nm=esc(m.name||TX("Игрок")),lo=String(m.name||'').toLowerCase();
+   return`<div class="alm" data-n="${esc(lo)}"${allyMQ&&!lo.includes(allyMQ)?' hidden':''}><img src="${civImg(m.civ)}" alt=""><div class="ali"><button class="aln2" data-c="who" data-k="${m.user_id}">${nm}${mine?' · '+TX("вы"):''}</button><small><span class="alrk r${m.rank}">${ALR[m.rank]||''}</span> · ${TX("{0} Мощь",ic('power'))} ${fmt(m.power||0)} · ${on?`<span class="alon">${TX("в игре")}</span>`:seen?agoTxt(seen):'—'}</small></div>${can?`<div class="alb">${m.rank<r-1?`<button class="btn sm g" data-c="al" data-k="rank" data-v="${m.user_id}" data-r="${m.rank+1}" title="${TX("Повысить")}" aria-label="${TX("Повысить")}">▲</button>`:''}${m.rank>1?`<button class="btn sm g" data-c="al" data-k="rank" data-v="${m.user_id}" data-r="${m.rank-1}" title="${TX("Понизить")}" aria-label="${TX("Понизить")}">▼</button>`:''}${r===5?`<button class="btn sm g" data-c="al" data-k="ask" data-v="lead:${m.user_id}" title="${TX("Передать главенство")}" aria-label="${TX("Передать главенство")}">👑</button>`:''}<button class="btn sm" data-c="al" data-k="ask" data-v="kick:${m.user_id}" title="${TX("Исключить")}" aria-label="${TX("Исключить")}">✕</button></div>`:''}</div>${allyAsk==='kick:'+m.user_id?alAsk(TX("Исключить игрока {0} из альянса?",nm),'kick',m.user_id):allyAsk==='lead:'+m.user_id?alAsk(TX("Сделать игрока {0} главой альянса? Вы станете офицером.",nm),'lead',m.user_id):''}`};
+ const head=ld?`<div class="alLd"><img src="${civImg(ld.civ)}" alt=""><div class="ali"><button class="aln2" data-c="who" data-k="${ld.user_id}">${esc(ld.name||TX("Игрок"))}${ld.user_id===me?' · '+TX("вы"):''}</button><small>${ALR[5]}</small></div><em>${TX("{0} Мощь",ic('power'))} ${fmt(ld.power||0)}</em></div>`:'';
+ return head+`<input id="alMQ" class="almq" maxlength="20" value="${esc(allyMQ)}" placeholder="${TX("Имя игрока")}" autocomplete="off" enterkeyhint="search">`+
+  [4,3,2,1].map(k=>{const g=L.filter(m=>m.rank===k),f=allyFold[k];return`<button class="alrg r${k}" data-c="al" data-k="fold" data-v="${k}" aria-expanded="${f?'false':'true'}"><i class="alrd">${k}</i><b>${ALR[k]}</b><span>${g.length}</span><em>${f?'▾':'▴'}</em></button>`+(f?'':g.map(row).join(''))}).join('')}
+function shAllySet(){const a=ALLY,r=a.rank,off=r>=4,T=[off&&['tab','cfg','it_scroll',TX("Настройки"),1],['tab','list','it_def',TX("Список альянсов"),1],['tab','top','ally_em_6',TX("Рейтинг"),1],['soon','','it_book',TX("Журнал"),0],off&&['soon','','nav_mail',TX("Заявки"),0]].filter(Boolean);
+ const lv=r===5?(a.members>1?TX("Главой станет старший по рангу участник."):TX("Вы последний участник: альянс исчезнет.")):TX("Вернуться можно, пока альянс открыт.");
+ return`<div class="alG">${T.map(alTile).join('')}</div><div class="alSx"><button class="btn sm g" data-c="al" data-k="ask" data-v="leave">${TX("Покинуть альянс")}</button>${r===5?`<button class="btn sm" data-c="al" data-k="ask" data-v="disband">${TX("Распустить альянс")}</button>`:''}</div>`+
+  (allyAsk==='leave'?alAsk(TX("Точно выйти из альянса?")+' '+lv,'leave',''):allyAsk==='disband'?alAsk(TX("Распустить альянс навсегда?")+' '+TX("Все участники останутся без альянса. Отменить нельзя."),'disband',''):'')}
+function shAllyCfg(){const a=ALLY,d=allyD||(allyD={notice:a.notice||'',open:!!a.is_open,color:a.color,emblem:a.emblem});
+ return`<div class="alq2"><button class="btn sm g" data-c="al" data-k="tab" data-v="set">${TX("‹ Назад")}</button><div class="alrib">${TX("У каждого альянса своё лицо")}</div></div><form class="alf alN" data-c="alcfg">${alForm(d,false)}</form>`}
+function shAllyTop(){const L=ALLYM.slice().sort((x,y)=>(y.power||0)-(x.power||0)),me=ME();
+ return`<div class="alq2"><button class="btn sm g" data-c="al" data-k="tab" data-v="set">${TX("‹ Назад")}</button><div class="alrib">${TX("Рейтинг мощи")}</div></div>`+
+  (L.map((m,i)=>`<div class="alm${i?'':' top1'}"><i class="alpl p${i+1}">${i+1}</i><img src="${civImg(m.civ)}" alt=""><div class="ali"><button class="aln2" data-c="who" data-k="${m.user_id}">${esc(m.name||TX("Игрок"))}${m.user_id===me?' · '+TX("вы"):''}</button><small><span class="alrk r${m.rank}">${ALR[m.rank]||''}</span></small></div><b class="altp">${TX("{0} Мощь",ic('power'))} ${fmt(m.power||0)}</b></div>`).join('')||`<p class="hint">${TX("Загрузка…")}</p>`)}
 async function allyAct(k,b){const v=b.dataset.v||'';
  if(k==='go'){closeChat();return openAlly()}
- if(k==='tab'){allyTab=v;allyAsk='';return renderSheet()}
- if(k==='col'||k==='emb'){allyF.name=$('alN')?.value||'';allyF.tag=$('alT')?.value||'';allyF[k==='col'?'color':'emblem']=+v;return renderSheet()}
+ alGrab();
+ if(k==='tab'){allyAsk='';allyTab=v;if(v==='cfg')allyD=null;if(v==='join'||v==='list'){allyList=null;allyFind()}return renderSheet()}
+ if(k==='clan'){closeSheet();return goBuilding('clan')}
+ if(k==='sel'){allySel=v;return renderSheet()}
+ if(k==='req'){const d=allyTab==='new'?allyF:allyD;if(d)d.open=!d.open;return renderSheet()}
+ if(k==='emb'){const d=v==='new'?allyF:allyD;if(!d)return;allyE={color:d.color,emblem:d.emblem,from:v};allyTab='emb';return renderSheet()}
+ if(k==='col'||k==='emc'){if(allyE)allyE[k==='col'?'color':'emblem']=+v;return renderSheet()}
+ if(k==='dice'){if(allyE){allyE.color=Math.random()*ALC.length|0;allyE.emblem=Math.random()*ALEN|0}return renderSheet()}
+ if(k==='embok'||k==='embno'){const e=allyE;if(e){const d=e.from==='new'?allyF:allyD;if(k==='embok'&&d){d.color=e.color;d.emblem=e.emblem}allyTab=e.from==='new'?'new':'cfg'}allyE=null;return renderSheet()}
+ if(k==='mk')return allyCreate(true);
+ if(k==='quick')return allyQuick();
+ if(k==='soon')return toast(TX("Скоро в игре: {0}",v));
+ if(k==='fold'){allyFold[v]=!allyFold[v];return renderSheet()}
  if(k==='ask'){allyAsk=v;return renderSheet()}
- if(k==='edit'||k==='noedit'){allyEdit=k==='edit'?1:0;return renderSheet()}
  if(k==='chat'){closeSheet();chatTab='ally';pmThread=null;if(!chatOpen){chatOpen=true;document.body.classList.add('chat')}renderChat();return netLoop()}
  if((k==='join')&&!hasClan())return toast(TX("Сначала постройте Дом клана"),'bad');
- const F={join:['alliance_join',{p_id:v},TX("Вы вступили в альянс!")],leave:['alliance_leave',{},TX("Вы вышли из альянса")],disband:['alliance_disband',{},TX("Альянс распущен")],kick:['alliance_kick',{p_user:v},TX("Игрок исключён")],rank:['alliance_set_rank',{p_user:v,p_rank:+b.dataset.r}],lead:['alliance_set_rank',{p_user:v,p_rank:5},TX("Главенство передано")],open:['alliance_edit',{p_open:v==='1'}]}[k];
- if(!F)return;let ok=false;allyAsk=k;                      /* allyAsk не пуст — allyLoad не скажет «вы больше не в альянсе» про собственный выход */
+ const F={join:['alliance_join',{p_id:v},TX("Вы вступили в альянс!")],leave:['alliance_leave',{},TX("Вы вышли из альянса")],disband:['alliance_disband',{},TX("Альянс распущен")],kick:['alliance_kick',{p_user:v},TX("Игрок исключён")],rank:['alliance_set_rank',{p_user:v,p_rank:+b.dataset.r}],lead:['alliance_set_rank',{p_user:v,p_rank:5},TX("Главенство передано")]}[k];
+ if(!F||allyWork)return;let ok=false;allyAsk=k;allyWork=1;                      /* allyAsk не пуст — allyLoad не скажет «вы больше не в альянсе» про собственный выход */
  try{await sbRest('POST','rpc/'+F[0],F[1]);ok=true;if(F[2])toast(F[2],'ok')}catch(e){toast(allyErr(e),'bad')}
- if(ok&&(k==='leave'||k==='disband')){allyTab='';allyList=null;allyFind()}if(ok&&k==='join')allyTab='';
- await allyLoad();allyAsk='';if(sheetR===shAlly)renderSheet();if(ok&&(k==='join'||k==='leave'||k==='disband'))playerSync()}
-async function allyCreate(){const n=($('alN')?.value||'').trim().replace(/\s+/g,' '),t=($('alT')?.value||'').trim().toUpperCase();allyF.name=n;allyF.tag=t;
+ if(ok&&(k==='join'||k==='leave'||k==='disband'))allyTab='';
+ await allyLoad();allyAsk='';allyWork=0;if(sheetR===shAlly)renderSheet();if(ok&&(k==='join'||k==='leave'||k==='disband'))playerSync()}
+/* быстрое вступление: самый сильный открытый альянс, где есть место; если за это время его закрыли или заполнили — следующий */
+async function allyQuick(){if(!hasClan())return toast(TX("Сначала постройте Дом клана"),'bad');if(allyWork)return;allyWork=1;let ok=false;
+ try{const L=await sbRest('GET',`alliance_list?select=id&is_open=eq.true&members=lt.${ALMAX}&order=power.desc,members.desc&limit=5`)||[];
+  if(!L.length){allyWork=0;toast(TX("Открытых альянсов пока нет — создайте свой"));allyTab='new';return renderSheet()}
+  let er=null;for(const a of L){try{await sbRest('POST','rpc/alliance_join',{p_id:a.id});ok=true;break}catch(e){er=e;if(!/full|closed|no_alliance/.test(String(e.message)))break}}
+  if(ok){toast(TX("Вы вступили в альянс!"),'ok');allyTab=''}else toast(allyErr(er),'bad')}
+ catch(e){toast(allyErr(e),'bad')}
+ allyAsk='quick';await allyLoad();allyAsk='';allyWork=0;if(sheetR===shAlly)renderSheet();if(ok)playerSync()}
+/* создание: проверка полей → вопрос о цене → сервер. Объявление и «набор закрыт» ставятся вторым запросом сразу после создания. */
+async function allyCreate(go){alGrab();const f=allyF,n=f.name.trim().replace(/\s+/g,' '),t=f.tag.trim().toUpperCase();f.name=n;f.tag=t;
  if(!hasClan())return toast(TX("Сначала постройте Дом клана"),'bad');if(n.length<3||/[<>&"\[\]]/.test(n))return toast(allyErr('bad_name'),'bad');if(!/^[\p{L}\p{N}]{3,4}$/u.test(t))return toast(allyErr('bad_tag'),'bad');if(S.gems<ALCOST)return toast(TX("Не хватает самоцветов"),'bad');
- try{await sbRest('POST','rpc/alliance_create',{p_name:n,p_tag:t,p_color:allyF.color,p_emblem:allyF.emblem});S.gems-=ALCOST;save();allyF={name:'',tag:'',color:0,emblem:0};allyTab='';toast(TX("Альянс создан!"),'ok');SFX.coin()}catch(e){return toast(allyErr(e),'bad')}
- await allyLoad();playerSync()}
-async function allyNote(){const v=($('alNt')?.value||'').trim();try{await sbRest('POST','rpc/alliance_edit',{p_notice:v});allyEdit=0;toast(TX("Сохранено"),'ok')}catch(e){toast(allyErr(e),'bad')}await allyLoad()}
+ if(!go){allyAsk='cost';return renderSheet()}
+ if(allyWork)return;allyWork=1;allyAsk='';
+ try{await sbRest('POST','rpc/alliance_create',{p_name:n,p_tag:t,p_color:f.color,p_emblem:f.emblem})}catch(e){allyWork=0;renderSheet();return toast(allyErr(e),'bad')}
+ S.gems-=ALCOST;save();const nt=f.notice.trim();
+ if(nt||!f.open)try{await sbRest('POST','rpc/alliance_edit',{p_notice:nt,p_open:!!f.open})}catch(e){}
+ allyF={name:'',tag:'',color:0,emblem:0,notice:'',open:true};allyTab='';toast(TX("Альянс создан!"),'ok');SFX.coin();
+ await allyLoad();allyWork=0;if(sheetR===shAlly)renderSheet();playerSync()}
+async function allySave(){alGrab();const d=allyD;if(!d||!ALLY||allyWork)return;allyWork=1;
+ try{await sbRest('POST','rpc/alliance_edit',{p_notice:d.notice.trim(),p_open:!!d.open,p_color:d.color,p_emblem:d.emblem});allyD=null;allyTab='';toast(TX("Сохранено"),'ok')}catch(e){toast(allyErr(e),'bad')}
+ await allyLoad();allyWork=0;if(sheetR===shAlly)renderSheet()}
+$('shB').addEventListener('input',e=>{if(e.target.id!=='alMQ')return;allyMQ=e.target.value.trim().toLowerCase();document.querySelectorAll('#shB .alm[data-n]').forEach(x=>{x.hidden=!!allyMQ&&!x.dataset.n.includes(allyMQ)})});
 async function allyPoll(){if(!ME()||!ALLY||allyChatBusy)return;allyChatBusy=1;
  try{const q=allyLast?`&id=gt.${allyLast}&order=id.asc&limit=100`:'&order=id.desc&limit=60';let rows=await sbRest('GET','alliance_chat?select=id,user_id,name,civ,body,created_at'+q)||[];if(!allyLast)rows=rows.reverse();
   if(rows.length){allyMsgs=allyMsgs.concat(rows).slice(-150);allyLast=rows[rows.length-1].id;renderChatLine();if(chatOpen&&chatTab==='ally')renderChat(true)}}catch(e){}allyChatBusy=0}
