@@ -1807,3 +1807,26 @@
 1833	Restore calendar
 1834	Started for you: {0}
 1835	Event calendar restored
+1836	{0}: dark wave {1}
+1837	Dark wave {0} attacked: {1} {1#warrior|warriors}.
+1838	Troops in the city: {0}. In the Infirmary: {1}, lightly wounded: {2}. Troops do not die in these battles.
+1839	The city is intact and your resources are safe. The bonfire has died down — heal the wounded and call the wave again.
+1840	A dark bonfire has been lit near your city. Call a wave and it will attack the city. The troops at home, the wall and the towers will meet it. Each wave is stronger than the last. Troops do not die in these battles.
+1841	The Dark Bonfires event has begun: call waves on your city and repel them
+1842	All waves repelled
+1843	The bonfire has died down: {0} left
+1844	No troops in the city — nobody to meet the wave
+1845	Dark wave {0} is marching on your city. Arrives in {1}
+1846	Wave {0} repelled
+1847	Wave {0} broke through. The bonfire has died down for {1}
+1848	Dark Bonfire
+1849	Wave {0}
+1850	Dark wave {0} is marching on your city
+1851	{0} more {0#wave|waves}
+1852	repel {0} {0#wave|waves}
+1853	Wave {0} incoming · {1}
+1854	Bonfire died down · {0} left
+1855	Call wave {0}
+1856	Waves repelled: {0}
+1857	wave {0}: {1} {1#warrior|warriors}
+1858	Troops in the city: {0} · your strength {1} · wave strength {2}

@@ -752,6 +752,7 @@ body.so #marBar{display:none}
 .evO{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:5px}.evo{display:flex;flex-direction:column;gap:4px;align-items:flex-start;background:#fff;border:1px solid #dcc596;border-radius:10px;padding:5px 7px 6px;min-width:0}
 .evo>b{font:700 11.5px Rubik,sans-serif;color:#8a6a3a;text-transform:uppercase;letter-spacing:.04em}.evo .evw{gap:6px;min-height:28px;color:#3a2817}.evo .btn{align-self:stretch;min-height:34px}
 .lzg.evr{border-color:#e8a91e;background:#fff3c9}.lzg.evb{border-color:#c9483f;background:#fdeeea}.evt{margin-top:5px}.lzi.evn{cursor:default}
+#waveW{position:fixed;z-index:7;top:calc(env(safe-area-inset-top) + 56px);left:50%;transform:translateX(-50%);background:linear-gradient(#6a2fb0,#3d176e);color:#fff;border:2px solid #d9b8ff;border-radius:16px;padding:5px 14px;font:700 13px Rubik,sans-serif;box-shadow:0 3px 8px #0009;white-space:nowrap;pointer-events:none}body.so #waveW,body.placing #waveW{display:none}.evf{margin:5px 0 0;font-size:12.5px}.evf .verdict{font-weight:700}
 .evfi{width:24px;height:24px;vertical-align:-6px;margin-inline-end:5px}.lzg.evs{cursor:pointer}.lzg.evv{border-color:#c9a45a;background:#fff6dd}.lzH .lzst{align-self:flex-start}
 @media (max-width:620px){.evO{grid-template-columns:1fr}}
 </style>
@@ -811,7 +812,7 @@ body.so #marBar{display:none}
 <script>
 /* Язык игры. Выбор хранится в localStorage 'epoha-lang'. Новому игроку ставится язык телефона (если такого перевода нет — английский),
    а тем, кто играл до появления языков, остаётся русский. Список языков и версии файлов ниже обновляет tools/i18n.py build. */
-(function(){var LV=/*LV*/{"uk":"8afb1c40","en":"8ef72e3d","de":"d55b8acd","fr":"3beb0690","es":"b38901f0","pt":"0e737f51","it":"57188625","pl":"84646b55","tr":"70d0d329","id":"0554292f","ms":"37266d36","vi":"20215edf","th":"d46755cb","ar":"ba1a1136","ja":"3ef946ca","ko":"06503f6a","zh-CN":"a452df84","zh-TW":"47da60c6"}/*LV*/,l=null,st=null;
+(function(){var LV=/*LV*/{"uk":"19a5c3a5","en":"74198197","de":"b78c4168","fr":"fd5a019a","es":"c96558e6","pt":"013cb4ae","it":"a99df675","pl":"a7868d7f","tr":"9aac64a7","id":"e230592a","ms":"1f24e0be","vi":"dec3fac5","th":"e6e56ef2","ar":"b9c59f2a","ja":"d2015682","ko":"e2d3569f","zh-CN":"af87ea9f","zh-TW":"21673a37"}/*LV*/,l=null,st=null;
 try{st=localStorage;l=st.getItem('epoha-lang')}catch(e){}
 if(l!=='ru'&&!LV[l]){l=null;var old=false;try{old=!!(st.getItem('epoha-koron-v1')||st.getItem('epoha-auth'))}catch(e){}
  if(old)l='ru';else{var n=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'en'];
@@ -1413,7 +1414,7 @@ function fogOpen(x,y,r){if(!FOG)return 0;let n=0;const b0x=Math.floor((x-r)/FB),
  for(let by=b0y;by<=b1y;by++)for(let bx=b0x;bx<=b1x;bx++){if(bx<0||by<0||bx>=FN||by>=FN)continue;const cx=bx*FB+1,cy=by*FB+1;if(Math.hypot(cx-x,cy-y)>r+1)continue;const i=by*FN+bx;if(!((FOG[i>>3]>>(i&7))&1)){FOG[i>>3]|=1<<(i&7);n++}}
  if(n){fogVer++;fogSave()}return n}
 const nearBridge=(x,y)=>MBR.some(b=>Math.hypot(b[1]-.5-x,b[2]-.5-y)<Math.max(b[5],b[6]/2)+1.5); /* рядом с мостом: его картинка лежит и на берегах, лагеря и города тут не ставим */
-function freeTile(s,x,y){return x>=1&&y>=1&&x<=MS-2&&y<=MS-2&&isLand(x,y)&&!nearBridge(x,y)&&Math.hypot(x-(s.hx??HX),y-(s.hy??HY))>=2.2&&!NEAR.some(p=>Math.abs(p.hx-x)<2&&Math.abs(p.hy-y)<2)&&!s.objs.some(o=>Math.abs(o.x-x)<2&&Math.abs(o.y-y)<2)&&!(s.bots||[]).some(b=>Math.abs(b.x-x)<3&&Math.abs(b.y-y)<3)}
+function freeTile(s,x,y){return x>=1&&y>=1&&x<=MS-2&&y<=MS-2&&isLand(x,y)&&!nearBridge(x,y)&&Math.hypot(x-(s.hx??HX),y-(s.hy??HY))>=2.2&&!NEAR.some(p=>Math.abs(p.hx-x)<2&&Math.abs(p.hy-y)<2)&&!s.objs.some(o=>Math.abs(o.x-x)<2&&Math.abs(o.y-y)<2)&&!(s.bots||[]).some(b=>Math.abs(b.x-x)<3&&Math.abs(b.y-y)<3)&&!(s.ev&&s.ev.k==='fire'&&s.ev.x!=null&&Math.abs(s.ev.x-x)<2&&Math.abs(s.ev.y-y)<2)}
 function mkObj(s,kind,x,y,r,lvl,res){const d=Math.hypot(x-(s.hx??HX),y-(s.hy??HY));
  if(kind==='barb')return{id:s.nid++,k:'barb',x,y,lvl:lvl||clamp(Math.round(d/2.2+(r()-.5)*2),1,15)};
  if(!res){const q=r();res=q<.32?'food':q<.64?'wood':q<.88?'stone':'gold'}
@@ -1938,11 +1939,11 @@ function drawHome(g,x,y,tm){E(g,x+5,y+20,46,16,'rgba(0,0,0,.28)');P(g,[x,y-12,x+
 /* объекты на карте — спрайты от GPT (лист world_map_objects.png, tools/crown/objects.py): лагерь разбойников и четыре месторождения, квадраты 384 px.
    OBW — сторона квадрата на карте (px при масштабе 1); OBG — где у картинки «земля» (доля высоты): эта точка встаёт чуть ниже середины клетки,
    так что отряд, пришедший к объекту, стоит перед ним. Пока картинка не загрузилась, рисуется прежняя фигурка (drawBarb, drawNode) */
-const OBW=112,OBG={barb:.725,food:.723,wood:.727,stone:.701,gold:.707,boss:.71,fort1:.715,fort2:.721,dark:.708},OBF={barb:[.384,.715],boss:[.362,.752]},OBI={}; /* OBG — где у картинки земля, OBF — где костёр (доли квадрата); числа печатают tools/crown/objects.py и objects2.py */
+const OBW=112,OBG={barb:.725,food:.723,wood:.727,stone:.701,gold:.707,boss:.71,fort1:.715,fort2:.721,dark:.708},OBF={barb:[.384,.715],boss:[.362,.752],dark:[.501,.558,'205,170,255','110,70,235']},OBI={}; /* OBG — где у картинки земля, OBF — где костёр (доли квадрата); числа печатают tools/crown/objects.py и objects2.py */
 function objImg(k){let e=OBI[k];if(!e){e=OBI[k]=new Image();e.src=`img/map/obj_${k}.webp?v=1`}return e.complete&&e.naturalWidth?e:null}
 function drawObjS(g,k,x,y,tm,sc){const im=objImg(k);if(!im)return false;const W=OBW*(sc||1),x0=x-W/2,y0=y+8-W*OBG[k];g.drawImage(im,x0,y0,W,W);
  const F=OBF[k];if(F){const f=.5+.5*Math.sin(tm/90+y)*Math.sin(tm/53+x),fx=x0+W*F[0],fy=y0+W*F[1],r=17*(sc||1),q=g.createRadialGradient(fx,fy,0,fx,fy,r); /* костёр мерцает */
-  q.addColorStop(0,`rgba(255,220,120,${(.3+.34*f).toFixed(3)})`);q.addColorStop(1,'rgba(255,150,40,0)');g.globalCompositeOperation='lighter';g.fillStyle=q;g.fillRect(fx-r,fy-r,2*r,2*r);g.globalCompositeOperation='source-over'}
+  q.addColorStop(0,`rgba(${F[2]||'255,220,120'},${(.3+.34*f).toFixed(3)})`);q.addColorStop(1,`rgba(${F[3]||'255,150,40'},0)`);g.globalCompositeOperation='lighter';g.fillStyle=q;g.fillRect(fx-r,fy-r,2*r,2*r);g.globalCompositeOperation='source-over'}
  return true}
 /* города на карте — спрайты от GPT по народам (листы world_map_cities1|2.png, tools/crown/cities.py), квадраты 384 px.
    В RoK у каждого народа своя архитектура, а город меняется с веком; у нас пока одна картинка на народ, и с эпохой город немного растёт.
@@ -1957,7 +1958,7 @@ function drawTown(g,c,x,y,lv,nm,col,tm,only){const im=cityImg(c);if(!im){drawHom
 /* попадание пальцем в город: городок стоит выше середины своей клетки, табличка — ниже */
 const townHit=(tx,ty,cx,cy)=>Math.abs(tx-cx)<1.3&&ty-cy>-1.8&&ty-cy<1.05;
 const OTH={};
-function objThumb(kind,res){if(kind!=='home')return`img/map/obj_${kind==='barb'||kind==='boss'?kind:res}.webp?v=1`;if(S&&CTG[S.civ])return`img/map/city_${S.civ}.webp?v=1`;const key=kind+(res||'');if(OTH[key])return OTH[key];const c=document.createElement('canvas');c.width=c.height=192;const g=c.getContext('2d');g.scale(2.6,2.6);if(kind==='barb')drawBarb(g,37,38,0);else if(kind==='home')drawHome(g,37,34,0);else drawNode(g,37,34,res,0);return OTH[key]=c.toDataURL()}
+function objThumb(kind,res){if(kind!=='home')return`img/map/obj_${kind==='barb'||kind==='boss'||kind==='dark'?kind:res}.webp?v=1`;if(S&&CTG[S.civ])return`img/map/city_${S.civ}.webp?v=1`;const key=kind+(res||'');if(OTH[key])return OTH[key];const c=document.createElement('canvas');c.width=c.height=192;const g=c.getContext('2d');g.scale(2.6,2.6);if(kind==='barb')drawBarb(g,37,38,0);else if(kind==='home')drawHome(g,37,34,0);else drawNode(g,37,34,res,0);return OTH[key]=c.toDataURL()}
 const MAPI={hi:new Image(),lo:new Image()};MAPI.lo.src='img/world_map_lo.webp?v=7';
 function loadMapHi(){if(!MAPI.hi.src)MAPI.hi.src='img/world_map.webp?v=4'}
 const wh=(x,y,k)=>{let h=(x*374761393+y*668265263+k*2246822519)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296};
@@ -2216,7 +2217,7 @@ function drawMap(tm){const g=ctx,c=cam.map,z=c.z,t=now();loadMapHi();gateTick(tm
  if(z>=.22)for(const b of S.bots||[]){if(fogged(b.x,b.y))continue;const px=(b.x+.5)*TS,py=(b.y+.5)*TS;if(px<vx0-100||px>vx0+vw+100||py<vy0-80||py>vy0+vh+150)continue;DL.push([b.y,()=>drawBot(g,b,px,py,tm)])}
  if(S.raid){const b=(S.bots||[]).find(x=>x.id===S.raid.id);if(b){const p=clamp((t-S.raid.t0)/(S.raid.t1-S.raid.t0),0,1),ax=lerp((b.x+.5)*TS,hx,p),ay=lerp((b.y+.5)*TS,hy,p);marchDots(g,ax,ay,hx,hy,tm,0);DL.push([lerp(b.y,HY,p),()=>{E(g,ax,ay+3,13,6,'rgba(0,0,0,.3)');E(g,ax,ay-9,12,12,'#fff');E(g,ax,ay-9,10,10,'#b3261e');g.fillStyle='#fff';g.font='700 12px Rubik,system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('⚔',ax,ay-8)}])}}
  if(z>=.22)for(const p of NEAR){if(fogged(p.hx,p.hy))continue;const px=(p.hx+.5)*TS,py=(p.hy+.5)*TS;if(px<vx0-100||px>vx0+vw+100||py<vy0-80||py>vy0+vh+150)continue;DL.push([p.hy,()=>drawTown(g,p.civ,px,py,p.hall||1,(p.atag?'['+p.atag+'] ':'')+(p.name||'?'),ALLY&&p.alliance_id===ALLY.id?'#9fe6ff':'#ffffff',tm)])}
- DL.sort((a,b)=>a[0]-b[0]);for(const d of DL)d[1]();
+ evFireDraw(g,tm,DL);DL.sort((a,b)=>a[0]-b[0]);for(const d of DL)d[1]();
  if(!sheetR){const G=guideT();if(G&&G.v==='map')drawGuideArrow(g,(G.o.x+.5)*TS,(G.o.y+.5)*TS-(objImg(G.o.k==='barb'?'barb':G.o.res)?82:36),tm)}
  drawMarDrag(g,tm);if(gPt)drawGPin(g,gPt,tm);if(qa){const o=tgt(qa.oid),qm=o&&qa.sel!=='new'&&S.mar.find(x=>x.id===qa.sel);if(o){let sx=HX,sy=HY;if(qm){const q=marchPos(qm,t);sx=Math.round(q[0]);sy=Math.round(q[1])}const P=roadP(sx,sy,o.x,o.y);if(P)roadDots(g,pathRest(P,0),tm,0,vx0,vy0,vw,vh);else marchDots(g,(sx+.5)*TS,(sy+.5)*TS,(o.x+.5)*TS,(o.y+.5)*TS,tm,0)}}const zz=c.z;
  const drawM=m=>{const[mx,my]=marchPos(m,t),x=(mx+.5)*TS,y=(my+.5)*TS+10;if(zz<.38)return;if(zz<.62){marPin(g,m,x,y,zz,tm);return}const h=drawMarcher(g,m,x,y,tm,t);
@@ -2459,6 +2460,7 @@ function tap(sx,sy){const c=cam[view],wx=c.x+(sx-W/2)/c.z,wy=c.y+(sy-H/2)/c.z;if
   if(townHit(tx,ty,HX,HY)){gPt={x:HX,y:HY,home:1};gTel=0;gPop();SFX.click();return}
   {const pn=NEAR.find(p=>townHit(tx,ty,p.hx,p.hy)&&!fogged(p.hx,p.hy));if(pn){gPt={x:pn.hx,y:pn.hy,pl:pn.user_id};gTel=0;gPop();SFX.click();return}}
   {const bt=(S.bots||[]).find(b=>townHit(tx,ty,b.x,b.y)&&!fogged(b.x,b.y));if(bt){gPt={x:bt.x,y:bt.y,bot:bt.id};gTel=0;gPop();SFX.click();return}}
+  if(evFireHit(tx,ty)){SFX.click();openEvents();return}
   {const gx=Math.round(tx),gy=Math.round(ty);if(gx>=0&&gy>=0&&gx<MS&&gy<MS&&fogged(gx,gy)){gPt={x:gx,y:gy,fog:1};gTel=0;gPop();SFX.click();return}}
   {const b=bldAt(wx/TS,wy/TS);if(b){gPt={x:Math.round(b[1]-.5),y:Math.round(b[2]-.5),bld:b[0]};gTel=0;gPop();SFX.click();return}}
   const best=marTgt(tx,ty);if(best&&best.k==='barb'){gPt={x:best.x,y:best.y,barb:best.id};gTel=0;gPop();SFX.click()}else if(best)openObj(best.id);else{const gx=Math.round(tx),gy=Math.round(ty);if(gx>=0&&gy>=0&&gx<MS&&gy<MS&&isWalk(gx,gy)){gPt={x:gx,y:gy};gPop();SFX.click()}}
@@ -2878,6 +2880,7 @@ const mTab=m=>m.cat==='battle'||m.cat==='trip'?'rep':m.cat;
 const MEMPTY={pm:TX("Личных сообщений пока нет. Чтобы написать игроку, нажмите на его имя в чате."),rep:TX("Отчётов пока нет. Здесь будут бои с разбойниками, сбор ресурсов и морские походы."),ally:TX("Вы пока не состоите в альянсе. Здесь будут письма от союзников и объявления лидера."),sys:TX("Системных писем нет."),sent:TX("Вы ещё ничего не отправляли.")};
 const MAILR={
  battle:d=>d.tr0!=null?[d.nm?TX("{0}: город {1}",d.win?TX("Победа"):TX("Поражение"),esc(d.nm)):d.boss?TX("{0}: Вожак {1} ур.",d.win?TX("Победа"):TX("Поражение"),d.lvl):TX("{0}: разбойники {1} ур.",d.win?TX("Победа"):TX("Поражение"),d.lvl),batRep(d)]:[TX("{0}: разбойники {1} ур.",d.win?TX("Победа"):TX("Поражение"),d.lvl),`<p>${TX("Командир:")} <b>${C[d.c]?C[d.c].n:''}</b> ${TX("(+{0} опыта).",d.xp)}</p><p>${TX("Погибло: {0}{1}, ранено: {2} — раненые вернутся в строй.",d.dead,d.hsp?`${TX(", в Лечебнице: {0}",d.hsp)}`:'',d.wnd)}</p>${d.win?`<p>${TX("Добыча (привезут домой):")} <b>${lootTxt(d.loot)}</b>${d.items?`<br>${TX("Найдено:")} <b>${itTxt(d.items)}</b>`:''}</p>`:`<p>${TX("Отряд отступил. Наберите больше войск или возьмите командира посильнее.")}</p>`}`],
+ wave:d=>[TX("{0}: тёмная волна {1}",d.win?TX("Город устоял"):TX("Город не устоял"),d.n),`<p>${TX("Напала тёмная волна {0}: {1} {1#воин|воина|воинов}.",d.n,fmt(d.en))}</p><p>${TX("В городе стояло: {0}. В Лечебнице: {1}, легко ранено: {2}. В этих боях войска не гибнут.",fmt(d.tr0),d.hsp,d.wnd)}</p><p>${TX("Враг потерял: {0}.",fmt(d.ed))}${d.wall?' '+TX("Стена и башни прибавили защитникам {0}% силы.",d.wall):''}</p>${d.win?'':`<p>${TX("Город цел, ресурсы на месте. Костёр притих — вылечите раненых и позовите волну снова.")}</p>`}`],
  def:d=>[TX("{0}: нападение на ваш город",d.win?TX("Город устоял"):TX("Город не устоял")),`<p>${TX("Напал:")} <b>${esc(d.nm)}</b> · ${TX("Чертог {0}",d.lvl)} · ${TX("{0} {0#воин|воина|воинов}",fmt(d.en))}</p><p>${TX("В городе стояло: {0}. Погибло: {1}, в Лечебнице: {2}, легко ранено: {3}.",fmt(d.tr0),d.dead,d.hsp,d.wnd)}</p><p>${TX("Враг потерял: {0}.",fmt(d.ed))}${d.wall?' '+TX("Стена и башни прибавили защитникам {0}% силы.",d.wall):''}</p>${d.lost&&Object.keys(d.lost).length?`<p>${TX("Увезено из города:")} <b>${lootTxt(d.lost)}</b></p>`:d.win?'':`<p>${TX("Склад уберёг все ресурсы.")}</p>`}<p class="hint">${TX("Город под щитом 8 часов.")}</p>`],
  gather:d=>[TX("Сбор завершён: {0}",lootTxt(d.loot)),`<p>${TX("Отряд {0} вернулся со сбора ресурсов.",C[d.c]?C[d.c].n:'')}</p><p>${TX("Привезено:")} <b>${lootTxt(d.loot)}</b>.</p>`],
  welcome:()=>[TX("Добро пожаловать, правитель!"),`<p>${TX("Ваше поселение основано. Стройте, собирайте ресурсы, обучайте войска и отправляйте корабль в морские походы.")}</p><p>${TX("Примите скромный дар для начала пути.")}</p>`],
@@ -3350,7 +3353,7 @@ async function chronAct(k,b){const v=b.dataset.v||'';
  chronWork=0;chronAsk='';if(sheetR===shChron)renderSheet()}
 document.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.chn)chronD[t.dataset.chn]=t.value});
 
-/* ===== События (v203: «Большая охота»; v204: «Пик мощи», очередь событий, свои картинки) =====
+/* ===== События (v203: «Большая охота»; v204: «Пик мощи», очередь событий, свои картинки; v205: «Тёмные костры») =====
    Зачем: владелец попросил «сюжеты и допы» как в RoK, «только не точно как там» (story.md, новый вариант, шаги 1 и 2).
    Расписание одно на всех и считается по календарю (UTC): отрезок = три дня событие + день отдыха, события идут по кругу
    (EVK), по одному на отрезок. Сервер не нужен: состояние лежит в сохранении игрока (S.ev), как задания дня.
@@ -3370,12 +3373,22 @@ document.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset&&t.datase
    у которого мощь мала и удваивается за первый час игры. Расчёт (pksim.py): +10% мощи войсками стоит как добыча с 1–5
    лагерей своего уровня при любом Чертоге, верхняя ступень (+100%) — как 10–50 лагерей.
 
+   «Тёмные костры» (как Shadow Legion Invasion в RoK: 25 волн, каждая сильнее, идут на города альянса, щит не спасает,
+   войска не гибнут; начать может альянс от 30 участников). Своё: событие личное и волну игрок зовёт сам, когда готов.
+   Волна нападает на город: встречают её войска, что стоят дома, лучший свободный командир, стена и башни (как при
+   проверке обороны из v202). Волна n = гарнизон города-бота того же Чертога × (FIRA + FIRB·n), уровень войск — как у бота.
+   Расчёт (frsim.py): с войском в три полных отряда и лечением между волнами игрок доходит до 19–40-й волны при Чертоге
+   от 4 до 25 (при 12-м — до 25-й), с полутора отрядами — до 9–24-й. Ступени — 5, 10, 17 и 25 отбитых волн (FIRT).
+   Погибших нет: тяжёлых раненых столько, сколько вместит Лечебница, остальные возвращаются в строй. Проигранная волна
+   ничего не отнимает, костёр притихает на FIRECD.
+
    Проверка для владельца (ADMIN): календарь можно сдвинуть только себе (S.evo, в днях), чтобы посмотреть событие сейчас.
    Состояния событий по отрезкам лежат в S.evs, поэтому возврат календаря возвращает и прогресс. ===== */
 const EVDAY=24*HR,EVD=4,EVL=3;let EV0=Math.floor(Date.UTC(2026,11,20)/EVDAY);
-const EVK=['hunt','peak'];
+const EVK=['hunt','peak','fire'];
 const EVT=[4,12,25,40],EVBK=2,EVBS=5;
 const PKT=[.1,.25,.5,1],PKMIN=[200,500,1200,3000];
+const FIRT=[5,10,17,25],FIRA=.15,FIRB=.18,FIRET=20e3,FIRECD=10*MN;
 const EVR={hunt:[[{r:{food:8000,wood:8000}},{i:{u15:2}},{i:{xp500:2}}],
   [{r:{food:16000,wood:16000,stone:8000}},{i:{u60:1,u15:1}},{i:{xp2k:1}}],
   [{r:{food:30000,wood:30000,stone:15000,gold:4000}},{i:{u60:3}},{i:{star:1,xp2k:1}}],
@@ -3384,11 +3397,16 @@ const EVR={hunt:[[{r:{food:8000,wood:8000}},{i:{u15:2}},{i:{xp500:2}}],
  peak:[[{r:{food:8000,wood:8000}},{i:{u15:2}},{i:{xp500:2}}],
   [{r:{stone:12000,gold:3000}},{i:{u60:1,u15:1}},{i:{xp2k:1}}],
   [{r:{food:30000,wood:30000,stone:15000,gold:4000}},{i:{u60:3}},{i:{star:1,xp2k:1}}],
+  [{g:300,i:{chest:2},sc:EVBS},{i:{u8h:1,u3h:1},sc:EVBS},{i:{star:3,xp2k:2},sc:EVBS}]],
+ fire:[[{r:{food:8000,wood:8000}},{i:{u15:2}},{i:{xp500:2}}],
+  [{r:{food:16000,wood:16000,stone:8000}},{i:{u60:1,u15:1}},{i:{xp2k:1}}],
+  [{r:{food:30000,wood:30000,stone:15000,gold:4000}},{i:{u60:3}},{i:{star:1,xp2k:1}}],
   [{g:300,i:{chest:2},sc:EVBS},{i:{u8h:1,u3h:1},sc:EVBS},{i:{star:3,xp2k:2},sc:EVBS}]]};
 const EVB={g:200,i:{star:2,chest:2},sc:EVBS}; /* трофей Вожака */
 const EVN=[TX("Припасы"),TX("Время"),TX("Слава")];
 const EVI={hunt:{n:TX("Большая охота"),img:()=>objThumb('barb'),d:TX("Разбойники вышли на дороги. За каждый разбитый лагерь дают клыки: 10 за уровень лагеря. Соберите клыки — и выберите награду на каждой ступени."),hi:TX("Событие «Большая охота» началось: за разбойников дают клыки")},
- peak:{n:TX("Пик мощи"),img:()=>'img/ui/it_atk.webp?v=2',d:TX("Растите мощь: стройте, учите войска, изучайте науки. В счёт идёт высшая мощь за событие — потери в боях её не уменьшают. Ступени считаются от мощи на старте."),hi:TX("Событие «Пик мощи» началось: растите мощь — стройте, учите войска, изучайте науки")}};
+ peak:{n:TX("Пик мощи"),img:()=>'img/ui/it_atk.webp?v=2',d:TX("Растите мощь: стройте, учите войска, изучайте науки. В счёт идёт высшая мощь за событие — потери в боях её не уменьшают. Ступени считаются от мощи на старте."),hi:TX("Событие «Пик мощи» началось: растите мощь — стройте, учите войска, изучайте науки")},
+ fire:{n:TX("Тёмные костры"),img:()=>objThumb('dark'),d:TX("У города загорелся тёмный костёр. Позовите волну — она нападёт на город. Встретят её войска, что стоят дома, стена и башни. Каждая волна сильнее прежней. В этих боях войска не гибнут."),hi:TX("Событие «Тёмные костры» началось: зовите волны на свой город и отбивайте их")}};
 /* календарь: evBase — день начала первого отрезка (у владельца может быть сдвинут), отрезок c начинается в evStartOf(c) */
 const evBase=()=>EV0-((S&&S.evo)|0);
 const evDayN=(t=now())=>Math.floor(t/EVDAY)-evBase(),evCyc=(t=now())=>Math.floor(evDayN(t)/EVD),evOn=(t=now())=>{const d=evDayN(t);return d>=0&&d%EVD<EVL};
@@ -3398,13 +3416,14 @@ const evNextOf=k=>{let c=Math.max(0,evCyc()+1);while(evKindAt(c)!==k)c++;return 
 /* мощь для события: вся мощь + раненые (в Лечебнице и на лечении), чтобы ранение и лечение её не меняли */
 const evPow=()=>Math.round(power()+UT.reduce((a,u)=>a+((hosp()[u]||0)+(S.heal?S.heal.tr[u]||0:0))*UPW[u]*TMUL[tierOf(u)-1],0));
 function evNew(c){const k=evKindAt(c);if(k==='peak'){const p=evPow();return{c,k,p0:p,pk:p,got:{},seen:0}}
+ if(k==='fire')return{c,k,w:0,n:0,got:{},seen:0,wv:null,cd:0,x:null,y:null};
  return{c,k:'hunt',pts:0,n:0,L:clamp(S.st.maxWin||1,1,15),got:{},boss:0,trophy:0,seen:0}}
 function evGet(){const c=evCyc();let e=S.ev;if(e&&!e.k)e.k='hunt';
  if(!e||e.c!==c||e.k!==evKindAt(c)){const bag=S.evs||(S.evs={});if(e&&e.k===evKindAt(e.c))bag[e.c]=e;const old=bag[c];e=S.ev=old&&old.k===evKindAt(c)?old:evNew(c);delete bag[c];for(const q in bag)if(Math.abs(q-c)>3)delete bag[q]}
  return e}
-/* сколько набрано и сколько нужно для ступени i: клыки у охоты, прирост мощи у пика */
-const evVal=e=>e.k==='peak'?Math.max(0,e.pk-e.p0):e.pts;
-const evNeedOf=(e,i)=>e.k==='peak'?Math.max(Math.ceil(e.p0*PKT[i]),PKMIN[i]):EVT[i]*10*e.L;
+/* сколько набрано и сколько нужно для ступени i: клыки у охоты, прирост мощи у пика, отбитые волны у костров */
+const evVal=e=>e.k==='peak'?Math.max(0,e.pk-e.p0):e.k==='fire'?e.w:e.pts;
+const evNeedOf=(e,i)=>e.k==='peak'?Math.max(Math.ceil(e.p0*PKT[i]),PKMIN[i]):e.k==='fire'?FIRT[i]:EVT[i]*10*e.L;
 const evNeed=i=>evNeedOf(evGet(),i),evStep=e=>[0,1,2,3].filter(i=>evVal(e)>=evNeedOf(e,i)).length;
 const evReady=()=>{if(!S||!S.st)return 0;const e=evGet();return[0,1,2,3].filter(i=>!e.got[i]&&evVal(e)>=evNeedOf(e,i)).length+(e.k==='hunt'&&e.boss===2&&!e.trophy?1:0)};
 const evBoss=()=>S.objs.find(o=>o.boss);
@@ -3423,15 +3442,52 @@ function evBossSpawn(){const e=evGet();if(e.k!=='hunt'||now()-(e.bt||0)<60e3)ret
  if(!p)return;S.objs.push({id:S.nid++,k:'barb',x:p[0],y:p[1],lvl:clamp(e.L,1,15),boss:1,c:e.c,dmg:0});e.boss=1;sideSig='';dirty=1;
  toast(TX("Вожак разбойников пришёл к вашему городу!"),'bad');SFX.horn();save();if(sheetR===shEvents)renderSheet()}
 /* раз в такт. Охота: Вожак прежнего отрезка уходит, набрана последняя ступень — приходит. Пик: запоминается высшая мощь.
-   Подсказка о начале события — один раз за отрезок; про охоту — только тому, кто уже бил разбойников (новичка в первые
-   минуты обучения не отвлекаем) */
+   Подсказка о начале события — один раз за отрезок; про охоту — только тому, кто уже бил разбойников, про остальные —
+   с Чертога 3 ур. (новичка в первые минуты обучения не отвлекаем) */
 function evTick(){const e=evGet(),o=evBoss();
  if(o&&(e.k!=='hunt'||o.c!==e.c)&&!S.mar.some(m=>m.oid===o.id)){S.objs.splice(S.objs.indexOf(o),1);dirty=1}
  if(e.k==='hunt'){if(e.boss===1&&!(o&&o.c===e.c))e.boss=0;if(!e.boss&&e.pts>=evNeedOf(e,3))evBossSpawn()}
+ else if(e.k==='fire'){if(e.x==null||Math.hypot(e.x-HX,e.y-HY)>12)evFirePlace(e);if(e.wv&&now()>=e.wv.t1)evFireFight(e)}
  else if(evOn()){const p=evPow();if(p>e.pk){const s0=evStep(e);e.pk=p;const s1=evStep(e);if(s1>s0)evStepToast(e,s1);sideSig='';if(sheetR===shEvents)renderSheet()}}
- if(evOn()&&!e.hi&&(e.k!=='hunt'||S.st.wins>0)){e.hi=1;sideSig='';toast(EVI[e.k].hi,'ok')}}
+ if(evOn()&&!e.hi&&(e.k==='hunt'?S.st.wins>0:hallL()>=3)){e.hi=1;sideSig='';toast(EVI[e.k].hi,'ok')}}
 /* город переехал: Вожак идёт следом */
 function evBossMove(){const o=evBoss(),e=evGet();if(!o||e.k!=='hunt'||S.mar.some(m=>m.oid===o.id))return;const d=o.dmg;S.objs.splice(S.objs.indexOf(o),1);e.boss=0;e.bt=0;evBossSpawn();const n=evBoss();if(n)n.dmg=d}
+/* ---- «Тёмные костры»: костёр у города, волны по зову игрока ---- */
+const evFireCamp=()=>{const e=S&&S.ev;return e&&e.k==='fire'&&e.x!=null?e:null};
+function evFirePlace(e){const r=rng((S.seed|0)+e.c*613+29),hz=zoneAt(HX,HY);let p=null;
+ for(let pass=0;pass<3&&!p;pass++)for(let k=0;k<300&&!p;k++){const a=r()*6.2832,d=3+r()*[2.5,6,11][pass],x=Math.round(HX+Math.cos(a)*d),y=Math.round(HY+Math.sin(a)*d);if(freeTile(S,x,y)&&(pass>1||zoneAt(x,y)===hz)&&(pass||!fogged(x,y)))p=[x,y]}
+ if(p){e.x=p[0];e.y=p[1];dirty=1}}
+const fireArmy=n=>{const N=Math.round((110+34*hallL())*(FIRA+FIRB*n)),a=Math.round(N*.4),b=Math.round(N*.3);return{inf:a,arc:b,cav:N-a-b,sie:0}};
+const fireEs=()=>TMUL[botTier(hallL())-1];
+/* кто встретит волну: войска дома, лучший свободный командир, стена и башни; заодно оценка сил для окна */
+function fireDef(n){const busy=busyC(),k=Object.keys(S.cmds).filter(q=>!busy.has(q)).sort((x,y)=>S.cmds[y].l-S.cmds[x].l)[0]||null,D=zeroTr();for(const u of UT)D[u]=S.tr[u]||0;
+ const wl=1+BOTWALL*wallL(),A=fireArmy(n),es=fireEs();return{k,D,A,wl,es,n0:sum(D),my:armyPow(D,u=>aMul(k,u)*wl,u=>dMul(k,u)*wl),ep:armyPow(A,()=>es,()=>es,UB)}}
+function evFireCall(){const e=evGet();if(e.k!=='fire'||!evOn())return;if(e.wv)return;if(e.w>=FIRT[3])return toast(TX("Все волны отбиты"));
+ if(S.raid)return toast(TX("На ваш город уже идут"),'bad');if(e.cd>now())return toast(TX("Костёр притих: ещё {0}",fmtT((e.cd-now())/1000)),'bad');
+ if(UT.reduce((a,u)=>a+(S.tr[u]||0),0)<1)return toast(TX("В городе нет войск — встретить волну некому"),'bad');
+ const t=now();e.wv={n:e.w+1,t0:t,t1:t+FIRET};dirty=1;save();SFX.horn();toast(TX("Тёмная волна {0} идёт на ваш город. Будет через {1}",e.wv.n,fmtT(FIRET/1000)),'bad');if(sheetR===shEvents)renderSheet()}
+function evFireFight(e){const n=e.wv.n;e.wv=null;dirty=1;const F=fireDef(n),r=F.n0>=1?battle(F.D,F.A,u=>aMul(F.k,u)*F.wl,u=>dMul(F.k,u)*F.wl,F.es):{win:false,lA:zeroTr(),lE:zeroTr()};
+ /* войска не гибнут: тяжёлых раненых (30% потерь) — сколько вместит Лечебница, остальные возвращаются в строй */
+ const hsp={},wnd={};let room=Math.max(0,hospCap()-hospN()-healN());
+ for(const u of UT){const l=Math.round(r.lA[u]),d0=Math.min(Math.round(l*.3),room);room-=d0;hsp[u]=d0;wnd[u]=l-d0;S.tr[u]=Math.max(0,(S.tr[u]||0)-d0);if(d0)hosp()[u]+=d0}
+ addKills(r.lE,botTier(hallL())*3,F.D);if(F.k)addXp(F.k,Math.round((40+10*n)*(r.win?1:.3)));
+ mailAdd('battle',{k:'wave',win:!!r.win,n,wall:Math.round(BOTWALL*wallL()*100),c:F.k,hsp:sum(hsp),wnd:sum(wnd),tr0:F.n0,en:sum(F.A),ed:Math.round(sum(r.lE)),x:e.x,y:e.y});
+ if(r.win){const s0=evStep(e);e.w=Math.max(e.w,n);e.n=(e.n||0)+1;S.st.waves=(S.st.waves||0)+1;SFX.win();toast(TX("Волна {0} отбита",n),'ok');const s1=evStep(e);if(s1>s0)evStepToast(e,s1)}
+ else{e.cd=now()+FIRECD;SFX.lose();toast(TX("Волна {0} прорвалась. Костёр притих на {1}",n,fmtT(FIRECD/1000)),'bad')}
+ sideSig='';save();if(sheetR===shEvents)renderSheet()}
+/* на карте: лагерь тёмного костра у города (число — отбитые волны) и волна, идущая к городу */
+function evFireDraw(g,tm,DL){const e=evFireCamp();if(!e||fogged(e.x,e.y))return;const ax=(e.x+.5)*TS,ay=(e.y+.5)*TS;
+ DL.push([e.y,()=>{if(!drawObjS(g,'dark',ax,ay,tm,1.1))E(g,ax,ay,22,13,'rgba(90,40,160,.85)')}]);
+ /* табличка — отдельной записью и позже: иначе её закрывает крыша здания, что стоит на две клетки ниже */
+ DL.push([e.y+2.4,()=>{const w=pill(g,ax+8,ay+47,TX("Тёмный костёр"),'rgba(52,22,96,.92)','#ecdcff',11);E(g,ax+8-w/2-6,ay+47,11,11,'#6a2fb0');g.fillStyle='#fff';g.font='700 11px Rubik,system-ui,sans-serif';g.fillText(e.w,ax+8-w/2-6,ay+47.5)}]);
+ if(e.wv){const p=clamp((now()-e.wv.t0)/(e.wv.t1-e.wv.t0),0,1),bx=(HX+.5)*TS,by=(HY+.5)*TS,x=ax+(bx-ax)*p,y=ay+(by-ay)*p;
+  DL.push([y/TS+.01,()=>{g.save();g.setLineDash([6,7]);g.lineDashOffset=-tm/60;g.strokeStyle='rgba(170,110,255,.75)';g.lineWidth=3;g.beginPath();g.moveTo(x,y);g.lineTo(bx,by);g.stroke();g.restore();
+   for(let i=0;i<3;i++){const ox=(i-1)*13,oy=(i===1?-6:3)+Math.sin(tm/140+i*2)*2,q=g.createRadialGradient(x+ox,y+oy-8,1,x+ox,y+oy-8,15);q.addColorStop(0,'rgba(210,170,255,.95)');q.addColorStop(.45,'rgba(120,70,230,.8)');q.addColorStop(1,'rgba(70,30,150,0)');g.fillStyle=q;g.beginPath();g.arc(x+ox,y+oy-8,15,0,Math.PI*2);g.fill();E(g,x+ox,y+oy+2,8,3.5,'rgba(20,10,40,.35)')}
+   pill(g,x,y-34,TX("Волна {0}",e.wv.n),'rgba(52,22,96,.92)','#ecdcff',11)}])}}
+const evFireHit=(tx,ty)=>{const e=evFireCamp();return!!e&&!fogged(e.x,e.y)&&Math.abs(tx-e.x)<1&&ty-e.y>-1.3&&ty-e.y<.8};
+/* полоска вверху экрана, пока волна в пути (как у нападения города-бота) */
+function evWaveUI(){let el=$('waveW');const e=S&&S.ev,W=e&&e.k==='fire'&&e.wv;if(!W){if(el)el.hidden=true;return}if(!el){el=document.createElement('div');el.id='waveW';document.body.appendChild(el)}
+ const sig=W.n+'|'+W.t1+'|'+LANG;if(el.dataset.s!==sig){el.dataset.s=sig;el.innerHTML=`🔥 ${TX("Тёмная волна {0} идёт на ваш город",W.n)} · <b data-end="${W.t1}">${fmtT((W.t1-now())/1000)}</b>`}el.hidden=false}
 const evRw=R=>(R.r?Object.entries(ecoR(R.r)).map(([k,v])=>`<span class="lzrw">${ic(k)}<b>${fmt(v)}</b></span>`).join(''):'')+(R.g?`<span class="lzrw">${ic('gems')}<b>${fmt(R.g)}</b></span>`:'')
  +(R.i?Object.keys(R.i).map(k=>`<span class="lzrw" title="${esc(IT[k].n)}"><span class="iic">${itIcon(k)}</span>${itTag(k)?`<em>${itTag(k)}</em>`:''}<b>×${R.i[k]}</b></span>`).join(''):'')
  +(R.sc?`<span class="lzrw" title="${TX("Скульптуры эпического командира")}"><span class="iic istar">🗿</span><b>×${R.sc}</b></span>`:'');
@@ -3448,15 +3504,14 @@ function shEvents(){const cur=evKind(),on=evOn(),sel=evSel==='adm'&&ADMIN?'adm':
  const it=(k,st)=>`<button class="lzi ${st}${sel===k?' on':''}" data-c="ev" data-k="sel" data-v="${k}"><i class="lzn">${st==='cur'?'!':st==='done'?'✓':'…'}</i><span>${EVI[k].n}</span>${k===cur&&rd?'<em></em>':''}</button>`;
  const list=`<div class="lzz z2">${on?TX("Сейчас"):TX("Отдых")}</div>${it(cur,on?'cur':'done')}<div class="lzz z1">${TX("Впереди")}</div>`
   +EVK.filter(k=>k!==cur).sort((a,b)=>evNextOf(a)-evNextOf(b)).map(k=>it(k,'next')).join('')
-  +`<div class="lzi next evn"><i class="lzn">…</i><span>${TX("Тёмные костры")}</span></div>`
   +(ADMIN?`<button class="lzi adm${sel==='adm'?' on':''}" data-c="ev" data-k="sel" data-v="adm"><i class="lzn">⚙</i><span>${TX("Проверка событий")}</span></button>`:'');
  return`<div class="lzW"><div class="lzL">${list}</div><div class="lzB">${sel==='adm'?evAdm():evCard(sel,sel===cur?evGet():null)}</div></div>`}
 /* карточка события k. e — его состояние, если событие сейчас в календаре; без e — показ заранее: цели и награды */
-function evCard(k,e){const I=EVI[k],on=!!e&&evOn(),pk=k==='peak',cd=t=>`<b data-end="${t}">${fmtT((t-now())/1000)}</b>`;
+function evCard(k,e){const I=EVI[k],on=!!e&&evOn(),pk=k==='peak',fr=k==='fire',cd=t=>`<b data-end="${t}">${fmtT((t-now())/1000)}</b>`;
  const tag=!e?`<span class="lzst">${TX("Начнётся через {0}",cd(evStartOf(evNextOf(k))))}</span>`:on?`<span class="lzst cur">${TX("Идёт · ещё {0}",cd(evEnd()))}</span>`:`<span class="lzst done">${TX("Награды ждут ещё {0}",cd(evNextT()))}</span>`;
  const val=e?evVal(e):0,need=[0,1,2,3].map(i=>e?evNeedOf(e,i):0);
- const goal=i=>pk?`+${Math.round(PKT[i]*100)}%`:e?fmt(need[i]):`×${EVT[i]}`;
- const sub=i=>e?(pk?TX("ещё {0} мощи",fmt(need[i]-val)):TX("ещё {0} {0#клык|клыка|клыков}",fmt(need[i]-val))):pk?TX("прирост к мощи на старте"):TX("{0} {0#лагерь|лагеря|лагерей} своего уровня",EVT[i]);
+ const goal=i=>pk?`+${Math.round(PKT[i]*100)}%`:fr?FIRT[i]:e?fmt(need[i]):`×${EVT[i]}`;
+ const sub=i=>fr?(e?TX("ещё {0} {0#волна|волны|волн}",need[i]-val):TX("отбить {0} {0#волну|волны|волн}",FIRT[i])):e?(pk?TX("ещё {0} мощи",fmt(need[i]-val)):TX("ещё {0} {0#клык|клыка|клыков}",fmt(need[i]-val))):pk?TX("прирост к мощи на старте"):TX("{0} {0#лагерь|лагеря|лагерей} своего уровня",EVT[i]);
  let f=e?100:0;if(e)for(let i=0;i<4;i++)if(val<need[i]){const a=i?need[i-1]:0;f=i*25+25*Math.max(0,(val-a)/(need[i]-a));break}
  const chests=[0,1,2,3].map(i=>`<button class="dqc ${e&&e.got[i]?'got':e&&val>=need[i]?'rdy':''}" style="left:${(i+1)*25}%" data-c="ev" data-k="pv" data-v="${i}"><img class="rimg" src="img/ui/dq_chest${i+2}.webp?v=2" alt="" draggable="false"><small>${goal(i)}</small></button>`).join('');
  const opts=(i,btn)=>`<div class="evO">${EVR[k][i].map((R,j)=>`<div class="evo"><b>${EVN[j]}</b><span class="evw">${evRw(R)}</span>${btn?`<button class="btn sm au" data-c="ev" data-k="take" data-v="${i}:${j}">${TX("Взять")}</button>`:''}</div>`).join('')}</div>`;
@@ -3470,7 +3525,11 @@ function evCard(k,e){const I=EVI[k],on=!!e&&evOn(),pk=k==='peak',cd=t=>`<b data-
   :e&&e.boss===1&&boss?`<div class="lzg evb"><div class="lzgr"><b>${TX("Вожак у вашего города")}</b><small>X:${boss.x} Y:${boss.y} · ${TX("осталось войска: {0}%",Math.round((1-(boss.dmg||0))*100))}</small><button class="btn sm" data-c="ev" data-k="boss">${TX("Показать")}</button></div></div>`
   :`<div class="lzg"><div class="lzgr"><b>${TX("Вожак")}</b><small>${TX("придёт к городу после четвёртой ступени")}</small><span class="evw dim">${evRw(EVB)}</span></div></div>`;
  const g=e&&pk&&e.p0?val/e.p0*100:0;
- const stat=!e?'':pk?`<div class="row"><b>${TX("Рост мощи: +{0}%",g<10?g.toFixed(1):Math.round(g))}</b><small class="hint">${TX("на старте {0} · высшая {1}",fmt(e.p0),fmt(e.pk))}</small><button class="btn sm g" data-c="ev" data-k="city">${TX("В город")}</button></div>`
+ let fst='';if(e&&fr){const nx=e.w+1,F=nx<=FIRT[3]?fireDef(nx):null,t=now();
+  const act=!on?'':e.wv?`<span class="lzst cur">${TX("Волна {0} идёт · {1}",e.wv.n,cd(e.wv.t1))}</span>`:!F?`<span class="lzst done">${TX("Все волны отбиты")}</span>`:e.cd>t?`<span class="lzst">${TX("Костёр притих · ещё {0}",cd(e.cd))}</span>`:`<button class="btn sm" data-c="ev" data-k="wave">${TX("Позвать волну {0}",nx)}</button>`;
+  fst=`<div class="row"><b>${TX("Отбито волн: {0}",e.w)}</b><small class="hint">${F?TX("волна {0}: {1} {1#воин|воина|воинов}",nx,fmt(sum(F.A))):''}</small>${act}</div>`
+   +(F?`<p class="hint evf">${TX("Войск в городе: {0} · ваша сила {1} · сила волны {2}",fmt(F.n0),fmt(F.my),fmt(F.ep))}${F.n0>=1?` · <b class="verdict ${F.my/Math.max(1,F.ep)>1.4?'v-ok':F.my/Math.max(1,F.ep)>.9?'v-mid':'v-bad'}">${F.my/Math.max(1,F.ep)>1.4?TX("Лёгкая победа"):F.my/Math.max(1,F.ep)>.9?TX("Равный бой — возможны потери"):TX("Высокий риск поражения")}</b>`:''}</p>`:'')}
+ const stat=!e?'':fr?fst:pk?`<div class="row"><b>${TX("Рост мощи: +{0}%",g<10?g.toFixed(1):Math.round(g))}</b><small class="hint">${TX("на старте {0} · высшая {1}",fmt(e.p0),fmt(e.pk))}</small><button class="btn sm g" data-c="ev" data-k="city">${TX("В город")}</button></div>`
   :`<div class="row"><b><img class="evfi" src="img/ui/ev_fang.webp?v=1" alt="" draggable="false">${TX("Клыки: {0}",fmt(e.pts))}</b><small class="hint">${TX("Разбито лагерей: {0}",e.n)}</small><button class="btn sm g" data-c="ev" data-k="map">${TX("На карту")}</button></div>`;
  return`<div class="lzH"><img src="${I.img()}" alt="" draggable="false"><div class="lzHt"><small>${TX("Событие · 3 дня")}</small><h3>${I.n}</h3><p>${I.d}</p></div>${tag}</div>
  <div class="evP">${stat}<div class="dqbar"><i style="width:${f.toFixed(1)}%"></i>${chests}</div></div>
@@ -3489,6 +3548,7 @@ function evAct(k,b){const v=b.dataset.v||'';
  if(k==='boss'){const o=evBoss();if(!o)return;closeSheet();setView('map');focusOn((o.x+.5)*TS,(o.y+.5)*TS);gPt={x:o.x,y:o.y,barb:o.id};gPop();return}
  if(k==='sel'){evSel=v;evPv=-1;renderSheet();return}
  if(k==='jump')return evJump(v);
+ if(k==='wave')return evFireCall();
  /* сундук на полосе или строка ступени: взятая и набранная отвечают подсказкой, остальные раскрывают свои награды */
  if(k==='pv'){const i=+v,cur=evKind();if((EVK.includes(evSel)?evSel:cur)===cur){const e=evGet();if(e.got[i])return toast(TX("Уже получено"));if(evVal(e)>=evNeedOf(e,i))return toast(TX("Выберите награду ниже"))}evPv=evPv===i?-1:i;renderSheet()}}
 
@@ -3688,7 +3748,7 @@ function rcolHTML(){const d=dayIdx()>=0,st=shipSt();
  <button class="rb ${cardClaimable()?'hot':''}" data-r="shop"><span class="ri2"><img class="bimg" src="img/ui/btn_shop.webp?v=2" alt="" draggable="false"></span>${TX("{0}Магазин",cardClaimable()?'<i class="dot"></i>':'')}</button>
  <button class="rb ${st==='back'?'hot':''}" data-r="ship"><span class="ri2"><img class="bimg" src="img/ui/btn_voyage.webp?v=2" alt="" draggable="false"></span>${st==='back'?'<i class="dot"></i>':''}${st==='sail'?`<small data-end="${S.ship.t1}">${fmtT((S.ship.t1-now())/1000)}</small>`:TX("Поход")}</button>
  <button class="rb" data-r="battle"><span class="ri2"><img class="bimg" src="img/ui/btn_battle.webp?v=2" alt="" draggable="false"></span>${TX("Битва")}</button>`}
-function uiTick(){if(!S)return;const t=now();marList();raidUI();for(const c of document.querySelectorAll('canvas.c3d:not([data-on])'))cmd3D(c);if(mulMode&&S.mar.length<2){mulMode=false;selAll=null;mlSig=''}if(selMar&&!S.mar.find(x=>x.id===selMar)){selMar=selAll?selIds()[0]||null:null;if(!selMar)selAll=null;marBar()}
+function uiTick(){if(!S)return;const t=now();marList();raidUI();evWaveUI();for(const c of document.querySelectorAll('canvas.c3d:not([data-on])'))cmd3D(c);if(mulMode&&S.mar.length<2){mulMode=false;selAll=null;mlSig=''}if(selMar&&!S.mar.find(x=>x.id===selMar)){selMar=selAll?selIds()[0]||null:null;if(!selMar)selAll=null;marBar()}
  {const dd=dqGet(),dr=dqReady()+(mainRdy()?1:0),ds=dd.pts+'|'+dr;if(ds!==dqSig){dqSig=ds;const bd=$('dqBadge');bd.hidden=!dr;bd.textContent=dr;$('dqTxt').textContent=`${TX("Активность {0}/100",dd.pts)}`;$('dqBtn').classList.toggle('hot',!!dr)}}
  if(document.body.classList.contains('bbar')){const bs=bbTab+'|'+S.jobs.length+'|'+RES.map(k=>Math.floor(S.res[k]/50)).join()+'|'+S.b.map(b=>b?b.type:'').join();if(bs!==bbSig){bbSig=bs;renderBuildBar()}}
  {const mu=mailUnread(),ms=''+mu;if(ms!==mailSig){mailSig=ms;const bd=$('mailBadge');bd.hidden=!mu;bd.textContent=mu>9?'9+':mu}}
@@ -4041,7 +4101,7 @@ function civEmblem(k,sz=52){return`<span class="civem" style="width:${sz}px;heig
 function shCiv(){const cur=S.civ;return`<p class="hint">${TX("Народ даёт бонус поселению и особую карту в «Битве». Цвет знамён тоже меняется. В прототипе народ можно сменить в любой момент через Меню.")}</p>${Object.keys(CIVS).map(k=>{const c=CIVS[k],u=CARD[c.u];return`<div class="card ${cur===k?'cur':''}">${civEmblem(k)}<div class="grow"><b>${c.n}</b>${cur===k?` <span class="pill">${TX("ваш народ")}</span>`:''}<p>${civLines(k).join("<br>")}</p><p>${TX("Особая карта:")} <b>${u.n}</b> ${TX("({0} зол.)",u.c)}</p></div>${cur===k?'':`<button class="btn sm" data-a="civ" data-k="${k}">${TX("Выбрать")}</button>`}</div>`}).join('')}`}
 
 initArena();
-window.__game={get cam(){return cam},get gat(){return GAT},get sts(){return STS},get brm(){return BRM||(BRM=brMask())},get near(){return NEAR},set near(v){NEAR=v},timeInit:()=>{const t=[];let t0=performance.now();mtBuild();t.push(performance.now()-t0);t0=performance.now();flowBuild();t.push(performance.now()-t0);t0=performance.now();WALK=null;walkGrid();t.push(performance.now()-t0);t0=performance.now();SEAO=null;seaOpen();t.push(performance.now()-t0);t0=performance.now();unz(LANDZ);unz(ZONEZ);t.push(performance.now()-t0);return t.map(v=>Math.round(v))},get flow(){return FLOW&&FLOW.map(r=>r.S)},get mtN(){return MTR?MTR.reduce((a,r)=>a+r.length,0):-1},pathFind,pathLen,losOK,wk,setNear:a=>{NEAR=a},zoneAt,fogged:(x,y)=>fogged(x,y),get chunks(){return[CH0.size,CH1.size]},UT,unitMig,loadCap,armySpeed,uName,costFor,reqs,eco,xo,lvMig,limit,slots,rateH:b=>rate(b)*60,trainMax,marchCap,actCollect,tGate,scaleL,timeFor,baseTime,applyTiers,openTech,closeTech,techMig,techTime,techCost,techNeed,bldLeft,cityR,tfx,T,U,UB,uStat,UNAME,CIVS,civSg,fxTxt,TMUL,armyPow,aMul,dMul,battle,barbArmy,bStr,get techOpen(){return techOpen},bScr:i=>{const[x,y]=iso(pos(i)[0],pos(i)[1]),c=cam.city;return[(x-c.x)*c.z+W/2,(y-20-c.y)*c.z+H/2]},get PLACE(){return PLACE},shipScr:()=>{if(!SHIPH)return null;const c=cam.city;return[((SHIPH.x0+SHIPH.x1)/2-c.x)*c.z+W/2,(SHIPH.y0*.4+SHIPH.y1*.6-c.y)*c.z+H/2]},arenaStart,get A(){return A},bubScreen:()=>BUB.map(b=>{const c=cam.city;return[(b.x-c.x)*c.z+W/2,(b.y-c.y)*c.z+H/2]}),power,get S(){return S},tick,uiTick,actBuild,actUp,actTrain,actMarch,openObj,openPlot,setView,chronLoad,chronGet,renderSheet,botsInit,botsGen,botsFix,botGar,botEs,botFull,botStock,botLoot,botAid,botHall,botPow,botWall,wallL,botRaidAsk,foeOf,tgt,hospCap,storeSafe,qaOpen,gPop,set gpt(v){gPt=v;gPop()},get gpt(){return gPt},get BOTAL(){return BOTAL},evGet,evOn,evCyc,evNeed,evReady,evBoss,bossArmy,evTick,evEnd,evNextT,evBossMove,openEvents,barbLootAvg,save,guideT,evPow,evKind,evKindAt,evStartOf,evNextOf,evJump,evVal:()=>evVal(evGet()),set ev0(v){EV0=v},get ev0(){return EV0},set admin(v){ADMIN=v},get admin(){return ADMIN},get EVT(){return EVT},get EVR(){return EVR},get PKT(){return PKT},get PKMIN(){return PKMIN}};
+window.__game={get cam(){return cam},get gat(){return GAT},get sts(){return STS},get brm(){return BRM||(BRM=brMask())},get near(){return NEAR},set near(v){NEAR=v},timeInit:()=>{const t=[];let t0=performance.now();mtBuild();t.push(performance.now()-t0);t0=performance.now();flowBuild();t.push(performance.now()-t0);t0=performance.now();WALK=null;walkGrid();t.push(performance.now()-t0);t0=performance.now();SEAO=null;seaOpen();t.push(performance.now()-t0);t0=performance.now();unz(LANDZ);unz(ZONEZ);t.push(performance.now()-t0);return t.map(v=>Math.round(v))},get flow(){return FLOW&&FLOW.map(r=>r.S)},get mtN(){return MTR?MTR.reduce((a,r)=>a+r.length,0):-1},pathFind,pathLen,losOK,wk,setNear:a=>{NEAR=a},zoneAt,fogged:(x,y)=>fogged(x,y),get chunks(){return[CH0.size,CH1.size]},UT,unitMig,loadCap,armySpeed,uName,costFor,reqs,eco,xo,lvMig,limit,slots,rateH:b=>rate(b)*60,trainMax,marchCap,actCollect,tGate,scaleL,timeFor,baseTime,applyTiers,openTech,closeTech,techMig,techTime,techCost,techNeed,bldLeft,cityR,tfx,T,U,UB,uStat,UNAME,CIVS,civSg,fxTxt,TMUL,armyPow,aMul,dMul,battle,barbArmy,bStr,get techOpen(){return techOpen},bScr:i=>{const[x,y]=iso(pos(i)[0],pos(i)[1]),c=cam.city;return[(x-c.x)*c.z+W/2,(y-20-c.y)*c.z+H/2]},get PLACE(){return PLACE},shipScr:()=>{if(!SHIPH)return null;const c=cam.city;return[((SHIPH.x0+SHIPH.x1)/2-c.x)*c.z+W/2,(SHIPH.y0*.4+SHIPH.y1*.6-c.y)*c.z+H/2]},arenaStart,get A(){return A},bubScreen:()=>BUB.map(b=>{const c=cam.city;return[(b.x-c.x)*c.z+W/2,(b.y-c.y)*c.z+H/2]}),power,get S(){return S},tick,uiTick,actBuild,actUp,actTrain,actMarch,openObj,openPlot,setView,chronLoad,chronGet,renderSheet,botsInit,botsGen,botsFix,botGar,botEs,botFull,botStock,botLoot,botAid,botHall,botPow,botWall,wallL,botRaidAsk,foeOf,tgt,hospCap,storeSafe,qaOpen,gPop,set gpt(v){gPt=v;gPop()},get gpt(){return gPt},get BOTAL(){return BOTAL},evGet,evOn,evCyc,evNeed,evReady,evBoss,bossArmy,evTick,evEnd,evNextT,evBossMove,openEvents,barbLootAvg,save,guideT,evPow,evKind,evKindAt,evStartOf,evNextOf,evJump,evVal:()=>evVal(evGet()),fireArmy,fireDef,evFireCall,evFireCamp,evFireHit,get FIRT(){return FIRT},get FIRECD(){return FIRECD},get FIRET(){return FIRET},set ev0(v){EV0=v},get ev0(){return EV0},set admin(v){ADMIN=v},get admin(){return ADMIN},get EVT(){return EVT},get EVR(){return EVR},get PKT(){return PKT},get PKMIN(){return PKMIN}};
 }
 
 if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{})})}
