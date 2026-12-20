@@ -699,7 +699,7 @@ body.so #gPop,body.so #marList{display:none}
 #marBar.on{opacity:1;pointer-events:auto;transform:translate(-50%,6px) scale(1)}#marBar .mbt{display:flex;flex-direction:column;min-width:0}#marBar .mbt small{font-size:11px;opacity:.85;line-height:1.2}
 .mbp{flex:none;width:36px;height:36px;border-radius:50%;border:2px solid var(--rc);overflow:hidden;display:grid;place-items:center;background:var(--rc);font:400 16px 'Russo One',sans-serif}.mbp img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
 body.so #marBar{display:none}
-/* ===== Летопись Короны: слева путь из семи глав по зонам, справа карточка главы ===== */
+/* ===== Летопись Короны: слева путь из двенадцати глав по зонам, справа карточка главы ===== */
 .lzW{display:flex;gap:10px;align-items:flex-start;min-height:clamp(276px,58vh,430px)}
 .lzL{flex:none;width:196px;display:flex;flex-direction:column;gap:3px;position:sticky;top:0}
 .lzz{font:400 10.5px/1 'Russo One',Rubik,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#fff;padding:4px 8px;border-radius:6px;margin-top:2px}
@@ -745,6 +745,19 @@ body.so #marBar{display:none}
 .qcnt.r{background:#e53935}
 @media (orientation:landscape) and (max-height:460px){.lzL{width:184px;gap:2px}.lzz{padding:3px 8px}.lzH img{width:72px;height:72px}.lzHt h3{font-size:18px}}
 @media (max-width:620px){.lzW{flex-direction:column}.lzL{width:auto;align-self:stretch;position:static;flex-direction:row;flex-wrap:wrap}.lzz{flex-basis:100%}.lzi{flex:1 1 44%}}
+/* летопись из 12 глав: список глав и карточка прокручиваются по отдельности, само окно стоит на месте */
+.lzW.lz12{height:min(520px,calc(100vh - 84px));height:min(520px,calc(100dvh - 84px));min-height:0;align-items:stretch}
+.lz12 .lzL{position:static;overflow-y:auto;overscroll-behavior:contain;padding:2px 5px 2px 2px;scrollbar-width:thin}.lz12 .lzL>*{flex:none}
+.lz12 .lzB{overflow-y:auto;overscroll-behavior:contain;padding-inline-end:3px;scrollbar-width:thin}
+.lzi.scr .lzn{background:#b07d12}.lzc{flex:none;font:700 11px/1 Rubik,sans-serif;background:#3a2617;color:#ffe9a8;border-radius:8px;padding:3px 6px}
+.lzsc{display:flex;gap:10px;align-items:flex-start;background:#fff3c9;border:1px solid #e8a91e;border-radius:10px;padding:5px 9px;margin:0 0 7px}.lzsc.now{background:#fff8e6;border-color:#dcc596}
+.lzsc .lzl{flex:none;color:#8a6a3a;padding-top:2px}.lzsc p,.lzsr p{margin:0;font-size:13px;line-height:1.3;color:#3a2817}.lzsc p+p{margin-top:2px}.lzsr p{margin-top:2px}
+p.lzf{color:#8a6a3a;font-style:italic}.lzs.in{background:#2f7a2b;color:#fff}
+.lzS{display:flex;flex-direction:column;gap:5px;margin-top:8px}.lzS .hint{margin:0}
+.lzsr{display:flex;gap:9px;align-items:flex-start;text-align:start;background:#fff8e6;border:1px solid #dcc596;border-radius:10px;padding:6px 9px;font:inherit;color:#3a2817;cursor:pointer}
+.lzsr>div{flex:1;min-width:0}.lzsr .lzn{background:#2f7a2b;margin-top:1px}.lzsr b{font-size:13.5px}.lzsr small{margin:0 8px;color:#8a6a3a;font-size:11.5px}
+.lzfin{margin:4px 0 0;font-weight:700;color:#2f7a2b;font-size:13.5px}
+@media (max-width:620px){.lzW.lz12{height:auto}.lz12 .lzL,.lz12 .lzB{overflow:visible;padding:0}.lz12 .lzL>.lzi{flex:1 1 44%}.lz12 .lzL>.lztop,.lz12 .lzL>.lzz,.lz12 .lzL>.lzi.scr{flex:0 0 100%}}
 #raidW{position:fixed;z-index:7;top:calc(env(safe-area-inset-top) + 56px);left:50%;transform:translateX(-50%);background:linear-gradient(#b3261e,#8f1c16);color:#fff;border:2px solid #ffd24a;border-radius:16px;padding:5px 14px;font:700 13px Rubik,sans-serif;box-shadow:0 3px 8px #0009;white-space:nowrap;pointer-events:none}body.so #raidW,body.placing #raidW{display:none}
 .qci.off img{filter:grayscale(.85) brightness(.9) drop-shadow(0 2px 2px #000a)}.qci.evq img.bimg{width:90%;height:90%}
 .evP{margin:7px 0 0}.evP .row{align-items:center;gap:10px}.evP .row b{font-size:14px;color:#3a2817}.evP .row .btn{margin-inline-start:auto}.evP .dqbar{margin:24px 30px 36px 8px}
@@ -812,7 +825,7 @@ body.so #marBar{display:none}
 <script>
 /* Язык игры. Выбор хранится в localStorage 'epoha-lang'. Новому игроку ставится язык телефона (если такого перевода нет — английский),
    а тем, кто играл до появления языков, остаётся русский. Список языков и версии файлов ниже обновляет tools/i18n.py build. */
-(function(){var LV=/*LV*/{"uk":"19a5c3a5","en":"74198197","de":"b78c4168","fr":"fd5a019a","es":"c96558e6","pt":"013cb4ae","it":"a99df675","pl":"a7868d7f","tr":"9aac64a7","id":"e230592a","ms":"1f24e0be","vi":"dec3fac5","th":"e6e56ef2","ar":"b9c59f2a","ja":"d2015682","ko":"e2d3569f","zh-CN":"af87ea9f","zh-TW":"21673a37"}/*LV*/,l=null,st=null;
+(function(){var LV=/*LV*/{"uk":"a8cac159","en":"38c78a5e","de":"6e1cc401","fr":"f99def3c","es":"1f967be6","pt":"88dfe7fc","it":"e994bbfc","pl":"330633aa","tr":"e7520558","id":"789790da","ms":"6110043b","vi":"937a048f","th":"fc423e39","ar":"b69c3ad4","ja":"93fc4672","ko":"5391d6bc","zh-CN":"a051f912","zh-TW":"88bd82db"}/*LV*/,l=null,st=null;
 try{st=localStorage;l=st.getItem('epoha-lang')}catch(e){}
 if(l!=='ru'&&!LV[l]){l=null;var old=false;try{old=!!(st.getItem('epoha-koron-v1')||st.getItem('epoha-auth'))}catch(e){}
  if(old)l='ru';else{var n=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'en'];
@@ -2468,7 +2481,7 @@ function tap(sx,sy){const c=cam[view],wx=c.x+(sx-W/2)/c.z,wy=c.y+(sy-H/2)/c.z;if
 
 /* ===== UI: sheets ===== */
 function openSheet(title,r){$('sheet').classList.remove('wide','full');closeTech();document.body.classList.add('so');sheetR=r;$('shT').textContent=title;$('sheet').classList.add('on');renderSheet();$('shB').scrollTop=0}
-function renderSheet(){if(!sheetR)return;const st=$('shB').scrollTop;$('shB').innerHTML=sheetR();$('shB').scrollTop=st;if(sheetR===shCmd&&CROT.has(cmdView)&&cRot){const r=$('shB').querySelector('.cfart');r&&cRotApply(r,cRot,cmdView)}if(wantBuild){const el=$('shB').querySelector(`[data-a=build][data-t="${wantBuild}"]`);if(el){el.classList.add('hl');(el.closest('.card')||el).classList.add('want')}}if($('mInfo'))updMI()}
+function renderSheet(){if(!sheetR)return;const st=$('shB').scrollTop,ks=[...$('shB').querySelectorAll('[data-ks]')].map(e=>[e.dataset.ks,e.scrollTop]);$('shB').innerHTML=sheetR();$('shB').scrollTop=st;for(const[k,v]of ks){const e=v&&$('shB').querySelector(`[data-ks="${k}"]`);if(e)e.scrollTop=v}if(sheetR===shCmd&&CROT.has(cmdView)&&cRot){const r=$('shB').querySelector('.cfart');r&&cRotApply(r,cRot,cmdView)}if(wantBuild){const el=$('shB').querySelector(`[data-a=build][data-t="${wantBuild}"]`);if(el){el.classList.add('hl');(el.closest('.card')||el).classList.add('want')}}if($('mInfo'))updMI()}
 function closeSheet(){$('sheet').classList.remove('wide','full');wantBuild=null;document.body.classList.remove('so');$('sheet').classList.remove('on');sheetR=null;sel=-1;curObj=0}
 /* ===== Свободная расстановка зданий ===== */
 let PLACE=null,ghostDrag=false;
@@ -3063,7 +3076,7 @@ async function rtStart(){if(RTW||!window.WebSocket||!ME())return;let t;try{t=awa
   const i=NEAR.findIndex(p=>p.user_id===r.user_id),x=S.hx??HX,y=S.hy??HY,ok=r.hx!=null&&r.hy!=null&&Math.abs(r.hx-x)<=45&&Math.abs(r.hy-y)<=45&&isLand(r.hx,r.hy);
   if(ok){const p={user_id:r.user_id,name:r.name,civ:r.civ,power:r.power,hall:r.hall,hx:r.hx,hy:r.hy};if(i>=0)NEAR[i]=p;else NEAR.push(p);if(gPt&&gPt.pl===r.user_id)gPop()}else if(i>=0)NEAR.splice(i,1)};
  ws.onclose=()=>{clearInterval(RThb);RTW=null;setTimeout(rtStart,15000)};ws.onerror=()=>{try{ws.close()}catch(_){}}}
-function startNet(){setTimeout(rtStart,2000);setInterval(()=>{if(view==='map'&&now()-nearT>60000)nearLoad()},5000);playerSync();netLoop();pmPoll();setInterval(pmPoll,30000);allyLoad();setInterval(()=>{if(now()-allyT>60000)allyLoad()},10000);setInterval(playerSync,120000);chronLoad();setInterval(()=>{if(S&&now()-chronT>(chronSent!==(S.st.wins|0)?60000:300000))chronLoad()},20000)}
+function startNet(){setTimeout(rtStart,2000);setInterval(()=>{if(view==='map'&&now()-nearT>60000)nearLoad()},5000);playerSync();netLoop();pmPoll();setInterval(pmPoll,30000);allyLoad();setInterval(()=>{if(now()-allyT>60000)allyLoad()},10000);setInterval(playerSync,120000);chronLoad();setInterval(()=>{if(S&&now()-chronT>(chronSent!==chSig()?60000:300000))chronLoad()},20000)}
 const civImg=c=>`img/civ/${CIVS[c]?c:'vik'}_gerb.webp?v=2`;
 const hhmm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 let chatPin='world',pmThread=null;try{chatPin=localStorage.getItem('epoha-chatpin')||'world'}catch(e){}
@@ -3274,77 +3287,115 @@ async function allyPoll(){if(!ME()||!ALLY||allyChatBusy)return;allyChatBusy=1;
 async function allySend(){const i=$('chatIn'),v=(i&&i.value||'').trim();if(!v||!ALLY)return;i.value='';
  try{await sbRest('POST','alliance_chat',{body:v.slice(0,300),civ:S.civ||null},{Prefer:'return=minimal'});await allyPoll()}catch(e){i.value=v;toast(allyErr(e),'bad')}}
 
-/* ===== Летопись Короны (20.12.2026): общая для всего сервера цепочка из семи глав — как летопись королевства в RoK (здание «Монумент»:
-   у этапа название, цель, награда, кому она достаётся и что открывается), но по нашей карте: зубцы → Обод → Трон. Своё: главы сменяются
-   по выполнении цели, а не по календарю (игроков пока мало). Сервер — tools/sql/chronicle_1.sql: rpc/chronicle_sync(p_camps) принимает
-   счётчик разбитых лагерей игрока и отдаёт состояние {run,chapter,started,have,cfg,done,now}; rpc/chronicle_admin — проверка для владельца.
-   Цели глав 1–2 сервер считает сам; главам 3–7 нужен штурм — они показаны, но ждут. Награду «всем» игрок забирает сам, один раз за круг:
-   S.chron={run,got:{глава:1},ch — какую главу игрок видел последней,w0 — его счётчик лагерей на её начало}.
-   CHRONOK: null — ещё не знаем, false — на сервере летописи нет (окно говорит «скоро начнётся»). ===== */
+/* ===== Летопись Короны (v207, 21.12.2026): общая для всего сервера цепочка из двенадцати глав — как летопись королевства в RoK (здание
+   «Монумент»: у этапа название, цель, награда, кому она достаётся и что открывается), но по нашей карте: зубцы → Обод → Трон. Своё: главы
+   сменяются по выполнении цели, а не по календарю (игроков пока мало), и у летописи есть свиток имён — в закрытую главу записывается, кто
+   внёс больше всех и какой альянс был лучшим. Сервер — tools/sql/chronicle_2.sql: rpc/chronicle_sync(p_camps,p_waves) принимает счётчики
+   игрока (разбитые лагеря, отбитые волны «Тёмных костров») и отдаёт {run,chapter,started,have,cfg,done,scroll,mine,lead,fin,now};
+   rpc/chronicle_admin — проверка для владельца. Сервер считает цели глав 1, 2, 3, 5 и 8; у остальных цели в игре ещё нет — они показаны
+   и ждут. Главы пока ничего не запирают: то, что уже есть в игре, помечено «уже в игре». Награду «всем» игрок забирает сам, один раз за
+   круг: S.chron={run,got:{глава:1},ch — место в летописи, которое игрок видел последним (номер главы; 13 — дописана),w0,v0 — его счётчики
+   лагерей и волн на начало главы}. CHRONOK: null — ещё не знаем, false — на сервере летописи нет (окно говорит «скоро начнётся»). ===== */
 const CHZ=[TX("Зубцы"),TX("Обод"),TX("Трон")];
-const CHG={jarl:TX("Правителей в Эпохе Ярлов и выше"),camp:TX("Разбито лагерей разбойников"),ally:TX("Создано альянсов"),amem:TX("Правителей в альянсах")};
-const CHW=[TX("Всем правителям"),TX("Альянсам, взявшим первыми"),TX("Альянсам-владельцам"),TX("Альянсу-владельцу"),TX("Альянсу короля")];
-const CHD={1:{jarl:10,camp:100},2:{ally:3,amem:10}}; /* пороги, пока сервер не прислал свои */
+const CHG={jarl:TX("Правителей в Эпохе Ярлов и выше"),camp:TX("Разбито лагерей разбойников"),ally:TX("Создано альянсов"),amem:TX("Правителей в альянсах"),pow:TX("Общая мощь правителей"),wave:TX("Отбито тёмных волн")};
+const CHW=[TX("Всем правителям"),TX("Альянсам, взявшим первыми"),TX("Альянсам-владельцам"),TX("Альянсу-владельцу"),TX("Альянсу короля"),TX("Альянсам, разбившим крепости")];
+const CHD={1:{jarl:10},2:{camp:100},3:{ally:3,amem:10},5:{pow:300000},8:{wave:200}}; /* пороги, пока сервер не прислал свои */
+/* z — зона, p — картинка, g — цели, которые считает сервер (иначе t — цель словами и метка «скоро»), o — что откроется (y — это уже есть в игре),
+   w — кому награда (CHW), r — награда */
 const CHR=[
- {z:0,p:'city',n:TX("Первые очаги"),d:TX("После раскола Короны на зубцах зажглись первые очаги. Поселения растут, а дороги держат разбойники."),g:['jarl','camp'],o:TX("Крепости разбойников"),w:0,r:{g:200,i:{u60:2,chest:1}}},
- {z:0,p:'ui/it_def',n:TX("Под одним знаменем"),d:TX("В одиночку Самоцвет не вернуть. Правители собираются под общими знамёнами."),g:['ally','amem'],o:TX("Штурм святилищ на зубцах"),w:0,r:{g:300,i:{u60:3,star:1}}},
- {z:0,p:'map/site_gem0',n:TX("Самоцветы зубцов"),d:TX("На каждом зубце в святилище лежит Самоцвет Короны. Его стережёт древняя стража."),t:TX("Альянсы впервые взяли все шесть святилищ на зубцах"),o:TX("Штурм врат зубцов"),w:1,r:{g:500,i:{u3h:2,chest:2}}},
- {z:0,p:'map/gate_icon',n:TX("Врата зубцов"),d:TX("Дорогу с зубцов на Обод закрывают врата. Пока они не взяты, дальше не пройти."),t:TX("Альянсы взяли трое врат из шести"),o:TX("Обод и три его святилища"),w:1,r:{g:500,i:{u3h:2,star:2}}},
- {z:1,p:'map/site_gem6',n:TX("Самоцветы Обода"),d:TX("На Ободе лежат три больших Самоцвета. Взять их мало — их нужно удержать."),t:TX("Альянс удержал святилище Обода до конца отсчёта"),o:TX("Штурм врат Трона"),w:2,r:{g:1000,i:{u8h:2,chest:3}}},
- {z:1,p:'map/gate_icon',n:TX("Врата Трона"),d:TX("К Трону ведут трое врат. За ними лежат Тронные земли."),t:TX("Альянс удержал врата Трона до конца отсчёта"),o:TX("Тронные земли"),w:3,r:{g:1000,i:{u8h:2,star:3}}},
+ {z:0,p:'city',n:TX("Первые очаги"),d:TX("После раскола Короны на зубцах зажглись первые очаги. Поселения растут и вступают в Эпоху Ярлов."),g:['jarl'],o:TX("Событие «Большая охота»"),y:1,w:0,r:{g:200,i:{u60:2,chest:1}}},
+ {z:0,p:'map/obj_boss',n:TX("Большая охота"),d:TX("Дороги между поселениями держат разбойники. Правители выходят на большую охоту, чтобы очистить зубцы."),g:['camp'],o:TX("Крепости разбойников на карте"),w:0,r:{g:300,i:{u60:3,star:1}}},
+ {z:0,p:'ui/it_def',n:TX("Под одним знаменем"),d:TX("В одиночку Самоцвет не вернуть. Правители собираются под общими знамёнами."),g:['ally','amem'],o:TX("Осада в складчину"),w:0,r:{g:300,i:{u60:3,chest:2}}},
+ {z:0,p:'map/obj_fort2',n:TX("Каменные гнёзда"),d:TX("Разбойники ушли в каменные гнёзда. Одному отряду такую крепость не взять — её берут всем альянсом."),t:TX("Альянсы разбили 30 крепостей разбойников"),o:TX("Святилища зубцов"),w:5,r:{g:500,i:{u3h:2,chest:2}}},
+ {z:0,p:'ui/it_atk',n:TX("Пик мощи"),d:TX("Святилища стережёт древняя стража. Чтобы выйти против неё, зубцы копят силу."),g:['pow'],o:TX("Стража святилищ"),w:0,r:{g:500,i:{u3h:2,star:2}}},
+ {z:0,p:'map/site_gem0',n:TX("Самоцветы зубцов"),d:TX("На каждом зубце в святилище лежит Самоцвет Короны. Его стережёт древняя стража."),t:TX("Альянсы впервые взяли все шесть святилищ на зубцах"),o:TX("Врата зубцов"),w:1,r:{g:500,i:{u3h:2,chest:2}}},
+ {z:1,p:'map/gate_icon',n:TX("Врата зубцов"),d:TX("Дорогу с зубцов на Обод закрывают врата. Пока они не взяты, дальше не пройти."),t:TX("Альянсы взяли трое врат из шести"),o:TX("Обод"),w:1,r:{g:500,i:{u3h:2,star:2}}},
+ {z:1,p:'map/obj_dark',n:TX("Тёмные костры"),d:TX("На Ободе в ночи загораются тёмные костры. Волна за волной идёт на города, и отбивать их приходится всем."),g:['wave'],o:TX("Святилища Обода"),w:0,r:{g:800,i:{u3h:3,star:2}}},
+ {z:1,p:'map/site_gem6',n:TX("Самоцветы Обода"),d:TX("На Ободе лежат три больших Самоцвета. Взять их мало — их нужно удержать."),t:TX("Альянс удержал святилище Обода до конца отсчёта"),o:TX("Врата Трона"),w:2,r:{g:1000,i:{u8h:2,chest:3}}},
+ {z:1,p:'map/gate_f_c',n:TX("Врата Трона"),d:TX("К Трону ведут трое врат. За ними лежат Тронные земли."),t:TX("Альянс удержал врата Трона до конца отсчёта"),o:TX("Стража Трона"),w:3,r:{g:1000,i:{u8h:2,star:3}}},
+ {z:2,p:'ui/chr_guard',pv:1,n:TX("Стража Трона"),d:TX("Трон стережёт последняя стража Короны. Одному альянсу её не одолеть — урон всех складывается."),t:TX("Все альянсы вместе разбили стражу Трона"),o:TX("Трон"),w:0,r:{g:1500,i:{u8h:3,star:3}}},
  {z:2,p:'map/site_throne',n:TX("Коронация"),d:TX("Трон пуст. Альянс, который займёт его и удержит, назовёт короля Короны."),t:TX("Альянс занял Трон и удержал его 8 часов"),o:TX("Король Короны: титулы и бонусы для всех"),w:4,r:{g:2000,i:{u24:2,chest:5,star:5}}}];
-let CHRON=null,CHRONOK=null,chronT=0,chronBusy=0,chronFail=0,chronSent=-1,chronSel=-1,chronWork=0,chronAsk='',chronD={},chOff=0;
-const chr=()=>S.chron||(S.chron={run:0,got:{},ch:0,w0:0});
-const chCur=()=>CHRON?CHRON.chapter:0;
+const CHSC=98,CHAD=99; /* разделы списка помимо глав: свиток имён и проверка владельца (0 — легенда) */
+let CHRON=null,CHRONOK=null,chronT=0,chronBusy=0,chronFail=0,chronSent='',chronSel=-1,chronWork=0,chronAsk='',chronD={},chOff=0;
+const chr=()=>S.chron||(S.chron={run:0,got:{},ch:0,w0:0,v0:0});
+const chSig=()=>(S.st.wins|0)+'.'+(S.st.waves|0);
+const chCur=()=>CHRON&&!CHRON.fin?CHRON.chapter:0;
 const chDone=c=>!!(CHRON&&CHRON.done&&CHRON.done[c]);
 const chNeed=(c,g)=>(CHRON&&CHRON.cfg&&CHRON.cfg[c]&&CHRON.cfg[c][g])||(CHD[c]&&CHD[c][g])||1;
-const chCan=c=>!!S&&chDone(c)&&CHR[c-1].w===0&&!chr().got[c];
+/* награду «всем» можно забрать только у главы, чью цель считает сервер: у остальных она пока лишь показана */
+const chCan=c=>!!S&&chDone(c)&&CHR[c-1].w===0&&!!CHR[c-1].g&&!chr().got[c];
 const chReady=()=>{let n=0;for(let c=1;c<=CHR.length;c++)if(chCan(c))n++;return n};
 const chDur=s=>s<3600?Math.max(1,Math.floor(s/60))+' '+TX("мин"):fmtT(s);
-const chPic=d=>d.p==='city'?`img/map/city_${S&&CTG[S.civ]?S.civ:'vik'}.webp?v=1`:`img/${d.p}.webp?v=${d.p.startsWith('ui/')?2:3}`;
+const chPic=d=>d.p==='city'?`img/map/city_${S&&CTG[S.civ]?S.civ:'vik'}.webp?v=1`:`img/${d.p}.webp?v=${d.pv||(d.p.startsWith('ui/')?2:d.p.startsWith('map/obj_')?1:3)}`;
 const chRw=r=>`<span class="lzrw">${ic('gems')}<b>${fmt(r.g)}</b></span>`+Object.keys(r.i).map(k=>`<span class="lzrw" title="${esc(IT[k].n)}"><span class="iic">${itIcon(k)}</span>${itTag(k)?`<em>${itTag(k)}</em>`:''}<b>×${r.i[k]}</b></span>`).join('');
-function chronErr(e){const t=String(e&&e.message||e),M={no_rights:TX("Недостаточно прав."),bad_value:TX("Число от 1 до 1 000 000."),nothing_to_finish:TX("Эту главу закрыть нельзя: её цели в игре ещё нет.")};
+/* свиток имён: строки по мере главы — кто внёс больше всех (top) и какой альянс был лучшим (ally); имена пришли с сервера, поэтому через esc */
+const chWho=e=>esc((e.tag?'['+e.tag+'] ':'')+(e.name||TX("Правитель")));
+const chAl=e=>esc('['+(e.tag||'?')+'] '+(e.name||''));
+function chLines(e){if(!e)return[];const t=e.top,a=e.ally,L=[];
+ if(e.k==='jarl'){if(t)L.push(TX("Самый высокий Чертог: {0} — {1} ур.",chWho(t),t.n|0))}
+ else if(e.k==='camp'){if(t)L.push(TX("Больше всех лагерей: {0} — {1}",chWho(t),fmt(t.n|0)));if(a)L.push(TX("Лучший альянс: {0} — {1}",chAl(a),fmt(a.n|0)))}
+ else if(e.k==='wave'){if(t)L.push(TX("Больше всех волн: {0} — {1}",chWho(t),fmt(t.n|0)));if(a)L.push(TX("Лучший альянс: {0} — {1}",chAl(a),fmt(a.n|0)))}
+ else if(e.k==='pow'){if(t)L.push(TX("Сильнейший правитель: {0} — мощь {1}",chWho(t),fmt(t.n|0)));if(a)L.push(TX("Сильнейший альянс: {0} — мощь {1}",chAl(a),fmt(a.n|0)))}
+ else if(e.k==='ally'){if(a)L.push(TX("Первый альянс: {0}",chAl(a)))}
+ return L}
+const chScr=c=>(CHRON&&CHRON.scroll&&CHRON.scroll[c])||null;
+const chScrH=sc=>chLines(sc).map(x=>`<p>${x}</p>`).join('')+(sc&&sc.forced?`<p class="lzf">${TX("Главу закрыл владелец игры.")}</p>`:'');
+function chronErr(e){const t=String(e&&e.message||e),M={no_rights:TX("Недостаточно прав."),bad_value:TX("Число от 1 до 2 000 000 000."),nothing_to_finish:TX("Летопись уже дописана: закрывать нечего.")};
  for(const k in M)if(t.includes(k))return M[k];return navigator.onLine===false?TX("Нет связи с сервером. Проверьте интернет."):TX("Не удалось")}
 /* ответ сервера → состояние; смена главы и новый круг замечаются по сохранению игрока */
-function chronSet(r){if(!r||typeof r!=='object'||!(r.chapter>=1)||!(r.chapter<=CHR.length)){CHRONOK=false;CHRON=null;return}r.chapter|=0;r.run|=0;const c=chr();CHRONOK=true;chronFail=0;CHRON=r;chOff=(Date.parse(r.now)||now())-now();
+function chronSet(r){if(!r||typeof r!=='object'||!(r.chapter>=1)||!(r.chapter<=CHR.length)){CHRONOK=false;CHRON=null;return}r.chapter|=0;r.run|=0;r.fin=!!r.fin;const c=chr(),pos=r.chapter+(r.fin?1:0);CHRONOK=true;chronFail=0;CHRON=r;chOff=(Date.parse(r.now)||now())-now();
  if(c.run!==r.run){c.run=r.run;c.got={};c.ch=0}
- if(c.ch!==r.chapter){if(c.ch&&r.chapter>c.ch){toast(TX("Летопись: глава «{0}» завершена",CHR[c.ch-1].n),'ok');SFX.fanfare()}c.ch=r.chapter;c.w0=S.st.wins|0;save()}
+ if(c.ch!==pos){if(c.ch&&pos>c.ch&&CHR[c.ch-1]){toast(TX("Летопись: глава «{0}» завершена",CHR[c.ch-1].n),'ok');SFX.fanfare()}c.ch=pos;c.w0=S.st.wins|0;c.v0=S.st.waves|0;save()}
  sideSig='';dqSig=''}
-async function chronLoad(){if(!ME()||!S||chronBusy)return;chronBusy=1;const w=S.st.wins|0;
- try{chronSet(await sbRest('POST','rpc/chronicle_sync',{p_camps:w}));chronSent=w}
+async function chronLoad(){if(!ME()||!S||chronBusy)return;chronBusy=1;const sg=chSig();
+ try{chronSet(await sbRest('POST','rpc/chronicle_sync',{p_camps:S.st.wins|0,p_waves:S.st.waves|0}));chronSent=sg}
  catch(e){if(/http 404|PGRST202|42883/.test(String(e.message))){CHRONOK=false;CHRON=null}else chronFail=1}
- chronBusy=0;chronT=now();if(sheetR===shChron&&!alTyping())renderSheet()}
-function openChron(){chronSel=-1;chronAsk='';chronD={};openSheet(TX("Летопись Короны"),shChron);$('sheet').classList.add('wide');chronLoad()}
+ chronBusy=0;chronT=now();if(sheetR===shChron&&!alTyping()){renderSheet();if(chronSel<0)chSee()}}
+function openChron(){chronSel=-1;chronAsk='';chronD={};openSheet(TX("Летопись Короны"),shChron);$('sheet').classList.add('wide');chSee();chronLoad()}
+/* после смены раздела: выбранная строка списка должна быть видна, карточка — с начала */
+function chSee(top){const L=document.querySelector('#shB .lzL'),B=document.querySelector('#shB .lzB'),el=L&&L.querySelector('.lzi.on');if(B&&top)B.scrollTop=0;
+ if(el&&L.scrollHeight>L.clientHeight+1){const a=el.offsetTop-L.offsetTop,b=a+el.offsetHeight;if(a<L.scrollTop)L.scrollTop=Math.max(0,a-30);else if(b>L.scrollTop+L.clientHeight)L.scrollTop=b-L.clientHeight+30}}
 const chronBtn=()=>{const n=S?chReady():0;return`<button class="qci one lzq${n?' free':''}" data-a="chron" aria-label="${TX("Летопись Короны")}"><img class="bimg" src="img/ui/ally_em_6.webp?v=1" alt="" draggable="false">${n?`<i class="qcnt r">${n}</i>`:''}</button>`};
-function shChron(){const cur=chCur();let sel=chronSel;if(sel<0){sel=cur||1;for(let c=CHR.length;c>=1;c--)if(chCan(c))sel=c}if(sel===8&&!(ADMIN&&CHRONOK))sel=cur||1;
+function shChron(){const cur=chCur();let sel=chronSel;if(sel<0){sel=cur||(CHRON&&CHRON.fin?CHSC:1);for(let c=CHR.length;c>=1;c--)if(chCan(c))sel=c}if(sel===CHAD&&!(ADMIN&&CHRONOK))sel=cur||1;
  const item=c=>{const d=CHR[c-1],st=chDone(c)?'done':c===cur?'cur':'next';return`<button class="lzi ${st}${sel===c?' on':''}" data-c="chr" data-k="sel" data-v="${c}"><i class="lzn">${st==='done'?'✓':c}</i><span>${d.n}</span>${chCan(c)?'<em></em>':''}</button>`};
- let list=`<div class="lztop"><button class="lzi leg${sel===0?' on':''}" data-c="chr" data-k="sel" data-v="0"><i class="lzn">?</i><span>${TX("Легенда")}</span></button>${ADMIN&&CHRONOK?`<button class="lzi adm${sel===8?' on':''}" data-c="chr" data-k="sel" data-v="8" aria-label="${TX("Проверка летописи")}"><i class="lzn">⚙</i></button>`:''}</div>`;
+ const nS=CHRON&&CHRON.done?Object.keys(CHRON.done).length:0;
+ let list=`<div class="lztop"><button class="lzi leg${sel===0?' on':''}" data-c="chr" data-k="sel" data-v="0"><i class="lzn">?</i><span>${TX("Легенда")}</span></button>${ADMIN&&CHRONOK?`<button class="lzi adm${sel===CHAD?' on':''}" data-c="chr" data-k="sel" data-v="${CHAD}" aria-label="${TX("Проверка летописи")}"><i class="lzn">⚙</i></button>`:''}</div>
+ <button class="lzi scr${sel===CHSC?' on':''}" data-c="chr" data-k="sel" data-v="${CHSC}"><i class="lzn">≡</i><span>${TX("Свиток имён")}</span>${nS?`<b class="lzc">${nS}</b>`:''}</button>`;
  CHZ.forEach((z,zi)=>{list+=`<div class="lzz z${zi}">${z}</div>`+CHR.map((d,i)=>d.z===zi?item(i+1):'').join('')});
  const note=CHRONOK===false?`<div class="alw lzw"><b>${TX("Летопись скоро начнётся.")}</b> ${TX("Сервер игры обновляется. Загляните чуть позже.")}</div>`:CHRONOK===null?`<p class="hint lzw">${chronFail?TX("Нет связи с сервером. Проверьте интернет."):TX("Загрузка…")}</p>`:'';
- return`<div class="lzW"><div class="lzL">${list}</div><div class="lzB">${note}${sel===0?chLegend():sel===8?chAdmin():chCard(sel)}</div></div>`}
+ return`<div class="lzW lz12"><div class="lzL" data-ks="chl">${list}</div><div class="lzB" data-ks="chb">${note}${sel===0?chLegend():sel===CHSC?chScroll():sel===CHAD?chAdmin():chCard(sel)}</div></div>`}
 function chLegend(){return`<div class="lzH"><img src="img/map/site_throne.webp?v=3" alt="" draggable="false"><div class="lzHt"><small>${TX("Легенда")}</small><h3>${TX("Расколотая Корона")}</h3><p>${TX("Корона, правившая этой землёй, раскололась. Девять её Самоцветов разнесло по зубцам и Ободу, а Трон опустел.")}</p></div></div>
- <div class="lzleg"><p><b>${TX("Кто вернёт Самоцветы под своё знамя и займёт Трон, станет королём Короны.")}</b></p><ul><li>${TX("Летопись одна на всех: её пишут все правители сервера вместе.")}</li><li>${TX("Глава закрывается, когда выполнены её цели. Срока у главы нет.")}</li><li>${TX("Каждая глава открывает новую часть карты: сначала зубцы, потом Обод, потом Трон.")}</li></ul></div>`}
-function chCard(c){const d=CHR[c-1],cur=chCur(),done=chDone(c),st=done?'done':c===cur?'cur':'next',me=chr();
+ <div class="lzleg"><p><b>${TX("Кто вернёт Самоцветы под своё знамя и займёт Трон, станет королём Короны.")}</b></p><ul><li>${TX("Летопись одна на всех: её пишут все правители сервера вместе.")}</li><li>${TX("Глава закрывается, когда выполнены её цели. Срока у главы нет.")}</li><li>${TX("Каждая глава открывает новую часть карты: сначала зубцы, потом Обод, потом Трон.")}</li><li>${TX("Имена лучших записывают в свиток: кто внёс больше всех и какой альянс был лучшим.")}</li></ul></div>`}
+/* свиток имён: закрытые главы по порядку, у каждой дата и имена; нажатие открывает главу */
+function chScroll(){let rows='';for(let c=1;c<=CHR.length;c++)if(chDone(c))rows+=`<button class="lzsr" data-c="chr" data-k="sel" data-v="${c}"><i class="lzn">${c}</i><div><b>${CHR[c-1].n}</b><small>${new Date(CHRON.done[c]).toLocaleDateString()}</small>${chScrH(chScr(c))}</div></button>`;
+ return`<div class="lzH"><img src="img/ui/it_scroll.webp?v=2" alt="" draggable="false"><div class="lzHt"><small>${TX("Летопись Короны")}</small><h3>${TX("Свиток имён")}</h3><p>${TX("Когда глава закрывается, в свиток записывают имена: кто внёс больше всех и какой альянс был лучшим. Свиток можно перечитать в любое время.")}</p></div></div>
+ <div class="lzS">${rows||`<p class="hint">${TX("Свиток пока пуст. Первая строка появится, когда закроется первая глава.")}</p>`}${CHRON&&CHRON.fin?`<p class="lzfin">${TX("Летопись дописана до конца.")}</p>`:''}</div>`}
+function chCard(c){const d=CHR[c-1],cur=chCur(),done=chDone(c),st=done?'done':c===cur?'cur':'next',me=chr(),mi=(CHRON&&CHRON.mine)||{};
  const tag=done?`<span class="lzst done">${TX("Завершена {0}",new Date(CHRON.done[c]).toLocaleDateString())}</span>`:st==='cur'?`<span class="lzst cur">${TX("Идёт {0}",chDur((now()+chOff-Date.parse(CHRON.started))/1000))}</span>`:`<span class="lzst">${TX("Впереди")}</span>`;
- const goals=d.g?d.g.map(g=>{const need=chNeed(c,g),have=done?need:st==='cur'?Math.min(need,(CHRON.have&&CHRON.have[g])||0):0,w=Math.max(0,(S.st.wins|0)-(me.w0|0)),mine=st!=='cur'?'':g==='camp'?(w?TX("ваш вклад: {0}",fmt(w)):''):g==='jarl'?(hallL()>=6?TX("вы в их числе"):TX("ваш Чертог: {0} из 6",hallL())):g==='amem'?(ALLY?TX("вы в их числе"):TX("вы пока без альянса")):'';
+ /* вклад самого игрока: что уже учёл сервер или что набрано на этом устройстве с начала главы — что больше */
+ const myN=g=>g==='camp'?Math.max(mi.camps|0,(S.st.wins|0)-(me.w0|0),0):Math.max(mi.waves|0,(S.st.waves|0)-(me.v0|0),0);
+ const goals=d.g?d.g.map(g=>{const need=chNeed(c,g),have=done?need:st==='cur'?Math.min(need,(CHRON.have&&CHRON.have[g])||0):0,w=g==='camp'||g==='wave'?myN(g):0,
+    mine=st!=='cur'?'':g==='camp'||g==='wave'?(w?TX("ваш вклад: {0}",fmt(w)):''):g==='jarl'?(hallL()>=6?TX("вы в их числе"):TX("ваш Чертог: {0} из 6",hallL())):g==='amem'?(ALLY?TX("вы в их числе"):TX("вы пока без альянса")):g==='pow'?TX("ваша мощь: {0}",fmt(power())):'';
    return`<div class="lzg${have>=need?' ok':''}"><div class="lzgr"><b>${CHG[g]}</b>${mine?`<small>${mine}</small>`:''}<span>${st==='next'?TX("нужно {0}",fmt(need)):(have>=need?'✓ ':'')+fmt(have)+' / '+fmt(need)}</span></div>${st==='next'?'':`<div class="lzp"><i style="width:${Math.min(100,have/need*100)}%"></i></div>`}</div>`}).join('')
-  :`<div class="lzg soon"><div class="lzgr"><b>${d.t}</b><i class="lzs">${TX("скоро")}</i></div>${st==='cur'?`<small>${TX("Для этой цели нужен штурм. Он появится в одном из следующих обновлений.")}</small>`:''}</div>`;
+  :`<div class="lzg soon"><div class="lzgr"><b>${d.t}</b><i class="lzs">${TX("скоро")}</i></div>${st==='cur'?`<small>${TX("Эта цель появится в одном из следующих обновлений. До тех пор глава ждёт.")}</small>`:''}</div>`;
+ const scr=done?chScrH(chScr(c)):st==='cur'?chLines(CHRON.lead).map(x=>`<p>${x}</p>`).join(''):'';
  const foot=chCan(c)?`<button class="btn au" data-c="chr" data-k="get" data-v="${c}">${TX("Забрать награду")}</button>`:done&&me.got[c]?`<span class="lzgot">✓ ${TX("Награда получена")}</span>`:'';
  return`<div class="lzH"><img src="${chPic(d)}" alt="" draggable="false"><div class="lzHt"><small>${TX("Глава {0} · {1}",c,CHZ[d.z])}</small><h3>${d.n}</h3><p>${d.d}</p></div>${tag}</div>
- <div class="lzG">${goals}</div><div class="lzR"><span class="lzl">${TX("Награда")}</span>${chRw(d.r)}<small>${CHW[d.w]}</small></div>
- <div class="lzF"><div class="lzO"><span class="lzl">${TX("Откроется")}</span><b>${d.o}</b><i class="lzs">${TX("скоро")}</i></div>${foot}</div>`}
+ <div class="lzG">${goals}</div>${scr?`<div class="lzsc${done?'':' now'}"><span class="lzl">${done?TX("Свиток"):TX("В свиток сейчас попадают")}</span><div>${scr}</div></div>`:''}
+ <div class="lzR"><span class="lzl">${TX("Награда")}</span>${chRw(d.r)}<small>${CHW[d.w]}</small></div>
+ <div class="lzF"><div class="lzO"><span class="lzl">${TX("Откроется")}</span><b>${d.o}</b>${d.y?`<i class="lzs in">${TX("уже в игре")}</i>`:`<i class="lzs">${TX("скоро")}</i>`}</div>${foot}</div>`}
 /* проверка для владельца: пороги текущей главы, закрыть главу, начать круг заново (на сервере это разрешено только тому, кого узнаёт is_admin) */
 function chAdmin(){const c=chCur(),d=CHR[c-1];
- const rows=(d&&d.g||[]).map(g=>`<label class="lza"><span>${CHG[g]}</span><input type="number" inputmode="numeric" min="1" max="1000000" data-chn="${g}" value="${esc(chronD[g]??chNeed(c,g))}"><button class="btn sm g" data-c="chr" data-k="need" data-v="${g}">${TX("Сохранить")}</button></label>`).join('');
- const ask=chronAsk==='finish'?[TX("Закрыть главу «{0}» для всех игроков?",d.n),'finish']:chronAsk==='restart'?[TX("Начать летопись заново с главы 1 для всех игроков?"),'restart']:null;
- return`<div class="lzadm"><h3>${TX("Проверка летописи")}</h3><p class="hint">${TX("Этот раздел видит только владелец игры. Изменения сразу действуют для всех игроков.")}</p><p><b>${TX("Круг {0} · глава {1}: {2}",CHRON.run,c,d?d.n:'')}</b></p>
- ${rows||`<p class="hint">${TX("Эту главу закрыть нельзя: её цели в игре ещё нет.")}</p>`}
+ const rows=(d&&d.g||[]).map(g=>`<label class="lza"><span>${CHG[g]}</span><input type="number" inputmode="numeric" min="1" max="2000000000" data-chn="${g}" value="${esc(chronD[g]??chNeed(c,g))}"><button class="btn sm g" data-c="chr" data-k="need" data-v="${g}">${TX("Сохранить")}</button></label>`).join('');
+ const ask=chronAsk==='finish'&&d?[TX("Закрыть главу «{0}» для всех игроков?",d.n),'finish']:chronAsk==='restart'?[TX("Начать летопись заново с главы 1 для всех игроков?"),'restart']:null;
+ return`<div class="lzadm"><h3>${TX("Проверка летописи")}</h3><p class="hint">${TX("Этот раздел видит только владелец игры. Изменения сразу действуют для всех игроков.")}</p><p><b>${d?TX("Круг {0} · глава {1}: {2}",CHRON.run,c,d.n):TX("Круг {0}: летопись дописана до конца",CHRON.run)}</b></p>
+ ${rows||(d?`<p class="hint">${TX("У этой главы цели в игре ещё нет. Закрыть её можно только здесь.")}</p>`:'')}
  ${ask?`<div class="alask"><span>${ask[0]}</span><button class="btn sm" data-c="chr" data-k="${ask[1]}">${TX("Да")}</button><button class="btn sm g" data-c="chr" data-k="ask" data-v="">${TX("Отмена")}</button></div>`
-  :`<div class="lzab">${rows?`<button class="btn sm" data-c="chr" data-k="ask" data-v="finish">${TX("Закрыть текущую главу")}</button>`:''}<button class="btn sm g" data-c="chr" data-k="ask" data-v="restart">${TX("Начать летопись заново")}</button></div>`}</div>`}
+  :`<div class="lzab">${d?`<button class="btn sm" data-c="chr" data-k="ask" data-v="finish">${TX("Закрыть текущую главу")}</button>`:''}<button class="btn sm g" data-c="chr" data-k="ask" data-v="restart">${TX("Начать летопись заново")}</button></div>`}</div>`}
 function chronGet(c){if(!chCan(c))return;const d=CHR[c-1];chronSel=c;chr().got[c]=1;S.gems+=d.r.g;giveItems(d.r.i);SFX.chest();
  toast(TX("Награда летописи: {0}",[TX("{0} {0#самоцвет|самоцвета|самоцветов}",d.r.g),itTxt(d.r.i)].join(', ')),'ok');save();sideSig='';dqSig='';renderSheet()}
 async function chronAct(k,b){const v=b.dataset.v||'';
- if(k==='sel'){chronSel=+v;chronAsk='';return renderSheet()}
+ if(k==='sel'){chronSel=+v;chronAsk='';renderSheet();return chSee(1)}
  if(k==='get')return chronGet(+v);
  if(k==='ask'){chronAsk=v;return renderSheet()}
  if(chronWork||!(k==='need'||k==='finish'||k==='restart'))return;
