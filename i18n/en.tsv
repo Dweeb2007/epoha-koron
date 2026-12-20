@@ -1698,3 +1698,51 @@
 1724	Close the current chapter
 1725	Restart the chronicle
 1726	Chronicle reward: {0}
+1727	The city is shielded: you can't attack it
+1728	Bot city
+1729	Shielded for {0} more
+1730	City {0}
+1731	Marching on the city {0}
+1732	{0} · city {1}
+1733	Bot city · Hall {0}
+1734	Alliance:
+1735	Garrison:
+1736	Alliance reinforcements: +{0}%
+1737	Can be carried off: {0}
+1738	The city is defended by its garrison, wall and towers. Win, and your march carries off part of the stock, and the city is shielded for 8 hours. Unshielded alliance neighbors send reinforcements.
+1739	Defense test: this city will attack yours in one minute.
+1740	Let it attack
+1741	Siege engines break walls: if they make up a quarter of the march, the wall and tower defense is gone. In the fight itself they are weaker than other troops.
+1742	{0}: city {1}
+1743	{0}: attack on your city
+1744	The city held
+1745	The city fell
+1746	Attacker:
+1747	Hall {0}
+1748	Troops in the city: {0}. Dead: {1}, in the Infirmary: {2}, slightly wounded: {3}.
+1749	The enemy lost: {0}.
+1750	Carried off from the city:
+1751	The Storehouse kept all your resources safe.
+1752	The city is shielded for 8 hours.
+1753	Attack on the city {0}
+1754	Alliance defeated:
+1755	Cities taken
+1756	Wolf Pack
+1757	Ravens of the North
+1758	Iron Circle
+1759	{0}: the city is already shielded, the march is returning
+1760	Alliance {0} defeated: +{1} gems
+1761	An attack on your city is already on its way
+1762	Your city is shielded for {0} more
+1763	This city is shielded and won't march
+1764	{0} has set out for your city. Arrival in {1}
+1765	The city held: {0} was beaten back
+1766	The city fell: {0} carried off part of your resources
+1767	{0} is marching on your city
+1768	Defense test: this city will attack yours in one minute. Troop losses and carried-off resources will be real.
+1769	When the city is attacked, the wall and towers give the defenders another 2% strength per level.
+1770	Wall and towers: +{0}%
+1771	alliance reinforcements: +{0}%
+1772	Defeat the garrison and your march carries off part of the stock, and the city is shielded for 8 hours. Siege engines take out the wall and towers; shields on the alliance's neighbouring cities cut off the reinforcements.
+1773	Siege engines break the wall and towers: if a tenth of the march is siege engines, the city's protection is gone. In the fight itself they are weaker than other troops, but they carry off more loot.
+1774	The wall and towers gave the defenders {0}% more strength.
