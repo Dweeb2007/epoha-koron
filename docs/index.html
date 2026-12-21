@@ -1553,7 +1553,7 @@ function qaUI(){let el=$('qaP');if(!el){el=document.createElement('div');el.id='
  let card;if(m){const[mx,my]=marchPos(m,now()),[rt,rc]=qaRate(m.c,m.tr,o,m.c2),ok=qaCan(m);
   card=`<small>${TX("Воины")}</small><b>${fmt(sum(m.tr))}</b><p class="${ok?rc:'bad'}">${ok?rt:m.ph==='fight'?TX("Отряд в бою"):m.ph==='back'?TX("Отряд возвращается"):TX("Отряд собирает ресурсы")}</p><button class="qaGo" data-a="qago" ${ok?'':'disabled'}><span>${TX("На марш")}</span><small>${fmtT(legT(m,mx,my,o.x,o.y)/1000)}</small></button>`}
  else card=`<p class="qaNew">${free>0?TX("Отправьте новый отряд из вашего города"):TX("Все отряды заняты. Новые места открываются на Чертоге 5, 11, 17 и 22 ур.")}</p><button class="qaGo qaBlue" data-a="qanew" ${free>0?'':'disabled'}><span>${TX("Новые войска")}</span></button>`;
- el.innerHTML=`<div class="qaC">${card}</div><div class="qaL"><small>${TX("Очередь {0}/{1}",S.mar.length,sl)}</small>${S.mar.map(q=>`<button class="qaK${q.id===qa.sel?' on':''}${qaCan(q)?'':' off'}" data-a="qak" data-k="${q.id}">${CPI.has(q.c)?`<img src="img/cmd/${q.c}.webp" alt="">`:C[q.c].n[0]}<i>${S.cmds[q.c]?S.cmds[q.c].l:''}</i><span>${fmt(sum(q.tr))}</span></button>`).join('')}${free>0?`<button class="qaK qaPlus${qa.sel==='new'?' on':''}" data-a="qak" data-k="new">+</button>`:''}</div>`;el.classList.add('on')}
+ el.innerHTML=`<div class="qaC">${card}</div><div class="qaL"><small>${TX("Очередь {0}/{1}",S.mar.length,sl)}</small>${S.mar.map(q=>`<button class="qaK${q.id===qa.sel?' on':''}${qaCan(q)?'':' off'}" data-a="qak" data-k="${q.id}">${CPI.has(q.c)?`<img src="img/cmd/${q.c}.webp${cV(q.c)}" alt="">`:C[q.c].n[0]}<i>${S.cmds[q.c]?S.cmds[q.c].l:''}</i><span>${fmt(sum(q.tr))}</span></button>`).join('')}${free>0?`<button class="qaK qaPlus${qa.sel==='new'?' on':''}" data-a="qak" data-k="new">+</button>`:''}</div>`;el.classList.add('on')}
 function qaGo(){const o=qa&&tgt(qa.oid),m=qa&&S.mar.find(x=>x.id===qa.sel);if(!o||!m)return qaClose();if(!qaCan(m))return;actSendTo(m.id,o.id);SFX.horn();qaClose()}
 function actMarch(oid,P){const o=P||tgt(oid);if(!o)return;if(o.k==='bot'&&botShield(o))return toast(TX("Город под щитом: напасть нельзя"),'bad');
  const k=document.querySelector('input[name=cmd]:checked')?.value;if(!k)return toast(TX("Выберите командира"));let k2=$('cmd2')?.value||'';if(k2===k)k2='';
@@ -2236,7 +2236,7 @@ function drawMap(tm){const g=ctx,c=cam.map,z=c.z,t=now();loadMapHi();gateTick(tm
  const drawM=m=>{const[mx,my]=marchPos(m,t),x=(mx+.5)*TS,y=(my+.5)*TS+10;if(zz<.38)return;if(zz<.62){marPin(g,m,x,y,zz,tm);return}const h=drawMarcher(g,m,x,y,tm,t);
   if(m.ph==='work'){const p=clamp((t-m.t0)/(m.t1-m.t0),0,1);g.beginPath();g.arc(x,y+1,15,-Math.PI/2,-Math.PI/2+p*Math.PI*2);g.strokeStyle='#ffd24a';g.lineWidth=3;g.stroke()}
   {const ly=y-h-34,nm=C[m.c].n,cnt=fmt(sum(m.tr));g.font='700 11px Rubik,system-ui,sans-serif';const tw=Math.max(g.measureText(nm).width,g.measureText(cnt).width)+10,lx=x-tw/2+9;g.fillStyle='rgba(10,40,20,.72)';g.beginPath();g.roundRect(lx-2,ly-12,tw+4,24,5);g.fill();
-   E(g,lx-1,ly,12,12,C[m.c].col);const pi=CPI.has(m.c)&&mImg(`img/cmd/${m.c}.webp`);if(pi){g.save();g.beginPath();g.arc(lx-1,ly,10.5,0,Math.PI*2);g.clip();g.drawImage(pi,lx-11.5,ly-10.5,21,21);g.restore()}
+   E(g,lx-1,ly,12,12,C[m.c].col);const pi=CPI.has(m.c)&&mImg(`img/cmd/${m.c}.webp${cV(m.c)}`);if(pi){g.save();g.beginPath();g.arc(lx-1,ly,10.5,0,Math.PI*2);g.clip();g.drawImage(pi,lx-11.5,ly-10.5,21,21);g.restore()}
    g.textAlign='left';g.textBaseline='middle';g.fillStyle='#7dff6a';g.fillText(nm,lx+14,ly-5);g.font='600 10px Rubik,system-ui,sans-serif';g.fillStyle='#d8ffd0';g.fillText(cnt,lx+14,ly+6);g.textAlign='center'}
   pill(g,x,y-h-10,m.ph==='fight'?TX("Бой!"):m.ph==='idle'?TX("Стоит"):fmtT((m.t1-t)/1000),m.ph==='fight'?'rgba(143,28,22,.95)':'rgba(43,29,19,.85)','#fff',11)};
  {const ML=[...S.mar].sort((a,b)=>marchPos(a,t)[1]-marchPos(b,t)[1]),GV=GRL<0?[]:GAT.filter(G=>!(G.bx1*TS<vx0||G.bx0*TS>vx0+vw||G.by1*TS<vy0||G.by0*TS>vy0+vh)&&!(FOG&&fogged(Math.floor(G.x),Math.floor(G.y))));
@@ -2274,7 +2274,7 @@ function drawMarcher(g,m,x,y,tm,t){const k=m.c,[mx,my]=marchPos(m,t),walk=m.ph==
  if(C3D.has(k)){const r=m3Draw(g,m,k,x,y,dx,dy,tm);if(r)return r}
  let im=null,mir=false;
  if(CROT.has(k)){const R=rRing(CROT.get(k)),a=(Math.atan2(dx,dy)*180/Math.PI+360)%360,i=Math.round(a/(360/R.length))%R.length;im=mImg(`img/cmd/rot_${k}_${R[i][0]}.webp`);mir=R[i][1]}
- else if(CPF.has(k)){im=mImg(`img/cmd/full_${k}.webp`);mir=dx<0}
+ else if(CPF.has(k)){im=mImg(`img/cmd/full_${k}.webp${cV(k)}`);mir=dx<0}
  if(im){const w=H*im.naturalWidth/im.naturalHeight;g.save();g.translate(x,y);if(mir)g.scale(-1,1);
   if(!walk){g.drawImage(im,-w/2,-H,w,H);g.restore();return H}
   /* шаги: нижняя полоска с ногами режется пополам, половины по очереди поднимаются и чуть выносятся вперёд; тело покачивается в такт */
@@ -2282,11 +2282,17 @@ function drawMarcher(g,m,x,y,tm,t){const k=m.c,[mx,my]=marchPos(m,t),walk=m.ph==
   g.save();g.translate(0,body);g.rotate(s1*.025);g.drawImage(im,0,0,iw,ih*(1-f),-w/2,-H,w,H*(1-f)+.6);g.restore();
   const fy=-H*f,fh=H*f;g.drawImage(im,0,ih*(1-f),iw/2,ih*f,-w/2+sw,fy-l1,w/2,fh);g.drawImage(im,iw/2,ih*(1-f),iw/2,ih*f,-sw,fy-l2,w/2,fh);
   g.restore();return H}
- const cy=y-14+bob;E(g,x+2,cy+3,13,13,'rgba(0,0,0,.3)');E(g,x,cy,13,13,'#fff');const pi=CPI.has(k)&&mImg(`img/cmd/${k}.webp`);
+ const cy=y-14+bob;E(g,x+2,cy+3,13,13,'rgba(0,0,0,.3)');E(g,x,cy,13,13,'#fff');const pi=CPI.has(k)&&mImg(`img/cmd/${k}.webp${cV(k)}`);
  if(pi){g.save();g.beginPath();g.arc(x,cy,11,0,Math.PI*2);g.clip();g.drawImage(pi,x-11,cy-11,22,22);g.restore()}else{E(g,x,cy,11,11,C[k].col);g.fillStyle='#fff';g.font='400 12px "Russo One",Rubik,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(C[k].n[0],x,cy+1)}
  return 28}
 /* 3D-командиры на карте: модель со скелетом и анимациями (ходьба, стойка, удар) рисуется в маленьком WebGL-холсте и переносится на карту.
    Модуль three.js грузится только когда такой командир впервые вышел на карту; пока он не загрузился (или WebGL нет) — рисуется прежняя картинка. */
+/* герои с новым рисованным артом (перерисованы ChatGPT в 2D, «как в больших стратегиях»): на экране командира и в окне похода — картинка full_<код>.webp вместо 3D-модели, портрет <код>.webp тоже новый; на карте фигурка остаётся 3D */
+const CNEW=new Set(['ael']);const cV=k=>CNEW.has(k)?'?v=2':'';
+/* у кого на экране командира рисованный арт вместо 3D-модели (пусто — у всех 3D) */
+const CART=new Set([]);
+/* версия 3D-модели: новая Фрейдис (модель ChatGPT во взрослых пропорциях, движения — tools/anim3d.py) */
+const G3V={ael:10};
 const C3D=new Set(['ael','khan','isa','sun','yar','bor','oda','ami','bal','tam','mir','kas','mar','ren','mus','agn','bra','mei','tar','ida']);
 const m3={st:0,T:null,gl:null,sc:null,cam:null,base:{},inst:new Map(),fy:0,hy:0};globalThis.__m3=m3;
 const M3W=256,M3H=320,M3S=21; /* размер холста и сколько пикселей карты на метр модели */
@@ -2298,7 +2304,7 @@ function m3Load(){if(m3.st)return;m3.st=1;
   const pr=v=>(1-v.project(cam).y)/2*M3H;m3.fy=pr(new T.Vector3(0,0,0));m3.hy=pr(new T.Vector3(0,1.8,0));
   Object.assign(m3,{T,gl,sc,cam,st:2})}).catch(()=>{m3.st=-1})}
 function m3Base(k){const b=m3.base[k];if(b)return b.ok?b:null;m3.base[k]={};
- new m3.T.GLTFLoader().load(`img/cmd/3d_${k}.glb?v=9`,G=>{G.scene.traverse(o=>{if(o.isMesh){o.frustumCulled=false;const mt=o.material;if(mt){mt.metalness=0;mt.roughness=.9}}});m3.base[k]={ok:1,scene:G.scene,clips:G.animations}},undefined,()=>{m3.base[k]={bad:1}});return null}
+ new m3.T.GLTFLoader().load(`img/cmd/3d_${k}.glb?v=${G3V[k]||9}`,G=>{G.scene.traverse(o=>{if(o.isMesh){o.frustumCulled=false;const mt=o.material;if(mt){mt.metalness=0;mt.roughness=.9}}});m3.base[k]={ok:1,scene:G.scene,clips:G.animations}},undefined,()=>{m3.base[k]={bad:1}});return null}
 /* конные герои выше и длиннее: камеру для них «отдаляем» (Z<1), а картинку рисуем на карте во столько же раз крупнее — масштаб мира тот же */
 function m3Z(B){if(B.Z)return B.Z;let Z=1;B.H=1.8;try{const bx=new m3.T.Box3().setFromObject(B.scene),sz=bx.getSize(new m3.T.Vector3());B.H=Math.max(1.5,bx.max.y);Z=Math.min(1,1.75/Math.max(.1,sz.y),1.35/Math.max(.1,sz.x,sz.z))}catch(e){}return B.Z=Z}
 function m3Draw(g,m,k,x,y,dx,dy,tm){if(m3.st===0)m3Load();if(m3.st!==2)return 0;const B=m3Base(k);if(!B)return 0;const T=m3.T;
@@ -2372,7 +2378,7 @@ function actGmar(){if(!gPt)return;curPt={k:'pt',x:gPt.x,y:gPt.y};curObj='pt';ope
 function shPt(){const p=curPt;if(!p)return'';return`<div class="hero"><img src="${objThumb('home')}" alt=""><div><div class="lv">${TX("Карта")} · X:${p.x} Y:${p.y}</div><p>${TX("Отряд выйдет из поселения и встанет в этой точке. Оттуда его можно вести дальше.")}</p><p>${TX("Расстояние: {0} {0#клетка|клетки|клеток}",roadD(HX,HY,p.x,p.y).toFixed(1))}</p></div></div>`+marchSetup(p)}
 /* значок командира вместо фигурки, когда карта отдалена */
 function marPin(g,m,x,y,z,tm){const s=.62/z,r=13*s,cy=y-30*s;g.save();g.fillStyle=C[m.c].col;g.beginPath();g.moveTo(x-r*.55,cy+r*.7);g.lineTo(x,y-2*s);g.lineTo(x+r*.55,cy+r*.7);g.fill();E(g,x,cy,r+2*s,r+2*s,isSel(m.id)?'#7dff6a':'#fff');E(g,x,cy,r,r,C[m.c].col);
- const pi=CPI.has(m.c)&&mImg(`img/cmd/${m.c}.webp`);if(pi){g.beginPath();g.arc(x,cy,r-1.5*s,0,Math.PI*2);g.clip();g.drawImage(pi,x-r,cy-r,r*2,r*2)}g.restore();
+ const pi=CPI.has(m.c)&&mImg(`img/cmd/${m.c}.webp${cV(m.c)}`);if(pi){g.beginPath();g.arc(x,cy,r-1.5*s,0,Math.PI*2);g.clip();g.drawImage(pi,x-r,cy-r,r*2,r*2)}g.restore();
  if(m.ph==='fight'){E(g,x+r*.8,cy-r*.8,6*s,6*s,'#b3261e');L(g,[x+r*.8-3*s,cy-r*.8-3*s,x+r*.8+3*s,cy-r*.8+3*s],'#fff',1.6*s);L(g,[x+r*.8+3*s,cy-r*.8-3*s,x+r*.8-3*s,cy-r*.8+3*s],'#fff',1.6*s)}}
 /* поверх карты: если поселение за краем экрана — стрелка к нему и расстояние */
 function mapOverlay(tm){const g=ctx,c=cam.map;g.setTransform(DPR,0,0,DPR,0,0);homeInd=null;const hx=W/2+((HX+.5)*TS-c.x)*c.z,hy=H/2+((HY+.5)*TS-c.y)*c.z,mg=40;
@@ -2389,7 +2395,7 @@ function mapOverlay(tm){const g=ctx,c=cam.map;g.setTransform(DPR,0,0,DPR,0,0);ho
 function qOrdTog(){S.qord=!S.qord;SFX.click();toast(S.qord?TX("⚡ Быстрый приказ включён: коснитесь места — отряд сразу идёт"):TX("Быстрый приказ выключен"));mlSig='';marList();save()}
 let mlSig='';function marList(){let el=$('marList');if(!el){el=document.createElement('div');el.id='marList';document.body.appendChild(el)}
  const on=view==='map'&&started&&S.mar.length>0;el.classList.toggle('on',on);if(!on)return;const sl=slots(),sig=S.mar.map(m=>m.id+m.ph+(isSel(m.id)?'*':'')).join()+'|'+sl+'|'+mulMode+(selAll?selAll.size:0)+'|'+!!S.qord;if(sig===mlSig)return;mlSig=sig;
- el.innerHTML=`<small>${S.mar.length}/${sl}</small>`+S.mar.map(m=>{const ck=!!(selAll&&selAll.has(m.id));return`<div class="mlr">${mulMode?`<button class="mck${ck?' on':''}" data-a="mchk" data-k="${m.id}">${ck?'✓':''}</button>`:''}<button data-a="mgo" data-k="${m.id}" class="${isSel(m.id)?'sel':''}" title="${C[m.c].n}">${CPI.has(m.c)?`<img src="img/cmd/${m.c}.webp" alt="">`:C[m.c].n[0]}${m.ph==='fight'?'<b>⚔</b>':m.ph==='back'?'<b>↩</b>':m.ph==='work'?'<b>⛏</b>':''}</button></div>`}).join('')+(S.mar.length<sl?`<button data-a="mplus">+</button>`:'')
+ el.innerHTML=`<small>${S.mar.length}/${sl}</small>`+S.mar.map(m=>{const ck=!!(selAll&&selAll.has(m.id));return`<div class="mlr">${mulMode?`<button class="mck${ck?' on':''}" data-a="mchk" data-k="${m.id}">${ck?'✓':''}</button>`:''}<button data-a="mgo" data-k="${m.id}" class="${isSel(m.id)?'sel':''}" title="${C[m.c].n}">${CPI.has(m.c)?`<img src="img/cmd/${m.c}.webp${cV(m.c)}" alt="">`:C[m.c].n[0]}${m.ph==='fight'?'<b>⚔</b>':m.ph==='back'?'<b>↩</b>':m.ph==='work'?'<b>⛏</b>':''}</button></div>`}).join('')+(S.mar.length<sl?`<button data-a="mplus">+</button>`:'')
   /* как в RoK: «Несколько» включает галочки у отрядов, отмеченные ходят вместе («Отряд ×N») */
   +`<button class="mqo${S.qord?' on':''}" data-a="mqo" title="${TX("Быстрый приказ")}"><i>${S.qord?'✓':''}</i>⚡</button>`
   +(S.mar.length>1?`<button class="mmul${mulMode?' on':''}" data-a="mmul">${mulMode&&selAll&&selAll.size?TX("Отряд ×{0}",selAll.size):TX("Несколько")}</button>`:'')}
@@ -2419,7 +2425,7 @@ function marBar(){let b=$('marBar');if(!b){b=document.createElement('div');b.id=
  b.innerHTML=`<button class="hexb" data-a="mrec" ${ok?'':'disabled'}><i>↩</i><span>${gn>1?TX("Все домой"):TX("Домой")}</span></button>`;b.classList.add('on');marBarPos()}
 /* кнопки отряда висят прямо под ним и едут вместе с ним */
 function marBarPos(){const b=$('marBar'),m=selMar&&S.mar.find(x=>x.id===selMar);if(!b||!m||view!=='map')return;const c=cam.map,[mx,my]=marchPos(m,now()),sx=W/2+((mx+.5)*TS-c.x)*c.z,sy=H/2+((my+.5)*TS+10-c.y)*c.z;b.style.left=sx+'px';b.style.top=(sy+18)+'px'}
-const cPortS=k=>`<span class="mbp" style="--rc:${C[k].col}">${CPI.has(k)?`<img src="img/cmd/${k}.webp" alt="">`:C[k].n[0]}</span>`;
+const cPortS=k=>`<span class="mbp" style="--rc:${C[k].col}">${CPI.has(k)?`<img src="img/cmd/${k}.webp${cV(k)}" alt="">`:C[k].n[0]}</span>`;
 function marchPos(m,t){const p=clamp((t-m.t0)/(m.t1-m.t0),0,1),P=m.path&&m.path.length>=4?m.path:null;let ox=m.ox??HX,oy=m.oy??HY;if(m.ph==='go'||m.ph==='move')return P?pathAt(P,p):[lerp(ox,m.x,p),lerp(oy,m.y,p)];if(m.ph==='work'||m.ph==='idle')return[m.x,m.y];
  if(m.ph==='fight'){if(P){ox=P[P.length-4];oy=P[P.length-3]}const d=Math.max(.01,Math.hypot(m.x-ox,m.y-oy)),k=.62/d;return[m.x+(ox-m.x)*k,m.y+(oy-m.y)*k]}if(P)return pathAt(P,p);const bx=m.bx??m.x,by=m.by??m.y;return[lerp(bx,HX,p),lerp(by,HY,p)]}
 
@@ -2481,7 +2487,7 @@ function tap(sx,sy){const c=cam[view],wx=c.x+(sx-W/2)/c.z,wy=c.y+(sy-H/2)/c.z;if
 
 /* ===== UI: sheets ===== */
 function openSheet(title,r){$('sheet').classList.remove('wide','full');closeTech();document.body.classList.add('so');sheetR=r;$('shT').textContent=title;$('sheet').classList.add('on');renderSheet();$('shB').scrollTop=0}
-function renderSheet(){if(!sheetR)return;const st=$('shB').scrollTop,ks=[...$('shB').querySelectorAll('[data-ks]')].map(e=>[e.dataset.ks,e.scrollTop]);$('shB').innerHTML=sheetR();$('shB').scrollTop=st;for(const[k,v]of ks){const e=v&&$('shB').querySelector(`[data-ks="${k}"]`);if(e)e.scrollTop=v}if(sheetR===shCmd&&CROT.has(cmdView)&&cRot){const r=$('shB').querySelector('.cfart');r&&cRotApply(r,cRot,cmdView)}if(wantBuild){const el=$('shB').querySelector(`[data-a=build][data-t="${wantBuild}"]`);if(el){el.classList.add('hl');(el.closest('.card')||el).classList.add('want')}}if($('mInfo'))updMI()}
+function renderSheet(){if(!sheetR)return;const st=$('shB').scrollTop,ks=[...$('shB').querySelectorAll('[data-ks]')].map(e=>[e.dataset.ks,e.scrollTop]);$('shB').innerHTML=sheetR();$('shB').scrollTop=st;for(const[k,v]of ks){const e=v&&$('shB').querySelector(`[data-ks="${k}"]`);if(e)e.scrollTop=v}if(sheetR===shCmd&&CROT.has(cmdView)&&!CART.has(cmdView)&&cRot){const r=$('shB').querySelector('.cfart');r&&cRotApply(r,cRot,cmdView)}if(wantBuild){const el=$('shB').querySelector(`[data-a=build][data-t="${wantBuild}"]`);if(el){el.classList.add('hl');(el.closest('.card')||el).classList.add('want')}}if($('mInfo'))updMI()}
 function closeSheet(){$('sheet').classList.remove('wide','full');wantBuild=null;document.body.classList.remove('so');$('sheet').classList.remove('on');sheetR=null;sel=-1;curObj=0}
 /* ===== Свободная расстановка зданий ===== */
 let PLACE=null,ghostDrag=false;
@@ -2699,7 +2705,7 @@ function shArmy(){let h=`<section><h3>${TX("Войска в городе")}</h3>
  h+=`<section><h3>${TX("Отчёты о боях")}</h3>${S.rep.length?S.rep.map(r=>`<div class="card rep ${r.win?'win':'loss'}"><div class="grow"><b>${r.nm?TX("{0} · город {1}",r.win?TX("Победа"):TX("Поражение"),esc(r.nm)):TX("{0} · разбойники {1} ур.",r.win?TX("Победа"):TX("Поражение"),r.L)}</b><p>${TX("{0}: +{1} опыта. Погибло {2}{3}, ранено {4} (вернутся в строй).",C[r.c].n,r.xp,sum(r.dead),r.hsp&&sum(r.hsp)?`${TX(", в Лечебнице {0}",sum(r.hsp))}`:'',sum(r.wnd))}</p>${r.loot?`<p>${TX("Добыча: {0}{1}",lootTxt(r.loot),r.items?(" · "+TX("предметы:")+" ")+itTxt(r.items):'')}</p>`:''}</div></div>`).join(''):`<p class="hint">${TX("Пока сражений не было.")}</p>`}</section>`;return h}
 let cmdView=null,cmdTab='sk';
 const CPI=new Set(Object.keys(C)); /* портреты всех 20 командиров: img/cmd/<код>.webp */ /* у кого уже есть портрет img/cmd/<код>.webp */
-function cPort(k,cls){const c=C[k];return`<div class="cport ${cls||''}" style="--rc:${RAR[c.r].c}">${CPI.has(k)?`<img src="img/cmd/${k}.webp" alt="">`:`<span>${c.n[0]}</span>`}</div>`}
+function cPort(k,cls){const c=C[k];return`<div class="cport ${cls||''}" style="--rc:${RAR[c.r].c}">${CPI.has(k)?`<img src="img/cmd/${k}.webp${cV(k)}" alt="">`:`<span>${c.n[0]}</span>`}</div>`}
 const starsH=(n,mx=6)=>`<span class="cst">${'★'.repeat(n)}<i>${'★'.repeat(mx-n)}</i></span>`;
 const spH=k=>C[k].sp.map(x=>`<span class="csp" title="${SPC[x][0]}">${SPC[x][1]} ${SPC[x][0]}</span>`).join('');
 const CPF=new Set(['ael','khan','isa','sun','yar','bor','oda','ami','bal','tam','mir','kas','mar','ren','mus','agn','bra','mei','tar','ida']);
@@ -2716,7 +2722,7 @@ function cRotApply(el,a,k){if(el.classList.contains('c3d'))return;const b=el.cla
  /* без разворота героя не крутим: плоская картинка с наклоном выглядит как карточка */}
 (function(){let st=null;
  const stop=()=>{cancelAnimationFrame(cRotAnim);cRotAnim=0};
- addEventListener('pointerdown',e=>{const el=e.target.closest('.cfc');if(!el)return;const img=el.querySelector('.cfart,.cfpic');if(!img)return;stop();st={x:e.clientX,a:cRot,img,k:cmdView,v:0,lx:e.clientX,lt:performance.now()};img.style.transition='none'},{passive:true});
+ addEventListener('pointerdown',e=>{const el=e.target.closest('.cfc');if(!el)return;const img=el.querySelector('.cfart,.cfpic');if(!img||img.classList.contains('cnew'))return;stop();st={x:e.clientX,a:cRot,img,k:cmdView,v:0,lx:e.clientX,lt:performance.now()};img.style.transition='none'},{passive:true});
  addEventListener('pointermove',e=>{if(!st)return;const now=performance.now(),dt=Math.max(1,now-st.lt);st.v=st.v*.6+((e.clientX-st.lx)/dt)*.4;st.lx=e.clientX;st.lt=now;cRot=st.a+(e.clientX-st.x)*.9;cRotApply(st.img,cRot,st.k)},{passive:true});
  const up=()=>{if(!st)return;const {img,k}=st;let v=(performance.now()-st.lt>80?0:st.v)*.9*16;st=null;
   if(img.classList.contains('c3d')){let last=performance.now();const sp=now=>{const dt=Math.min(3,(now-last)/16);last=now;if(Math.abs(v)<.05){cRotAnim=0;return}cRot+=v*dt;v*=Math.pow(.93,dt);cRotAnim=requestAnimationFrame(sp)};cRotAnim=requestAnimationFrame(sp);return}
@@ -2729,10 +2735,10 @@ function cRotApply(el,a,k){if(el.classList.contains('c3d'))return;const b=el.cla
 let CMDBG=true;          /* есть ли фон экрана командиров img/cmd/bg.webp */
 const SKI={rage:'🔥',atk_inf:'⚔️',atk_cav:'⚔️',atk_arc:'🏹',atk_all:'⚔️',def_inf:'🛡️',def_cav:'🛡️',def_arc:'🛡️',def_all:'🛡️',barb:'🏕️',sp:'💨',gat:'⛏️',load:'📦',xp:'📜',loot:'💰',loss:'❤️',cap:'🚩'};
 const cOrder=()=>Object.keys(C).sort((a,b)=>(!S.cmds[a])-(!S.cmds[b])||RORD.indexOf(C[a].r)-RORD.indexOf(C[b].r)||((S.cmds[b]?.l||0)-(S.cmds[a]?.l||0))||(((S.scu[b]||0)-(S.scu[a]||0))));
-const hexH=(k,on)=>{const c=C[k],m=S.cmds[k],sc=S.scu[k]||0;return`<button class="chx${on?' on':''}${m?'':' lk'}" data-a="cmv" data-k="${k}" style="--rc:${RAR[c.r].c}" aria-label="${c.n}"><span class="chi">${CPI.has(k)?`<img src="img/cmd/${k}.webp" alt="">`:`<b>${c.n[0]}</b>`}</span>${m?`<i class="chl">${m.l}</i><i class="chs">${'★'.repeat(m.st)}</i>`:`<i class="chc${sc>=CUNL?' ok':''}">${sc}/${CUNL}</i>`}</button>`};
-function shCmd(){const ks=cOrder();if(!cmdView||!C[cmdView])cmdView=ks[0];if(CROT.has(cmdView))for(let i=1;i<CROT.get(cmdView);i++)(new Image).src=`img/cmd/rot_${cmdView}_${i}.webp`;const k=cmdView,c=C[k],m=S.cmds[k],sc=S.scu[k]||0,own=ks.filter(x=>S.cmds[x]),lock=ks.filter(x=>!S.cmds[x]);
+const hexH=(k,on)=>{const c=C[k],m=S.cmds[k],sc=S.scu[k]||0;return`<button class="chx${on?' on':''}${m?'':' lk'}" data-a="cmv" data-k="${k}" style="--rc:${RAR[c.r].c}" aria-label="${c.n}"><span class="chi">${CPI.has(k)?`<img src="img/cmd/${k}.webp${cV(k)}" alt="">`:`<b>${c.n[0]}</b>`}</span>${m?`<i class="chl">${m.l}</i><i class="chs">${'★'.repeat(m.st)}</i>`:`<i class="chc${sc>=CUNL?' ok':''}">${sc}/${CUNL}</i>`}</button>`};
+function shCmd(){const ks=cOrder();if(!cmdView||!C[cmdView])cmdView=ks[0];if(CROT.has(cmdView)&&!CART.has(cmdView))for(let i=1;i<CROT.get(cmdView);i++)(new Image).src=`img/cmd/rot_${cmdView}_${i}.webp`;const k=cmdView,c=C[k],m=S.cmds[k],sc=S.scu[k]||0,own=ks.filter(x=>S.cmds[x]),lock=ks.filter(x=>!S.cmds[x]);
  const L=`<aside class="cfl"><div class="cflh"><button class="cfx" data-a="closeS" aria-label="${TX("Закрыть")}">‹</button><span>👤 ${own.length}</span></div><div class="cfls">${own.map(x=>hexH(x,x===k)).join('')}<p class="cflt">${TX("Ещё не нанят")}</p>${lock.map(x=>hexH(x,x===k)).join('')}</div></aside>`;
- const art=CMD3D&&C3D.has(k)&&m3.st!==-1?`<canvas class="cfart c3d${m?'':' lk'}" data-k="${k}"></canvas>`:CPF.has(k)?(CROT.has(k)?`<img class="cfart${m?'':' lk'}" data-k="${k}" src="img/cmd/rot_${k}_0.webp" alt=""><img class="cfart cfb${m?'':' lk'}" data-k="${k}" src="img/cmd/rot_${k}_1.webp" alt="" style="opacity:0">`:`<img class="cfart${m?'':' lk'}" src="img/cmd/full_${k}.webp" alt="">`):CPI.has(k)?`<div class="cfpic${m?'':' lk'}" style="--rc:${RAR[c.r].c}"><img src="img/cmd/${k}.webp" alt=""></div>`:`<div class="cfph" style="--rc:${RAR[c.r].c}">${CPI.has(k)?`<img src="img/cmd/${k}.webp" alt="">`:`<b>${c.n[0]}</b>`}</div>`;
+ const art=CART.has(k)?`<img class="cfart cnew${m?'':' lk'}" src="img/cmd/full_${k}.webp${cV(k)}" alt="">`:CMD3D&&C3D.has(k)&&m3.st!==-1?`<canvas class="cfart c3d${m?'':' lk'}" data-k="${k}"></canvas>`:CPF.has(k)?(CROT.has(k)?`<img class="cfart${m?'':' lk'}" data-k="${k}" src="img/cmd/rot_${k}_0.webp" alt=""><img class="cfart cfb${m?'':' lk'}" data-k="${k}" src="img/cmd/rot_${k}_1.webp" alt="" style="opacity:0">`:`<img class="cfart${m?'':' lk'}" src="img/cmd/full_${k}.webp${cV(k)}" alt="">`):CPI.has(k)?`<div class="cfpic${m?'':' lk'}" style="--rc:${RAR[c.r].c}"><img src="img/cmd/${k}.webp${cV(k)}" alt=""></div>`:`<div class="cfph" style="--rc:${RAR[c.r].c}">${CPI.has(k)?`<img src="img/cmd/${k}.webp${cV(k)}" alt="">`:`<b>${c.n[0]}</b>`}</div>`;
  const C2=`<div class="cfc"><div class="cfplat" style="--rc:${RAR[c.r].c}"></div>${art}</div>`;
  const tabs=m?`<div class="cfic">${[['st','⭐',TX("Звёзды")],['tal','🌳',TX("Таланты")],['sk','📜',TX("Навыки")]].map(([t,i,n])=>`<button class="${cmdTab===t?'on':''}" data-a="ctab" data-k="${t}" aria-label="${n}" title="${n}">${i}${t==='tal'&&talPts(m)-talUsed(m)>0?`<span class="dot">${talPts(m)-talUsed(m)}</span>`:''}</button>`).join('')}</div>`:'';
  let R=`<div class="cfr">${tabs}<small class="cfti">${c.ti}</small><h2 class="cfn">${c.n}</h2><div class="cfsp">${c.sp.map(x=>`<span>${SPC[x][1]} ${SPC[x][0]}</span>`).join('')}</div><div class="cfst"><span class="crar" style="--rc:${RAR[c.r].c}">${RAR[c.r].n}</span>${starsH(m?m.st:0)}</div>`;
@@ -2783,7 +2789,7 @@ function marchSetup(o){if(o.k==='node'&&o.by)return'';
  const sc=k=>(C[k].sp.includes(o.k==='node'?'gath':'peace')?1000:0)+(o.k!=='node'&&C[k].sp.includes('gath')?-2000:0)+S.cmds[k].l*10+(4-RORD.indexOf(C[k].r)),k0=free.slice().sort((a,b)=>sc(b)-sc(a))[0];
  const cap=marchCap(k0),def=zeroTr();let left=cap;const fill=us=>{const A=us.reduce((a,u)=>a+S.tr[u],0),c=left;for(const u of us){def[u]=A<=c?S.tr[u]:Math.floor(S.tr[u]*c/A);left-=def[u]}},FT=UT.filter(u=>u!=='sie');
  if(o.k==='node'){fill(['sie']);fill(FT)}else if(o.k==='bot'){def.sie=Math.min(S.tr.sie||0,Math.ceil(cap*BOTSIE));left-=def.sie;fill(FT);if(left>0){const x=Math.min((S.tr.sie||0)-def.sie,left);def.sie+=x;left-=x}}else{fill(FT);if(!sum(def))fill(['sie'])}
- const art=k=>CPF.has(k)?`img/cmd/full_${k}.webp`:CPI.has(k)?`img/cmd/${k}.webp`:'',act=o.k==='pt'?`<button class="btn" data-a="marchpt">${TX("На марш")}</button>`:`<button class="btn" data-a="march" data-o="${o.id}">${o.k==='node'?TX("Собирать"):TX("Атаковать")}</button>`;
+ const art=k=>CPF.has(k)?`img/cmd/full_${k}.webp${cV(k)}`:CPI.has(k)?`img/cmd/${k}.webp${cV(k)}`:'',act=o.k==='pt'?`<button class="btn" data-a="marchpt">${TX("На марш")}</button>`:`<button class="btn" data-a="march" data-o="${o.id}">${o.k==='node'?TX("Собирать"):TX("Атаковать")}</button>`;
  return`<section class="mw"><div class="mwL"><div class="mwH" id="mwH" data-a="mwpick" style="--rc:${RAR[C[k0].r].c}"><img id="mwArt" class="${CPF.has(k0)?'full':''}" src="${art(k0)}" alt="" data-arts='${JSON.stringify(Object.fromEntries(free.map(k=>[k,[art(k),CPF.has(k)?1:0,C[k].n,TX("{0} ур.",S.cmds[k].l),RAR[C[k].r].c]]))).replace(/'/g,'&#39;')}'><div class="mwN"><b id="mwNm">${C[k0].n}</b><small id="mwLv">${TX("{0} ур.",S.cmds[k0].l)}</small></div>${free.length>1?`<span class="mwChg">⇄</span>`:''}</div>
  <div class="mwPick" id="mwP1" hidden>${free.map(k=>`<label class="mwc"><input type="radio" name="cmd" value="${k}" ${k===k0?'checked':''}>${cPort(k,'sm')}<small>${C[k].n}</small></label>`).join('')}</div>
  ${free.length>1?`<div class="mw2" data-a="mwpk2"><span id="mw2v">+</span><small id="mw2n">${TX("Второй командир")}</small></div><input type="hidden" id="cmd2" value=""><div class="mwPick" id="mwP2" hidden><button class="mwc2" data-a="mwset2" data-k=""><span class="mwx">✕</span><small>${TX("— без второго —")}</small></button>${free.map(k=>`<button class="mwc2" data-a="mwset2" data-k="${k}">${cPort(k,'sm')}<small>${C[k].n}</small></button>`).join('')}</div>`:''}</div>
@@ -3794,7 +3800,7 @@ const SHOPI=`<svg viewBox="0 0 24 24"><path d="M3 9l2-5h14l2 5z" fill="#c0392b"/
 let profSig='',rcolSig='';
 /* аватар хранится адресом без версии (S.ava, сравнение в выборе аватара); gerbV дописывает версию картинок гербов при показе.
    Версию гербов (?v=3) при замене картинок поднимать здесь и в пяти адресах _gerb.webp?v= по файлу */
-const gerbV=u=>/_gerb\.webp$/.test(u)?u+'?v=3':u;
+const gerbV=u=>{if(/_gerb\.webp$/.test(u))return u+'?v=3';const m=/^img\/cmd\/([a-z]+)\.webp$/.exec(u);return m?u+cV(m[1]):u};
 function avaSrc(){return S.ava||`img/civ/${S.civ||'vik'}_gerb.webp`}
 function profHTML(){const civ=S.civ||'vik',nm=(SESS&&SESS.name)||TX("Ярл");return`<div class="av"><img src="${gerbV(avaSrc())}" alt=""><span class="lv">${TX("{0} ур.",hallL())}</span></div><div class="pi"><b>${esc(nm)}</b><span>${ic('power')}<span id="r_pw"></span></span></div>`}
 function rcolHTML(){const d=dayIdx()>=0,st=shipSt();
