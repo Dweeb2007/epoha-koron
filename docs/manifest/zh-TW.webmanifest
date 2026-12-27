@@ -1,30 +1,30 @@
 {
- "name": "王冠時代",
- "short_name": "王冠時代",
- "description": "策略遊戲：建設定居點，集結軍隊，研究科技，征服新的土地。",
- "lang": "zh-TW",
- "start_url": "../",
- "scope": "../",
- "display": "fullscreen",
- "orientation": "landscape",
- "background_color": "#1d3340",
- "theme_color": "#2b1d13",
- "icons": [
-  {
-   "src": "../icons/icon-192.png",
-   "sizes": "192x192",
-   "type": "image/png"
-  },
-  {
-   "src": "../icons/icon-512.png",
-   "sizes": "512x512",
-   "type": "image/png"
-  },
-  {
-   "src": "../icons/icon-maskable-512.png",
-   "sizes": "512x512",
-   "type": "image/png",
-   "purpose": "maskable"
-  }
- ]
+  "name": "Sky Caravan",
+  "short_name": "Sky Caravan",
+  "description": "A strategy game in the sky: build a port on a floating island, gather an air fleet and save the cities when the lighthouses go dark.",
+  "lang": "zh-TW",
+  "start_url": "../",
+  "scope": "../",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#1c5fae",
+  "theme_color": "#1c5fae",
+  "icons": [
+    {
+      "src": "../icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "../icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "../icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
 }

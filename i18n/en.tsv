@@ -1871,3 +1871,45 @@
 1897	already in the game
 1898	Round {0}: the chronicle has been written to the end
 1899	This chapter's goal isn't in the game yet. It can only be closed here.
+1900	Sky Caravan
+1901	Sky Caravan: an airship above floating islands
+1902	Aether
+1903	Wood
+1904	Ingots
+1905	Crystals
+1906	Port Hall
+1907	The heart of the port. The Hall's level limits the level of every other building.
+1908	Aether Station
+1909	Distils aether — fuel for ships and construction.
+1910	Cuts wood for gondolas, piers and crates.
+1911	Foundry
+1912	Smelts metal into ingots for hulls, fittings and armour.
+1913	Crystal Mine
+1914	Mines crystals — they power lenses, special equipment and research.
+1915	Escort Dock
+1916	Builds escorts — sturdy ships that shield their allies.
+1917	Battery Dock
+1918	Builds battery ships: they strike from afar and break defences.
+1919	Scout Hangar
+1920	Builds scouts — fast ships that find detours and intercept cargo.
+1921	Observatory
+1922	Here winds, stars and blueprints are studied to strengthen the port and the fleet.
+1923	Captains' Tavern
+1924	Crews rest here, open chests and find new captains.
+1925	Infirmary
+1926	Doctors nurse wounded crews: sailors who would otherwise die in battle end up here, and healing them costs less than hiring new ones.
+1927	Raises the storage of the Aether Station, Lumber Mill, Foundry and Mine and protects part of your resources from raiders.
+1928	Radio Mast
+1929	Scouts take off from here and catch signals. The higher the mast, the faster the scouting and the richer the finds.
+1930	Alliance House
+1931	Where allies gather. Alliance help speeds up construction and research.
+1932	Tug Yard
+1933	Builds tugs. In battle they are weaker than other ships, but they carry the most resources off the map.
+1934	Fleet Headquarters
+1935	The war council meets here. Each level increases the size of the fleet on a march.
+1936	Trading Pier
+1937	Port Fence
+1938	A fence with corner towers around the port. Each level gives +0.5% to fleet defence, and in a new era the fence is rebuilt.
+1939	Port Gates
+1940	The main entrance to the port. Each level gives +0.5% to fleet attack. The gates cannot be higher than the fence.
+1941	«Sky Caravan» is in development. The game is being remade from its earlier version: the port, resources and buildings are already new; ships, captains and the sky map come next. Time is sped up so progress is visible right away.
