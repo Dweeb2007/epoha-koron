@@ -1,0 +1,1754 @@
+{
+ "files": [
+  {
+   "path": "kv/bg/port.webp",
+   "from": "01_backgrounds/kv_port_bg",
+   "src": [
+    1536,
+    1024
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "use": "фон порта 1536x1024, якоря участков со стр. 7 ТЗ"
+  },
+  {
+   "path": "kv/bg/sky.webp",
+   "from": "01_backgrounds/kv_world_bg",
+   "src": [
+    1536,
+    1024
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "use": "небо карты мира"
+  },
+  {
+   "path": "kv/bg/storm.webp",
+   "from": "01_backgrounds/kv_battle_bg",
+   "src": [
+    1536,
+    1024
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "use": "небо сцены рейса и боя"
+  },
+  {
+   "path": "kv/bg/title.webp",
+   "from": "01_backgrounds/kv_loading_art",
+   "src": [
+    1536,
+    1024
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "use": "заставка и экран входа"
+  },
+  {
+   "path": "kv/bg/icon.webp",
+   "from": "01_backgrounds/kv_app_icon",
+   "src": [
+    1024,
+    1024
+   ],
+   "size": [
+    512,
+    512
+   ],
+   "use": "исходник значка приложения"
+  },
+  {
+   "path": "kv/b/academy.webp",
+   "from": "02_buildings/academy",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    384,
+    381
+   ],
+   "use": "здание порта"
+  },
+  {
+   "path": "kv/b/aether_generator.webp",
+   "from": "02_buildings/aether_generator",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    366,
+    384
+   ],
+   "use": "здание порта"
+  },
+  {
+   "path": "kv/b/alliance_hall.webp",
+   "from": "02_buildings/alliance_hall",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    384,
+    357
+   ],
+   "use": "здание порта"
+  },
+  {
+   "path": "kv/b/captain_tavern.webp",
+   "from": "02_buildings/captain_tavern",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    384,
+    383
+   ],
+   "use": "здание порта"
+  },
+  {
+   "path": "kv/b/crystal_mine.webp",
+   "from": "02_buildings/crystal_mine",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    384,
+    358
+   ],
+   "use": "здание порта"
+  },
+  {
+   "path": "kv/b/farm.webp",
+   "from": "02_buildings/farm",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    379,
+    384
+   ],
+   "use": "здание порта"
+  },
+  {
+   "path": "kv/b/fleet_command.webp",
+   "from": "02_buildings/fleet_command",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    384,
+    368
+   ],
+   "use": "здание порта"
+  },
+  {
+   "path": "kv/b/infirmary.webp",
+   "from": "02_buildings/infirmary",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    384,
+    350
+   ],
+   "use": "здание порта"
+  },
+  {
+   "path": "kv/b/market.webp",
+   "from": "02_buildings/market",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    372,
+    384
+   ],
+   "use": "здание порта"
+  },
+  {
+   "path": "kv/b/post_office.webp",
+   "from": "02_buildings/post_office",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    369,
+    384
+   ],
+   "use": "здание порта"
+  },
+  {
+   "path": "kv/b/repair_workshop.webp",
+   "from": "02_buildings/repair_workshop",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    384,
+    365
+   ],
+   "use": "здание порта"
+  },
+  {
+   "path": "kv/b/sawmill.webp",
+   "from": "02_buildings/sawmill",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    358,
+    384
+   ],
+   "use": "здание порта"
+  },
+  {
+   "path": "kv/b/stone_quarry.webp",
+   "from": "02_buildings/stone_quarry",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    384,
+    333
+   ],
+   "use": "здание порта"
+  },
+  {
+   "path": "kv/b/warehouse.webp",
+   "from": "02_buildings/warehouse",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    384,
+    329
+   ],
+   "use": "здание порта"
+  },
+  {
+   "path": "kv/b/watchtower.webp",
+   "from": "02_buildings/watchtower",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    287,
+    384
+   ],
+   "use": "здание порта"
+  },
+  {
+   "path": "kv/b/windmill.webp",
+   "from": "02_buildings/windmill",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    353,
+    384
+   ],
+   "use": "здание порта"
+  },
+  {
+   "path": "kv/b/town_hall_1.webp",
+   "from": "02_buildings/town_hall_levels/town_hall_t1",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    337,
+    361
+   ],
+   "use": "зал порта, уровень 1"
+  },
+  {
+   "path": "kv/b/town_hall_2.webp",
+   "from": "02_buildings/town_hall_levels/town_hall_t2",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    384,
+    371
+   ],
+   "use": "зал порта, уровень 2"
+  },
+  {
+   "path": "kv/b/town_hall_3.webp",
+   "from": "02_buildings/town_hall_levels/town_hall_t3",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    370,
+    384
+   ],
+   "use": "зал порта, уровень 3"
+  },
+  {
+   "path": "kv/b/town_hall_4.webp",
+   "from": "02_buildings/town_hall_levels/town_hall_t4",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    374,
+    384
+   ],
+   "use": "зал порта, уровень 4"
+  },
+  {
+   "path": "kv/b/town_hall_5.webp",
+   "from": "02_buildings/town_hall_levels/town_hall_t5",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    384,
+    375
+   ],
+   "use": "зал порта, уровень 5"
+  },
+  {
+   "path": "kv/b/shipyard_1.webp",
+   "from": "02_buildings/shipyard_levels/shipyard_t1",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    324,
+    325
+   ],
+   "use": "верфь, уровень 1"
+  },
+  {
+   "path": "kv/b/shipyard_2.webp",
+   "from": "02_buildings/shipyard_levels/shipyard_t2",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    366,
+    384
+   ],
+   "use": "верфь, уровень 2"
+  },
+  {
+   "path": "kv/b/shipyard_3.webp",
+   "from": "02_buildings/shipyard_levels/shipyard_t3",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    384,
+    335
+   ],
+   "use": "верфь, уровень 3"
+  },
+  {
+   "path": "kv/b/shipyard_4.webp",
+   "from": "02_buildings/shipyard_levels/shipyard_t4",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    384,
+    319
+   ],
+   "use": "верфь, уровень 4"
+  },
+  {
+   "path": "kv/b/shipyard_5.webp",
+   "from": "02_buildings/shipyard_levels/shipyard_t5",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    384,
+    342
+   ],
+   "use": "верфь, уровень 5"
+  },
+  {
+   "path": "kv/b/construction_site.webp",
+   "from": "02_buildings/town_hall_levels/construction_site",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    384,
+    323
+   ],
+   "use": "стройка на участке"
+  },
+  {
+   "path": "kv/b/dock_platform.webp",
+   "from": "02_buildings/shipyard_levels/dock_platform",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    348,
+    269
+   ],
+   "use": "площадка дока"
+  },
+  {
+   "path": "kv/ship/frigate_1.webp",
+   "from": "03_ships/frigate_t1",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    328,
+    381
+   ],
+   "use": "фрегат, ступень 1"
+  },
+  {
+   "path": "kv/ship/frigate_2.webp",
+   "from": "03_ships/frigate_t2",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    357,
+    384
+   ],
+   "use": "фрегат, ступень 2"
+  },
+  {
+   "path": "kv/ship/frigate_3.webp",
+   "from": "03_ships/frigate_t3",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    361,
+    384
+   ],
+   "use": "фрегат, ступень 3"
+  },
+  {
+   "path": "kv/ship/frigate_4.webp",
+   "from": "03_ships/frigate_t4",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    344,
+    384
+   ],
+   "use": "фрегат, ступень 4"
+  },
+  {
+   "path": "kv/ship/frigate_5.webp",
+   "from": "03_ships/frigate_t5_gold",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    361,
+    384
+   ],
+   "use": "фрегат, ступень 5 (золотой флагман)"
+  },
+  {
+   "path": "kv/ship/cargo_transport.webp",
+   "from": "03_ships/cargo_transport",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    384,
+    363
+   ],
+   "use": "корабль"
+  },
+  {
+   "path": "kv/ship/heavy_cruiser.webp",
+   "from": "03_ships/heavy_cruiser",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    373,
+    384
+   ],
+   "use": "корабль"
+  },
+  {
+   "path": "kv/ship/medical_support.webp",
+   "from": "03_ships/medical_support",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    383,
+    384
+   ],
+   "use": "корабль"
+  },
+  {
+   "path": "kv/ship/pirate_frigate.webp",
+   "from": "03_ships/pirate_frigate",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    353,
+    384
+   ],
+   "use": "корабль"
+  },
+  {
+   "path": "kv/ship/recon_scout.webp",
+   "from": "03_ships/recon_scout",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    384,
+    331
+   ],
+   "use": "корабль"
+  },
+  {
+   "path": "kv/ship/repair_tug.webp",
+   "from": "03_ships/repair_tug",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    375,
+    384
+   ],
+   "use": "корабль"
+  },
+  {
+   "path": "kv/ship/siege_airship.webp",
+   "from": "03_ships/siege_airship",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    384,
+    378
+   ],
+   "use": "корабль"
+  },
+  {
+   "path": "kv/ship/mark_blue.webp",
+   "from": "03_ships/fleet_markers/fleet_blue",
+   "src": [
+    256,
+    256
+   ],
+   "size": [
+    192,
+    171
+   ],
+   "use": "метка флота"
+  },
+  {
+   "path": "kv/ship/mark_green.webp",
+   "from": "03_ships/fleet_markers/fleet_green",
+   "src": [
+    256,
+    256
+   ],
+   "size": [
+    192,
+    170
+   ],
+   "use": "метка флота"
+  },
+  {
+   "path": "kv/cap/bram.webp",
+   "from": "04_captains/bram",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    384,
+    364
+   ],
+   "use": "портрет"
+  },
+  {
+   "path": "kv/cap/iva.webp",
+   "from": "04_captains/iva",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    380,
+    384
+   ],
+   "use": "портрет"
+  },
+  {
+   "path": "kv/cap/klim.webp",
+   "from": "04_captains/klim",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    384,
+    379
+   ],
+   "use": "портрет"
+  },
+  {
+   "path": "kv/cap/mira.webp",
+   "from": "04_captains/mira",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    357,
+    384
+   ],
+   "use": "портрет"
+  },
+  {
+   "path": "kv/cap/nika.webp",
+   "from": "04_captains/nika",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    384,
+    358
+   ],
+   "use": "портрет"
+  },
+  {
+   "path": "kv/cap/tikhon.webp",
+   "from": "04_captains/tikhon",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    377,
+    384
+   ],
+   "use": "портрет"
+  },
+  {
+   "path": "kv/map/ancient_ruins.webp",
+   "from": "05_world_map/ancient_ruins",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    362,
+    384
+   ],
+   "use": "объект карты"
+  },
+  {
+   "path": "kv/map/capital_gold.webp",
+   "from": "05_world_map/capital_gold",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    363,
+    384
+   ],
+   "use": "объект карты"
+  },
+  {
+   "path": "kv/map/city_blue.webp",
+   "from": "05_world_map/city_blue",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    353,
+    384
+   ],
+   "use": "объект карты"
+  },
+  {
+   "path": "kv/map/city_green.webp",
+   "from": "05_world_map/city_green",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    364,
+    384
+   ],
+   "use": "объект карты"
+  },
+  {
+   "path": "kv/map/city_purple.webp",
+   "from": "05_world_map/city_purple",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    341,
+    384
+   ],
+   "use": "объект карты"
+  },
+  {
+   "path": "kv/map/city_red.webp",
+   "from": "05_world_map/city_red",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    358,
+    384
+   ],
+   "use": "объект карты"
+  },
+  {
+   "path": "kv/map/crystal_node.webp",
+   "from": "05_world_map/crystal_node",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    356,
+    384
+   ],
+   "use": "объект карты"
+  },
+  {
+   "path": "kv/map/lighthouse.webp",
+   "from": "05_world_map/lighthouse",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    340,
+    384
+   ],
+   "use": "объект карты"
+  },
+  {
+   "path": "kv/map/pirate_base.webp",
+   "from": "05_world_map/pirate_base",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    346,
+    384
+   ],
+   "use": "объект карты"
+  },
+  {
+   "path": "kv/map/relay_beacon.webp",
+   "from": "05_world_map/relay_beacon",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    334,
+    384
+   ],
+   "use": "объект карты"
+  },
+  {
+   "path": "kv/map/stone_node.webp",
+   "from": "05_world_map/stone_node",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    371,
+    384
+   ],
+   "use": "объект карты"
+  },
+  {
+   "path": "kv/map/timber_node.webp",
+   "from": "05_world_map/timber_node",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    349,
+    384
+   ],
+   "use": "объект карты"
+  },
+  {
+   "path": "kv/map/island_forest.webp",
+   "from": "05_world_map/terrain/island_forest",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    377,
+    384
+   ],
+   "use": "остров"
+  },
+  {
+   "path": "kv/map/island_grass.webp",
+   "from": "05_world_map/terrain/island_grass",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    380,
+    384
+   ],
+   "use": "остров"
+  },
+  {
+   "path": "kv/map/island_rocky.webp",
+   "from": "05_world_map/terrain/island_rocky",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    376,
+    384
+   ],
+   "use": "остров"
+  },
+  {
+   "path": "kv/deco/boulders.webp",
+   "from": "06_decorations/boulders",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    256,
+    212
+   ],
+   "use": "украшение"
+  },
+  {
+   "path": "kv/deco/flower_bush.webp",
+   "from": "06_decorations/flower_bush",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    256,
+    224
+   ],
+   "use": "украшение"
+  },
+  {
+   "path": "kv/deco/fountain.webp",
+   "from": "06_decorations/fountain",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    249,
+    256
+   ],
+   "use": "украшение"
+  },
+  {
+   "path": "kv/deco/tree_deciduous.webp",
+   "from": "06_decorations/tree_deciduous",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    256,
+    247
+   ],
+   "use": "украшение"
+  },
+  {
+   "path": "kv/deco/tree_evergreen.webp",
+   "from": "06_decorations/tree_evergreen",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    199,
+    256
+   ],
+   "use": "украшение"
+  },
+  {
+   "path": "kv/deco/wooden_fence.webp",
+   "from": "06_decorations/wooden_fence",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    256,
+    220
+   ],
+   "use": "украшение"
+  },
+  {
+   "path": "kv/em/black_skull.webp",
+   "from": "07_alliance_emblems/black_skull",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    222,
+    256
+   ],
+   "use": "герб"
+  },
+  {
+   "path": "kv/em/blue_wings.webp",
+   "from": "07_alliance_emblems/blue_wings",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    217,
+    256
+   ],
+   "use": "герб"
+  },
+  {
+   "path": "kv/em/gold_sun.webp",
+   "from": "07_alliance_emblems/gold_sun",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    225,
+    256
+   ],
+   "use": "герб"
+  },
+  {
+   "path": "kv/em/green_leaf.webp",
+   "from": "07_alliance_emblems/green_leaf",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    221,
+    256
+   ],
+   "use": "герб"
+  },
+  {
+   "path": "kv/em/purple_moon.webp",
+   "from": "07_alliance_emblems/purple_moon",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    226,
+    256
+   ],
+   "use": "герб"
+  },
+  {
+   "path": "kv/em/red_eagle.webp",
+   "from": "07_alliance_emblems/red_eagle",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    212,
+    256
+   ],
+   "use": "герб"
+  },
+  {
+   "path": "kv/ui/action_alliance.webp",
+   "from": "08_ui/icons/action_alliance",
+   "src": [
+    256,
+    256
+   ],
+   "size": [
+    128,
+    103
+   ],
+   "use": "значок"
+  },
+  {
+   "path": "kv/ui/action_captain.webp",
+   "from": "08_ui/icons/action_captain",
+   "src": [
+    256,
+    256
+   ],
+   "size": [
+    121,
+    128
+   ],
+   "use": "значок"
+  },
+  {
+   "path": "kv/ui/action_chat.webp",
+   "from": "08_ui/icons/action_chat",
+   "src": [
+    256,
+    256
+   ],
+   "size": [
+    128,
+    113
+   ],
+   "use": "значок"
+  },
+  {
+   "path": "kv/ui/action_fleet.webp",
+   "from": "08_ui/icons/action_fleet",
+   "src": [
+    256,
+    256
+   ],
+   "size": [
+    128,
+    125
+   ],
+   "use": "значок"
+  },
+  {
+   "path": "kv/ui/action_home.webp",
+   "from": "08_ui/icons/action_home",
+   "src": [
+    256,
+    256
+   ],
+   "size": [
+    128,
+    125
+   ],
+   "use": "значок"
+  },
+  {
+   "path": "kv/ui/action_inventory.webp",
+   "from": "08_ui/icons/action_inventory",
+   "src": [
+    256,
+    256
+   ],
+   "size": [
+    128,
+    127
+   ],
+   "use": "значок"
+  },
+  {
+   "path": "kv/ui/action_mail.webp",
+   "from": "08_ui/icons/action_mail",
+   "src": [
+    256,
+    256
+   ],
+   "size": [
+    128,
+    101
+   ],
+   "use": "значок"
+  },
+  {
+   "path": "kv/ui/action_map.webp",
+   "from": "08_ui/icons/action_map",
+   "src": [
+    256,
+    256
+   ],
+   "size": [
+    128,
+    127
+   ],
+   "use": "значок"
+  },
+  {
+   "path": "kv/ui/action_quests.webp",
+   "from": "08_ui/icons/action_quests",
+   "src": [
+    256,
+    256
+   ],
+   "size": [
+    124,
+    128
+   ],
+   "use": "значок"
+  },
+  {
+   "path": "kv/ui/action_rally.webp",
+   "from": "08_ui/icons/action_rally",
+   "src": [
+    256,
+    256
+   ],
+   "size": [
+    128,
+    118
+   ],
+   "use": "значок"
+  },
+  {
+   "path": "kv/ui/action_research.webp",
+   "from": "08_ui/icons/action_research",
+   "src": [
+    256,
+    256
+   ],
+   "size": [
+    128,
+    112
+   ],
+   "use": "значок"
+  },
+  {
+   "path": "kv/ui/action_scout.webp",
+   "from": "08_ui/icons/action_scout",
+   "src": [
+    256,
+    256
+   ],
+   "size": [
+    128,
+    117
+   ],
+   "use": "значок"
+  },
+  {
+   "path": "kv/ui/action_settings.webp",
+   "from": "08_ui/icons/action_settings",
+   "src": [
+    256,
+    256
+   ],
+   "size": [
+    128,
+    125
+   ],
+   "use": "значок"
+  },
+  {
+   "path": "kv/ui/action_trade.webp",
+   "from": "08_ui/icons/action_trade",
+   "src": [
+    256,
+    256
+   ],
+   "size": [
+    128,
+    126
+   ],
+   "use": "значок"
+  },
+  {
+   "path": "kv/ui/combat_repair.webp",
+   "from": "08_ui/icons/combat_repair",
+   "src": [
+    256,
+    256
+   ],
+   "size": [
+    128,
+    124
+   ],
+   "use": "значок"
+  },
+  {
+   "path": "kv/ui/item_chest.webp",
+   "from": "08_ui/icons/item_chest",
+   "src": [
+    256,
+    256
+   ],
+   "size": [
+    128,
+    117
+   ],
+   "use": "значок"
+  },
+  {
+   "path": "kv/ui/item_compass.webp",
+   "from": "08_ui/icons/item_compass",
+   "src": [
+    256,
+    256
+   ],
+   "size": [
+    110,
+    128
+   ],
+   "use": "значок"
+  },
+  {
+   "path": "kv/ui/item_experience.webp",
+   "from": "08_ui/icons/item_experience",
+   "src": [
+    256,
+    256
+   ],
+   "size": [
+    128,
+    122
+   ],
+   "use": "значок"
+  },
+  {
+   "path": "kv/ui/item_hammer.webp",
+   "from": "08_ui/icons/item_hammer",
+   "src": [
+    256,
+    256
+   ],
+   "size": [
+    119,
+    128
+   ],
+   "use": "значок"
+  },
+  {
+   "path": "kv/ui/item_repair.webp",
+   "from": "08_ui/icons/item_repair",
+   "src": [
+    256,
+    256
+   ],
+   "size": [
+    118,
+    128
+   ],
+   "use": "значок"
+  },
+  {
+   "path": "kv/ui/item_scroll.webp",
+   "from": "08_ui/icons/item_scroll",
+   "src": [
+    256,
+    256
+   ],
+   "size": [
+    128,
+    117
+   ],
+   "use": "значок"
+  },
+  {
+   "path": "kv/ui/item_speedup.webp",
+   "from": "08_ui/icons/item_speedup",
+   "src": [
+    256,
+    256
+   ],
+   "size": [
+    128,
+    122
+   ],
+   "use": "значок"
+  },
+  {
+   "path": "kv/ui/item_star.webp",
+   "from": "08_ui/icons/item_star",
+   "src": [
+    256,
+    256
+   ],
+   "size": [
+    128,
+    126
+   ],
+   "use": "значок"
+  },
+  {
+   "path": "kv/ui/map_beacon_icon.webp",
+   "from": "08_ui/icons/map_beacon_icon",
+   "src": [
+    256,
+    256
+   ],
+   "size": [
+    114,
+    128
+   ],
+   "use": "значок"
+  },
+  {
+   "path": "kv/ui/map_pirate_icon.webp",
+   "from": "08_ui/icons/map_pirate_icon",
+   "src": [
+    256,
+    256
+   ],
+   "size": [
+    117,
+    128
+   ],
+   "use": "значок"
+  },
+  {
+   "path": "kv/ui/resource_aether.webp",
+   "from": "08_ui/icons/resource_aether",
+   "src": [
+    256,
+    256
+   ],
+   "size": [
+    128,
+    123
+   ],
+   "use": "значок"
+  },
+  {
+   "path": "kv/ui/resource_crystal.webp",
+   "from": "08_ui/icons/resource_crystal",
+   "src": [
+    256,
+    256
+   ],
+   "size": [
+    111,
+    128
+   ],
+   "use": "значок"
+  },
+  {
+   "path": "kv/ui/resource_food.webp",
+   "from": "08_ui/icons/resource_food",
+   "src": [
+    256,
+    256
+   ],
+   "size": [
+    128,
+    123
+   ],
+   "use": "значок"
+  },
+  {
+   "path": "kv/ui/resource_gold.webp",
+   "from": "08_ui/icons/resource_gold",
+   "src": [
+    256,
+    256
+   ],
+   "size": [
+    128,
+    111
+   ],
+   "use": "значок"
+  },
+  {
+   "path": "kv/ui/resource_leather.webp",
+   "from": "08_ui/icons/resource_leather",
+   "src": [
+    256,
+    256
+   ],
+   "size": [
+    128,
+    108
+   ],
+   "use": "значок"
+  },
+  {
+   "path": "kv/ui/resource_metal.webp",
+   "from": "08_ui/icons/resource_metal",
+   "src": [
+    256,
+    256
+   ],
+   "size": [
+    128,
+    100
+   ],
+   "use": "значок"
+  },
+  {
+   "path": "kv/ui/resource_stone.webp",
+   "from": "08_ui/icons/resource_stone",
+   "src": [
+    256,
+    256
+   ],
+   "size": [
+    128,
+    106
+   ],
+   "use": "значок"
+  },
+  {
+   "path": "kv/ui/resource_wood.webp",
+   "from": "08_ui/icons/resource_wood",
+   "src": [
+    256,
+    256
+   ],
+   "size": [
+    128,
+    108
+   ],
+   "use": "значок"
+  },
+  {
+   "path": "kv/ui/stat_armor.webp",
+   "from": "08_ui/icons/stat_armor",
+   "src": [
+    256,
+    256
+   ],
+   "size": [
+    114,
+    128
+   ],
+   "use": "значок"
+  },
+  {
+   "path": "kv/ui/stat_attack.webp",
+   "from": "08_ui/icons/stat_attack",
+   "src": [
+    256,
+    256
+   ],
+   "size": [
+    128,
+    121
+   ],
+   "use": "значок"
+  },
+  {
+   "path": "kv/ui/stat_health.webp",
+   "from": "08_ui/icons/stat_health",
+   "src": [
+    256,
+    256
+   ],
+   "size": [
+    128,
+    114
+   ],
+   "use": "значок"
+  },
+  {
+   "path": "kv/ui/stat_speed.webp",
+   "from": "08_ui/icons/stat_speed",
+   "src": [
+    256,
+    256
+   ],
+   "size": [
+    128,
+    122
+   ],
+   "use": "значок"
+  },
+  {
+   "path": "kv/ui/tech_crystal.webp",
+   "from": "08_ui/icons/tech_crystal",
+   "src": [
+    256,
+    256
+   ],
+   "size": [
+    116,
+    128
+   ],
+   "use": "значок"
+  },
+  {
+   "path": "kv/fx/dust.webp",
+   "from": "09_effects/dust",
+   "src": [
+    384,
+    384
+   ],
+   "size": [
+    256,
+    224
+   ],
+   "use": "эффект"
+  },
+  {
+   "path": "kv/fx/explosion.webp",
+   "from": "09_effects/explosion",
+   "src": [
+    384,
+    384
+   ],
+   "size": [
+    256,
+    236
+   ],
+   "use": "эффект"
+  },
+  {
+   "path": "kv/fx/healing.webp",
+   "from": "09_effects/healing",
+   "src": [
+    384,
+    384
+   ],
+   "size": [
+    256,
+    231
+   ],
+   "use": "эффект"
+  },
+  {
+   "path": "kv/fx/impact.webp",
+   "from": "09_effects/impact",
+   "src": [
+    384,
+    384
+   ],
+   "size": [
+    256,
+    240
+   ],
+   "use": "эффект"
+  },
+  {
+   "path": "kv/fx/lightning.webp",
+   "from": "09_effects/lightning",
+   "src": [
+    384,
+    384
+   ],
+   "size": [
+    256,
+    249
+   ],
+   "use": "эффект"
+  },
+  {
+   "path": "kv/fx/muzzle_flash.webp",
+   "from": "09_effects/muzzle_flash",
+   "src": [
+    384,
+    384
+   ],
+   "size": [
+    256,
+    187
+   ],
+   "use": "эффект"
+  },
+  {
+   "path": "kv/fx/shield.webp",
+   "from": "09_effects/shield",
+   "src": [
+    384,
+    384
+   ],
+   "size": [
+    256,
+    224
+   ],
+   "use": "эффект"
+  },
+  {
+   "path": "kv/fx/smoke.webp",
+   "from": "09_effects/smoke",
+   "src": [
+    384,
+    384
+   ],
+   "size": [
+    256,
+    227
+   ],
+   "use": "эффект"
+  },
+  {
+   "path": "kv/fx/sonar.webp",
+   "from": "09_effects/sonar",
+   "src": [
+    384,
+    384
+   ],
+   "size": [
+    256,
+    193
+   ],
+   "use": "эффект"
+  },
+  {
+   "path": "kv/ui/f_btn_gold.webp",
+   "from": "08_ui/frames/button_gold",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    320,
+    163
+   ],
+   "use": "кнопка: обычное действие"
+  },
+  {
+   "path": "kv/ui/f_btn_green.webp",
+   "from": "08_ui/frames/button_green",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    320,
+    154
+   ],
+   "use": "кнопка: главное действие"
+  },
+  {
+   "path": "kv/ui/f_btn_red.webp",
+   "from": "08_ui/frames/button_red",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    320,
+    157
+   ],
+   "use": "кнопка: опасное действие"
+  },
+  {
+   "path": "kv/ui/f_nav.webp",
+   "from": "08_ui/frames/nav_button_blue",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    157,
+    160
+   ],
+   "use": "квадратная кнопка слева"
+  },
+  {
+   "path": "kv/ui/f_bar.webp",
+   "from": "08_ui/frames/resource_bar",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    420,
+    132
+   ],
+   "use": "табличка названия экрана"
+  },
+  {
+   "path": "kv/ui/f_panel.webp",
+   "from": "08_ui/frames/modal_panel",
+   "src": [
+    512,
+    512
+   ],
+   "size": [
+    420,
+    300
+   ],
+   "use": "рамка окна (образец)"
+  }
+ ],
+ "missing": [
+  "03_ships/fleet_markers/fleet_orange",
+  "03_ships/fleet_markers/fleet_pink",
+  "03_ships/fleet_markers/fleet_pirates",
+  "03_ships/fleet_markers/fleet_red",
+  "03_ships/fleet_markers/fleet_turquoise",
+  "03_ships/fleet_markers/fleet_violet",
+  "05_world_map/terrain/island_autumn",
+  "05_world_map/terrain/island_desert",
+  "05_world_map/terrain/island_snow",
+  "08_ui/icons/action_achievements",
+  "08_ui/icons/action_attack",
+  "08_ui/icons/action_defense",
+  "08_ui/icons/action_retreat",
+  "08_ui/icons/combat_ammo",
+  "08_ui/icons/combat_rank",
+  "08_ui/icons/combat_rocket",
+  "08_ui/icons/item_healing",
+  "08_ui/icons/map_alliance_icon",
+  "08_ui/icons/map_fortress_icon"
+ ]
+}

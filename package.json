@@ -1,13 +1,14 @@
 {
-  "name": "epoha-koron",
-  "version": "0.3.0",
+  "name": "sky-caravan",
+  "version": "0.1.0",
   "private": true,
-  "description": "Эпоха Корон — мобильная стратегия о викингах",
+  "description": "Небесный караван. Когда погаснут маяки — мобильная стратегия о воздушном порте",
   "scripts": {
+    "test": "node tests/rules.test.js",
+    "assets": "python3 -B tools/kvpack.py",
     "serve": "npx serve docs",
     "ios": "npx cap sync ios && npx cap open ios",
-    "android": "npx cap sync android && npx cap open android",
-    "assets": "npx @capacitor/assets generate --iconBackgroundColor '#1d3340' --splashBackgroundColor '#1d3340'"
+    "android": "npx cap sync android && npx cap open android"
   },
   "dependencies": {
     "@capacitor/core": "^8.5.0",

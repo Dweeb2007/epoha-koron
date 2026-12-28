@@ -1,8 +1,8 @@
 {
-  "appId": "com.epohakoron.game",
-  "appName": "Эпоха Корон",
+  "appId": "com.skycaravan.game",
+  "appName": "Небесный караван",
   "webDir": "docs",
-  "backgroundColor": "#1d3340",
-  "ios": { "contentInset": "never", "backgroundColor": "#1d3340", "scrollEnabled": false },
-  "android": { "backgroundColor": "#1d3340" }
+  "backgroundColor": "#1c5fae",
+  "ios": { "contentInset": "never", "backgroundColor": "#1c5fae", "scrollEnabled": false },
+  "android": { "backgroundColor": "#1c5fae" }
 }

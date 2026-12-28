@@ -1,0 +1,626 @@
+/* «Небесный караван» — экран игры (этап М1): вход, облачное сохранение, порт, карта, рейс к «Кромке», сюжет глав 1–3.
+   Правила и числа живут в rules.js (KVR); здесь только показ и нажатия. Любое действие игрока — команда act(type, args). */
+(() => {
+'use strict';
+const R = KVR, $ = id => document.getElementById(id), VER = '0.1 · этап М1';
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const ROM = ['—', 'I', 'II', 'III', 'IV', 'V'];
+let OFF = 0; const now = () => Date.now() + OFF;
+const fmt = s => { s = Math.max(0, Math.ceil(s)); return s >= 3600 ? Math.floor(s / 3600) + ' ч ' + Math.floor(s % 3600 / 60) + ' мин' : Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const dur = s => s >= 3600 ? +(s / 3600).toFixed(1) + ' ч' : s >= 60 ? (s % 60 ? fmt(s) + ' мин' : s / 60 + ' мин') : Math.round(s) + ' с';
+const nf = n => String(Math.floor(n)).replace(/\B(?=(\d{3})+$)/g, '\u202f');
+const I = (n, c) => `<img src="kv/${n}.webp" alt="" draggable="false"${c ? ` class="${c}"` : ''}>`;
+const LOCK = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="#fff" d="M7 10V8a5 5 0 0 1 10 0v2h1.5v10h-13V10zm2 0h6V8a3 3 0 0 0-6 0z"/></svg>';
+const NEED = { wood: 'нужна лесопилка', metal: 'нужен карьер или рейс к Руднику', crystal: 'нужна шахта кристаллов' };
+const RI = { wood: 'ui/resource_wood', metal: 'ui/resource_metal', crystal: 'ui/resource_crystal' }, RN = { wood: 'Древесина', metal: 'Металл', crystal: 'Кристаллы' };
+
+/* ---------- справочники ---------- */
+const B = {
+  sawmill: { n: 'Лесопилка', img: () => 'b/sawmill', d: 'Даёт древесину каждый час, даже когда вас нет в игре (не больше 8 часов за раз).' },
+  farm: { n: 'Ферма', img: () => 'b/farm' }, windmill: { n: 'Мельница', img: () => 'b/windmill' },
+  quarry: { n: 'Карьер', img: () => 'b/stone_quarry', d: 'Даёт металл каждый час.' },
+  mast: { n: 'Радиомачта', img: () => 'b/watchtower', d: 'Слушает небо и держит связь с другими портами.' },
+  warehouse: { n: 'Склад', img: () => 'b/warehouse', d: 'Хранит древесину, металл и кристаллы. Всё, что не поместилось, пропадает.' },
+  academy: { n: 'Академия', img: () => 'b/academy' },
+  hall: { n: 'Зал порта', img: l => 'b/town_hall_' + Math.max(1, Math.min(5, l)), d: 'Главное здание Тихой Гавани. Остальные здания не могут быть выше зала. Для нового уровня нужны склад и верфь текущего уровня.' },
+  generator: { n: 'Генератор', img: () => 'b/aether_generator' },
+  mine: { n: 'Шахта кристаллов', img: () => 'b/crystal_mine', d: 'Даёт кристаллы каждый час.' },
+  infirmary: { n: 'Лазарет', img: () => 'b/infirmary' }, market: { n: 'Рынок', img: () => 'b/market' }, alliance: { n: 'Дом альянса', img: () => 'b/alliance_hall' },
+  command: { n: 'Штаб флота', img: () => 'b/fleet_command' }, workshop: { n: 'Мастерская', img: () => 'b/repair_workshop' },
+  tavern: { n: 'Таверна капитанов', img: () => 'b/captain_tavern' }, post: { n: 'Почта', img: () => 'b/post_office' },
+  shipyard: { n: 'Верфь', img: l => 'b/shipyard_' + Math.max(1, Math.min(5, l)), d: 'Улучшает корабль. Один стапель — одна работа.' }
+};
+const PLOT = { P01: [480, 290], P02: [680, 290], P03: [880, 290], P04: [1080, 290], P05: [180, 430], P06: [380, 430], P07: [580, 430], P08: [780, 430], P09: [980, 430], P10: [1180, 430],
+  P11: [260, 570], P12: [460, 570], P13: [660, 570], P14: [860, 570], P15: [1060, 570], P16: [420, 710], P17: [670, 710], P18: [920, 710] };
+const CAP = {
+  nika: { n: 'Ника Вейл', r: 'Штурман', img: 'cap/nika', how: '' },
+  tikhon: { n: 'Тихон Лис', r: 'Судовой врач', img: 'cap/tikhon', how: 'Придёт, когда вы высадите шестерых с «Кромки».' },
+  bram: { n: 'Брам Рук', r: 'Буксирщик', img: 'cap/bram', how: 'Придёт, когда двигатель встанет на радиомачту.' },
+  iva: { n: 'Ива Рен', r: 'Механик', img: 'cap/iva', how: 'Появится в главе 4 «Два рассвета».' },
+  mira: { n: 'Мира', r: 'Радист', img: 'cap/mira' }, leya: { n: 'Лея', r: 'Пассажирка «Кромки»' }
+};
+const SCH = {
+  blue: { n: 'Синие верфи', em: 'em/blue_wings', p: 'Кран с запасным плечом', d: 'двигатель поднимается на борт одним действием.' },
+  green: { n: 'Сады ветра', em: 'em/green_leaf', p: 'Парусная сеть', d: 'два пассажира за одно действие.' },
+  red: { n: 'Алый берег', em: 'em/red_eagle', p: 'Страховочная цепь', d: 'Брам закрепляет станцию, ветер не уводит трап.' },
+  amber: { n: 'Янтарные острова', em: 'em/gold_sun', p: 'Посадочные огни', d: 'огни показывают трос в тумане.' }
+};
+const MAIL = {
+  bram: { from: 'Брам Рук, станция «Кромка»', t: 'Посылка для «Кромки»', ic: 'ui/action_mail', body: 'Капитан!\n\nВетер крепчает, станцию бьёт о причальные цепи. Наш двигатель встал. Запасной уже у вас на борту — ящик с моим именем.\n\nДовезите его до «Кромки» как можно скорее. Путь лежит через сигнальный буй. На станции шестеро пассажиров, я при буксире.\n\nБрам Рук, буксирщик' },
+  leya: { from: 'Лея, пассажирка «Кромки»', t: 'Обратный билет', ic: 'ui/item_scroll', body: 'Билет из синего стекла, две половинки. На одной выбито «Кромка — Столица», на другой — «Обратно».\n\n«Вы же почту возите? Тогда найдите, пожалуйста, куда её теперь отправлять».' },
+  bram2: { from: 'Брам Рук', t: 'Двигатель на тросе', ic: 'ui/tech_crystal', body: 'Капитан, шестерых вы вывезли — спасибо.\n\nСтанцию я не удержал: она ушла в облака. Но двигатель цел, висит на страховочном тросе там, где стояла «Кромка». Заберите его. Вашей радиомачте он нужнее, чем пустому небу.\n\nБрам' },
+  nika: { from: 'Ника Вейл, штурман', t: 'Пустые причалы', ic: 'ui/action_scout', body: 'Капитан, верфь работает — корабль готов к разведке.\n\nУ сигнального буя стоят причалы, к которым всегда приходили столичные рейсы. Отправьте меня посмотреть, что там сейчас.\n\nНика' },
+  mira: { from: 'Запись приёмника', t: 'Голос в эфире. Часть первая', ic: 'ui/map_beacon_icon', body: 'Третий день тишины. Часы на причалах стоят: 03:17.\n\n«Мы живы. Если хотите нас найти, погасите свои маяки…»\n\nСигнал повторяется по кругу. Остальное пока не разобрать.' }
+};
+/* сюжетные сцены: показываются по порядку, когда условие выполнено и сцена ещё не видена (S.seen) */
+const SC = [
+  ['intro', () => true, [['nika', 'Ника Вейл, штурман. Добро пожаловать в Тихую Гавань, капитан! Назначьте меня на рейс — и разберём почту: там письмо с пометкой «срочно».']]],
+  ['adrift', S => S.run.docked, [['nika', 'Причалили… Стойте, цепи лопаются! Станцию сорвало с якорей!'], ['bram', 'Двигатель уже не поможет — снимайте людей! Я удержу станцию буксиром, сколько смогу.'], ['nika', 'Ящик с двигателем занял все шесть мест. Повесим его на страховочный трос — и берём людей.']]],
+  ['six', S => S.chapter >= 2, [['bram', 'Все шестеро у вас? Летите! Двигатель на тросе не пропадёт.'], ['#', 'Глава 2\nОбратный билет']]],
+  ['homefull', S => S.chapter >= 2 && S.ship.at === 'H' && !S.ship.trip, [['nika', 'Мы дома. Но причал разбит бурей — людям не сойти. Сначала чиним причал.']]],
+  ['landed', S => S.run.rescued === 6, [['tikhon', 'Тихон Лис, судовой врач. Записал всех по именам: Лея, Савва Грач, Марта Белл, Ян и Ота Керн, Глеб Тарр. Шестеро, все живы. Я остаюсь с вашим экипажем.'], ['leya', 'У меня билет из синего стекла. Одна половинка — туда, вторая — обратно. Вы же почту возите? Тогда найдите, пожалуйста, куда её теперь отправлять.'], ['', 'Докеры снимают расписание. В подзорную трубу виден столичный причал — пустой. А маяк всё светит там, где стоял город.'], ['nika', 'Из ящиков с «Кромки» вышло 120 древесины. На склад хватит.'], ['#', 'Глава 3\nТри дня тишины']]],
+  ['wh', S => (S.b.warehouse | 0) >= 1, [['nika', S => S.run.engine === 'tethered' ? 'Склад готов. И письмо от Брама: двигатель так и висит на тросе. Слетаем за ним.' : 'Склад готов. Двигатель уже у нас — ставим его на радиомачту.']]],
+  ['engine', S => S.run.engine === 'port' || S.run.engine === 'installed', [['nika', 'Двигатель в порту. Поставим его на радиомачту — пусть слушает небо.']]],
+  ['mast', S => S.run.engine === 'installed', [['bram', 'Мачта гудит! Станцию я не удержал, зато сам добрался. Принимайте в экипаж, капитан.'], ['nika', 'Теперь верфь. Без неё дальше буя не уйти.']]],
+  ['yard', S => (S.b.shipyard | 0) >= 1, [['nika', 'Верфь на ходу. У буя стояли причалы столичных рейсов — отправьте меня взглянуть.']]],
+  ['clocks', S => S.fl.clocks, [['nika', 'Причалы пусты. Ни кораблей, ни людей. И все часы стоят на 03:17. Включайте приёмник, капитан.']]],
+  ['mira', S => S.fl.mira, [['', 'Третий день тишины. Приёмник оживает.'], ['mira', '«Мы живы. Если хотите нас найти, погасите свои маяки…»'], ['', 'Сигнал повторяется по кругу.'], ['leya', 'Это мама. Это её голос.'], ['#', 'Глава 4\nДва рассвета'], ['nika', 'Дальше — сбор у трёх буёв, туда летят вдвоём с другом. А пока укрепим порт: лесопилка, карьер, зал.']]]
+];
+const ERR = { NO_ACCESS: 'Нет доступа.', BAD_STATE: 'Сейчас это сделать нельзя.', CARGO_FULL: 'На борту нет свободных мест.', QUEUE_BUSY: 'Очередь занята — дождитесь конца работ.', NOT_ENOUGH: 'Не хватает ресурсов.', STALE_REV: 'Данные устарели, повторите.', TARGET_HIDDEN: 'Цель скрыта.', WINDOW_CLOSED: 'Сюда сейчас лететь незачем.' };
+const WHY = { later: 'Здание заработает в одном из следующих обновлений.', restore: 'Сначала запустите верфь.', max: 'Это наивысший уровень.', story: 'Сначала высадите людей с «Кромки».', shipyard: 'Сначала запустите верфь: до этого в порту идут только срочные работы.', busy: 'Строитель занят другой работой.', slip: 'Стапель верфи занят.', res: 'Не хватает ресурсов.' };
+const why = x => x.why === 'hall' ? 'Нужен зал порта уровня ' + ROM[x.need] + '.' : x.why === 'hallreq' ? 'Нужны склад и верфь уровня ' + ROM[x.need] + '.' : WHY[x.why] || '';
+const OBJI = { nika: 'ui/action_captain', ticket: 'ui/item_scroll', letter: 'ui/action_mail', fly: 'ui/item_compass', tether: 'ui/tech_crystal', board: 'ui/action_alliance', home: 'ui/action_home', pier: 'ui/item_hammer', land: 'ui/action_alliance', wh: 'ui/item_hammer', engine: 'ui/tech_crystal', mast: 'ui/map_beacon_icon', yard: 'ui/action_fleet', scout: 'ui/action_scout', radio: 'ui/map_beacon_icon', saw: 'ui/item_hammer', quarry: 'ui/item_hammer', hall2: 'ui/item_hammer', ship2: 'ui/action_fleet' };
+
+/* ---------- состояние экрана ---------- */
+let SESS = null, S = null, EPO = null, started = false, view = 'port', sel = null, sheetFn = null, story = null;
+let MS = { found: false, hook: false, until: 0 };
+const toastBox = $('toasts');
+function toast(t, bad) { const e = document.createElement('div'); e.className = 'toast' + (bad ? ' bad' : ''); e.textContent = t; toastBox.appendChild(e); while (toastBox.children.length > 3) toastBox.firstChild.remove(); setTimeout(() => e.remove(), 2600); }
+
+/* ---------- аккаунты (Supabase Auth; тот же сервер и те же учётные записи, что были у «Короны») ---------- */
+const SB_URL = 'https://qbmgppgibffqimfaqcrf.supabase.co', SB_KEY = 'sb_publishable_CmILbfYqJrjom8irS3nVSA_0fobAkh4', AKEY = 'epoha-auth', LKEY = 'kv-save';
+function sGet() { try { return JSON.parse(localStorage.getItem(AKEY) || 'null'); } catch (e) { return null; } }
+function sSet(x) { SESS = x; try { x ? localStorage.setItem(AKEY, JSON.stringify(x)) : localStorage.removeItem(AKEY); } catch (e) { } }
+async function sbAuth(path, body, tok) {
+  const h = { 'Content-Type': 'application/json', apikey: SB_KEY }; if (tok) h.Authorization = 'Bearer ' + tok;
+  const r = await fetch(SB_URL + '/auth/v1/' + path, { method: 'POST', headers: h, body: JSON.stringify(body || {}) }); let j = {}; try { j = await r.json(); } catch (e) { } return { ok: r.ok, status: r.status, j };
+}
+function keep(j) { if (!j || !j.access_token) return null; const x = { at: j.access_token, rt: j.refresh_token, exp: Date.now() / 1000 + (j.expires_in || 3600), id: j.user && j.user.id, email: j.user && j.user.email, name: (j.user && j.user.user_metadata && j.user.user_metadata.name) || (SESS && SESS.name) || '' }; sSet(x); return x; }
+function authErr(r) {
+  const c = (r.j && (r.j.error_code || r.j.code)) || '', t = ((r.j && (r.j.msg || r.j.error_description || r.j.message)) || '') + '';
+  if (c === 'invalid_credentials' || /invalid login/i.test(t)) return 'Неверный email или пароль.';
+  if (c === 'user_already_exists' || /already registered/i.test(t)) return 'Этот email уже зарегистрирован — войдите.';
+  if (c === 'signup_disabled' || /signups? not allowed/i.test(t)) return 'Регистрация сейчас закрыта: игра в закрытом тесте.';
+  if (c === 'email_not_confirmed') return 'Подтвердите email по ссылке из письма.';
+  if (c === 'weak_password') return 'Пароль слишком простой.';
+  if (r.status === 429) return 'Слишком много попыток. Подождите минуту.';
+  return 'Не получилось: ' + (t || 'ошибка ' + r.status);
+}
+let authMode = 'in';
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => { authMode = t.dataset.tab; document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t)); document.querySelectorAll('.up-only').forEach(x => x.hidden = authMode !== 'up'); $('authBtn').textContent = authMode === 'up' ? 'Создать' : 'Войти'; $('aPass').autocomplete = authMode === 'up' ? 'new-password' : 'current-password'; $('authMsg').textContent = ''; });
+function showSigned() { $('loginBox').hidden = true; $('signed').hidden = false; $('sName').textContent = SESS.name || SESS.email || 'капитан'; }
+function showLogin() { $('loginBox').hidden = false; $('signed').hidden = true; }
+$('authF').addEventListener('submit', async e => {
+  e.preventDefault(); const m = $('authMsg'), em = $('aEmail').value.trim(), pw = $('aPass').value, nm = $('aName').value.trim(); m.className = 'amsg bad';
+  if (authMode === 'up' && nm.length < 2) { m.textContent = 'Введите имя капитана (от 2 символов).'; return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { m.textContent = 'Проверьте email.'; return; }
+  if (pw.length < 6) { m.textContent = 'Пароль должен быть не короче 6 символов.'; return; }
+  const btn = $('authBtn'); btn.disabled = true; m.className = 'amsg'; m.textContent = authMode === 'up' ? 'Создаём аккаунт…' : 'Входим…';
+  try {
+    const r = authMode === 'up' ? await sbAuth('signup', { email: em, password: pw, data: { name: nm } }) : await sbAuth('token?grant_type=password', { email: em, password: pw });
+    if (!r.ok) { m.className = 'amsg bad'; m.textContent = authErr(r); return; }
+    const x = keep(r.j.session || r.j);
+    if (!x) { m.textContent = 'Аккаунт создан. Подтвердите email по ссылке из письма, потом войдите.'; return; }
+    $('aPass').value = ''; m.textContent = ''; document.activeElement && document.activeElement.blur(); showSigned(); startGame();
+  } catch (err) { m.className = 'amsg bad'; m.textContent = 'Нет связи с сервером. Проверьте интернет.'; }
+  finally { btn.disabled = false; }
+});
+async function logout() { try { await cloudPush(true); } catch (e) { } const t = SESS && SESS.at; sSet(null); try { localStorage.removeItem(LKEY); } catch (e) { } if (t) try { await sbAuth('logout', {}, t); } catch (e) { } location.reload(); }
+$('logout').onclick = logout;
+
+/* ---------- сохранение: на устройстве и в облаке (таблица saves — одна строка на игрока) ---------- */
+let cloudDirty = 0, cloudBusy = 0, cloudErr = '', cloudAt = 0, pulled = false, syncTs = 0, KICKED = 0, pushT = 0;
+const DEV = Math.random().toString(36).slice(2, 10);
+function locLoad() { try { const x = JSON.parse(localStorage.getItem(LKEY) || 'null'); if (x && R.ok(x.S)) return x; } catch (e) { } return null; }
+function locSave() { if (S) try { localStorage.setItem(LKEY, JSON.stringify({ S, syncTs })); } catch (e) { } }
+function cloudStat() { if (cloudErr) return cloudErr; if (!cloudAt) return 'ещё не сохранялось'; const d = new Date(cloudAt); return 'сохранено в ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+async function token() {
+  if (!SESS) return null; if (SESS.exp - 60 > Date.now() / 1000) return SESS.at;
+  const r = await sbAuth('token?grant_type=refresh_token', { refresh_token: SESS.rt }); if (r.ok) { keep(r.j); return SESS.at; }
+  if (r.status >= 400 && r.status < 500) cloudErr = 'войдите заново'; return null;
+}
+async function sbRest(method, q, body, extra, keepalive) {
+  const t = await token(); if (!t) throw new Error('no token');
+  const h = Object.assign({ apikey: SB_KEY, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, extra || {});
+  const r = await fetch(SB_URL + '/rest/v1/' + q, { method, headers: h, body: body ? JSON.stringify(body) : undefined, keepalive: !!keepalive, signal: keepalive || !window.AbortSignal || !AbortSignal.timeout ? undefined : AbortSignal.timeout(9000) });
+  if (!r.ok) { let tx = ''; try { tx = await r.text(); } catch (e) { } throw new Error('http ' + r.status + ' ' + tx); } const tx = await r.text(); return tx ? JSON.parse(tx) : null;
+}
+async function cloudPull() { const rows = await sbRest('GET', 'saves?select=data,updated_at&limit=1'); return rows && rows[0] && rows[0].data || null; }
+/* одна игра — одно устройство: кто зашёл последним, тот и играет */
+async function otherDev() { try { const r = await sbRest('GET', 'saves?select=dev:data->>dev&limit=1'); const d = r && r[0] && r[0].dev; return d && d !== DEV; } catch (e) { return false; } }
+function kick() {
+  if (KICKED) return; KICKED = 1; cloudDirty = 0; const o = document.createElement('div'); o.id = 'kicked';
+  o.innerHTML = '<div class="pan"><div class="body" style="padding:1.6rem"><h3>Игра открыта на другом устройстве</h3><p>Чтобы прогресс не потерялся, играть можно только в одном месте. Здесь игра остановлена.</p><div class="acts"><button class="btn go" id="kickBtn">Играть здесь</button></div></div></div>';
+  document.body.appendChild(o); $('kickBtn').onclick = () => { try { localStorage.removeItem(LKEY); } catch (e) { } location.reload(); };
+}
+async function cloudPush(force, keepalive, claim) {
+  if (!S || !SESS || !SESS.id || KICKED || !pulled) return; if (!force && !cloudDirty) return; if (cloudBusy && !keepalive) return;
+  cloudBusy = 1;
+  if (!claim && !keepalive && await otherDev()) { cloudBusy = 0; return kick(); }
+  cloudDirty = 0; const ts = S.ts, data = Object.assign({}, S, { dev: DEV }); if (EPO) data.epoha = EPO;   // прежнее сохранение «Короны» остаётся в той же строке как запасная копия
+  try { await sbRest('POST', 'saves?on_conflict=user_id', { user_id: SESS.id, data, updated_at: new Date().toISOString() }, { Prefer: 'resolution=merge-duplicates,return=minimal' }, keepalive); cloudAt = Date.now(); cloudErr = ''; syncTs = ts; locSave(); }
+  catch (e) { cloudDirty = 1; cloudErr = navigator.onLine === false ? 'нет связи' : 'не удалось, повторим'; }
+  finally { cloudBusy = 0; }
+}
+function dirty() { locSave(); cloudDirty = 1; clearTimeout(pushT); pushT = setTimeout(() => cloudPush(), 1500); }
+function takeCloud(raw) { if (!raw) return null; if (R.ok(raw)) { EPO = raw.epoha || null; const c = Object.assign({}, raw); delete c.epoha; delete c.dev; return c; } if (raw.v === 1 && Array.isArray(raw.b)) EPO = raw; return null; }
+async function pickState() {
+  let loc = locLoad(); if (loc && SESS && loc.S.uid && loc.S.uid !== SESS.id) loc = null;
+  let cl = null; try { cl = takeCloud(await cloudPull()); pulled = true; } catch (e) { cloudErr = 'нет связи'; }
+  if (cl && loc) { if ((loc.S.ts || 0) > (loc.syncTs || 0) && (cl.ts || 0) <= (loc.syncTs || 0)) { cloudDirty = 1; syncTs = loc.syncTs || 0; return loc.S; } syncTs = cl.ts || 0; return cl; }
+  if (cl) { syncTs = cl.ts || 0; return cl; }
+  if (loc) { syncTs = loc.syncTs || 0; cloudDirty = 1; return loc.S; }
+  return null;
+}
+/* раз в 20 секунд и при возврате связи: если при входе облако не ответило — сначала читаем его, потом занимаем игру за этим устройством */
+async function syncNow() {
+  if (!started || KICKED || !S) return;
+  if (!pulled) {
+    let cl; try { cl = takeCloud(await cloudPull()); } catch (e) { return; }
+    pulled = true; if (cl && (cl.ts || 0) > (S.ts || 0)) { S = cl; syncTs = cl.ts || 0; locSave(); portSig = mapSig = ''; render(); }
+    cloudDirty = 1; return cloudPush(true, false, true);
+  }
+  cloudPush();
+}
+setInterval(syncNow, 20000); addEventListener('online', () => setTimeout(syncNow, 1500));
+addEventListener('pagehide', () => { if (started && SESS && !KICKED) { locSave(); cloudPush(true, true); } });
+document.addEventListener('visibilitychange', () => { if (!started || !SESS || KICKED) return; if (document.hidden) { locSave(); cloudPush(true, true); } else otherDev().then(o => o && kick()); });
+
+/* ---------- установка на главный экран ---------- */
+let instEv = null;
+const isApp = () => matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isMobile = matchMedia('(pointer:coarse)').matches;
+function updInst() { $('install').hidden = isApp() || !(isMobile || instEv); }
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); instEv = e; updInst(); });
+addEventListener('appinstalled', () => { instEv = null; updInst(); });
+async function install() {
+  if (instEv) { instEv.prompt(); try { await instEv.userChoice; } catch (e) { } instEv = null; updInst(); return; }
+  openSheet('Установить игру', () => (isIOS ? '<p>На iPhone игра ставится через Safari:</p><div class="list"><div class="li"><div><b>1. Откройте игру в Safari</b></div></div><div class="li"><div><b>2. Нажмите «Поделиться»</b><small>квадрат со стрелкой вверх</small></div></div><div class="li"><div><b>3. Выберите «На экран „Домой“» и нажмите «Добавить»</b></div></div><div class="li"><div><b>4. Запускайте игру значком «Караван»</b></div></div></div>'
+    : '<div class="list"><div class="li"><div><b>1. Откройте игру в Chrome</b></div></div><div class="li"><div><b>2. Нажмите меню ⋮ справа вверху</b></div></div><div class="li"><div><b>3. Выберите «Установить приложение» или «Добавить на главный экран»</b></div></div><div class="li"><div><b>4. Запускайте игру значком «Караван»</b></div></div></div>'), 1);
+}
+$('install').onclick = install;
+function goFull() { if (isApp() || !isMobile) return; const d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen; if (f) try { const r = f.call(d, { navigationUI: 'hide' }); r && r.then && r.then(() => { try { screen.orientation.lock('landscape').catch(() => { }); } catch (e) { } }).catch(() => { }); } catch (e) { } }
+/* клавиатура на телефоне: поле ввода не должно прятаться под буквами */
+(() => {
+  const sp = $('splash'); let tm = 0;
+  sp.addEventListener('focusin', e => { if (!isMobile || !e.target.matches('input')) return; clearTimeout(tm); sp.classList.add('kb'); setTimeout(() => { try { e.target.scrollIntoView({ block: 'center' }); } catch (x) { } }, 120); });
+  sp.addEventListener('focusout', () => { clearTimeout(tm); tm = setTimeout(() => { if (!sp.contains(document.activeElement) || !document.activeElement.matches('input')) { sp.classList.remove('kb'); sp.scrollTop = 0; scrollTo(0, 0); } }, 250); });
+})();
+
+/* ---------- запуск ---------- */
+let starting = 0;
+async function startGame() {
+  if (starting || started) return; starting = 1; goFull(); const pb = $('play'), pm = $('playMsg'); pb.disabled = true; pb.textContent = 'Загружаем…'; pm.textContent = '';
+  try {
+    S = await pickState();
+    if (!S && !pulled) { pm.className = 'amsg bad'; pm.textContent = cloudErr === 'войдите заново' ? 'Вход устарел. Выйдите из аккаунта и войдите снова.' : 'Нет связи с сервером. Проверьте интернет и нажмите «Играть» ещё раз.'; return; }
+    if (!S) showOnb(); else enter(true);
+  } finally { starting = 0; pb.disabled = false; pb.textContent = 'Играть'; }
+}
+$('play').onclick = () => { if (SESS) startGame(); else showLogin(); };
+function showOnb() {
+  let school = 'blue'; const sp = $('splash'); sp.hidden = false; sp.classList.add('ob'); $('onb').hidden = false; $('game').hidden = true; document.body.classList.remove('ingame');
+  const draw = () => {
+    const nm = $('oName') ? $('oName').value : (SESS && SESS.name) || '';
+    $('onbB').innerHTML = `<div class="obg"><div><label class="fld"><span>Имя капитана</span><input class="inp" id="oName" maxlength="20" autocomplete="nickname" placeholder="Как вас называть"></label>
+      <div class="shipc">${I('ship/frigate_1')}<div><b>Почтовик</b><small>Ваш первый корабль: прочность 600, скорость 14, трюм 100, шесть мест.</small></div></div>
+      <p class="note">Порт у всех школ общий — Тихая Гавань. Школа даёт свой приём в спасательном рейсе.</p></div>
+      <div><div class="sch">${Object.keys(SCH).map(k => `<button type="button" class="sc${k === school ? ' on' : ''}" data-sc="${k}">${I(SCH[k].em)}<span><b>${SCH[k].n}</b><small><u>${SCH[k].p}</u>: ${SCH[k].d}</small></span></button>`).join('')}</div>
+      <div class="acts"><button class="btn go" id="oGo">В порт!</button></div></div></div>`;
+    $('oName').value = nm;
+    $('onbB').querySelectorAll('[data-sc]').forEach(b => b.onclick = () => { school = b.dataset.sc; draw(); });
+    $('oGo').onclick = () => {
+      const n = $('oName').value.trim(); if (n.length < 2) { toast('Введите имя капитана (от 2 символов).', 1); $('oName').focus(); return; }
+      S = R.newState(SESS && SESS.id, n.slice(0, 20), school, now()); syncTs = 0; enter(true);
+    };
+  };
+  draw();
+}
+function enter(claim) {
+  $('splash').hidden = true; $('splash').classList.remove('ob', 'kb'); $('onb').hidden = true; $('game').hidden = false; document.body.classList.add('ingame');
+  started = true; view = 'port'; sel = null; S.uid = SESS && SESS.id || S.uid; closeSheet();
+  const ev = R.advance(S, now()); locSave(); camP.c.s = 0; camP.fit(); camP.center(768, 470); render(); onEvents(ev, true);
+  if (SESS) { cloudDirty = 1; cloudPush(true, false, claim); }
+  setTimeout(preload, 600);
+}
+
+/* ---------- команды и время ---------- */
+let cseq = 0;
+function act(type, args, quiet) {
+  if (!S || KICKED) return { ok: false };
+  const r = R.cmd(S, { id: (S.uid || 'p').slice(0, 8) + '-' + Date.now().toString(36) + '-' + (cseq++), type, args: args || {} }, now());
+  if (r.ok || (r.events && r.events.length)) dirty(); if (!r.ok && !quiet) toast(ERR[r.code] || ERR.BAD_STATE, 1);
+  onEvents(r.events || []); render(); return r;
+}
+function onEvents(ev, boot) {
+  for (const e of ev) {
+    const p = e.p || {};
+    if (e.type === 'trip.arrived') { if (p.at === 'H' && view === 'map' && !boot) { view = 'port'; sel = null; } if (p.at !== 'K') MS = { found: false, hook: false, until: 0 }; }
+    else if (e.type === 'trip.started') { MS = { found: false, hook: false, until: 0 }; }
+    else if (boot) continue;
+    else if (e.type === 'dock.repaired') toast('Причал починен.');
+    else if (e.type === 'build.done') toast('Готово: ' + B[p.kind].n + ', уровень ' + ROM[p.to] + '.');
+    else if (e.type === 'cargo.unloaded') toast('Разгрузка: +' + p.n + ' на склад.');
+    else if (e.type === 'mine.loaded') toast('Трюм загружен: металл ' + p.metal + '. Идём домой.');
+    else if (e.type === 'ship.upgraded') toast('Корабль улучшен: «' + R.BAL.ship[p.to].name + '».');
+    else if (e.type === 'engine.delivered') toast('Двигатель доставлен в порт.');
+    else if (e.type === 'radio.installed') toast('Радиомачта работает.');
+    else if (e.type === 'shipyard.restored') toast('Верфь запущена.');
+  }
+}
+let lastW = '', lastProdPush = 0;
+function tick() {
+  if (!S || !started || KICKED) return;
+  const ev = R.advance(S, now());
+  if (ev.length) { onEvents(ev); dirty(); render(); }
+  else {
+    const w = S.w.wood + '/' + S.w.metal + '/' + S.w.crystal;
+    if (w !== lastW) { lastW = w; renderRes(); if (sheetFn) sheetFn(); if (Date.now() - lastProdPush > 60000) { lastProdPush = Date.now(); dirty(); } }
+  }
+  if (MS.until && now() >= MS.until) { MS.until = 0; MS.found = true; render(); }
+  live();
+}
+setInterval(tick, 250);
+function live() {
+  const t = now();
+  document.querySelectorAll('[data-cd]').forEach(e => { e.textContent = fmt((+e.dataset.cd - t) / 1000); });
+  document.querySelectorAll('.pb[data-end]').forEach(e => { const t0 = +e.dataset.t0, en = +e.dataset.end, k = Math.min(1, Math.max(0, (t - t0) / Math.max(1, en - t0))); e.firstElementChild.style.width = (k * 100) + '%'; e.lastElementChild.textContent = fmt((en - t) / 1000); });
+}
+const pbar = (t0, end) => `<span class="pb" data-t0="${t0}" data-end="${end}"><i></i><b></b></span>`;
+function frame() { if (started && S) { if (view === 'map') placeShip(); if (!$('mission').hidden) gangMove(); } requestAnimationFrame(frame); }
+requestAnimationFrame(frame);
+
+/* ---------- камера сцены: тянуть пальцем, щипок или колесо — масштаб ---------- */
+function Cam(viewEl, world, mxF, myF, minMul) {
+  const c = { x: 0, y: 0, s: 0, min: .3, max: 1.4, def: .5 }, P = new Map(); let moved = 0, d0 = 0, tm = 0;
+  const vw = () => viewEl.clientWidth || innerWidth, vh = () => viewEl.clientHeight || innerHeight;
+  /* за край мира можно выйти на небольшой запас (mxF, myF — доля экрана): позади всегда небо */
+  const clamp = () => {
+    c.s = Math.min(c.max, Math.max(c.min, c.s)); const w = 1536 * c.s, h = 1024 * c.s, mx = vw() * mxF, my = vh() * myF;
+    c.x = vw() - w - mx > mx ? (vw() - w) / 2 : Math.min(mx, Math.max(vw() - w - mx, c.x));
+    c.y = vh() - h - my > my ? (vh() - h) / 2 : Math.min(my, Math.max(vh() - h - my, c.y));
+  };
+  const apply = () => { world.style.transform = `translate3d(${c.x.toFixed(1)}px,${c.y.toFixed(1)}px,0) scale(${c.s.toFixed(4)})`; world.style.setProperty('--k', (1 / c.s).toFixed(3)); };
+  const fit = () => { const cover = Math.max(vw() / 1536, vh() / 1024); c.min = (minMul || 1) * Math.min(cover, Math.max(vh() / 1024, vw() / 1900)); c.def = Math.min(cover, Math.max(vh() / 786, vw() / 1700)); c.max = Math.max(cover * 2.2, 1.15); if (!c.s) c.s = c.def; clamp(); apply(); };
+  /* точка мира (wx, wy) встаёт в долю экрана (sx, sy); anim — плавно */
+  const center = (wx, wy, sx, sy, anim) => { if (anim) { world.style.transition = 'transform .35s ease'; clearTimeout(tm); tm = setTimeout(() => { world.style.transition = ''; }, 400); } c.x = vw() * (sx == null ? .5 : sx) - wx * c.s; c.y = vh() * (sy == null ? .5 : sy) - wy * c.s; clamp(); apply(); };
+  const zoomAt = (px, py, k) => { const s0 = c.s; c.s = Math.min(c.max, Math.max(c.min, c.s * k)); c.x = px - (px - c.x) * c.s / s0; c.y = py - (py - c.y) * c.s / s0; clamp(); apply(); };
+  const pd = () => { const a = [...P.values()]; return Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); };
+  viewEl.addEventListener('pointerdown', e => { world.style.transition = ''; P.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (P.size === 1) moved = 0; if (P.size === 2) d0 = pd(); });
+  viewEl.addEventListener('pointermove', e => {
+    const p = P.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+    if (P.size === 1) { moved += Math.abs(dx) + Math.abs(dy); if (moved > 8) { c.x += dx; c.y += dy; clamp(); apply(); } }
+    else if (P.size === 2) { const d = pd(), a = [...P.values()], r = viewEl.getBoundingClientRect(); if (d0) zoomAt((a[0].x + a[1].x) / 2 - r.left, (a[0].y + a[1].y) / 2 - r.top, d / d0); d0 = d; moved = 99; }
+  });
+  const up = e => { P.delete(e.pointerId); if (P.size < 2) d0 = 0; };
+  viewEl.addEventListener('pointerup', up); viewEl.addEventListener('pointercancel', up); viewEl.addEventListener('pointerleave', up);
+  viewEl.addEventListener('wheel', e => { e.preventDefault(); const r = viewEl.getBoundingClientRect(); zoomAt(e.clientX - r.left, e.clientY - r.top, e.deltaY < 0 ? 1.12 : 1 / 1.12); }, { passive: false });
+  viewEl.addEventListener('click', e => { if (moved > 8) { e.stopPropagation(); e.preventDefault(); } }, true);
+  const reveal = (wx, wy) => { const sy = c.y + wy * c.s, lo = vh() * .44, hi = vh() * .8; if (sy >= lo && sy <= hi) return; world.style.transition = 'transform .35s ease'; clearTimeout(tm); tm = setTimeout(() => { world.style.transition = ''; }, 400); c.y += sy < lo ? lo - sy : hi - sy; clamp(); apply(); };
+  return { c, fit, center, zoomAt, reveal };
+}
+const camP = Cam($('port'), $('pw'), .04, .08), camM = Cam($('map'), $('mw'), .42, .28, .93);
+addEventListener('resize', () => { if (!started) return; if (view === 'port') { camP.c.s = 0; camP.fit(); camP.center(768, 470); } else { camM.c.s = 0; camM.fit(); mapHome(); } });
+
+/* ---------- куда ведёт текущее задание ---------- */
+function hintKey() {
+  if (!S) return ''; const o = R.objectives(S).next, id = o && o.id; if (!id) return '';
+  const atH = S.ship.at === 'H' && !S.ship.trip;
+  return ({ fly: atH ? 'n:K' : '', tether: 'n:K', board: 'n:K', home: S.ship.trip ? '' : 'n:H', pier: 'pier', land: 'pier', wh: 'b:warehouse', engine: S.run.engine === 'tethered' && atH ? 'n:K' : S.run.engine === 'carried' && !S.ship.trip ? 'n:H' : '', mast: 'b:mast', yard: 'b:shipyard', scout: atH ? 'n:B' : '', radio: 'b:mast', saw: 'b:sawmill', quarry: 'b:quarry', hall2: 'b:hall', ship2: 'b:shipyard' })[id] || '';
+}
+const GO = {
+  nika: () => openSheet('Экипаж', shCrew), ticket: () => openMail('leya'),
+  letter: () => openMail('bram'), fly: () => toMap('K'), tether: () => toMap('K'), board: () => toMap('K'), home: () => toMap('H'), pier: () => { toPort(); openPier(); }, land: () => { toPort(); openPier(); },
+  wh: () => { toPort(); openB('warehouse'); }, engine: () => S.run.engine === 'carried' ? toMap('H') : toMap('K'), mast: () => { toPort(); openB('mast'); }, yard: () => { toPort(); openB('shipyard'); }, scout: () => toMap('B'),
+  radio: () => { toPort(); openB('mast'); }, saw: () => { toPort(); openB('sawmill'); }, quarry: () => { toPort(); openB('quarry'); }, hall2: () => { toPort(); openB('hall'); }, ship2: () => { toPort(); openB('shipyard'); }
+};
+function toPort() { view = 'port'; sel = null; render(); }
+function toMap(n) { closeSheet(); view = 'map'; sel = n || null; render(); if (n) focusNode(n); }
+function mapHome(anim) { camM.c.s = camM.c.min; camM.center(768, 570, .5, .5, anim); }
+function focusNode(n, anim) { const N = R.MAP.nodes[n]; camM.center(N.x, N.y - 40, .34, .55, anim); }
+
+/* ---------- общий показ ---------- */
+function render() {
+  if (!started || !S) return;
+  const inM = S.ship.at === 'K' && !S.ship.trip;
+  $('game').classList.toggle('inm', inM); $('mission').hidden = !inM;
+  const pv = $('port').hidden, mv = $('map').hidden; $('port').hidden = view !== 'port'; $('map').hidden = view !== 'map';
+  if (view === 'port' && pv) camP.fit(); if (view === 'map' && mv) { camM.fit(); if (!camM.inited) { camM.inited = 1; mapHome(); } }
+  if (inM) renderMission();
+  renderHud(); if (view === 'port') renderPort(); else renderMap();
+  if (sheetFn) sheetFn();
+  nextScene(); live();
+}
+function renderRes() {
+  $('res').innerHTML = R.RES.map(r => `<span${S.w[r] >= R.cap(S, r) ? ' class="full"' : ''}>${I(RI[r])}${nf(S.w[r])}</span>`).join('');
+}
+function renderHud() {
+  renderRes(); lastW = S.w.wood + '/' + S.w.metal + '/' + S.w.crystal;
+  const inM = !$('mission').hidden, fetch = S.run.rescued === 6;
+  $('plate').textContent = inM ? (fetch ? 'Трос в тумане' : 'Спасательная миссия') : view === 'port' ? 'Тихая Гавань' : 'Карта неба';
+  let c = `<span class="chip ch">Глава ${Math.min(4, S.chapter)}</span>`;
+  const j = S.job; if (j) c += `<span class="chip">${I('ui/item_hammer')}${j.k === 'pier' ? 'Причал' : j.k === 'restore' ? 'Верфь' : B[j.kind].n} <span data-cd="${j.end}"></span></span>`;
+  if (S.mj) c += `<span class="chip">${I('ui/map_beacon_icon')}Мачта <span data-cd="${S.mj.end}"></span></span>`;
+  if (S.ship.upg) c += `<span class="chip">${I('ui/action_fleet')}Корабль <span data-cd="${S.ship.upg.end}"></span></span>`;
+  const tr = S.ship.trip; if (tr) c += `<span class="chip">${I('ui/item_compass')}${R.MAP.nodes[tr.route[tr.route.length - 1]].name.replace('Станция ', '')} <span data-cd="${tr.t[tr.t.length - 1]}"></span></span>`;
+  else if (S.ship.load) c += `<span class="chip">${I('ui/resource_metal')}Погрузка ${S.ship.hold.metal}/${R.BAL.ship[S.ship.tier].cargo}</span>`;
+  $('chips').innerHTML = c;
+  const un = S.mail.filter(m => !m.read).length; $('mailDot').hidden = !un; $('mailDot').textContent = un;
+  const o = R.objectives(S), nx = o.next;
+  $('obj').innerHTML = nx ? `${I(OBJI[nx.id] || 'ui/action_quests')}<span><small>ГЛАВА ${o.chapter} · ${esc(o.title).toUpperCase()}</small><b>${esc(nx.text)}</b></span><i>›</i>`
+    : `${I('ui/action_alliance')}<span><small>ГЛАВА 4 · ДВА РАССВЕТА</small><b>Совместный рейс с другом появится в следующем обновлении</b></span>`;
+  $('obj').dataset.go = nx ? nx.id : '';
+  const sw = $('swap'); sw.firstElementChild.src = 'kv/ui/' + (view === 'port' ? 'action_map' : 'action_home') + '.webp'; sw.lastElementChild.textContent = view === 'port' ? 'Карта' : 'Порт';
+  const hk = hintKey(), want = hk.startsWith('n:') ? 'map' : hk ? 'port' : ''; sw.classList.toggle('pulse', !inM && !!want && want !== view);
+  $('side').querySelector('[data-open=mail]').classList.toggle('pulse', !!nx && (nx.id === 'letter' || nx.id === 'ticket'));
+  $('side').querySelector('[data-open=crew]').classList.toggle('pulse', !!nx && nx.id === 'nika');
+  renderNcard();
+}
+$('obj').onclick = () => { const g = $('obj').dataset.go; if (g && GO[g]) GO[g](); else openSheet('Журнал', shJournal); };
+$('swap').onclick = () => { if (view === 'port') toMap(null); else toPort(); };
+$('res').onclick = () => openSheet('Склад', shStore, 1);
+$('side').addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (!b) return; ({ journal: () => openSheet('Журнал', shJournal), mail: () => openSheet('Письма', shMail), crew: () => openSheet('Экипаж', shCrew), menu: () => openSheet('Меню', shMenu, 1) })[b.dataset.open](); });
+
+/* ---------- порт ---------- */
+let portSig = '';
+function plotShown(kind) { const K = R.KIND[kind]; if (kind === 'warehouse') return S.run.rescued === 6; return (S.b.shipyard | 0) >= 1 && !!K; }
+function renderPort() {
+  const hint = hintKey(), sh = S.ship, j = S.job;
+  const sig = JSON.stringify([S.b, j && [j.k, j.kind, j.end], S.mj && S.mj.end, sh.upg && sh.upg.end, S.pier, sh.at, !!sh.trip, sh.tier, S.run, S.fl, hint]);
+  if (sig === portSig) return; portSig = sig;
+  if (hint !== renderPort.hint) { renderPort.hint = hint; const hp = hint === 'pier' ? [1250, 800] : hint.startsWith('b:') ? PLOT[R.KIND[hint.slice(2)].slot] : null; if (hp) camP.reveal(hp[0], hp[1]); }
+  let h = '';
+  for (const kind in B) {
+    const lv = S.b[kind], pos = PLOT[R.KIND[kind].slot], job = j && j.k === 'build' && j.kind === kind ? j : null, hn = hint === 'b:' + kind ? ' hint' : '', st = `left:${pos[0]}px;top:${pos[1]}px;z-index:${pos[1]}`;
+    if (lv != null) {
+      const w = kind === 'hall' || kind === 'shipyard' ? 200 : 180; let ex = '<i class="hit"></i>', off = '';
+      if (kind === 'shipyard' && lv === 0) { off = ' off'; ex += I('fx/smoke', 'fx'); if (j && j.k === 'restore') ex += pbar(j.t0, j.end); else if (S.run.engine === 'installed') ex += `<span class="tag warn">${I('ui/item_hammer')}Запустить</span>`; }
+      if (kind === 'shipyard' && sh.upg) ex += pbar(sh.upg.t0, sh.upg.end);
+      if (kind === 'mast') { if (S.mj) ex += pbar(S.mj.t0, S.mj.end); else if (S.run.engine === 'port' && (S.b.warehouse | 0) >= 1) ex += `<span class="tag warn">${I('ui/tech_crystal')}Поставить двигатель</span>`; else if (S.fl.clocks && !S.fl.mira) ex += `<span class="tag warn">${I('ui/map_beacon_icon')}Включить приёмник</span>`; if (S.run.engine !== 'installed') off = ' off'; }
+      if (job) ex += pbar(job.t0, job.end);
+      h += `<div class="sp${off}${hn}" style="${st};width:${w}px;height:${w}px" data-tap="b:${kind}"><img src="kv/${B[kind].img(lv)}.webp" alt="${B[kind].n}" draggable="false">${ex}</div>`;
+    } else if (job) h += `<div class="plot site" style="${st}" data-tap="b:${kind}">${I('b/construction_site')}${pbar(job.t0, job.end)}</div>`;
+    else if (plotShown(kind)) { const x = R.buildCheck(S, kind), lock = x.why === 'later' || x.why === 'hall'; h += `<div class="plot${lock ? ' lock' : ''}${hn}" style="${st}" data-tap="b:${kind}"><b>${lock ? LOCK : '+'}</b></div>`; }
+  }
+  if (sh.at === 'H' && !sh.trip) h += `<div class="sp bob" style="left:1362px;top:812px;width:270px;height:270px;z-index:900" data-tap="pier"><img src="kv/ship/frigate_${sh.tier}.webp" alt="Корабль" draggable="false"><i class="hit"></i>${S.run.aboard ? `<span class="tag">${I('ui/action_alliance')}${S.run.aboard} на борту</span>` : ''}</div>`;
+  $('pobj').innerHTML = h;
+  const pier = $('pier'); pier.className = hint === 'pier' ? 'hint' : '';
+  pier.innerHTML = !S.pier ? (j && j.k === 'pier' ? `<span class="tag">${I('ui/item_hammer')}Ремонт <span data-cd="${j.end}"></span></span>` : `<span class="tag warn">${I('ui/item_hammer')}Причал разбит</span>`) : (S.run.aboard === 6 && sh.at === 'H' && !sh.trip ? `<span class="tag warn">${I('ui/action_alliance')}Высадить людей</span>` : '');
+}
+$('pw').addEventListener('click', e => { const t = e.target.closest('[data-tap]'); if (!t) return; const k = t.dataset.tap; if (k === 'pier') openPier(); else if (k.startsWith('b:')) openB(k.slice(2)); });
+
+/* ---------- карта ---------- */
+const NSP = { H: ['map/city_blue', 250], B: ['map/relay_beacon', 176], K: ['map/lighthouse', 214], M: ['map/stone_node', 204] };
+const kGone = () => S.run.aboard === 6 || S.run.rescued === 6;
+function nodeName(n) { if (n === 'K') return !kGone() ? 'Станция «Кромка»' : S.run.engine === 'tethered' ? 'Трос с двигателем' : 'Здесь была «Кромка»'; return R.MAP.nodes[n].name; }
+function mapStatic() {
+  if ($('misl').firstChild) return;
+  $('misl').innerHTML = [['map/island_grass', 190, 250, 150], ['map/island_forest', 520, 890, 140], ['map/island_rocky', 1420, 560, 120], ['map/island_grass', 930, 130, 120], ['map/island_forest', 1430, 110, 130], ['map/island_rocky', 420, 420, 100], ['map/island_grass', 1300, 930, 110]].map(a => `<img class="isl" src="kv/${a[0]}.webp" style="left:${a[1]}px;top:${a[2]}px;width:${a[3]}px" alt="" draggable="false">`).join('');
+}
+let mapSig = '';
+function renderMap() {
+  mapStatic(); const N = R.MAP.nodes, hint = hintKey(), tr = S.ship.trip;
+  const sig = JSON.stringify([S.run, S.fl, S.b.shipyard, S.chapter, S.mine.left > 0, sel, hint, tr && tr.id, S.ship.tier]); if (sig === mapSig) return; mapSig = sig;
+  const onTrip = (a, b) => { if (!tr) return false; for (let i = 1; i < tr.route.length; i++) if ((tr.route[i - 1] === a && tr.route[i] === b) || (tr.route[i - 1] === b && tr.route[i] === a)) return true; return false; };
+  $('routes').innerHTML = R.MAP.edges.map(e => { const a = N[e[0]], b = N[e[1]], on = onTrip(e[0], e[1]); return `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${on ? '#ffd54a' : '#fff'}" stroke-width="${on ? 9 : 7}" stroke-dasharray="3 22" stroke-linecap="round" opacity="${on ? 1 : .8}"/>`; }).join('');
+  let h = '';
+  for (const n in N) {
+    let img = NSP[n][0], bdg = ''; const w = NSP[n][1];
+    if (n === 'K' && kGone()) { img = 'map/island_rocky'; if (S.run.engine === 'tethered') bdg = 'ui/tech_crystal'; }
+    if (n === 'B' && (S.b.shipyard | 0) >= 1 && !S.fl.clocks) bdg = 'ui/action_scout';
+    if (n === 'M' && S.chapter >= 4 && S.mine.left > 0) bdg = 'ui/resource_metal';
+    h += `<div class="node${sel === n ? ' sel' : ''}${hint === 'n:' + n ? ' hint' : ''}" style="left:${N[n].x}px;top:${N[n].y}px;width:${w}px;z-index:${N[n].y}" data-node="${n}"><img src="kv/${img}.webp" alt="" draggable="false">${bdg ? `<span class="bdg">${I(bdg)}</span>` : ''}<span class="nm">${esc(nodeName(n))}</span></div>`;
+  }
+  $('mobj').innerHTML = h; $('mship').firstElementChild.src = `kv/ship/frigate_${S.ship.tier}.webp`; placeShip();
+}
+function placeShip() { const p = R.shipPos(S, now()), e = $('mship'); e.style.left = (p.moving ? p.x : p.x + 96) + 'px'; e.style.top = (p.moving ? p.y : p.y + 6) + 'px'; e.classList.toggle('l', p.dir < 0); }
+$('mw').addEventListener('click', e => { const t = e.target.closest('[data-node]'); sel = t ? t.dataset.node : null; render(); if (sel) focusNode(sel, true); });
+$('ncX').onclick = () => { sel = null; render(); mapHome(true); };
+function renderNcard() {
+  const box = $('ncard'); if (view !== 'map' || !sel) { box.hidden = true; return; } box.hidden = false;
+  const n = sel, sh = S.ship, tr = sh.trip, Rn = S.run, here = sh.at === n && !tr, atH = sh.at === 'H' && !tr; $('ncT').textContent = nodeName(n);
+  const rt = !tr && !sh.load && sh.at !== n ? R.route(sh.at, n, R.speed(S)) : null;
+  const way = rt ? `<p class="cost"><span>${I('ui/item_compass')}${rt.path.map(x => ({ H: 'Гавань', B: 'Буй', K: 'Кромка', M: 'Рудник' })[x]).join(' → ')}</span><span>${I('ui/item_speedup')}${dur(rt.ms / 1000)}</span></p>` : '';
+  const go = (label, cls) => `<div class="acts"><button class="btn ${cls || 'go'}" data-a="fly" data-v="${n}">${label}</button></div>`;
+  let h = '';
+  if (tr) h = `<p>Корабль в пути: ${esc(R.MAP.nodes[tr.route[tr.route.length - 1]].name)}.</p><p class="cost"><span>${I('ui/item_speedup')}<span data-cd="${tr.t[tr.t.length - 1]}"></span></span></p>`;
+  else if (sh.load) h = `<p>Корабль у рудника, идёт погрузка: ${sh.hold.metal} из ${R.BAL.ship[sh.tier].cargo}. Потом он сам вернётся домой.</p>`;
+  else if (n === 'H') h = here ? `<p>Наш порт. Корабль стоит у причала.</p><div class="acts"><button class="btn" data-a="port">В порт</button></div>` : `<p>Наш порт.</p>${way}${go('Вернуться')}`;
+  else if (n === 'K') {
+    if (Rn.aboard === 6) h = `<p>Станцию сорвало с якорей. Пассажиры у нас на борту — сначала высадите их в Гавани. Двигатель ждёт на тросе.</p>`;
+    else if (Rn.rescued < 6) h = `<p>Брам ждёт двигатель. На станции шесть пассажиров.</p>${way}` + (!sh.pilot ? `<p class="note warn">Сначала назначьте Нику на рейс.</p><div class="acts"><button class="btn" data-a="crew">Экипаж</button></div>` : S.fl.bram ? go('Вылететь') : `<p class="note warn">Сначала откройте письмо Брама.</p><div class="acts"><button class="btn" data-a="mail" data-v="bram">Письмо</button></div>`) + `<p class="note">Рейс вдвоём с другом — в следующем обновлении.</p>`;
+    else if (Rn.engine === 'tethered') h = `<p>Станции больше нет. На страховочном тросе висит наш двигатель.</p>${way}${atH ? go('За двигателем') : ''}`;
+    else h = `<p>Станцию унесло в облака. Здесь остались только ветер и обрывок цепи.</p>`;
+  } else if (n === 'B') {
+    if (S.fl.clocks) h = `<p>Причалы столичных рейсов пусты. Часы на них стоят: 03:17.</p>`;
+    else if ((S.b.shipyard | 0) >= 1) h = `<p>Рядом с буем — причалы столичных рейсов. Ника осмотрит их.</p>${way}${atH ? go('Отправить Нику') : ''}`;
+    else h = `<p>Сигнальный буй на полпути к «Кромке». Рядом — причалы столичных рейсов.</p><p class="note">Разведка откроется после запуска верфи.</p>`;
+  } else if (n === 'M') {
+    const mn = S.mine; h = `<p>Летающий рудник. Корабль грузит по 20 металла каждые 5 секунд, пока не заполнит трюм.</p><p class="cost"><span>${I('ui/resource_metal')}${mn.left} из ${R.BAL.mine.total}</span></p>`;
+    if (S.chapter < 4) h += `<p class="note">Рейсы за металлом откроются после главы 3.</p>`;
+    else if (mn.left <= 0) h += `<p class="note">Жила выбрана. Восстановится через <span data-cd="${mn.regen}"></span>.</p>`;
+    else h += way + (atH ? go('За металлом') : '');
+  }
+  $('ncB').innerHTML = h;
+}
+$('ncB').addEventListener('click', e => { const a = e.target.closest('[data-a]'); if (a) doA(a.dataset.a, a.dataset.v); });
+
+/* ---------- рейс у «Кромки» ---------- */
+function renderMission() {
+  const Rn = S.run, sc = S.school, fetch = Rn.rescued === 6, six = R.BAL.seats; let t = '', btn = '', extra = '';
+  if (fetch && Rn.engine === 'tethered' && sc === 'amber') MS.found = true;
+  $('mSh').src = `kv/ship/frigate_${S.ship.tier}.webp`; $('mSt').hidden = fetch; $('mTug').hidden = fetch;
+  $('mSt').classList.toggle('still', sc === 'red' && Rn.engine !== 'aboard');
+  const engVis = Rn.engine === 'tethered' && (!fetch || MS.found); $('mEng').classList.toggle('h', !engVis); $('mRope').hidden = !engVis;
+  $('mission').classList.toggle('fog', fetch && Rn.engine === 'tethered' && !MS.found);
+  const seats = Array.from({ length: six }, (_, i) => Rn.engine === 'aboard' || Rn.engine === 'carried' ? `<span class="seat eng">${I('ui/tech_crystal')}</span>` : `<span class="seat${i < Rn.aboard ? ' on' : ''}">${i < Rn.aboard ? I('ui/action_alliance') : ''}</span>`).join('');
+  if (!fetch) {
+    if (Rn.engine === 'aboard') { t = 'Станцию сорвало с якорей. Ящик с двигателем занял все шесть мест — людей брать некуда.'; btn = ['tether', 'Двигатель на трос']; }
+    else if (Rn.aboard < six) {
+      t = (sc === 'red' ? 'Страховочная цепь: Брам закрепил станцию, трап стоит ровно.' : 'Ветер водит трап. Нажимайте, когда метка в зелёной зоне.') + (sc === 'green' ? ' Парусная сеть берёт двоих за раз.' : '');
+      extra = `<div class="gang"><small>Трап</small><i class="zone"></i><i class="mark" id="gMark" style="left:50%"></i></div>`; btn = ['board', 'Принять на борт'];
+    } else { t = 'Все шестеро на борту. Двигатель остаётся на тросе — за ним вернёмся.'; btn = ['return', 'В Гавань']; }
+  } else if (Rn.engine === 'tethered') {
+    if (!MS.found) { if (MS.until) { t = 'Ищем трос в тумане…'; extra = `<span class="pb" style="position:relative;left:0;top:0;transform:none;width:100%;display:block;margin:.4rem 0" data-t0="${MS.until - 4000}" data-end="${MS.until}"><i></i><b></b></span>`; } else { t = 'Станции нет — только туман. Где-то здесь на тросе висит двигатель.'; btn = ['search', 'Искать трос']; } }
+    else if (sc === 'blue') { t = 'Трос найден. Кран с запасным плечом поднимет двигатель одним движением.'; btn = ['pickup', 'Поднять краном']; }
+    else if (!MS.hook) { t = (sc === 'amber' ? 'Посадочные огни показали трос в тумане. ' : 'Трос найден. ') + 'Зацепите двигатель лебёдкой.'; btn = ['hook', 'Зацепить']; }
+    else { t = 'Двигатель на лебёдке. Поднимайте.'; btn = ['pickup', 'Поднять на борт']; }
+  } else { t = 'Двигатель на борту. Возвращаемся.'; btn = ['return', 'В Гавань']; }
+  const sig = JSON.stringify([t, btn, seats, extra]); if (renderMission.sig === sig) return; renderMission.sig = sig;
+  $('mB').innerHTML = `<p>${t}</p>${extra}<div class="acts"><div class="seats"><small>БОРТ</small>${seats}</div>${btn ? `<button class="btn go" data-m="${btn[0]}">${btn[1]}</button>` : ''}</div>`;
+}
+let gPos = .5;
+function gangMove() { const m = $('gMark'); if (!m) return; gPos = S.school === 'red' ? .5 : .5 + .44 * Math.sin(performance.now() / 520) * Math.cos(performance.now() / 1730); m.style.left = (gPos * 100) + '%'; }
+$('mB').addEventListener('click', e => {
+  const b = e.target.closest('[data-m]'); if (!b) return; const m = b.dataset.m;
+  if (m === 'tether') act('run.tether');
+  else if (m === 'board') { if (Math.abs(gPos - .5) <= .13) act('run.board', { n: S.school === 'green' ? 2 : 1 }); else toast('Порыв ветра — трап увело. Ловите момент!', 1); }
+  else if (m === 'return') act('trip.return');
+  else if (m === 'search') { MS.until = now() + 4000; render(); }
+  else if (m === 'hook') { MS.hook = true; render(); }
+  else if (m === 'pickup') act('run.pickup');
+});
+
+/* ---------- окна ---------- */
+function openSheet(title, fn, sm) {
+  sheetFn = () => { $('shT').textContent = typeof title === 'function' ? title() : title; const b = $('shB'), st = b.scrollTop, h = fn(); if (b._h !== h) { b._h = h; b.innerHTML = h; b.scrollTop = st; } };
+  $('shB')._h = null; $('shP').classList.toggle('sm', !!sm); $('sheet').hidden = false; sheetFn(); live();
+}
+function closeSheet() { sheetFn = null; $('sheet').hidden = true; }
+$('shX').onclick = closeSheet;
+$('sheet').addEventListener('click', e => { if (e.target === $('sheet')) return closeSheet(); const a = e.target.closest('[data-a]'); if (a) doA(a.dataset.a, a.dataset.v); });
+function doA(a, v) {
+  switch (a) {
+    case 'build': { const r = act(S.b[v] ? 'build.upgrade' : 'build.start', { kind: v }); if (r.ok && !S.b[v]) closeSheet(); break; }
+    case 'assign': if (act('crew.assign', { id: v }).ok) toast(CAP[v].n + ' ведёт корабль.'); break;
+    case 'crew': openSheet('Экипаж', shCrew); break;
+    case 'repair': act('dock.repair'); break;
+    case 'land': act('run.land'); break;
+    case 'install': act('radio.install'); break;
+    case 'listen': act('radio.listen'); break;
+    case 'restore': act('shipyard.restore'); break;
+    case 'shipup': act('ship.upgrade'); break;
+    case 'fly': { const r = act('trip.dispatch', { to: v }); if (r.ok) { sel = null; render(); mapHome(true); } break; }
+    case 'mail': openMail(v); break;
+    case 'mails': openSheet('Письма', shMail); break;
+    case 'map': toMap(v || null); break;
+    case 'port': closeSheet(); toPort(); break;
+    case 'close': closeSheet(); break;
+    case 'install-app': install(); break;
+    case 'reset': openSheet('Начать заново?', () => `<p>Порт, корабль и пройденные главы будут сброшены. Вернуть их будет нельзя.</p><div class="acts"><button class="btn" data-a="close">Отмена</button><button class="btn bad" data-a="reset2">Сбросить</button></div>`, 1); break;
+    case 'reset2': closeSheet(); started = false; S = null; portSig = mapSig = ''; renderMission.sig = ''; renderPort.hint = null; try { localStorage.removeItem(LKEY); } catch (e) { } showOnb(); break;
+    case 'logout': logout(); break;
+  }
+}
+const costRow = (c, t) => `<p class="cost">${R.RES.map((r, i) => c[i] ? `<span${S.w[r] < c[i] ? ' class="no"' : ''}>${I(RI[r])}${nf(c[i])}</span>` : '').join('')}${t != null ? `<span>${I('ui/item_speedup')}${dur(t)}</span>` : ''}</p>`;
+function upBlock(kind) {
+  const lv = S.b[kind], has = lv != null, j = S.job;
+  if (j && j.k === 'build' && j.kind === kind) return `<h3>${has ? 'Улучшение до уровня ' + ROM[j.to] : 'Стройка'}</h3><p class="cost"><span>${I('ui/item_hammer')}Осталось <span data-cd="${j.end}"></span></span></p>`;
+  const x = R.buildCheck(S, kind);
+  if (x.why === 'later') return `<p class="note">Нужен зал порта уровня ${ROM[R.KIND[kind].hall]}. ${WHY.later}</p>`;
+  if (x.why === 'max') return `<p class="note">${WHY.max}</p>`;
+  if (x.why === 'restore') return '';
+  let h = `<h3>${has ? 'Уровень ' + ROM[lv + 1] : 'Построить'}</h3>`;
+  if (!x.c) return h + `<p class="note warn">${why(x)}</p>`;
+  let tip = x.code ? why(x) : ''; if (x.why === 'res') tip += S.w.metal < x.c[1] && S.chapter >= 4 ? ' Металл можно привезти с Рудника.' : S.w.wood < x.c[0] && (S.b.sawmill | 0) ? ' Древесину даёт лесопилка.' : '';
+  return h + `<div class="buy">${costRow(x.c, x.t)}<button class="btn go" data-a="build" data-v="${kind}"${x.code ? ' disabled' : ''}>${has ? 'Улучшить' : 'Построить'}</button></div>` + (tip ? `<p class="note warn">${tip}</p>` : '');
+}
+const STAT = [['hp', 'ui/stat_health', 'Прочность'], ['dmg', 'ui/stat_attack', 'Урон'], ['arm', 'ui/stat_armor', 'Броня'], ['spd', 'ui/stat_speed', 'Скорость'], ['cargo', 'ui/item_chest', 'Трюм']];
+const statRow = (t, nx) => `<div class="stats">${STAT.map(s => `<div>${I(s[1])}<span>${t[s[0]]}${nx ? ` <em>+${nx[s[0]] - t[s[0]]}</em>` : ''}</span><small>${s[2]}</small></div>`).join('')}</div>`;
+function shipBlock() {
+  const sh = S.ship, T = R.BAL.ship, cur = T[sh.tier], x = R.shipCheck(S), nx = x.to ? T[x.to] : null; let h = '';
+  h += `<div class="row"><img class="pic s" src="kv/ship/frigate_${sh.tier}.webp" alt=""><div class="txt"><h3>«${cur.name}» · ступень ${ROM[sh.tier]}</h3>${statRow(cur, nx)}</div></div>`;
+  if (sh.upg) return h + `<p class="cost"><span>${I('ui/action_fleet')}Корабль на стапеле: <span data-cd="${sh.upg.end}"></span></span></p>`;
+  if (!nx) return h + `<p class="note">«Флагман» — высшая ступень.</p>`;
+  const W = { story: 'Улучшение корабля откроется после главы 3.', yard: 'Нужна верфь уровня ' + ROM[x.need] + '.', away: 'Корабль должен стоять у причала.', hp: 'Сначала почините корабль.', slip: WHY.slip, res: WHY.res };
+  return h + `<h3>Следующая ступень: «${nx.name}»</h3><div class="buy">${costRow(x.c, x.t)}<button class="btn go" data-a="shipup"${x.code ? ' disabled' : ''}>Улучшить</button></div>` + (x.code ? `<p class="note warn">${W[x.why] || ''}</p>` : '');
+}
+function openB(kind) {
+  const d = B[kind];
+  openSheet(() => d.n + (S.b[kind] ? ' · уровень ' + ROM[S.b[kind]] : ''), () => {
+    const lv = S.b[kind], has = lv != null, L = Math.max(1, lv | 0), Rn = S.run, j = S.job; let info = d.d || '', sp = '';
+    if (R.BAL.prod[kind]) { const p = R.BAL.prod[kind]; info += ` ${has ? 'Сейчас' : 'На уровне I'}: ${p[1] * L} в час.`; }
+    if (kind === 'warehouse') info += ` Вместимость на уровне ${ROM[L]}: ${nf(5000 * L)} / ${nf(4000 * L)} / ${nf(600 * L)}.` + (has ? '' : ' Без склада порт вмещает только 1000 / 800 / 100.');
+    if (kind === 'mast') {
+      if (S.mj) sp = `<p class="cost"><span>${I('ui/tech_crystal')}Ставим двигатель: <span data-cd="${S.mj.end}"></span></span></p>`;
+      else if (Rn.engine === 'installed') sp = S.fl.mira ? `<p class="note">Приёмник записал первую часть послания.</p><div class="acts"><button class="btn" data-a="mail" data-v="mira">Запись</button></div>` : S.fl.clocks ? `<p class="note warn">Эфир ожил. Включите приёмник.</p><div class="acts"><button class="btn go" data-a="listen">Включить</button></div>` : `<p class="note">Мачта работает, но эфир пуст. ${(S.b.shipyard | 0) >= 1 ? 'Пусть Ника осмотрит причалы у буя.' : 'Сначала запустите верфь.'}</p>`;
+      else if (Rn.engine === 'port') sp = (S.b.warehouse | 0) >= 1 ? `<p class="note warn">Двигатель в порту. Установка займёт 5 секунд.</p><div class="acts"><button class="btn go" data-a="install">Поставить</button></div>` : `<p class="note warn">Двигатель в порту, но сначала нужен склад.</p>`;
+      else sp = `<p class="note">Мачта молчит: ей нужен двигатель. ${Rn.engine === 'aboard' ? 'Сейчас он на борту — его ждут на «Кромке».' : Rn.engine === 'tethered' ? 'Он висит на тросе там, где стояла «Кромка».' : 'Корабль уже везёт его в порт.'}</p>`;
+    }
+    if (kind === 'shipyard') {
+      if (lv === 0) sp = j && j.k === 'restore' ? `<p class="cost"><span>${I('ui/item_hammer')}Запускаем верфь: <span data-cd="${j.end}"></span></span></p>` : `<p class="note">Верфь повреждена бурей. Корабль летает, но улучшать его негде.</p>` + (Rn.engine === 'installed' ? `<div class="buy">${costRow(R.BAL.tut.shipyard.c, R.BAL.tut.shipyard.t)}<button class="btn go" data-a="restore"${j ? ' disabled' : ''}>Запустить</button></div>` : `<p class="note warn">Сначала поставьте двигатель на радиомачту.</p>`);
+      else sp = shipBlock();
+    }
+    return `<div class="row"><img class="pic" src="kv/${d.img(L)}.webp" alt=""><div class="txt">${info ? `<p>${info}</p>` : ''}${kind === 'shipyard' && lv > 0 ? '' : sp}${R.KIND[kind].active && !(kind === 'shipyard' && lv === 0) || !has ? upBlock(kind) : ''}</div></div>${kind === 'shipyard' && lv > 0 ? sp : ''}`;
+  });
+}
+function openPier() {
+  openSheet('Причал и корабль', () => {
+    const sh = S.ship, j = S.job, cur = R.BAL.ship[sh.tier], home = sh.at === 'H' && !sh.trip; let p = '';
+    if (!S.pier) p = j && j.k === 'pier' ? `<p class="cost"><span>${I('ui/item_hammer')}Чиним причал: <span data-cd="${j.end}"></span></span></p>` : `<p class="note warn">Причал разбит бурей. Вылетать и возвращаться можно, а высадить людей — только после ремонта.</p><div class="buy">${costRow(R.BAL.tut.pier.c, R.BAL.tut.pier.t)}<button class="btn go" data-a="repair"${j ? ' disabled' : ''}>Починить</button></div>`;
+    else if (S.run.aboard === 6 && home) p = `<div class="buy"><p class="note warn" style="flex:1">На борту шесть человек с «Кромки». Причал готов.</p><button class="btn go" data-a="land">Высадить</button></div>`;
+    else p = `<p class="note">Причал исправен.</p>`;
+    return p + `<div class="row"><img class="pic s" src="kv/ship/frigate_${sh.tier}.webp" alt=""><div class="txt"><h3>«${cur.name}» · ступень ${ROM[sh.tier]}</h3><p>${sh.pilot ? 'Корабль ведёт Ника Вейл.' : 'На рейс никто не назначен.'} ${home ? 'Корабль у причала.' : 'Корабль в рейсе.'}${S.run.engine === 'aboard' ? ' На борту ящик с двигателем для «Кромки».' : ''}</p>${statRow(cur)}</div></div>`;
+  });
+}
+function shStore() {
+  return `<div class="list">${R.RES.map(r => { const k = Object.keys(R.BAL.prod).find(x => R.BAL.prod[x][0] === r), per = (S.b[k] | 0) * R.BAL.prod[k][1]; return `<div class="li">${I(RI[r])}<div><b>${RN[r]}: ${nf(S.w[r])} из ${nf(R.cap(S, r))}</b><small>${per ? '+' + per + ' в час (' + B[k].n.toLowerCase() + ')' : 'Пока не добывается: ' + NEED[r]}</small></div></div>`; }).join('')}</div><p class="note">${(S.b.warehouse | 0) ? 'Склад уровня ' + ROM[S.b.warehouse] + '.' : 'Склада ещё нет.'} Пока вас нет, порт копит добычу не дольше 8 часов.</p>`;
+}
+function shJournal() {
+  const o = R.objectives(S), m = R.m1(S), EN = { aboard: 'на борту', tethered: 'на тросе', carried: 'в пути', port: 'в порту', installed: 'на мачте' };
+  return `<h3>Глава ${o.chapter}. ${esc(o.title)}</h3><div class="list">${o.list.map(x => `<div class="li${x.done ? ' done' : ''}">${I(OBJI[x.id] || 'ui/action_quests')}<div><b>${esc(x.text)}</b></div>${x.done ? '<span class="mk">✓</span>' : ''}</div>`).join('')}</div>
+   ${o.chapter >= 4 ? '<p class="note">Глава 4 «Два рассвета» — совместный рейс с другом. Она появится в следующем обновлении; пока можно укреплять порт.</p>' : ''}
+   <h3 style="margin-top:1rem">Журнал рейса</h3><div class="rec"><div><small>Спасено</small><b>${m.rescued} из 6</b></div><div><small>Двигатель</small><b>${EN[m.engine]}</b></div><div><small>Склад</small><b>${ROM[m.warehouse]}</b></div><div><small>Верфь</small><b>${ROM[m.shipyard]}</b></div><div><small>Глава</small><b>${m.chapter}</b></div></div>`;
+}
+function shMail() {
+  const L = S.mail.slice().reverse();
+  return L.length ? `<div class="list">${L.map(m => { const d = MAIL[m.id]; return d ? `<button class="li${m.read ? '' : ' new'}" data-a="mail" data-v="${m.id}">${I(d.ic)}<div><b>${esc(d.t)}</b><small>${esc(d.from)}</small></div></button>` : ''; }).join('')}</div>` : '<p>Писем пока нет.</p>';
+}
+function openMail(id) {
+  const d = MAIL[id], m = S.mail.find(x => x.id === id); if (!d || !m) return;
+  if (!m.read) act('letter.read', { id }, 1);
+  openSheet(d.t, () => `<div class="letter"><b>${esc(d.from)}</b>${esc(d.body)}</div><div class="acts"><button class="btn lnk" data-a="mails">Все письма</button>${id === 'bram' && S.run.rescued < 6 && !S.run.docked && S.ship.at === 'H' && !S.ship.trip ? '<button class="btn go" data-a="map" data-v="K">К карте</button>' : '<button class="btn" data-a="close">Закрыть</button>'}</div>`);
+}
+function shCrew() {
+  return `<div class="list">${['nika', 'tikhon', 'bram', 'iva'].map(k => { const c = CAP[k], on = S.crew.indexOf(k) >= 0; return `<div class="li face${on ? '' : ' lock'}">${I(c.img)}<div><b>${c.n}</b><small>${c.r}${on ? (S.ship.pilot === k ? ' · ведёт корабль' : ' · в экипаже') : ''}</small>${on ? '' : `<small>${c.how}</small>`}</div>${on ? (k === 'nika' && !S.ship.pilot ? '<button class="btn go" style="margin-left:auto" data-a="assign" data-v="nika">На рейс</button>' : '<span class="mk">✓</span>') : ''}</div>`; }).join('')}</div>`;
+}
+function shMenu() {
+  const s = SCH[S.school] || SCH.blue;
+  return `<div class="row"><img class="pic s" src="kv/${s.em}.webp" alt=""><div class="txt"><h3>Капитан ${esc(S.name)}</h3><p>${s.n}. ${s.p}: ${s.d}</p><p class="note">Облако: ${esc(cloudStat())}. Версия ${VER}.${SESS && SESS.email ? '<br>Аккаунт: ' + esc(SESS.email) : ''}</p></div></div>
+   <div class="acts">${$('install').hidden ? '' : '<button class="btn lnk" data-a="install-app">Установить на телефон</button>'}<button class="btn lnk" data-a="reset">Начать заново</button><button class="btn bad" data-a="logout">Выйти</button></div>`;
+}
+
+/* ---------- сюжет ---------- */
+function nextScene() {
+  if (story || !started || !S) return; const skip = [];
+  for (const sc of SC) { if (S.seen[sc[0]]) continue; if (sc[1](S)) { story = { ids: skip.concat(sc[0]), lines: sc[2], i: 0 }; closeSheet(); sayDraw(); return; } skip.push(sc[0]); }
+}
+function sayDraw() {
+  const l = story.lines[story.i], who = l[0], c = CAP[who], txt = typeof l[1] === 'function' ? l[1](S) : l[1], box = $('say');
+  box.className = 'pan say' + (c && c.img ? '' : ' nof') + (who === '' ? ' nar' : '');
+  box.innerHTML = who === '#' ? `<p class="ru" style="text-align:center;font-size:2.2rem;color:var(--gold3);margin:1.2rem 0">${esc(txt)}</p><i>дальше ›</i>` : `${c && c.img ? I(c.img) : ''}${c ? `<b>${c.n}${c.r ? ' · ' + c.r.toLowerCase() : ''}</b>` : ''}<p>${esc(txt)}</p><i>дальше ›</i>`;
+  $('story').hidden = false;
+}
+$('story').onclick = () => { if (!story) return; if (++story.i < story.lines.length) return sayDraw(); const ids = story.ids; story = null; $('story').hidden = true; act('scene.seen', { ids }, 1); };
+
+/* ---------- мелочи ---------- */
+document.addEventListener('gesturestart', e => e.preventDefault());   // iPhone: страница не должна увеличиваться щипком
+document.addEventListener('contextmenu', e => { if (!e.target.closest('input,.letter')) e.preventDefault(); });
+function preload() { ['bg/storm', 'bg/sky', 'map/city_blue', 'map/relay_beacon', 'map/lighthouse', 'map/stone_node', 'map/island_rocky', 'cap/nika', 'cap/bram', 'cap/tikhon', 'cap/mira', 'ship/repair_tug', 'ui/tech_crystal', 'ui/action_alliance', 'b/construction_site', 'b/warehouse', 'ui/f_btn_gold', 'ui/f_btn_red'].forEach(n => { const i = new Image(); i.src = 'kv/' + n + '.webp'; }); }
+
+/* ---------- старт страницы ---------- */
+SESS = sGet(); if (SESS && SESS.at) showSigned(); else showLogin(); updInst();
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
+if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.__kv = { get S() { return S; }, R, act, skip: ms => { OFF += ms; tick(); }, view: () => view };
+})();
