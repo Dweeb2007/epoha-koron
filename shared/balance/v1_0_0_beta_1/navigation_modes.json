@@ -1,0 +1,23 @@
+[
+  {
+    "id": "dispatcher",
+    "name_ru": "Диспетчерская",
+    "condition": "dispatcher_votes > direct_votes",
+    "description_ru": "Дежурный альянс публикует расписание; одно изменение можно оспорить.",
+    "source": "pdf_v1_p29"
+  },
+  {
+    "id": "direct",
+    "name_ru": "Прямые договоры",
+    "condition": "direct_votes > dispatcher_votes",
+    "description_ru": "Города заключают транзитные договоры попарно.",
+    "source": "pdf_v1_p29"
+  },
+  {
+    "id": "mixed",
+    "name_ru": "Смешанный",
+    "condition": "dispatcher_votes = direct_votes",
+    "description_ru": "Магистрали ведёт диспетчер, боковые ветки — города.",
+    "source": "pdf_v1_p29"
+  }
+]

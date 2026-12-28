@@ -1,0 +1,207 @@
+[
+  {
+    "id": "tutorial_final",
+    "system": "tutorial_economy",
+    "expected": {
+      "wood": 410,
+      "metal": 270,
+      "crystal": 50
+    },
+    "description_ru": "Точный остаток после обучения",
+    "source": "pdf_v1_p09"
+  },
+  {
+    "id": "upgrade_34",
+    "system": "ship_upgrade",
+    "expected": {
+      "before": [
+        9420,
+        6780,
+        1350
+      ],
+      "after": [
+        8220,
+        6130,
+        1270
+      ],
+      "target_hp": 1500,
+      "target_cargo": 300,
+      "time_s": 900
+    },
+    "description_ru": "Склад III, зал/верфь IV",
+    "source": "pdf_v1_p11"
+  },
+  {
+    "id": "route_short",
+    "system": "route",
+    "expected": {
+      "path": [
+        "H",
+        "B",
+        "K"
+      ],
+      "length": 280,
+      "speed": 14,
+      "time_ms": 20000
+    },
+    "description_ru": "Короткий путь",
+    "source": "pdf_v1_p14"
+  },
+  {
+    "id": "route_detour",
+    "system": "route",
+    "expected": {
+      "path": [
+        "H",
+        "M",
+        "K"
+      ],
+      "length": 420,
+      "speed": 14,
+      "time_ms": 30000
+    },
+    "description_ru": "Обход",
+    "source": "pdf_v1_p14"
+  },
+  {
+    "id": "damage_85_45",
+    "system": "damage",
+    "expected": {
+      "attack": 85,
+      "armor": 45,
+      "damage": 58
+    },
+    "description_ru": "Формула брони",
+    "source": "pdf_v1_p19"
+  },
+  {
+    "id": "simultaneous",
+    "system": "combat",
+    "expected": {
+      "hp_before": [
+        50,
+        50
+      ],
+      "incoming_damage": [
+        58,
+        58
+      ],
+      "hp_after": [
+        0,
+        0
+      ]
+    },
+    "description_ru": "Одновременный нокаут",
+    "source": "pdf_v1_p19"
+  },
+  {
+    "id": "offline_12h",
+    "system": "production",
+    "expected": {
+      "rate_h": 120,
+      "elapsed_s": 43200,
+      "credited": 960
+    },
+    "description_ru": "Офлайн не более 8 часов",
+    "source": "pdf_v1_p09"
+  },
+  {
+    "id": "repair_151",
+    "system": "repair",
+    "expected": {
+      "lost_hp": 151,
+      "metal": 10,
+      "time_s": 20
+    },
+    "description_ru": "Округление вверх",
+    "source": "pdf_v1_p20"
+  },
+  {
+    "id": "beacon_contested",
+    "system": "beacon",
+    "expected": {
+      "initial_blue_ms": 52000,
+      "initial_red_ms": 47000,
+      "remaining_s": 8,
+      "red_only": 55000,
+      "contested_red": 47000,
+      "blue": 52000
+    },
+    "description_ru": "Ничья в круге не начисляет",
+    "source": "pdf_v1_p18"
+  },
+  {
+    "id": "season_total",
+    "system": "season",
+    "expected": {
+      "stage_count": 18,
+      "per_stage_milli": 10000,
+      "battles": 2,
+      "battle_reward_milli": 20000,
+      "pool_milli": 220000
+    },
+    "description_ru": "Максимум 220",
+    "source": "pdf_v1_p26"
+  },
+  {
+    "id": "season_ratio",
+    "system": "season",
+    "expected": {
+      "contribution": [
+        3,
+        1
+      ],
+      "shares_milli": [
+        7500,
+        2500
+      ]
+    },
+    "description_ru": "Распределение",
+    "source": "pdf_v1_p26"
+  },
+  {
+    "id": "vote_tie",
+    "system": "vote",
+    "expected": {
+      "dispatcher": 3,
+      "direct": 3,
+      "winner": "mixed"
+    },
+    "description_ru": "Равенство даёт смешанный режим",
+    "source": "pdf_v1_p29"
+  },
+  {
+    "id": "ore_empty",
+    "system": "gather",
+    "expected": {
+      "remaining": 12,
+      "cargo_free": 8,
+      "batch": 20,
+      "credited": 8
+    },
+    "description_ru": "Сбор ограничен остатком и трюмом",
+    "source": "pdf_v1_p15"
+  },
+  {
+    "id": "home_protection",
+    "system": "authorization",
+    "expected": {
+      "target": "home",
+      "allowed": false,
+      "balance_unchanged": true
+    },
+    "description_ru": "Дом защищён",
+    "source": "pdf_v1_p15"
+  },
+  {
+    "id": "duplicate_delivery",
+    "system": "idempotency",
+    "expected": {
+      "same_event_replayed": true,
+      "deliveries": 1,
+      "reward_count": 1
+    },
+    "description_ru": "Дубли не дают второй двигатель/награду",
+    "source": "pdf_v1_p34"
+  }
+]

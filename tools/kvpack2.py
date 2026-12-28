@@ -9,8 +9,8 @@
 
   b/      07_buildings   все 90: снимки тех же 3D-моделей по уровням I–V — карточки в окнах зданий
   story/  09_story       иллюстрации глав; показываются только с началом своей главы
-  item/   04_inventory   предметы сюжета: значки писем и заданий, рисунки на листках писем
-  cap/    08_portraits   портрет Леи для сюжетных сцен
+  item/   04_inventory   все 60 предметов таблицы баланса: значки писем, заданий, мастерской, журнала
+  cap/    08_portraits   портреты Леи, адмирала Марен и Яры для сюжетных сцен
   face/   08_portraits   лица шестерых с «Кромки» — места на борту в рейсе
   ui/     01_ui          замок для закрытых глав
 """
@@ -20,9 +20,11 @@ from PIL import Image
 SRC = sys.argv[1]
 DOCS = sys.argv[2] if len(sys.argv) > 2 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'docs')
 OUT = os.path.join(DOCS, 'kv', 'x')
-STORY = 4                                                    # сколько глав уже есть в игре (CHPIC в docs/js/app.js)
-ITEMS = ['postal_letter', 'glass_ticket_left', 'glass_ticket_right', 'spare_engine', 'telescope', 'radio_receiver', 'clock_0317']
-CAPS = ['lea']
+STORY = 21                                                   # сколько глав уже есть в игре (CHPIC в docs/js/app.js)
+# предметы: все 60 из таблицы баланса (shared/balance/.../items.json, поле icon_id) — значки писем, заданий, мастерской и журнала
+BAL = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'shared', 'balance', 'v1_0_0_beta_1')
+ITEMS = sorted(x['icon_id'].split('/')[-1] for x in json.load(open(os.path.join(BAL, 'items.json'), encoding='utf-8')))
+CAPS = ['lea', 'admiral_maren', 'yara']
 FACES = ['lea', 'passenger_m', 'passenger_f', 'dockworker']
 UI = ['icon_button_lock']
 

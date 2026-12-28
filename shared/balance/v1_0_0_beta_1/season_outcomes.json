@@ -1,0 +1,23 @@
+[
+  {
+    "id": "temp_harbors",
+    "min_ports": 0,
+    "max_ports": 2,
+    "scene_ru": "Временная площадь на корпусе флагмана",
+    "source": "pdf_v1_p26"
+  },
+  {
+    "id": "rebuilding",
+    "min_ports": 3,
+    "max_ports": 4,
+    "scene_ru": "Совместное строительство улиц и дока",
+    "source": "pdf_v1_p26"
+  },
+  {
+    "id": "safe_paths",
+    "min_ports": 5,
+    "max_ports": 6,
+    "scene_ru": "Готовые пути и восстановленные порты",
+    "source": "pdf_v1_p26"
+  }
+]

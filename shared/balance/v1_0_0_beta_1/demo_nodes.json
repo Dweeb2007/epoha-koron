@@ -1,0 +1,46 @@
+[
+  {
+    "id": "H",
+    "name_ru": "Тихая Гавань",
+    "map_id": "demo_01",
+    "x_visual": 0,
+    "z_visual": 0,
+    "kind": "home",
+    "model_id": "model/world/city_blue",
+    "source": "pdf_v1_p14",
+    "coordinate_source": "proposed_v1"
+  },
+  {
+    "id": "B",
+    "name_ru": "Буй",
+    "map_id": "demo_01",
+    "x_visual": 140,
+    "z_visual": 70,
+    "kind": "beacon",
+    "model_id": "model/world/relay_beacon",
+    "source": "pdf_v1_p14",
+    "coordinate_source": "proposed_v1"
+  },
+  {
+    "id": "M",
+    "name_ru": "Рудник",
+    "map_id": "demo_01",
+    "x_visual": 140,
+    "z_visual": -100,
+    "kind": "mine",
+    "model_id": "model/world/metal_node",
+    "source": "pdf_v1_p14",
+    "coordinate_source": "proposed_v1"
+  },
+  {
+    "id": "K",
+    "name_ru": "Кромка",
+    "map_id": "demo_01",
+    "x_visual": 280,
+    "z_visual": 0,
+    "kind": "station",
+    "model_id": "model/campaign/kromka_station",
+    "source": "pdf_v1_p14",
+    "coordinate_source": "proposed_v1"
+  }
+]

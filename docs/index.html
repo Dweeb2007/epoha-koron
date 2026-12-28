@@ -195,7 +195,7 @@ button.li:active{background:rgba(29,74,143,.8)}
 .li .mk{flex:none;margin-left:auto;font:400 1.6rem 'Russo One',sans-serif;color:var(--ok)}
 .letter{padding:1.2rem 1.6rem;border-radius:.6rem;background:linear-gradient(#fff7df,#f0dfb4);color:#3b2a10;font:400 1.4rem/1.5 Rubik,sans-serif;box-shadow:inset 0 0 0 .12rem #c9a55a;white-space:pre-line;-webkit-user-select:text;user-select:text}
 .letter b{display:block;font:400 1.3rem 'Russo One',sans-serif;color:#7a4a06;margin-bottom:.4rem}
-.rec{display:grid;grid-template-columns:repeat(5,1fr);gap:.5rem;margin:.6rem 0}
+.rec{display:grid;grid-template-columns:repeat(6,1fr);gap:.5rem;margin:.6rem 0}
 .rec div{padding:.5rem .3rem;border-radius:.9rem;background:rgba(6,19,44,.62);border:.12rem solid #35589a;text-align:center}
 .rec small{display:block;color:var(--mut);font-size:1rem}
 .rec b{font:400 1.25rem 'Russo One',sans-serif}
@@ -236,6 +236,39 @@ button.chc:active{transform:scale(.96)}
 .letter>.lp{float:right;display:flex;gap:.4rem;margin:0 0 .5rem 1rem}
 .letter>.lp>img{width:6.4rem;height:6.4rem;object-fit:contain;filter:drop-shadow(0 .3rem .3rem rgba(90,60,10,.35))}
 .seat img[src*="/face/"]{width:100%;height:100%;border-radius:.65rem;object-fit:cover}
+
+/* ---------- место сюжета (главы 4–21): панель шага, порты на буксир, предметы ---------- */
+#mission.calm{background:#2f8fe8 url(kv/bg/sky.webp) center/cover}
+.g3 #mission.calm{background:none}
+#mission.calm::before{display:none}
+.swho{display:block;font:400 1.05rem 'Russo One',sans-serif;color:var(--gold3);letter-spacing:.04em}
+.sd{display:block;margin-top:.15rem;font-size:1.15rem;line-height:1.3;color:var(--mut)}
+.sbtn{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.sbtn .btn{min-width:12.5rem}
+.sbtn .btn.lnk{min-width:0}
+.sbtn.n3{flex-wrap:nowrap;gap:.5rem}
+.sbtn.n3 .btn{min-width:0;padding:0 1.7rem .25rem;font-size:1.25rem}   /* три решения в одну строку вместе со ссылкой «Карта» */
+.ports{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;margin:.2rem 0 .3rem}
+.prt{display:flex;align-items:center;justify-content:space-between;gap:.5rem;min-height:3.7rem;padding:.2rem .3rem .2rem .8rem;border-radius:.9rem;background:rgba(6,19,44,.62);border:.12rem solid #35589a}
+.prt b{font:400 1.05rem 'Russo One',sans-serif;white-space:nowrap}
+.prt.ok{border-color:var(--gold)}
+.prt .mk{padding-right:.6rem;font:400 1.5rem 'Russo One',sans-serif;color:var(--ok)}
+.prt [data-cd]{padding-right:.6rem;font:400 1.15rem 'Russo One',sans-serif;color:var(--gold3)}
+.prt .btn{min-width:0;height:3.6rem;padding:0 .9rem .15rem;font-size:1rem}
+.prt .st{padding-right:.7rem;font:400 1.02rem 'Russo One',sans-serif;color:var(--ok);white-space:nowrap}
+.prt .st.off{color:var(--mut)}
+.prt.off{opacity:.62}
+.cost .want{color:var(--gold3)}
+#mP .acts .stock{margin:0 auto 0 0;display:flex;gap:1.1rem;align-items:center;font-size:1.15rem}
+#mP .cost{margin:.2rem 0;font-size:1.15rem}
+.hstep{margin-top:.6rem;padding:.7rem 1rem;border-radius:1rem;background:rgba(6,19,44,.62);border:.12rem solid #c99a2b}
+.hstep p{margin:0 0 .3rem;font-size:1.3rem;color:#dbe7ff}
+.its{display:flex;flex-wrap:wrap;gap:.4rem}
+.its span{display:inline-flex;align-items:center;gap:.35rem;padding:.2rem .8rem .2rem .3rem;border-radius:1.4rem;background:rgba(6,19,44,.62);border:.12rem solid #35589a;font-size:1.15rem}
+.its img{width:2.6rem;height:2.6rem;object-fit:contain}
+.crf{margin:.15rem 0;gap:.6rem;flex-wrap:nowrap;padding:.15rem 0 .15rem .2rem;border-top:.1rem solid rgba(120,160,230,.18)}
+.crf>.cost:first-child{flex:1 1 0;min-width:0}
+.crf .btn{height:4.7rem;min-width:11.5rem;padding:0 1.4rem .2rem;font-size:1.15rem}
 
 /* ---------- рейс у станции ---------- */
 #mission{position:absolute;inset:0;z-index:5;overflow:hidden;background:#27307a url(kv/bg/storm.webp) center/cover}
@@ -382,8 +415,10 @@ button.chc:active{transform:scale(.96)}
   </div></div>
   <div class="pan" id="onb" hidden><h2>Новый капитан</h2><div class="body" id="onbB"></div></div>
 </div>
-<script src="js/rules.js?v=5"></script>
-<script src="js/g3d.js?v=5"></script>
-<script src="js/app.js?v=5"></script>
+<script src="js/gd.js?v=6"></script>
+<script src="js/story.js?v=6"></script>
+<script src="js/rules.js?v=6"></script>
+<script src="js/g3d.js?v=6"></script>
+<script src="js/app.js?v=6"></script>
 </body>
 </html>

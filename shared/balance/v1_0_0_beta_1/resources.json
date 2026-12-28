@@ -1,0 +1,32 @@
+[
+  {
+    "id": "wood",
+    "name_ru": "Древесина",
+    "initial": 600,
+    "initial_capacity": 1000,
+    "warehouse_capacity_per_level": 5000,
+    "production_per_level_h": 120,
+    "producer_id": "sawmill",
+    "source": "pdf_v1_p09"
+  },
+  {
+    "id": "metal",
+    "name_ru": "Металл",
+    "initial": 400,
+    "initial_capacity": 800,
+    "warehouse_capacity_per_level": 4000,
+    "production_per_level_h": 90,
+    "producer_id": "stone_quarry",
+    "source": "pdf_v1_p09"
+  },
+  {
+    "id": "crystal",
+    "name_ru": "Кристаллы",
+    "initial": 60,
+    "initial_capacity": 100,
+    "warehouse_capacity_per_level": 600,
+    "production_per_level_h": 6,
+    "producer_id": "crystal_mine",
+    "source": "pdf_v1_p09"
+  }
+]

@@ -1,0 +1,68 @@
+[
+  {
+    "id": "NO_ACCESS",
+    "message_ru": "Нет доступа",
+    "retryable": false,
+    "source": "pdf_v1_p33"
+  },
+  {
+    "id": "BAD_STATE",
+    "message_ru": "Недопустимое состояние",
+    "retryable": false,
+    "source": "pdf_v1_p33"
+  },
+  {
+    "id": "CARGO_FULL",
+    "message_ru": "Трюм заполнен",
+    "retryable": false,
+    "source": "pdf_v1_p33"
+  },
+  {
+    "id": "QUEUE_BUSY",
+    "message_ru": "Очередь занята",
+    "retryable": true,
+    "source": "pdf_v1_p33"
+  },
+  {
+    "id": "NOT_ENOUGH",
+    "message_ru": "Недостаточно материалов",
+    "retryable": false,
+    "source": "pdf_v1_p33"
+  },
+  {
+    "id": "STALE_REV",
+    "message_ru": "Состояние изменилось",
+    "retryable": true,
+    "source": "pdf_v1_p33"
+  },
+  {
+    "id": "TARGET_HIDDEN",
+    "message_ru": "Цель скрыта",
+    "retryable": false,
+    "source": "pdf_v1_p33"
+  },
+  {
+    "id": "WINDOW_CLOSED",
+    "message_ru": "Окно закрыто",
+    "retryable": false,
+    "source": "pdf_v1_p33"
+  },
+  {
+    "id": "BAD_INPUT",
+    "message_ru": "Проверьте параметры",
+    "retryable": false,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "RATE_LIMITED",
+    "message_ru": "Слишком много запросов",
+    "retryable": true,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "CONFLICT",
+    "message_ru": "Действие уже выполняется",
+    "retryable": true,
+    "source": "proposed_v1"
+  }
+]

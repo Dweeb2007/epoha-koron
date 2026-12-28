@@ -3,13 +3,13 @@
    Команды названы как в ТЗ (стр. 34): trip.dispatch, run.tether, run.board, run.pickup, dock.repair, run.land,
    build.start, radio.install, shipyard.restore, scout.send … Время всегда передаётся снаружи (мс, UTC). */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(); else root.KVR = factory();
-})(typeof self !== 'undefined' ? self : this, function () {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./story.js'), require('./gd.js')); else root.KVR = factory(root.KVS, root.KVG);
+})(typeof self !== 'undefined' ? self : this, function (ST, GD) {
   'use strict';
-  const VERSION = 'm1-1';
+  const VERSION = 'm1-3';   // m1-3: сюжет глав 4–21 (story.js) по таблицам баланса (gd.js): награды глав, сюжетные предметы, рецепты, узлы сбора
   const RES = ['wood', 'metal', 'crystal'];
 
-  /* ---------- баланс (стр. 9, 11, 14, 15 ТЗ; числа для теста) ---------- */
+  /* ---------- баланс (стр. 9, 11, 14, 15 ТЗ). Те же числа лежат в таблицах shared/balance; сверку ведёт tests/gamedata.test.js ---------- */
   const BAL = {
     start: [600, 400, 60],
     cap0: [1000, 800, 100],            // до склада
@@ -25,7 +25,9 @@
       { name: 'Караванщик', hp: 1200, dmg: 85, arm: 35, spd: 18, cargo: 240, c: [600, 300, 35], min: 5 },
       { name: 'Броненосец', hp: 1500, dmg: 110, arm: 45, spd: 20, cargo: 300, c: [1200, 650, 80], min: 15 },
       { name: 'Флагман', hp: 2000, dmg: 145, arm: 60, spd: 22, cargo: 400, c: [2400, 1300, 160], min: 45 }],
-    mine: { total: 600, per: 20, every: 5000, regen: 600000 },
+    node: {   // узлы сбора (таблица resource_nodes, первый уровень): что дают, сколько всего, сколько за раз, как часто, когда восстановятся; st — где хранится остаток
+      M: Object.assign({ r: 'metal', st: 'mine' }, GD.NODE.metal), F: Object.assign({ r: 'wood', st: 'grove' }, GD.NODE.wood)
+    },
     seats: 6
   };
 
@@ -36,9 +38,10 @@
       H: { name: 'Тихая Гавань', x: 330, y: 690 },
       B: { name: 'Сигнальный буй', x: 760, y: 500 },
       K: { name: 'Станция «Кромка»', x: 1180, y: 300 },
-      M: { name: 'Рудник', x: 1130, y: 800 }
+      M: { name: 'Рудник', x: 1130, y: 800 },
+      F: { name: 'Лесной остров', x: 130, y: 560 }
     },
-    edges: [['H', 'B', 140], ['B', 'K', 140], ['H', 'M', 210], ['M', 'K', 210]]
+    edges: [['H', 'B', 140], ['B', 'K', 140], ['H', 'M', 210], ['M', 'K', 210], ['H', 'F', 80]]
   };
 
   /* ---------- 18 участков порта (стр. 7–8): у участка одна функция. Радиомачта стоит отдельно, на якоре Radio острова ---------- */
@@ -47,7 +50,7 @@
     quarry: { slot: 'P04', hall: 1, active: 1 }, mast: { slot: 'Radio', hall: 1 }, tower: { slot: 'P05', hall: 2 }, warehouse: { slot: 'P06', hall: 1, active: 1 },
     academy: { slot: 'P07', hall: 2 }, hall: { slot: 'P08', hall: 1, active: 1 }, generator: { slot: 'P09', hall: 3 },
     mine: { slot: 'P10', hall: 2, active: 1 }, infirmary: { slot: 'P11', hall: 2 }, market: { slot: 'P12', hall: 2 },
-    alliance: { slot: 'P13', hall: 2 }, command: { slot: 'P14', hall: 2 }, workshop: { slot: 'P15', hall: 2 },
+    alliance: { slot: 'P13', hall: 2 }, command: { slot: 'P14', hall: 2 }, workshop: { slot: 'P15', hall: 2, active: 1, max: 1 },   // у мастерской пока один уровень: следующие ничего бы не давали
     tavern: { slot: 'P16', hall: 3 }, post: { slot: 'P17', hall: 1 }, shipyard: { slot: 'P18', hall: 1, active: 1 }
   };
   const MAXLV = 5;
@@ -61,7 +64,9 @@
       pier: 0, job: null, mj: null,
       ship: { tier: 1, hp: BAL.ship[1].hp, at: 'H', trip: null, load: null, upg: null, pilot: null, hold: { wood: 0, metal: 0, crystal: 0 } },
       run: { id: 'run-1', engine: 'aboard', aboard: 0, rescued: 0, carrier: null, docked: false },
-      mine: { left: BAL.mine.total, regen: null },
+      mine: { left: BAL.node.M.total, regen: null }, grove: { left: BAL.node.F.total, regen: null },
+      st: { i: 0, cnt: 0, job: null, pick: {}, res: {} }, pe: [], ports: [], cj: null, cq: [],
+      xp: 0, owed: [0, 0, 0], gr: {},
       crew: ['nika'], items: {}, fl: {}, seen: {}, log: [],
       mail: [{ id: 'bram', t: now, read: 0 }], rc: {}, rcq: []
     };
@@ -92,26 +97,30 @@
 
   /* ---------- маршрут (стр. 14): минимум времени по открытым рёбрам, при равенстве — по порядку ID ---------- */
   function speed(S) { return Math.max(1, BAL.ship[S.ship.tier].spd); }
-  function route(from, to, v) {
-    let best = null;
+  /* карта для этого игрока: постоянные узлы и места текущей главы (story.js, SLOTS) */
+  function nodes(S) { const N = Object.assign({}, MAP.nodes), C = S && ST.CH[S.chapter]; if (C && C.nodes) for (const k in C.nodes) N[k] = { name: C.nodes[k].n, x: ST.SLOTS[k].x, y: ST.SLOTS[k].y, story: C.nodes[k] }; return N; }
+  function edges(S) { const Ed = MAP.edges.slice(), C = S && ST.CH[S.chapter]; if (C && C.nodes) for (const k in C.nodes) for (const e of ST.SLOTS[k].e) Ed.push([k, e[0], Math.round(e[1] * (C.nodes[k].far || 1))]); return Ed; }
+  const isSlot = id => !!ST.SLOTS[id];
+  function route(from, to, v, S) {
+    const Ed = edges(S); let best = null;
     (function walk(at, path, ms, legs) {
       if (at === to) { const key = path.join('>'); if (!best || ms < best.ms || (ms === best.ms && key < best.key)) best = { path: path.slice(), ms, legs: legs.slice(), key }; return; }
-      for (const e of MAP.edges) {
+      for (const e of Ed) {
         const nx = e[0] === at ? e[1] : e[1] === at ? e[0] : null; if (!nx || path.indexOf(nx) >= 0) continue;
         const leg = Math.ceil(1000 * e[2] / v); path.push(nx); legs.push(leg); walk(nx, path, ms + leg, legs); path.pop(); legs.pop();
       }
     })(from, [from], 0, []);
     return best;
   }
-  function dist(from, to) { let d = 0; const r = route(from, to, 1); if (!r) return 0; for (let i = 1; i < r.path.length; i++) { const a = r.path[i - 1], b = r.path[i]; d += MAP.edges.find(e => (e[0] === a && e[1] === b) || (e[0] === b && e[1] === a))[2]; } return d; }
+  function dist(from, to, S) { let d = 0; const r = route(from, to, 1, S), Ed = edges(S); if (!r) return 0; for (let i = 1; i < r.path.length; i++) { const a = r.path[i - 1], b = r.path[i]; d += Ed.find(e => (e[0] === a && e[1] === b) || (e[0] === b && e[1] === a))[2]; } return d; }
   function startTrip(S, to, kind, t) {
-    const r = route(S.ship.at, to, speed(S)); const ts = [t]; for (const l of r.legs) ts.push(ts[ts.length - 1] + l);
+    const r = route(S.ship.at, to, speed(S), S); const ts = [t]; for (const l of r.legs) ts.push(ts[ts.length - 1] + l);
     S.ship.trip = { id: 'trip-' + (S.seq + 1), kind, route: r.path, t: ts }; return S.ship.trip;
   }
   function shipPos(S, now) {   // где корабль сейчас: {x,y,moving,dir}
-    const tr = S.ship.trip; if (!tr) { const n = MAP.nodes[S.ship.at]; return { x: n.x, y: n.y, moving: false, at: S.ship.at, dir: 1 }; }
+    const N = nodes(S), tr = S.ship.trip; if (!tr) { const n = N[S.ship.at] || N.H; return { x: n.x, y: n.y, moving: false, at: S.ship.at, dir: 1 }; }
     let i = 0; while (i < tr.t.length - 2 && now >= tr.t[i + 1]) i++;
-    const a = MAP.nodes[tr.route[i]], b = MAP.nodes[tr.route[i + 1]], k = Math.min(1, Math.max(0, (now - tr.t[i]) / (tr.t[i + 1] - tr.t[i])));
+    const a = N[tr.route[i]] || N.H, b = N[tr.route[i + 1]] || N.H, k = Math.min(1, Math.max(0, (now - tr.t[i]) / (tr.t[i + 1] - tr.t[i])));
     return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, moving: true, at: null, dir: b.x >= a.x ? 1 : -1, hx: b.x - a.x, hy: b.y - a.y, eta: tr.t[tr.t.length - 1] };
   }
 
@@ -131,7 +140,8 @@
     let t = Infinity, what = null; const sh = S.ship;
     const c = (x, w) => { if (x != null && x < t) { t = x; what = w; } };
     c(S.job && S.job.end, 'job'); c(S.mj && S.mj.end, 'mast'); c(sh.upg && sh.upg.end, 'upg');
-    c(sh.trip && sh.trip.t[sh.trip.t.length - 1], 'trip'); c(sh.load && sh.load.next, 'load'); c(S.mine.regen, 'regen');
+    c(sh.trip && sh.trip.t[sh.trip.t.length - 1], 'trip'); c(sh.load && sh.load.next, 'load'); c(S.mine.regen, 'regen'); c(S.grove && S.grove.regen, 'regrow');
+    c(S.st && S.st.job && S.st.job.end, 'sjob'); c(S.cj && S.cj.end, 'craft');
     return { t, what };
   }
   function arrive(S, t, ev) {
@@ -143,17 +153,18 @@
       if (holdSum(S)) { const n = unload(S); if (n) ev.push(E(S, t, 'cargo.unloaded', { n })); }
     }
     if (at === 'B' && tr.kind === 'scout') { S.fl.clocks = 1; ev.push(E(S, t, 'scout.arrived')); startTrip(S, 'H', 'home', t); }   // Ника осмотрела причалы и сама идёт домой
-    if (at === 'M' && tr.kind === 'mine') S.ship.load = { next: t + BAL.mine.every };
+    if (BAL.node[at] && tr.kind === 'mine') S.ship.load = { next: t + BAL.node[at].every };
   }
-  function loadTick(S, t, ev) {
-    const free = BAL.ship[S.ship.tier].cargo - holdSum(S), take = Math.max(0, Math.min(BAL.mine.per, S.mine.left, free));
-    S.ship.hold.metal += take; S.mine.left -= take;
-    if (S.mine.left <= 0 && !S.mine.regen) S.mine.regen = t + BAL.mine.regen;
-    if (free - take <= 0 || S.mine.left <= 0) { S.ship.load = null; startTrip(S, 'H', 'home', t); ev.push(E(S, t, 'mine.loaded', { metal: S.ship.hold.metal })); }
-    else S.ship.load.next = t + BAL.mine.every;
+  function loadTick(S, t, ev) {   // сбор: не больше порции, остатка узла и свободного трюма (formulas: gather)
+    const N = BAL.node[S.ship.at] || BAL.node.M, r = N.r, src = S[N.st];
+    const free = BAL.ship[S.ship.tier].cargo - holdSum(S), take = Math.max(0, Math.min(N.per, src.left, free));
+    S.ship.hold[r] += take; src.left -= take;
+    if (src.left <= 0 && !src.regen) src.regen = t + N.regen;
+    if (free - take <= 0 || src.left <= 0) { S.ship.load = null; startTrip(S, 'H', 'home', t); ev.push(E(S, t, 'mine.loaded', { r, n: S.ship.hold[r], metal: S.ship.hold.metal })); }
+    else S.ship.load.next = t + N.every;
   }
   function advance(S, now) {
-    const ev = []; let budget = BAL.prodCapMs;
+    const ev = []; let budget = BAL.prodCapMs; stEnsure(S);
     for (let g = 0; g < 20000; g++) {
       const d = nextDue(S); if (!d.what || d.t > now) break;
       budget = accrue(S, d.t, budget);
@@ -169,11 +180,123 @@
       else if (d.what === 'upg') { const u = S.ship.upg; S.ship.upg = null; S.ship.tier = u.to; S.ship.hp = BAL.ship[u.to].hp; ev.push(E(S, d.t, 'ship.upgraded', { to: u.to })); }
       else if (d.what === 'trip') arrive(S, d.t, ev);
       else if (d.what === 'load') loadTick(S, d.t, ev);
-      else if (d.what === 'regen') { S.mine.left = BAL.mine.total; S.mine.regen = null; }
+      else if (d.what === 'regen') { S.mine.left = BAL.node.M.total; S.mine.regen = null; }
+      else if (d.what === 'regrow') { S.grove.left = BAL.node.F.total; S.grove.regen = null; }
+      else if (d.what === 'sjob') stJobDone(S, d.t, ev);
+      else if (d.what === 'craft') {   // готова одна деталь; следующая из очереди начинается в ту же секунду
+        const j = S.cj, nx = S.cq.shift(); S.items[j.item] = (S.items[j.item] | 0) + 1; ev.push(E(S, d.t, 'craft.done', { item: j.item }));
+        S.cj = nx ? { item: nx, end: d.t + GD.RECIPE[nx].sec * 1000, t0: d.t } : null;
+      }
+      stRun(S, d.t, ev);
     }
-    accrue(S, now, budget);
+    accrue(S, now, budget); stRun(S, now, ev);
     return ev;
   }
+
+
+  /* ---------- сюжет глав 4–21: шаги, ветки, работа на месте, награды (данные — story.js) ---------- */
+  function stEnsure(S) {   // сохранения прежних версий не знают этих полей
+    if (!S.st) S.st = { i: 0, cnt: 0, job: null, pick: {}, res: {} }; if (!S.st.pick) S.st.pick = {}; if (!S.st.res) S.st.res = {};
+    if (!S.ports) S.ports = []; if (!S.pe) S.pe = []; if (!S.grove) S.grove = { left: BAL.node.F.total, regen: null }; if (S.cj === undefined) S.cj = null; if (!S.cq) S.cq = []; if (!S.items) S.items = {};
+    if (S.xp == null) S.xp = 0; if (!S.owed) S.owed = [0, 0, 0]; if (!S.gr) S.gr = {};
+    if (S.items.ticket) delete S.items.ticket;   // прежнее имя левой половины билета; сам предмет вернёт grants() под именем из таблицы
+    if (isSlot(S.ship.at) && !S.ship.trip && !(ST.CH[S.chapter] && ST.CH[S.chapter].nodes[S.ship.at])) S.ship.at = 'H';   // места сюжета у этой главы нет (сохранение из другой версии) — корабль дома
+    return S.st;
+  }
+  /* ---------- предметы, рецепты, награды (таблицы баланса, gd.js) ---------- */
+  const ITEM = {}; for (const k in GD.ITEM) ITEM[k] = { n: GD.ITEM[k].n, ic: 'x/item/' + k, kind: GD.ITEM[k].k, max: GD.ITEM[k].max };
+  const BLD = { repair_workshop: 'workshop', post_office: 'post' };   // здание рецепта в таблице → здание порта
+  const mat = m => { const c = [0, 0, 0]; for (const k in m) GD.RECIPE[k].c.forEach((x, i) => { c[i] += x * m[k]; }); return c; };   // стоимость материалов набора деталей
+  const payOf = s => s.c || mat(s.mat);
+  /* что мастерская делает сейчас: только детали, которые нужны сюжету (кнопок без применения ТЗ не допускает) */
+  const USED = (() => { const u = { beacon_lens: 1, winch: 1 }; for (const n in ST.CH) for (const s of ST.CH[n].steps) { if (s.k === 'craft') u[s.item] = 1; for (const k in (s.use || {})) u[k] = 1; } return Object.keys(u).filter(k => GD.RECIPE[k]); })();
+  /* рецепт открыт: по главе из таблицы; линзу и лебёдку открывает условие главы 7 lens_recipe_unlocked */
+  const recipeOpen = (S, item) => !!GD.RECIPE[item] && (ITEM[item].kind === 'story_component' ? !!S.fl.recipes : S.chapter >= GD.RECIPE[item].ch);
+  function grants(S, now, ev) {   // сюжетные предметы (таблица story_grants): один раз на игрока; так же получают своё и прежние сохранения
+    for (const g of GD.GRANT) {
+      const id = g[0]; if (S.gr[id] || id === 'spare_engine') continue;   // двигатель — единственный груз рейса (S.run), а не предмет в сумке
+      if (g[2] !== 'first_run_open' && S.chapter <= g[1]) continue;
+      S.gr[id] = 1; S.items[id] = Math.min(ITEM[id].max, (S.items[id] | 0) + 1); ev.push(E(S, now, 'item.granted', { id }));
+    }
+  }
+  function gain(S, c) {   // ресурсы награды: что не поместилось на склад, ждёт на почте и не сгорает (settings: economy.overflow_to_mail_rewards)
+    const got = [0, 0, 0]; RES.forEach((r, i) => { const fit = Math.max(0, Math.min(c[i], cap(S, r) - S.w[r])); S.w[r] += fit; got[i] = fit; S.owed[i] += c[i] - fit; }); return got;
+  }
+  function level(S) { const x = S.xp | 0; let l = 1; while (l < GD.XP.length && x >= GD.XP[l]) l++; return { lv: l, xp: x, base: GD.XP[l - 1], next: l < GD.XP.length ? GD.XP[l] : null }; }   // уровень профиля (таблица player_levels)
+  const lost = S => GD.PORT.length - (S.ports || []).length;                 // сколько портов осталось временными пристанями
+  function tags(S, n) {   // признаки для веток шагов и реплик главы n
+    const t = {}, st = S.st || {}, p = (st.pick && st.pick[n]) || [], k = (S.ports || []).length;
+    for (const o of p) t[o] = 1;
+    if (st.res && st.res[n]) t[st.res[n]] = 1;
+    t[k >= 5 ? 's5' : k >= 3 ? 's3' : 's0'] = 1;
+    t[(S.ports || []).indexOf('port_windmill') >= 0 ? 'mill' : 'nomill'] = 1; t[(S.ports || []).indexOf('port_reef') >= 0 ? 'reef' : 'noreef'] = 1;
+    if (n === ST.LAST && p.length) t['v' + (k > 0 ? p[p.length - 1] : 'mixed')] = 1;   // голосуют только порты, которые довёл игрок; иначе все воздержались
+    return t;
+  }
+  const tagOK = (T, w) => !w || (w[0] === '!' ? !T[w.slice(1)] : !!T[w]);
+  const need = (S, s) => s.n === 'lost' ? lost(S) : (s.n || 1);
+  const stSkip = (S, s, T) => !tagOK(T, s.when) || (s.n === 'lost' && lost(S) === 0);
+  function stCur(S) {   // текущий шаг; шаги чужой ветки пропускаются
+    const C = ST.CH[S.chapter]; if (!C) return null; const st = stEnsure(S), T = tags(S, S.chapter);
+    while (st.i < C.steps.length) { if (!stSkip(S, C.steps[st.i], T)) return C.steps[st.i]; st.i++; st.cnt = 0; }
+    return null;
+  }
+  function stDone(S, s) {
+    const sh = S.ship;
+    if (s.k === 'build') return (S.b[s.kind] | 0) >= s.lv;
+    if (s.k === 'craft') return (S.items[s.item] | 0) >= s.n;
+    if (s.k === 'go') return sh.at === s.at && !sh.trip;
+    if (s.k === 'home') return sh.at === 'H' && !sh.trip;
+    if (s.k === 'work') return S.st.cnt >= need(S, s);
+    return false;   // pick, pay, ports закрывает команда story.do
+  }
+  function stNext(S, now, ev) {   // шаг закрыт; у шага может быть свой итог: Ива приходит в экипаж после трёх буёв (таблица captains: three_buoys_accepted)
+    const st = S.st, s = ST.CH[S.chapter].steps[st.i]; if (s && s.crew) addCrew(S, s.crew);
+    if (s && s.ev) for (const e of [].concat(s.ev)) ev.push(E(S, now, 'objective', { ch: S.chapter, ev: e, n: s.evn || (s.k === 'work' ? need(S, s) : 1) }));   // условие главы из таблицы chapter_objectives
+    ev.push(E(S, now, 'story.step', { ch: S.chapter, i: st.i })); st.i++; st.cnt = 0;
+  }
+  function stFinish(S, now, ev) {   // глава закрыта: награда выдаётся один раз, потому что номер главы растёт один раз
+    const n = S.chapter, C = ST.CH[n], T = tags(S, n);
+    for (const r of [C.reward].concat((C.rw || []).filter(x => tagOK(T, x.when)))) {
+      if (!r) continue;
+      (r.crew || []).forEach(c => addCrew(S, c)); (r.mail || []).forEach(m => addMail(S, m, now));
+      for (const k in (r.items || {})) S.items[k] = (S.items[k] | 0) + r.items[k];
+      for (const k in (r.fl || {})) S.fl[k] = r.fl[k];
+    }
+    const cr = GD.CHREW[n];   // награда главы из таблицы rewards: ресурсы и опыт профиля
+    if (cr) {
+      const got = gain(S, cr); S.xp += cr[3];
+      if (S.owed.some(x => x > 0)) { const m = S.mail.find(x => x.id === 'owed'); if (m) { m.read = 0; m.t = now; } else addMail(S, 'owed', now); }
+      ev.push(E(S, now, 'chapter.reward', { n, c: cr.slice(0, 3), xp: cr[3], got }));
+    }
+    for (const k in GD.CAPTAIN) if (GD.CAPTAIN[k].ev === 'chapter_' + (n < 10 ? '0' : '') + n + '_complete') addCrew(S, k);   // Клим — после главы 5, Мира — после главы 10
+    S.chapter = n + 1; S.st.i = 0; S.st.cnt = 0; S.st.job = null; ev.push(E(S, now, 'chapter', { n: n + 1 }));
+  }
+  function stRun(S, now, ev) {   // продвинуть сюжет, пока шаги закрываются сами; наёмный экипаж начинает свою работу без команды
+    for (let g = 0; g < 80; g++) {
+      grants(S, now, ev);
+      if (S.chapter < ST.FIRST || S.chapter > ST.LAST) return;
+      const s = stCur(S), st = S.st;
+      if (!s) { stFinish(S, now, ev); continue; }
+      if (stDone(S, s)) { stNext(S, now, ev); continue; }
+      if (s.k === 'work' && s.auto && !st.job && S.ship.at === s.at && !S.ship.trip) { st.job = { end: now + s.sec * 1000, t0: now }; ev.push(E(S, now, 'story.work.started', { i: st.i })); }
+      return;
+    }
+  }
+  function stJobDone(S, t, ev) {
+    const st = S.st, j = st.job, s = stCur(S); st.job = null; if (!j) return;
+    if (j.port) { if (S.ports.indexOf(j.port) < 0) S.ports.push(j.port); ev.push(E(S, t, 'port.saved', { id: j.port, n: S.ports.length })); return; }
+    st.cnt++; if (s && s.fight) st.res[S.chapter] = S.ship.tier >= s.fight ? 'win' : 'lose';
+    ev.push(E(S, t, 'story.work', { i: st.i, cnt: st.cnt }));
+  }
+  /* что сейчас показывает глава: для журнала, подсказок и экрана места */
+  function story(S) {
+    const n = S.chapter, C = ST.CH[n]; if (!C) return null; const st = S.st || { i: 0, cnt: 0, pick: {}, res: {} }, T = tags(S, n);
+    let i = st.i; while (i < C.steps.length && stSkip(S, C.steps[i], T)) i++;
+    const s = C.steps[i] || null;
+    return { n, title: C.t, i, step: s, cnt: st.cnt | 0, need: s ? need(S, s) : 0, job: st.job || null, tags: T, here: !!s && (!s.at || (S.ship.at === s.at && !S.ship.trip)) };
+  }
+  function lines(S, n, list) { const T = tags(S, n); return (list || []).filter(l => tagOK(T, l[2])); }   // реплики с учётом веток
 
   /* ---------- команды ---------- */
   const H = {};
@@ -185,9 +308,11 @@
   H['trip.dispatch'] = (S, a, now, ev) => {
     const sh = S.ship, to = a.to, R = S.run;
     if (sh.trip || sh.load || !sh.pilot) return 'BAD_STATE'; if (sh.upg) return 'QUEUE_BUSY';
-    if (!MAP.nodes[to] || to === sh.at) return 'BAD_STATE';
+    if (!nodes(S)[to] || to === sh.at) return 'BAD_STATE';
+    if (S.st && S.st.job) return 'QUEUE_BUSY';   // на месте сюжета идёт работа — сначала дождаться
     let kind;
-    if (to === 'H') { if (sh.at === 'K' && R.rescued < BAL.seats && R.aboard < BAL.seats) return 'BAD_STATE'; kind = R.aboard ? 'return' : 'home'; }
+    if (isSlot(to)) { if (sh.at !== 'H' && !isSlot(sh.at)) return 'BAD_STATE'; kind = 'story'; }
+    else if (to === 'H') { if (sh.at === 'K' && R.rescued < BAL.seats && R.aboard < BAL.seats) return 'BAD_STATE'; kind = R.aboard ? 'return' : 'home'; }
     else if (sh.at !== 'H') return 'BAD_STATE';
     else if (to === 'K') {
       if (R.aboard) return 'CARGO_FULL';
@@ -195,8 +320,8 @@
       else if (R.engine === 'tethered') kind = 'fetch';
       else return 'WINDOW_CLOSED';
     } else if (to === 'B') { if ((S.b.shipyard | 0) < 1) return 'BAD_STATE'; if (S.fl.clocks) return 'WINDOW_CLOSED'; kind = 'scout'; }
-    else if (to === 'M') {
-      if (S.chapter < 4) return 'BAD_STATE'; if (S.mine.left <= 0) return 'WINDOW_CLOSED';
+    else if (BAL.node[to]) {
+      if (S.chapter < 4) return 'BAD_STATE'; if (S[BAL.node[to].st].left <= 0) return 'WINDOW_CLOSED';
       if (holdSum(S) >= BAL.ship[sh.tier].cargo) return 'CARGO_FULL'; kind = 'mine';
     } else return 'BAD_STATE';
     const tr = startTrip(S, to, kind, now); ev.push(E(S, now, 'trip.started', { to, kind, eta: tr.t[tr.t.length - 1] })); return null;
@@ -237,7 +362,7 @@
   };
   H['run.land'] = (S, a, now, ev) => {
     const R = S.run; if (S.ship.at !== 'H' || S.ship.trip || R.aboard !== BAL.seats || !S.pier) return 'BAD_STATE';
-    R.aboard = 0; R.rescued = BAL.seats; S.w.wood += BAL.landWood; addCrew(S, 'tikhon'); S.items.ticket = 1; addMail(S, 'leya', now);
+    R.aboard = 0; R.rescued = BAL.seats; S.w.wood += BAL.landWood; addCrew(S, 'tikhon'); addMail(S, 'leya', now);   // половину билета и билет спасения выдаёт grants(), когда глава 2 закрыта
     ev.push(E(S, now, 'run.landed', { rescued: BAL.seats }));
     if (S.chapter < 3) { S.chapter = 3; ev.push(E(S, now, 'chapter', { n: 3 })); }
     return null;
@@ -246,7 +371,7 @@
     const K = KIND[kind], lv = S.b[kind]; if (!K) return { code: 'BAD_STATE', why: 'none' };
     if (!K.active) return { code: 'BAD_STATE', why: 'later' };
     if (kind === 'shipyard' && lv === 0) return { code: 'BAD_STATE', why: 'restore' };
-    const to = (lv | 0) + 1; if (to > MAXLV) return { code: 'BAD_STATE', why: 'max' };
+    const to = (lv | 0) + 1; if (to > (K.max || MAXLV)) return { code: 'BAD_STATE', why: K.max ? 'cap' : 'max' };
     if (kind === 'warehouse' && to === 1) { if (S.run.rescued !== BAL.seats) return { code: 'BAD_STATE', why: 'story' }; }
     else if ((S.b.shipyard | 0) < 1) return { code: 'BAD_STATE', why: 'shipyard' };          // до запуска верфи — только сюжетные расходы
     if (to === 1 && K.hall > S.b.hall) return { code: 'BAD_STATE', why: 'hall', need: K.hall };
@@ -295,6 +420,57 @@
     pay(S, x.c); S.ship.upg = { to: x.to, end: now + x.t * 1000, t0: now }; ev.push(E(S, now, 'ship.upgrade.started', { to: x.to })); return null;
   };
 
+  /* сюжет: действие текущего шага (работа на месте, выбор, плата, порт на буксир) */
+  H['story.do'] = (S, a, now, ev) => {
+    const s = stCur(S), st = S.st; if (!s || S.chapter > ST.LAST) return 'BAD_STATE';
+    if (s.at && (S.ship.at !== s.at || S.ship.trip)) return 'BAD_STATE';
+    if (s.k === 'pick') {
+      const o = (s.opts || []).find(x => x.id === a.opt); if (!o) return 'BAD_STATE';
+      (st.pick[S.chapter] = st.pick[S.chapter] || []).push(o.id); ev.push(E(S, now, 'story.pick', { ch: S.chapter, opt: o.id })); stNext(S, now, ev); return null;
+    }
+    if (s.k === 'pay') { const c = payOf(s); if (!canPay(S, c)) return 'NOT_ENOUGH'; pay(S, c); stNext(S, now, ev); return null; }
+    if (s.k === 'work') {
+      if (s.auto) return 'BAD_STATE'; if (st.job) return 'QUEUE_BUSY'; if (st.cnt >= need(S, s)) return 'BAD_STATE';
+      if (s.use && st.cnt === 0) { for (const k in s.use) if ((S.items[k] | 0) < s.use[k]) return 'NOT_ENOUGH'; for (const k in s.use) S.items[k] -= s.use[k]; }
+      st.job = { end: now + s.sec * 1000, t0: now }; ev.push(E(S, now, 'story.work.started', { i: st.i })); return null;
+    }
+    if (s.k === 'ports') {   // шесть общих портов (стр. 25): глава 11 записывает статус троса, глава 12 — исход
+      if (st.job) return 'QUEUE_BUSY';
+      if (a.done) { stNext(S, now, ev); return null; }
+      const p = GD.PORT.find(x => x.id === a.port); if (!p) return 'BAD_STATE';
+      if (s.mode === 'eq') {   // оснащение: одна линза и одна лебёдка — длинный гудок, трос готов
+        if (S.pe.indexOf(p.id) >= 0) return 'BAD_STATE';
+        if ((S.items.beacon_lens | 0) < 1 || (S.items.winch | 0) < 1) return 'NOT_ENOUGH';
+        S.items.beacon_lens--; S.items.winch--; S.pe.push(p.id); ev.push(E(S, now, 'port.ready', { id: p.id, n: S.pe.length })); return null;
+      }
+      if (S.pe.indexOf(p.id) < 0 || S.ports.indexOf(p.id) >= 0) return 'BAD_STATE';   // на буксир идёт только порт с готовым тросом
+      st.job = { end: now + GD.SEASON.window * 1000, t0: now, port: p.id }; ev.push(E(S, now, 'port.tow.started', { id: p.id })); return null;
+    }
+    return 'BAD_STATE';
+  };
+  /* мастерская: рецепты из таблицы recipes; одна работа идёт, до четырёх ждут в очереди. Цена списывается при заказе */
+  const QMAX = 5;
+  function craftCheck(S, item) {
+    const r = GD.RECIPE[item]; if (!r || USED.indexOf(item) < 0) return { code: 'BAD_STATE', why: 'none' };
+    const q = (S.cj ? 1 : 0) + S.cq.length, mine = (S.cj && S.cj.item === item ? 1 : 0) + S.cq.filter(x => x === item).length, x = { c: r.c, t: r.sec, q };
+    if ((S.b[BLD[r.b]] | 0) < r.lv) return Object.assign(x, { code: 'BAD_STATE', why: 'workshop' });
+    if (!recipeOpen(S, item)) return Object.assign(x, { code: 'BAD_STATE', why: 'story' });
+    if ((S.items[item] | 0) + mine >= ITEM[item].max) return Object.assign(x, { code: 'CARGO_FULL', why: 'full' });
+    if (q >= QMAX) return Object.assign(x, { code: 'QUEUE_BUSY', why: 'busy' });
+    if (!canPay(S, r.c)) return Object.assign(x, { code: 'NOT_ENOUGH', why: 'res' });
+    return x;
+  }
+  H['craft.start'] = (S, a, now, ev) => {
+    const x = craftCheck(S, a.item); if (x.code) return x.code;
+    pay(S, x.c); if (S.cj) S.cq.push(a.item); else S.cj = { item: a.item, end: now + x.t * 1000, t0: now };
+    ev.push(E(S, now, 'craft.started', { item: a.item, q: S.cq.length })); return null;
+  };
+  /* награда, которая не поместилась на склад, ждёт на почте: забрать можно столько, сколько влезет */
+  H['mail.claim'] = (S, a, now, ev) => {
+    if (!S.owed.some(x => x > 0)) return 'BAD_STATE'; const c = S.owed.slice(); S.owed = [0, 0, 0]; const got = gain(S, c);
+    if (!got.some(x => x > 0)) return 'CARGO_FULL'; ev.push(E(S, now, 'mail.claimed', { got })); return null;
+  };
+
   /* одна команда — одна выдача (стр. 35): повтор с тем же id возвращает прежний ответ и ничего не меняет */
   function cmd(S, c, now) {
     c = c || {};
@@ -304,14 +480,24 @@
     if (c.expectedRev != null && c.expectedRev !== S.rev) return fail('STALE_REV');
     const h = H[c.type]; if (!h) return fail('BAD_STATE');
     const ev = [], err = h(S, c.args || {}, now, ev); if (err) return fail(err);
+    stRun(S, now, ev);
     S.rev++; S.ts = now;
     if (c.id) { S.rc[c.id] = { ok: true, id: c.id, rev: S.rev, seq: S.seq }; S.rcq.push(c.id); while (S.rcq.length > 40) delete S.rc[S.rcq.shift()]; }
     return { ok: true, id: c.id || null, rev: S.rev, seq: S.seq, events: pre.concat(ev) };
   }
 
   /* ---------- задания глав 1–3 (стр. 5 и 22) ---------- */
-  const CHAPTERS = { 1: 'Посылка для «Кромки»', 2: 'Обратный билет', 3: 'Три дня тишины', 4: 'Два рассвета' };
+  const CHAPTERS = {}; ST.TITLES.forEach((t, i) => { if (t) CHAPTERS[i] = t; });
   function objectives(S) {
+    if (S.chapter >= ST.FIRST) {   // главы 4–21 — из данных сюжета; после последней — свободный полёт
+      const C = ST.CH[S.chapter]; if (!C) return { chapter: S.chapter, title: 'Обратный рейс', list: [], next: null, end: true };
+      const v = story(S), T = v.tags, L = [];
+      C.steps.forEach((s, i) => {
+        if (stSkip(S, s, T)) return; const nn = s.k === 'work' ? need(S, s) : 0, done = i < v.i;
+        L.push({ id: 's' + i, text: s.t + (nn > 1 ? ' — ' + (done ? nn : i === v.i ? v.cnt : 0) + ' из ' + nn : ''), done, step: s });
+      });
+      return { chapter: S.chapter, title: C.t, list: L, next: L.find(x => !x.done) || null };
+    }
     const R = S.run, b = S.b, tr = S.ship.trip, six = BAL.seats, L = [];
     const o = (id, text, done) => L.push({ id, text, done: !!done });
     if (S.chapter <= 1) {
@@ -332,16 +518,11 @@
       o('yard', 'Запустить верфь', (b.shipyard | 0) >= 1);
       o('scout', 'Отправить Нику к пустым причалам у буя', S.fl.clocks);
       o('radio', 'Включить приёмник', S.fl.mira);
-    } else {
-      o('saw', 'Построить лесопилку', (b.sawmill | 0) >= 1);
-      o('quarry', 'Построить карьер', (b.quarry | 0) >= 1);
-      o('hall2', 'Улучшить зал порта до уровня II', b.hall >= 2);
-      o('ship2', 'Улучшить корабль до «Курьера»', S.ship.tier >= 2);
     }
-    return { chapter: S.chapter, title: CHAPTERS[Math.min(4, S.chapter)], list: L, next: L.find(x => !x.done) || null };
+    return { chapter: S.chapter, title: CHAPTERS[S.chapter], list: L, next: L.find(x => !x.done) || null };
   }
   /* итог этапа М1 (стр. 5): rescued = 6, engine = installed, warehouse = 1, shipyard = 1, chapter = 4 */
   function m1(S) { return { rescued: S.run.rescued, engine: S.run.engine, warehouse: S.b.warehouse | 0, shipyard: S.b.shipyard | 0, chapter: S.chapter }; }
 
-  return { VERSION, RES, BAL, MAP, KIND, MAXLV, CHAPTERS, newState, ok, cap, cost, buildCheck, shipCheck, route, dist, speed, shipPos, holdSum, advance, cmd, objectives, m1 };
+  return { VERSION, RES, BAL, MAP, KIND, MAXLV, CHAPTERS, STORY: ST, newState, ok, cap, cost, buildCheck, shipCheck, craftCheck, route, dist, speed, shipPos, holdSum, advance, cmd, objectives, m1, nodes, edges, isSlot, story, lines, tags, stepOn: (S, n, s) => !stSkip(S, s, tags(S, n)), GD, ITEM, CRAFTS: USED, recipeOpen, payOf, level };
 });

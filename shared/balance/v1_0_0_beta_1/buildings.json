@@ -1,0 +1,200 @@
+[
+  {
+    "id": "sawmill",
+    "name_ru": "Лесопилка",
+    "slot_id": "P01",
+    "hall_min": 1,
+    "chapter_min": 3,
+    "max_level": 5,
+    "initial_level": 0,
+    "source": "pdf_v1_p08",
+    "chapter_gate_source": "proposed_v1"
+  },
+  {
+    "id": "farm",
+    "name_ru": "Ферма",
+    "slot_id": "P02",
+    "hall_min": 2,
+    "chapter_min": 4,
+    "max_level": 5,
+    "initial_level": 0,
+    "source": "pdf_v1_p08",
+    "chapter_gate_source": "proposed_v1"
+  },
+  {
+    "id": "windmill",
+    "name_ru": "Мельница",
+    "slot_id": "P03",
+    "hall_min": 2,
+    "chapter_min": 4,
+    "max_level": 5,
+    "initial_level": 0,
+    "source": "pdf_v1_p08",
+    "chapter_gate_source": "proposed_v1"
+  },
+  {
+    "id": "stone_quarry",
+    "name_ru": "Карьер",
+    "slot_id": "P04",
+    "hall_min": 1,
+    "chapter_min": 3,
+    "max_level": 5,
+    "initial_level": 0,
+    "source": "pdf_v1_p08",
+    "chapter_gate_source": "proposed_v1"
+  },
+  {
+    "id": "watchtower",
+    "name_ru": "Радиомачта",
+    "slot_id": "P05",
+    "hall_min": 1,
+    "chapter_min": 3,
+    "max_level": 5,
+    "initial_level": 0,
+    "source": "pdf_v1_p08",
+    "chapter_gate_source": "pdf_v1_p08"
+  },
+  {
+    "id": "warehouse",
+    "name_ru": "Склад",
+    "slot_id": "P06",
+    "hall_min": 1,
+    "chapter_min": 2,
+    "max_level": 5,
+    "initial_level": 0,
+    "source": "pdf_v1_p08",
+    "chapter_gate_source": "pdf_v1_p08"
+  },
+  {
+    "id": "academy",
+    "name_ru": "Академия",
+    "slot_id": "P07",
+    "hall_min": 2,
+    "chapter_min": 4,
+    "max_level": 5,
+    "initial_level": 0,
+    "source": "pdf_v1_p08",
+    "chapter_gate_source": "proposed_v1"
+  },
+  {
+    "id": "town_hall",
+    "name_ru": "Зал порта",
+    "slot_id": "P08",
+    "hall_min": 1,
+    "chapter_min": 1,
+    "max_level": 5,
+    "initial_level": 1,
+    "source": "pdf_v1_p08",
+    "chapter_gate_source": "pdf_v1_p08"
+  },
+  {
+    "id": "aether_generator",
+    "name_ru": "Генератор",
+    "slot_id": "P09",
+    "hall_min": 3,
+    "chapter_min": 7,
+    "max_level": 5,
+    "initial_level": 0,
+    "source": "pdf_v1_p08",
+    "chapter_gate_source": "proposed_v1"
+  },
+  {
+    "id": "crystal_mine",
+    "name_ru": "Шахта",
+    "slot_id": "P10",
+    "hall_min": 2,
+    "chapter_min": 4,
+    "max_level": 5,
+    "initial_level": 0,
+    "source": "pdf_v1_p08",
+    "chapter_gate_source": "proposed_v1"
+  },
+  {
+    "id": "infirmary",
+    "name_ru": "Лазарет",
+    "slot_id": "P11",
+    "hall_min": 2,
+    "chapter_min": 4,
+    "max_level": 5,
+    "initial_level": 0,
+    "source": "pdf_v1_p08",
+    "chapter_gate_source": "proposed_v1"
+  },
+  {
+    "id": "market",
+    "name_ru": "Рынок",
+    "slot_id": "P12",
+    "hall_min": 2,
+    "chapter_min": 4,
+    "max_level": 5,
+    "initial_level": 0,
+    "source": "pdf_v1_p08",
+    "chapter_gate_source": "proposed_v1"
+  },
+  {
+    "id": "alliance_hall",
+    "name_ru": "Дом альянса",
+    "slot_id": "P13",
+    "hall_min": 2,
+    "chapter_min": 4,
+    "max_level": 5,
+    "initial_level": 0,
+    "source": "pdf_v1_p08",
+    "chapter_gate_source": "pdf_v1_p08"
+  },
+  {
+    "id": "fleet_command",
+    "name_ru": "Штаб флота",
+    "slot_id": "P14",
+    "hall_min": 2,
+    "chapter_min": 4,
+    "max_level": 5,
+    "initial_level": 0,
+    "source": "pdf_v1_p08",
+    "chapter_gate_source": "proposed_v1"
+  },
+  {
+    "id": "repair_workshop",
+    "name_ru": "Мастерская",
+    "slot_id": "P15",
+    "hall_min": 2,
+    "chapter_min": 4,
+    "max_level": 5,
+    "initial_level": 0,
+    "source": "pdf_v1_p08",
+    "chapter_gate_source": "proposed_v1"
+  },
+  {
+    "id": "captain_tavern",
+    "name_ru": "Таверна",
+    "slot_id": "P16",
+    "hall_min": 3,
+    "chapter_min": 4,
+    "max_level": 5,
+    "initial_level": 0,
+    "source": "pdf_v1_p08",
+    "chapter_gate_source": "proposed_v1"
+  },
+  {
+    "id": "post_office",
+    "name_ru": "Почта",
+    "slot_id": "P17",
+    "hall_min": 1,
+    "chapter_min": 1,
+    "max_level": 5,
+    "initial_level": 0,
+    "source": "pdf_v1_p08",
+    "chapter_gate_source": "proposed_v1"
+  },
+  {
+    "id": "shipyard",
+    "name_ru": "Верфь",
+    "slot_id": "P18",
+    "hall_min": 1,
+    "chapter_min": 3,
+    "max_level": 5,
+    "initial_level": 0,
+    "source": "pdf_v1_p08",
+    "chapter_gate_source": "pdf_v1_p08"
+  }
+]

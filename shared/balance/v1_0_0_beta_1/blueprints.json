@@ -1,0 +1,38 @@
+[
+  {
+    "id": "blueprint_crane",
+    "school_id": "blue_shipyards",
+    "name_ru": "Синие верфи — начальный чертёж",
+    "unlock_chapter": 1,
+    "trade_chapter": 4,
+    "is_permanent_combat_bonus": false,
+    "source": "pdf_v1_p10"
+  },
+  {
+    "id": "blueprint_net",
+    "school_id": "wind_gardens",
+    "name_ru": "Сады ветра — начальный чертёж",
+    "unlock_chapter": 1,
+    "trade_chapter": 4,
+    "is_permanent_combat_bonus": false,
+    "source": "pdf_v1_p10"
+  },
+  {
+    "id": "blueprint_chain",
+    "school_id": "scarlet_shore",
+    "name_ru": "Алый берег — начальный чертёж",
+    "unlock_chapter": 1,
+    "trade_chapter": 4,
+    "is_permanent_combat_bonus": false,
+    "source": "pdf_v1_p10"
+  },
+  {
+    "id": "blueprint_lights",
+    "school_id": "amber_islands",
+    "name_ru": "Янтарные острова — начальный чертёж",
+    "unlock_chapter": 1,
+    "trade_chapter": 4,
+    "is_permanent_combat_bonus": false,
+    "source": "pdf_v1_p10"
+  }
+]

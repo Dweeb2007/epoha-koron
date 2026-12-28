@@ -102,7 +102,7 @@ async def main():
         await shot('11_zal_stroyka'); await ev("document.getElementById('shX').click()")
         await ev("document.querySelector('#side [data-open=journal]').click()"); await pg.wait_for_timeout(400)
         j = await ev("(()=>{const c=[...document.querySelectorAll('#shB .chc')];return c.map(x=>[x.tagName,x.className,x.querySelector('img').getAttribute('src'),x.querySelector('img').complete&&x.querySelector('img').naturalWidth>0])})()")
-        ok('в главе 4 открыты четыре карточки, пятая закрыта', [x[0] for x in j] == ['BUTTON'] * 4 + ['DIV'] and all(x[3] for x in j) and 'on' in j[3][1], j)
+        ok('в главе 4 лента глав — окно из пяти: 2 и 3 открыты, 4 текущая, 5 и 6 под замком', [x[0] for x in j] == ['BUTTON'] * 3 + ['DIV'] * 2 and all(x[3] for x in j) and 'on' in j[2][1] and 'ch04' in j[2][2] and all('lock' in x[2] for x in j[3:]), j)
         await shot('12_zhurnal4')
         ok('ни одна картинка не потерялась (нет ответов 404)', not bad, bad[:5]); errs = [e for e in errs if not (NO3D and 'WebGL' in e) and 'status of 404' not in e]; ok('ошибок на странице нет', not errs, errs[:5])   # 404 в журнале — ответ сервера без «общего неба» (так сейчас и на настоящем); свои файлы проверены предыдущей строкой
         print('ИТОГО: %d из %d' % (sum(res), len(res))); await b.close()

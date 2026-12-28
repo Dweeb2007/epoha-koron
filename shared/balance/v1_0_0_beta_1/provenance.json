@@ -1,0 +1,20 @@
+[
+  {
+    "id": "pdf_v1",
+    "name_ru": "SkyCaravan_Claude.pdf",
+    "meaning_ru": "Проект игры и ТЗ, декабрь 2026. Точное число имеет pdf_v1_pXX; строка может содержать дополнительные поля proposed_v1.",
+    "status": "existing"
+  },
+  {
+    "id": "proposed_v1",
+    "name_ru": "Баланс 1.0.0-beta.1",
+    "meaning_ru": "Предложенные значения расширения, не утверждённые живыми тестами. Подлежат ревизии после M1–M5.",
+    "status": "proposal"
+  },
+  {
+    "id": "animation_pack",
+    "name_ru": "SkyCaravan_Animations_60.zip",
+    "meaning_ru": "Манифесты ассетов и привязок звука/FX.",
+    "status": "existing"
+  }
+]

@@ -1,0 +1,74 @@
+[
+  {
+    "id": "nika",
+    "name_ru": "Ника Вейл",
+    "role_ru": "Штурман",
+    "unlock_chapter": 1,
+    "unlock_event": "first_run",
+    "first_active_id": "nika_quiet_passage",
+    "first_helper_id": "nika_route_reader",
+    "max_level": 30,
+    "model_id": "model/characters/nika",
+    "source": "pdf_v1_p12"
+  },
+  {
+    "id": "bram",
+    "name_ru": "Брам Рук",
+    "role_ru": "Буксирщик",
+    "unlock_chapter": 3,
+    "unlock_event": "engine_delivered",
+    "first_active_id": "bram_tow_boost",
+    "first_helper_id": "bram_tension_limit",
+    "max_level": 30,
+    "model_id": "model/characters/bram",
+    "source": "pdf_v1_p12"
+  },
+  {
+    "id": "iva",
+    "name_ru": "Ива Рен",
+    "role_ru": "Механик",
+    "unlock_chapter": 4,
+    "unlock_event": "three_buoys_accepted",
+    "first_active_id": "iva_field_repair",
+    "first_helper_id": "iva_workshop",
+    "max_level": 30,
+    "model_id": "model/characters/iva",
+    "source": "pdf_v1_p12"
+  },
+  {
+    "id": "tikhon",
+    "name_ru": "Тихон Лис",
+    "role_ru": "Судовой врач",
+    "unlock_chapter": 2,
+    "unlock_event": "six_landed",
+    "first_active_id": "tikhon_rescue_launch",
+    "first_helper_id": "tikhon_recovery",
+    "max_level": 30,
+    "model_id": "model/characters/tikhon",
+    "source": "pdf_v1_p12"
+  },
+  {
+    "id": "klim",
+    "name_ru": "Клим",
+    "role_ru": "Резчики",
+    "unlock_chapter": 5,
+    "unlock_event": "chapter_05_complete",
+    "first_active_id": "klim_intercept",
+    "first_helper_id": "klim_ropes",
+    "max_level": 30,
+    "model_id": "model/characters/klim",
+    "source": "proposed_v1"
+  },
+  {
+    "id": "mira",
+    "name_ru": "Мира",
+    "role_ru": "Радистка",
+    "unlock_chapter": 10,
+    "unlock_event": "chapter_10_complete",
+    "first_active_id": "mira_signal",
+    "first_helper_id": "mira_weather_report",
+    "max_level": 30,
+    "model_id": "model/characters/mira",
+    "source": "proposed_v1"
+  }
+]

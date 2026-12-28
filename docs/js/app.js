@@ -2,7 +2,7 @@
    Правила и числа живут в rules.js (KVR); здесь только показ и нажатия. Любое действие игрока — команда act(type, args). */
 (() => {
 'use strict';
-const R = KVR, $ = id => document.getElementById(id), VER = '0.4 · этап М1, 3D, общее небо';
+const R = KVR, $ = id => document.getElementById(id), VER = '0.5 · сюжет глав 1–21, 3D, общее небо';
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ROM = ['—', 'I', 'II', 'III', 'IV', 'V'];
 let OFF = 0; const now = () => Date.now() + OFF;
@@ -27,7 +27,7 @@ const B = {
   generator: { n: 'Генератор', img: () => 'b/aether_generator' },
   mine: { n: 'Шахта кристаллов', img: () => 'b/crystal_mine', d: 'Даёт кристаллы каждый час.' },
   infirmary: { n: 'Лазарет', img: () => 'b/infirmary' }, market: { n: 'Рынок', img: () => 'b/market' }, alliance: { n: 'Дом альянса', img: () => 'b/alliance_hall' },
-  command: { n: 'Штаб флота', img: () => 'b/fleet_command' }, workshop: { n: 'Мастерская', img: () => 'b/repair_workshop' },
+  command: { n: 'Штаб флота', img: () => 'b/fleet_command' }, workshop: { n: 'Мастерская', img: () => 'b/repair_workshop', d: 'Делает детали для рейсов: линзы, лебёдки, редукторы, топливо. Одна работа идёт, до четырёх ждут в очереди.' },
   tavern: { n: 'Таверна капитанов', img: () => 'b/captain_tavern' }, post: { n: 'Почта', img: () => 'b/post_office' },
   shipyard: { n: 'Верфь', img: l => 'b/shipyard_' + Math.max(1, Math.min(5, l)), d: 'Улучшает корабль. Один стапель — одна работа.' }
 };
@@ -44,7 +44,9 @@ const CAP = {
   tikhon: { n: 'Тихон Лис', r: 'Судовой врач', img: 'cap/tikhon', how: 'Придёт, когда вы высадите шестерых с «Кромки».' },
   bram: { n: 'Брам Рук', r: 'Буксирщик', img: 'cap/bram', how: 'Придёт, когда двигатель встанет на радиомачту.' },
   iva: { n: 'Ива Рен', r: 'Механик', img: 'cap/iva', how: 'Появится в главе 4 «Два рассвета».' },
-  mira: { n: 'Мира', r: 'Радист', img: 'cap/mira' }, leya: { n: 'Лея', r: 'Пассажирка «Кромки»', img: 'x/cap/lea' }
+  mira: { n: 'Мира', r: 'Радистка', img: 'cap/mira' }, leya: { n: 'Лея', r: 'Пассажирка «Кромки»', img: 'x/cap/lea' },
+  klim: { n: 'Клим', r: 'Вожак Резчиков', img: 'cap/klim' }, maren: { n: 'Ирма Марен', r: 'Адмирал', img: 'x/cap/admiral_maren' }, yara: { n: 'Яра', r: 'Председательница «Меридиана»', img: 'x/cap/yara' },
+  baker: { n: 'Старший пекарь', r: '' }
 };
 const SCH = {
   blue: { n: 'Синие верфи', em: 'em/blue_wings', p: 'Кран с запасным плечом', d: 'двигатель поднимается на борт одним действием.' },
@@ -58,9 +60,13 @@ const MAIL = {
   bram2: { from: 'Брам Рук', t: 'Двигатель на тросе', ic: 'x/item/spare_engine', pic: ['x/item/spare_engine'], body: 'Капитан, шестерых вы вывезли — спасибо.\n\nСтанцию я не удержал: она ушла в облака. Но двигатель цел, висит на страховочном тросе там, где стояла «Кромка». Заберите его. Вашей радиомачте он нужнее, чем пустому небу.\n\nБрам' },
   nika: { from: 'Ника Вейл, штурман', t: 'Пустые причалы', ic: 'x/item/telescope', pic: ['x/item/telescope'], body: 'Капитан, верфь работает — корабль готов к разведке.\n\nУ сигнального буя стоят причалы, к которым всегда приходили столичные рейсы. Отправьте меня посмотреть, что там сейчас.\n\nНика' },
   helper: { from: 'Общее небо', t: 'Двигатель доставили', ic: 'ui/action_rally', pic: ['x/item/spare_engine'], body: S => 'Капитан ' + (S.run.helper || '') + ' подобрал двигатель с троса у «Кромки» и привёз его в ваш порт.\n\nТеперь двигатель можно ставить на радиомачту.' },
+  owed: { from: 'Почта Тихой Гавани', t: 'Награда ждёт на почте', ic: 'ui/item_chest', body: S => S.owed.some(x => x > 0)
+    ? 'Склад был полон, и часть награды осталась на почте:\n' + R.RES.map((r, i) => S.owed[i] ? RN[r] + ' — ' + nf(S.owed[i]) : '').filter(Boolean).join('\n') + '\n\nЗаберите, когда на складе появится место. Награда не сгорает.'
+    : 'Здесь хранится награда, которая не поместилась на склад. Сейчас всё получено.' },
+  mira2: { from: 'Запись четырёх приёмников', t: 'Голос в эфире. Часть вторая', ic: 'x/item/radio_receiver', pic: ['x/item/radio_receiver'], body: 'Паузы совмещены. Запись слышна дальше восьмой секунды.\n\n«…Но сначала возьмите города на буксир. Мы нашли звёзды за фронтом. Оставьте нам один обратный рейс».\n\nАурия видна в просвете за тучами. У столицы кончилось топливо.' },
   mira: { from: 'Запись приёмника', t: 'Голос в эфире. Часть первая', ic: 'x/item/radio_receiver', pic: ['x/item/radio_receiver', 'x/item/clock_0317'], body: 'Третий день тишины. Часы на причалах стоят: 03:17.\n\n«Мы живы. Если хотите нас найти, погасите свои маяки…»\n\nСигнал повторяется по кругу. Остальное пока не разобрать.' }
 };
-const CHT = ['', 'Посылка для «Кромки»', 'Обратный билет', 'Три дня тишины', 'Два рассвета'], CHPIC = 4;   // иллюстрации глав лежат в kv/x/story
+const KS = R.STORY, GD = R.GD, IT = R.ITEM, CHT = R.CHAPTERS, CHPIC = KS.LAST;   // названия глав — из правил; иллюстрации всех 21 главы лежат в kv/x/story
 const chImg = n => 'x/story/ch' + (n < 10 ? '0' : '') + n;
 /* сюжетные сцены: показываются по порядку, когда условие выполнено и сцена ещё не видена (S.seen) */
 const SC = [
@@ -74,16 +80,19 @@ const SC = [
   ['mast', S => S.run.engine === 'installed', [['bram', 'Мачта гудит! Станцию я не удержал, зато сам добрался. Принимайте в экипаж, капитан.'], ['nika', 'Теперь верфь. Без неё дальше буя не уйти.']]],
   ['yard', S => (S.b.shipyard | 0) >= 1, [['nika', 'Верфь на ходу. У буя стояли причалы столичных рейсов — отправьте меня взглянуть.']]],
   ['clocks', S => S.fl.clocks, [['nika', 'Причалы пусты. Ни кораблей, ни людей. И все часы стоят на 03:17. Включайте приёмник, капитан.']]],
-  ['mira', S => S.fl.mira, [['', 'Третий день тишины. Приёмник оживает.'], ['mira', '«Мы живы. Если хотите нас найти, погасите свои маяки…»'], ['', 'Сигнал повторяется по кругу.'], ['leya', 'Это мама. Это её голос.'], ['#', 'Глава 4\nДва рассвета'], ['nika', 'Дальше — сбор у трёх буёв, туда летят вдвоём с другом. А пока укрепим порт: лесопилка, карьер, зал.']]]
+  ['mira', S => S.fl.mira, [['', 'Третий день тишины. Приёмник оживает.'], ['mira', '«Мы живы. Если хотите нас найти, погасите свои маяки…»'], ['', 'Сигнал повторяется по кругу.'], ['leya', 'Это мама. Это её голос.']]]
 ];
 const ERR = { NO_ACCESS: 'Нет доступа.', BAD_STATE: 'Сейчас это сделать нельзя.', CARGO_FULL: 'На борту нет свободных мест.', QUEUE_BUSY: 'Очередь занята — дождитесь конца работ.', NOT_ENOUGH: 'Не хватает ресурсов.', STALE_REV: 'Данные устарели, повторите.', TARGET_HIDDEN: 'Цель скрыта.', WINDOW_CLOSED: 'Сюда сейчас лететь незачем.' };
 const WHY = { later: 'Здание заработает в одном из следующих обновлений.', restore: 'Сначала запустите верфь.', max: 'Это наивысший уровень.', story: 'Сначала высадите людей с «Кромки».', shipyard: 'Сначала запустите верфь: до этого в порту идут только срочные работы.', busy: 'Строитель занят другой работой.', slip: 'Стапель верфи занят.', res: 'Не хватает ресурсов.' };
 const why = x => x.why === 'hall' ? 'Нужен зал порта уровня ' + ROM[x.need] + '.' : x.why === 'hallreq' ? 'Нужны склад и верфь уровня ' + ROM[x.need] + '.' : WHY[x.why] || '';
-const OBJI = { nika: 'ui/action_captain', ticket: 'x/item/glass_ticket_left', letter: 'x/item/postal_letter', fly: 'ui/item_compass', tether: 'x/item/spare_engine', board: 'ui/action_alliance', home: 'ui/action_home', pier: 'ui/item_hammer', land: 'ui/action_alliance', wh: 'ui/item_hammer', engine: 'x/item/spare_engine', mast: 'ui/map_beacon_icon', yard: 'ui/action_fleet', scout: 'x/item/telescope', radio: 'x/item/radio_receiver', saw: 'ui/item_hammer', quarry: 'ui/item_hammer', hall2: 'ui/item_hammer', ship2: 'ui/action_fleet' };
+const OBJI = { nika: 'ui/action_captain', ticket: 'x/item/glass_ticket_left', letter: 'x/item/postal_letter', fly: 'ui/item_compass', tether: 'x/item/spare_engine', board: 'ui/action_alliance', home: 'ui/action_home', pier: 'ui/item_hammer', land: 'ui/action_alliance', wh: 'ui/item_hammer', engine: 'x/item/spare_engine', mast: 'ui/map_beacon_icon', yard: 'ui/action_fleet', scout: 'x/item/telescope', radio: 'x/item/radio_receiver' };
 
+const stepIc = s => s.ic || (s.k === 'build' ? 'ui/item_hammer' : s.k === 'craft' ? IT[s.item].ic : s.k === 'home' ? 'ui/action_home' : s.k === 'go' ? 'ui/item_compass' : s.k === 'pay' ? 'ui/item_chest' : s.k === 'pick' ? 'ui/action_alliance' : s.fight ? 'ui/stat_attack' : s.hold ? 'ui/stat_armor' : 'ui/action_quests');
+const objIc = x => x.step ? stepIc(x.step) : OBJI[x.id] || 'ui/action_quests';
 /* ---------- состояние экрана ---------- */
 let SESS = null, S = null, EPO = null, started = false, view = 'port', sel = null, sheetFn = null, story = null;
-let MS = { found: false, hook: false, until: 0 };
+let MS = { found: false, hook: false, until: 0 }, siteMap = false;   // siteMap — игрок у места сюжета, но смотрит карту
+const atSite = () => !!S && R.isSlot(S.ship.at) && !S.ship.trip;
 const toastBox = $('toasts');
 function toast(t, bad) { const e = document.createElement('div'); e.className = 'toast' + (bad ? ' bad' : ''); e.textContent = t; toastBox.appendChild(e); while (toastBox.children.length > 3) toastBox.firstChild.remove(); setTimeout(() => e.remove(), 2600); }
 
@@ -254,6 +263,7 @@ function enter(claim) {
   const ev = R.advance(S, now()); locSave(); camP.c.s = 0; camP.fit(); camP.center(768, 470); render(); onEvents(ev, true);
   if (SESS) { cloudDirty = 1; cloudPush(true, false, claim); }
   setTimeout(preload, 600);
+  if (G3) setTimeout(() => { const C = KS.CH[S.chapter]; if (C) G3D.preload(Object.keys(C.nodes).map(k => C.nodes[k].m)); }, 2500);
 }
 
 /* ---------- команды и время ---------- */
@@ -265,16 +275,23 @@ function act(type, args, quiet) {
   if (r.ok) skyAfter(type);
   onEvents(r.events || []); render(); return r;
 }
+const resLine = c => R.RES.map((r, i) => c[i] ? RN[r].toLowerCase() + ' +' + nf(c[i]) : '').filter(Boolean).join(', ') || 'ничего';
 function onEvents(ev, boot) {
   for (const e of ev) {
     const p = e.p || {};
-    if (e.type === 'trip.arrived') { if (p.at === 'H' && view === 'map' && !boot) { view = 'port'; sel = null; } if (p.at !== 'K') MS = { found: false, hook: false, until: 0 }; }
-    else if (e.type === 'trip.started') { MS = { found: false, hook: false, until: 0 }; }
+    if (e.type === 'trip.arrived') { siteMap = false; if (p.at === 'H' && view === 'map' && !boot) { view = 'port'; sel = null; } if (p.at !== 'K') MS = { found: false, hook: false, until: 0 }; }
+    else if (e.type === 'trip.started') { siteMap = false; MS = { found: false, hook: false, until: 0 }; }
     else if (boot) continue;
     else if (e.type === 'dock.repaired') toast('Причал починен.');
     else if (e.type === 'build.done') toast('Готово: ' + B[p.kind].n + ', уровень ' + ROM[p.to] + '.');
     else if (e.type === 'cargo.unloaded') toast('Разгрузка: +' + p.n + ' на склад.');
-    else if (e.type === 'mine.loaded') toast('Трюм загружен: металл ' + p.metal + '. Идём домой.');
+    else if (e.type === 'mine.loaded') toast('Трюм загружен: ' + (p.r === 'wood' ? 'древесина ' + p.n : 'металл ' + p.metal) + '. Идём домой.');
+    else if (e.type === 'craft.done') toast('Готово: ' + IT[p.item].n.toLowerCase() + '.');
+    else if (e.type === 'port.ready') toast('Длинный гудок: трос готов у ' + p.n + ' из 6.');
+    else if (e.type === 'port.saved') toast('Порт доведён: ' + p.n + ' из ' + S.pe.length + '.');
+    else if (e.type === 'item.granted') toast('Получено: ' + IT[p.id].n + '.');
+    else if (e.type === 'chapter.reward') toast('Глава ' + p.n + ' пройдена: ' + resLine(p.c) + ', опыт +' + p.xp + '.' + (p.got.some((x, i) => x < p.c[i]) ? ' Часть ждёт на почте.' : ''));
+    else if (e.type === 'mail.claimed') toast('Забрано с почты: ' + resLine(p.got) + '.');
     else if (e.type === 'ship.upgraded') toast('Корабль улучшен: «' + R.BAL.ship[p.to].name + '».');
     else if (e.type === 'engine.delivered') toast(p.by ? 'Капитан ' + p.by + ' доставил двигатель в ваш порт!' : 'Двигатель доставлен в порт.');
     else if (e.type === 'radio.installed') toast('Радиомачта работает.');
@@ -338,26 +355,35 @@ addEventListener('resize', () => { if (!started) return; if (G3) G3D.resize(); i
 /* ---------- куда ведёт текущее задание ---------- */
 function hintKey() {
   if (!S) return ''; const o = R.objectives(S).next, id = o && o.id; if (!id) return '';
+  if (o.step) { const s = o.step, tr = S.ship.trip; return s.k === 'build' ? 'b:' + s.kind : s.k === 'craft' ? 'b:workshop' : s.k === 'home' ? (tr ? '' : 'n:H') : s.at && S.ship.at !== s.at && !tr ? 'n:' + s.at : ''; }
   const atH = S.ship.at === 'H' && !S.ship.trip;
-  return ({ fly: atH ? 'n:K' : '', tether: 'n:K', board: 'n:K', home: S.ship.trip ? '' : 'n:H', pier: 'pier', land: 'pier', wh: 'b:warehouse', engine: S.run.engine === 'tethered' && atH ? 'n:K' : S.run.engine === 'carried' && S.run.carrier === S.uid && !S.ship.trip ? 'n:H' : '', mast: 'b:mast', yard: 'b:shipyard', scout: atH ? 'n:B' : '', radio: 'b:mast', saw: 'b:sawmill', quarry: 'b:quarry', hall2: 'b:hall', ship2: 'b:shipyard' })[id] || '';
+  return ({ fly: atH ? 'n:K' : '', tether: 'n:K', board: 'n:K', home: S.ship.trip ? '' : 'n:H', pier: 'pier', land: 'pier', wh: 'b:warehouse', engine: S.run.engine === 'tethered' && atH ? 'n:K' : S.run.engine === 'carried' && S.run.carrier === S.uid && !S.ship.trip ? 'n:H' : '', mast: 'b:mast', yard: 'b:shipyard', scout: atH ? 'n:B' : '', radio: 'b:mast' })[id] || '';
 }
 const GO = {
   nika: () => openSheet('Экипаж', shCrew), ticket: () => openMail('leya'),
   letter: () => openMail('bram'), fly: () => toMap('K'), tether: () => toMap('K'), board: () => toMap('K'), home: () => toMap('H'), pier: () => { toPort(); openPier(); }, land: () => { toPort(); openPier(); },
   wh: () => { toPort(); openB('warehouse'); }, engine: () => S.run.engine !== 'carried' ? toMap('K') : S.run.carrier === S.uid ? toMap('H') : openSheet('Общее небо', shSky), mast: () => { toPort(); openB('mast'); }, yard: () => { toPort(); openB('shipyard'); }, scout: () => toMap('B'),
-  radio: () => { toPort(); openB('mast'); }, saw: () => { toPort(); openB('sawmill'); }, quarry: () => { toPort(); openB('quarry'); }, hall2: () => { toPort(); openB('hall'); }, ship2: () => { toPort(); openB('shipyard'); }
+  radio: () => { toPort(); openB('mast'); }
 };
+function goStep(s) {   // нажатие на задание сюжета ведёт туда, где его выполняют
+  if (s.k === 'build') { toPort(); openB(s.kind); }
+  else if (s.k === 'craft') { toPort(); openB('workshop'); }
+  else if (s.k === 'home') { if (atSite()) siteMap = true; toMap('H'); }
+  else if (s.at && S.ship.at === s.at && !S.ship.trip) { siteMap = false; closeSheet(); render(); }
+  else if (s.at) { if (atSite()) siteMap = true; toMap(s.at); }
+  else openSheet('Журнал', shJournal);
+}
 function toPort() { view = 'port'; sel = null; render(); }
 function toMap(n) { closeSheet(); view = 'map'; sel = n || null; render(); if (n) focusNode(n); }
 function mapHome(anim) { camM.c.s = camM.c.min; camM.center(768, 570, .5, .5, anim); }
-function focusNode(n, anim) { const N = R.MAP.nodes[n]; camM.center(N.x, N.y - 40, .34, .55, anim); }
+function focusNode(n, anim) { const N = R.nodes(S)[n]; if (N) camM.center(N.x, N.y - 40, .34, .55, anim); }
 
 /* ---------- общий показ ---------- */
 function render() {
   if (!started || !S) return;
-  const inM = !!AS || (S.ship.at === 'K' && !S.ship.trip);
-  $('game').classList.toggle('inm', inM); $('mission').hidden = !inM;
-  if (G3) { G3D.show(inM ? 'mission' : view); $('sky').className = inM ? 'storm' : ''; }
+  const site = !AS && atSite() && !siteMap, inM = !!AS || (S.ship.at === 'K' && !S.ship.trip) || site, sv = site && R.story(S), calm = site && !(sv && sv.step && sv.step.at === S.ship.at && sv.step.fx === 'storm');
+  $('game').classList.toggle('inm', inM); $('mission').hidden = !inM; $('mission').classList.toggle('calm', !!calm);
+  if (G3) { G3D.show(inM ? 'mission' : view); $('sky').className = inM && !calm ? 'storm' : ''; }
   const pv = $('port').hidden, mv = $('map').hidden; $('port').hidden = view !== 'port' || (G3 && inM); $('map').hidden = view !== 'map' || (G3 && inM);
   if (view === 'port' && pv) camP.fit(); if (view === 'map' && mv) { camM.fit(); if (!camM.inited) { camM.inited = 1; mapHome(); } }
   if (inM) renderMission();
@@ -370,20 +396,22 @@ function renderRes() {
 }
 function renderHud() {
   renderRes(); lastW = S.w.wood + '/' + S.w.metal + '/' + S.w.crystal;
-  const inM = !$('mission').hidden, fetch = S.run.rescued === 6;
-  const mt = AS ? 'Помощь капитану ' + (AS.owner_name || '') : inM ? (fetch ? 'Трос в тумане' : 'Спасательная миссия') : '';
+  const inM = !$('mission').hidden, fetch = S.run.rescued === 6, NN = R.nodes(S);
+  const mt = AS ? 'Помощь капитану ' + (AS.owner_name || '') : inM && atSite() ? NN[S.ship.at].name : inM ? (fetch ? 'Трос в тумане' : 'Спасательная миссия') : '';
   $('plate').textContent = mt || (view === 'port' ? 'Тихая Гавань' : 'Карта неба'); $('plate').hidden = G3 && inM;   // в 3D-рейсе табличка закрывала бы станцию — название уходит в уголок
-  let c = `<span class="chip ch">Глава ${Math.min(4, S.chapter)}${G3 && inM ? ' · ' + mt : ''}</span>`;
+  let c = `<span class="chip ch">${S.chapter > KS.LAST ? 'Сюжет пройден' : 'Глава ' + S.chapter}${G3 && inM ? ' · ' + esc(mt) : ''}</span>`;
   const j = S.job; if (j) c += `<span class="chip">${I('ui/item_hammer')}${j.k === 'pier' ? 'Причал' : j.k === 'restore' ? 'Верфь' : B[j.kind].n} <span data-cd="${j.end}"></span></span>`;
   if (S.mj) c += `<span class="chip">${I('ui/map_beacon_icon')}Мачта <span data-cd="${S.mj.end}"></span></span>`;
   if (S.ship.upg) c += `<span class="chip">${I('ui/action_fleet')}Корабль <span data-cd="${S.ship.upg.end}"></span></span>`;
-  const tr = S.ship.trip; if (tr) c += `<span class="chip">${I('ui/item_compass')}${R.MAP.nodes[tr.route[tr.route.length - 1]].name.replace('Станция ', '')} <span data-cd="${tr.t[tr.t.length - 1]}"></span></span>`;
-  else if (S.ship.load) c += `<span class="chip">${I('ui/resource_metal')}Погрузка ${S.ship.hold.metal}/${R.BAL.ship[S.ship.tier].cargo}</span>`;
+  if (S.cj) c += `<span class="chip">${I(IT[S.cj.item].ic)}${IT[S.cj.item].n}${S.cq.length ? ' +' + S.cq.length : ''} <span data-cd="${S.cj.end}"></span></span>`;
+  if (S.st && S.st.job && !inM) c += `<span class="chip">${I('ui/action_quests')}Работа на месте <span data-cd="${S.st.job.end}"></span></span>`;
+  const tr = S.ship.trip, yr = (R.BAL.node[S.ship.at] || R.BAL.node.M).r; if (tr) c += `<span class="chip">${I('ui/item_compass')}${esc((NN[tr.route[tr.route.length - 1]] || NN.H).name.replace('Станция ', ''))} <span data-cd="${tr.t[tr.t.length - 1]}"></span></span>`;
+  else if (S.ship.load) c += `<span class="chip">${I(RI[yr])}Погрузка ${S.ship.hold[yr]}/${R.BAL.ship[S.ship.tier].cargo}</span>`;
   $('chips').innerHTML = c;
   const un = S.mail.filter(m => !m.read).length; $('mailDot').hidden = !un; $('mailDot').textContent = un;
   const o = R.objectives(S), nx = o.next;
-  $('obj').innerHTML = nx ? `${I(OBJI[nx.id] || 'ui/action_quests')}<span><small>ГЛАВА ${o.chapter} · ${esc(o.title).toUpperCase()}</small><b>${esc(nx.text)}</b></span><i>›</i>`
-    : `${I('ui/action_alliance')}<span><small>ГЛАВА 4 · ДВА РАССВЕТА</small><b>Совместный рейс с другом появится в следующем обновлении</b></span>`;
+  $('obj').innerHTML = nx ? `${I(objIc(nx))}<span><small>ГЛАВА ${o.chapter} · ${esc(o.title).toUpperCase()}</small><b>${esc(nx.text)}</b></span><i>›</i>`
+    : `${I('ui/action_home')}<span><small>СЮЖЕТ ПРОЙДЕН · ОБРАТНЫЙ РЕЙС</small><b>Все 21 глава позади. Порт и корабль остаются вашими</b></span>`;
   $('obj').dataset.go = nx ? nx.id : '';
   const sw = $('swap'); sw.firstElementChild.src = 'kv/ui/' + (view === 'port' ? 'action_map' : 'action_home') + '.webp'; sw.lastElementChild.textContent = view === 'port' ? 'Карта' : 'Порт';
   const hk = hintKey(), want = hk.startsWith('n:') ? 'map' : hk ? 'port' : ''; sw.classList.toggle('pulse', !inM && !!want && want !== view);
@@ -391,7 +419,7 @@ function renderHud() {
   $('side').querySelector('[data-open=crew]').classList.toggle('pulse', !!nx && nx.id === 'nika');
   renderNcard();
 }
-$('obj').onclick = () => { const g = $('obj').dataset.go; if (g && GO[g]) GO[g](); else openSheet('Журнал', shJournal); };
+$('obj').onclick = () => { const g = $('obj').dataset.go, nx = R.objectives(S).next; if (nx && nx.step) goStep(nx.step); else if (g && GO[g]) GO[g](); else openSheet('Журнал', shJournal); };
 $('swap').onclick = () => { if (view === 'port') toMap(null); else toPort(); };
 $('res').onclick = () => openSheet('Склад', shStore, 1);
 $('side').addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (!b) return; ({ sky: () => openSheet('Общее небо', shSky), journal: () => openSheet('Журнал', shJournal), mail: () => openSheet('Письма', shMail), crew: () => openSheet('Экипаж', shCrew), menu: () => openSheet('Меню', shMenu, 1) })[b.dataset.open](); });
@@ -481,14 +509,18 @@ function renderPort() {
 $('pw').addEventListener('click', e => { const t = e.target.closest('[data-tap]'); if (!t) return; const k = t.dataset.tap; if (k === 'pier') openPier(); else if (k.startsWith('b:')) openB(k.slice(2)); });
 
 /* ---------- карта ---------- */
-const NSP = { H: ['map/city_blue', 250], B: ['map/relay_beacon', 176], K: ['map/lighthouse', 214], M: ['map/stone_node', 204] };
-const N3 = { H: ['world/city_blue', 8.4, -18], B: ['world/relay_beacon', 5.4, 0], K: ['campaign/kromka_station', 7.4, 0], M: ['world/metal_node', 6.4, 0] };   // модель, ширина в метрах, поворот
+const NSP = { H: ['map/city_blue', 250], B: ['map/relay_beacon', 176], K: ['map/lighthouse', 214], M: ['map/stone_node', 204], F: ['map/timber_node', 196] };
+const N3 = { H: ['world/city_blue', 8.4, -18], B: ['world/relay_beacon', 5.4, 0], K: ['campaign/kromka_station', 7.4, 0], M: ['world/metal_node', 6.4, 0], F: ['world/timber_node', 6, 0] };   // модель, ширина в метрах, поворот
+/* место сюжета (story.js): рисунок для запасного вида и модель для 3D берутся из описания главы */
+const nsp = n => NSP[n] || ['map/' + R.nodes(S)[n].story.m2, 200];
+const n3 = n => N3[n] || [R.nodes(S)[n].story.m, R.nodes(S)[n].story.w || 6.4, 0];
+const SHORT = { H: 'Гавань', B: 'Буй', K: 'Кромка', M: 'Рудник', F: 'Лес' };
 const cityId = () => { const h = Math.min(5, S.b.hall | 0); return h >= 2 ? 'world/city_stage_t' + h : 'world/city_blue'; };   // наш город на карте по уровню зала порта
 const ISL3 = [['decor/island_flower_meadow', 190, 250, 150], ['world/island_forest', 520, 890, 140], ['decor/island_crystal_grove', 1420, 560, 120], ['decor/island_mushroom', 930, 130, 120], ['world/island_forest', 1430, 110, 130], ['decor/floating_rock_arch', 420, 420, 84], ['decor/island_split_waterfall', 1300, 930, 124],
-  ['decor/island_frost_bridge', 640, 80, 110], ['decor/island_volcanic', 1490, 800, 96], ['decor/island_desert_arch', 90, 900, 104], ['world/island_rocky', 60, 520, 84]];
+  ['decor/island_frost_bridge', 640, 80, 110], ['decor/island_volcanic', 1490, 800, 96], ['decor/island_desert_arch', 90, 900, 104]];
 const ISL = [['island_grass', 190, 250, 150], ['island_forest', 520, 890, 140], ['island_rocky', 1420, 560, 120], ['island_grass', 930, 130, 120], ['island_forest', 1430, 110, 130], ['island_rocky', 420, 420, 100], ['island_grass', 1300, 930, 110]];
 const kGone = () => S.run.aboard === 6 || S.run.rescued === 6;
-function nodeName(n) { if (n === 'K') return !kGone() ? 'Станция «Кромка»' : S.run.engine === 'tethered' ? 'Трос с двигателем' : 'Здесь была «Кромка»'; return R.MAP.nodes[n].name; }
+function nodeName(n) { if (n === 'K') return !kGone() ? 'Станция «Кромка»' : S.run.engine === 'tethered' ? 'Трос с двигателем' : 'Здесь была «Кромка»'; return (R.nodes(S)[n] || {}).name || ''; }
 const nscale = (id, w) => { const d = G3D.dim(id); return w / Math.max(d[3] - d[0], d[5] - d[2]); };
 function mapStatic() {
   if (G3 || $('misl').firstChild) return;
@@ -499,19 +531,20 @@ function ship3() {   // корабль на карте: место и курс
   return { p: [w[0], 3, w[2]], r: p.moving ? Math.atan2(p.hx / 32, p.hy / ZPX) * 180 / Math.PI : -56 };
 }
 function map3(onTrip) {
-  const N = R.MAP.nodes, L = [], Rn = S.run;
+  const N = R.nodes(S), L = [], Rn = S.run;
   for (const n in N) {
-    const w = mp2w(N[n].x, N[n].y), id = n === 'H' ? cityId() : N3[n][0];
+    const w = mp2w(N[n].x, N[n].y), id = n === 'H' ? cityId() : n3(n)[0];
     if (n === 'K' && !kGone()) L.push({ k: 'vortex', id: 'decor/cloud_vortex', p: [w[0], -2.6, w[2]], s: 1.5 });
     if (n === 'K' && kGone()) {
       L.push({ k: 'n:K', id: 'props/sensor_buoy', p: [w[0], .2, w[2]], s: 1.7, bob: .12 });
       if (Rn.engine === 'tethered') L.push({ k: 'keng', id: 'props/spare_engine', p: [w[0], -3.7, w[2]], r: 20, s: .9 }, { k: 'kcab', id: 'props/tow_cable', p: [w[0], .3, w[2]], to: [w[0], -3.7 + 1.835 * .9, w[2]] });
-    } else L.push({ k: 'n:' + n, id, p: w, s: nscale(id, N3[n][1]), r: N3[n][2] });
+    } else if (id === 'props/sensor_buoy') [[-1.5, .3], [0, -1], [1.6, .5]].forEach((q, i) => L.push({ k: 'n:' + n + i, id, p: [w[0] + q[0], .2, w[2] + q[1]], s: 1.5, bob: .12, ph: i }));   // три буя главы 5
+    else L.push({ k: 'n:' + n, id, p: w, s: nscale(id, n3(n)[1]), r: n3(n)[2] });
   }
   const ed = mp2w(N.B.x + 150, N.B.y + 50); L.push({ k: 'edock', id: 'campaign/empty_dock', p: [ed[0], -.6, ed[2]], s: nscale('campaign/empty_dock', 4.2), r: -30 });
-  ISL3.forEach((a, i) => { const w = mp2w(a[1], a[2]), id = a[0]; L.push({ k: 'i' + i, id, p: [w[0], -1.2, w[2]], s: nscale(id, a[3] / 34), r: i * 50 }); });
+  ISL3.forEach((a, i) => { if (Object.keys(N).some(n => Math.hypot(N[n].x - a[1], N[n].y - a[2]) < 210)) return; const w = mp2w(a[1], a[2]), id = a[0]; L.push({ k: 'i' + i, id, p: [w[0], -1.2, w[2]], s: nscale(id, a[3] / 34), r: i * 50 }); });
   [[150, 700], [620, 210], [1040, 700], [1420, 380], [760, 1010], [60, 60]].forEach((c, i) => { const w = mp2w(c[0], c[1]); L.push({ k: 'c' + i, id: 'decor/cloud_bank', p: [w[0], -8 - i % 3 * 2, w[2]], s: 1 + i % 2 * .35, r: i * 37 }); });
-  for (const e of R.MAP.edges) {   // маршруты: точки между островами
+  for (const e of R.edges(S)) {   // маршруты: точки между островами
     const a = mp2w(N[e[0]].x, N[e[0]].y), b = mp2w(N[e[1]].x, N[e[1]].y), dx = b[0] - a[0], dz = b[2] - a[2], len = Math.hypot(dx, dz), on = onTrip(e[0], e[1]), pts = [];
     for (let t = 4.3; t <= len - 4.3; t += 1.25) pts.push([a[0] + dx * t / len, a[2] + dz * t / len]);
     L.push({ k: 'r:' + e[0] + e[1] + (on ? '*' : ''), id: '#route', pts, p: [0, .12, 0], size: on ? .66 : .5, col: on ? 0xffd54a : 0xffffff });
@@ -522,21 +555,23 @@ function map3(onTrip) {
 }
 let mapSig = '';
 function renderMap() {
-  mapStatic(); const N = R.MAP.nodes, hint = hintKey(), tr = S.ship.trip;
-  const sig = JSON.stringify([S.run, S.fl, S.b.shipyard, S.b.hall, S.chapter, S.mine.left > 0, sel, hint, tr && tr.id, S.ship.tier, G3, G3 && ghosts().map(g => g.id).join()]); if (sig === mapSig) return; mapSig = sig;
+  mapStatic(); const N = R.nodes(S), hint = hintKey(), tr = S.ship.trip, sv = R.story(S);
+  const sig = JSON.stringify([S.run, S.fl, S.b.shipyard, S.b.hall, S.chapter, S.mine.left > 0, S.grove.left > 0, sv && [sv.i, sv.here], sel, hint, tr && tr.id, S.ship.tier, G3, G3 && ghosts().map(g => g.id).join()]); if (sig === mapSig) return; mapSig = sig;
   const onTrip = (a, b) => { if (!tr) return false; for (let i = 1; i < tr.route.length; i++) if ((tr.route[i - 1] === a && tr.route[i] === b) || (tr.route[i - 1] === b && tr.route[i] === a)) return true; return false; };
-  if (!G3) $('routes').innerHTML = R.MAP.edges.map(e => { const a = N[e[0]], b = N[e[1]], on = onTrip(e[0], e[1]); return `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${on ? '#ffd54a' : '#fff'}" stroke-width="${on ? 9 : 7}" stroke-dasharray="3 22" stroke-linecap="round" opacity="${on ? 1 : .8}"/>`; }).join('');
+  if (!G3) $('routes').innerHTML = R.edges(S).map(e => { const a = N[e[0]], b = N[e[1]], on = onTrip(e[0], e[1]); return `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${on ? '#ffd54a' : '#fff'}" stroke-width="${on ? 9 : 7}" stroke-dasharray="3 22" stroke-linecap="round" opacity="${on ? 1 : .8}"/>`; }).join('');
   let h = '';
   for (const n in N) {
-    let img = NSP[n][0], bdg = ''; const gone = n === 'K' && kGone(), cls = `${sel === n ? ' sel' : ''}${hint === 'n:' + n ? ' hint' : ''}`, nm = `<span class="nm">${esc(nodeName(n))}</span>`;
+    let img = nsp(n)[0], bdg = ''; const gone = n === 'K' && kGone(), cls = `${sel === n ? ' sel' : ''}${hint === 'n:' + n ? ' hint' : ''}`, nm = `<span class="nm">${esc(nodeName(n))}</span>`;
     if (gone) { img = 'map/island_rocky'; if (S.run.engine === 'tethered') bdg = 'x/item/spare_engine'; }
     if (n === 'B' && (S.b.shipyard | 0) >= 1 && !S.fl.clocks) bdg = 'ui/action_scout';
     if (n === 'M' && S.chapter >= 4 && S.mine.left > 0) bdg = 'ui/resource_metal';
+    if (n === 'F' && S.chapter >= 4 && S.grove.left > 0) bdg = 'ui/resource_wood';
+    if (R.isSlot(n) && sv && sv.step && sv.step.at === n) bdg = stepIc(sv.step);
     bdg = bdg ? `<span class="bdg">${I(bdg)}</span>` : '';
     if (G3) {   // рамка под нажатие и подпись; сам остров рисует 3D
-      const id = n === 'H' ? cityId() : N3[n][0], d = G3D.dim(id), s = nscale(id, N3[n][1]), w = gone ? 150 : N3[n][1] * 33, top = gone ? 96 : d[4] * s * YPX - d[2] * s * ZPX * .5, bot = gone ? 34 : d[5] * s * ZPX + Math.min(1.5, -d[1]) * s * YPX;
+      const buoys = n3(n)[0] === 'props/sensor_buoy', id = n === 'H' ? cityId() : n3(n)[0], d = G3D.dim(id), s = buoys ? 1.5 : nscale(id, n3(n)[1]), w = gone ? 150 : buoys ? 170 : n3(n)[1] * 33, top = gone ? 96 : d[4] * s * YPX - d[2] * s * ZPX * .5, bot = gone ? 34 : d[5] * s * ZPX + Math.min(1.5, -d[1]) * s * YPX;
       h += `<div class="node g3${cls}" style="left:${N[n].x}px;top:${N[n].y + bot}px;width:${w}px;height:${top + bot}px;z-index:${N[n].y}" data-node="${n}">${bdg}${nm}</div>`;
-    } else h += `<div class="node${cls}" style="left:${N[n].x}px;top:${N[n].y}px;width:${NSP[n][1]}px;z-index:${N[n].y}" data-node="${n}"><img src="kv/${img}.webp" alt="" draggable="false">${bdg}${nm}</div>`;
+    } else h += `<div class="node${cls}" style="left:${N[n].x}px;top:${N[n].y}px;width:${nsp(n)[1]}px;z-index:${N[n].y}" data-node="${n}"><img src="kv/${img}.webp" alt="" draggable="false">${bdg}${nm}</div>`;
   }
   if (G3) ghosts().forEach(g => { h += `<span class="gname" data-g="${g.id}" style="display:none">${esc(g.name)}</span>`; });
   $('mobj').innerHTML = h;
@@ -560,13 +595,13 @@ $('ncX').onclick = () => { sel = null; render(); mapHome(true); };
 function renderNcard() {
   const box = $('ncard'); if (view !== 'map' || !sel) { box.hidden = true; return; } box.hidden = false;
   const n = sel, sh = S.ship, tr = sh.trip, Rn = S.run, here = sh.at === n && !tr, atH = sh.at === 'H' && !tr; $('ncT').textContent = nodeName(n);
-  const rt = !tr && !sh.load && sh.at !== n ? R.route(sh.at, n, R.speed(S)) : null;
-  const way = rt ? `<p class="cost"><span>${I('ui/item_compass')}${rt.path.map(x => ({ H: 'Гавань', B: 'Буй', K: 'Кромка', M: 'Рудник' })[x]).join(' → ')}</span><span>${I('ui/item_speedup')}${dur(rt.ms / 1000)}</span></p>` : '';
+  const rt = !tr && !sh.load && sh.at !== n ? R.route(sh.at, n, R.speed(S), S) : null, NN = R.nodes(S);
+  const way = rt ? `<p class="cost"><span>${I('ui/item_compass')}${rt.path.map(x => esc(SHORT[x] || NN[x].name)).join(' → ')}</span><span>${I('ui/item_speedup')}${dur(rt.ms / 1000)}</span></p>` : '';
   const go = (label, cls) => `<div class="acts"><button class="btn ${cls || 'go'}" data-a="fly" data-v="${n}">${label}</button></div>`;
   let h = '';
-  if (tr) h = `<p>Корабль в пути: ${esc(R.MAP.nodes[tr.route[tr.route.length - 1]].name)}.</p><p class="cost"><span>${I('ui/item_speedup')}<span data-cd="${tr.t[tr.t.length - 1]}"></span></span></p>`;
-  else if (sh.load) h = `<p>Корабль у рудника, идёт погрузка: ${sh.hold.metal} из ${R.BAL.ship[sh.tier].cargo}. Потом он сам вернётся домой.</p>`;
-  else if (n === 'H') h = here ? `<p>Наш порт. Корабль стоит у причала.</p><div class="acts"><button class="btn" data-a="port">В порт</button></div>` : `<p>Наш порт.</p>${way}${go('Вернуться')}`;
+  if (tr) h = `<p>Корабль в пути: ${esc((NN[tr.route[tr.route.length - 1]] || NN.H).name)}.</p><p class="cost"><span>${I('ui/item_speedup')}<span data-cd="${tr.t[tr.t.length - 1]}"></span></span></p>`;
+  else if (sh.load) h = `<p>Идёт погрузка: ${sh.hold[(R.BAL.node[sh.at] || R.BAL.node.M).r]} из ${R.BAL.ship[sh.tier].cargo}. Потом корабль сам вернётся домой.</p>`;
+  else if (n === 'H') h = here ? `<p>Наш порт. Корабль стоит у причала.</p><div class="acts"><button class="btn" data-a="port">В порт</button></div>` : S.st.job ? `<p>Наш порт.</p><p class="note">Корабль занят работой на месте.</p>` : `<p>Наш порт.</p>${way}${go('Вернуться')}`;
   else if (n === 'K') {
     if (Rn.aboard === 6) h = `<p>Станцию сорвало с якорей. Пассажиры у нас на борту — сначала высадите их в Гавани. Двигатель ждёт на тросе.</p>`;
     else if (Rn.rescued < 6) h = `<p>Брам ждёт двигатель. На станции шесть пассажиров.</p>${way}` + (!sh.pilot ? `<p class="note warn">Сначала назначьте Нику на рейс.</p><div class="acts"><button class="btn" data-a="crew">Экипаж</button></div>` : S.fl.bram ? go('Вылететь') : `<p class="note warn">Сначала откройте письмо Брама.</p><div class="acts"><button class="btn" data-a="mail" data-v="bram">Письмо</button></div>`) + (skyOK ? `<div class="acts"><button class="btn lnk" data-a="sky">Позвать капитанов на помощь</button></div>` : '');
@@ -577,10 +612,22 @@ function renderNcard() {
     else if ((S.b.shipyard | 0) >= 1) h = `<p>Рядом с буем — причалы столичных рейсов. Ника осмотрит их.</p>${way}${atH ? go('Отправить Нику') : ''}`;
     else h = `<p>Сигнальный буй на полпути к «Кромке». Рядом — причалы столичных рейсов.</p><p class="note">Разведка откроется после запуска верфи.</p>`;
   } else if (n === 'M') {
-    const mn = S.mine; h = `<p>Летающий рудник. Корабль грузит по 20 металла каждые 5 секунд, пока не заполнит трюм.</p><p class="cost"><span>${I('ui/resource_metal')}${mn.left} из ${R.BAL.mine.total}</span></p>`;
+    const mn = S.mine, N = R.BAL.node.M; h = `<p>Летающий рудник. Корабль грузит по ${N.per} металла каждые ${N.every / 1000} секунд, пока не заполнит трюм.</p><p class="cost"><span>${I('ui/resource_metal')}${mn.left} из ${N.total}</span></p>`;
     if (S.chapter < 4) h += `<p class="note">Рейсы за металлом откроются после главы 3.</p>`;
     else if (mn.left <= 0) h += `<p class="note">Жила выбрана. Восстановится через <span data-cd="${mn.regen}"></span>.</p>`;
     else h += way + (atH ? go('За металлом') : '');
+  } else if (n === 'F') {
+    const gv = S.grove, N = R.BAL.node.F; h = `<p>Лесной остров. Корабль грузит по ${N.per} древесины каждые ${N.every / 1000} секунд, пока не заполнит трюм.</p><p class="cost"><span>${I('ui/resource_wood')}${gv.left} из ${N.total}</span></p>`;
+    if (S.chapter < 4) h += `<p class="note">Рейсы за древесиной откроются после главы 3.</p>`;
+    else if (gv.left <= 0) h += `<p class="note">Делянка выбрана. Восстановится через <span data-cd="${gv.regen}"></span>.</p>`;
+    else h += way + (atH ? go('За древесиной') : '');
+  } else if (R.isSlot(n)) {   // место текущей главы
+    const d = NN[n].story, v = R.story(S), mine = v && v.step && v.step.at === n;
+    h = `<p>${esc(d.d || '')}</p>` + (mine ? `<p class="cost"><span>${I(stepIc(v.step))}${esc(v.step.t)}</span></p>` : '');
+    if (here) h += `<div class="acts"><button class="btn go" data-a="site">Открыть</button></div>`;
+    else if (S.st.job) h += `<p class="note">Корабль занят работой на месте.</p>`;
+    else if (!sh.pilot) h += `<p class="note warn">Сначала назначьте Нику на рейс.</p>`;
+    else h += way + (atH || R.isSlot(sh.at) ? go('Лететь') : `<p class="note">Сюда летают из Гавани.</p>`);
   }
   $('ncB').innerHTML = h;
 }
@@ -608,9 +655,89 @@ function scene3(d) {
   const h = lab.map(a => { const q = G3D.px('mission', a[1]); return `<span class="tag" style="left:${q[0].toFixed(0)}px;top:${q[1].toFixed(0)}px">${esc(a[0])}</span>`; }).join('');
   if ($('mLab')._h !== h) { $('mLab')._h = h; $('mLab').innerHTML = h; }
 }
+/* ---------- место сюжета (главы 4–21): сцена и панель текущего шага ---------- */
+const TH = 31 * Math.PI / 180, CT = Math.cos(TH), SN = Math.sin(TH), YAW = 18 * Math.PI / 180;   // наклон камеры сцены рейса (g3d: mission.th) и поворот острова
+/* Кадр 18 м по высоте (на узком экране выше: по ширине не меньше 23 м), взгляд в начало координат. Всё расставляется по свободной
+   полосе экрана, поэтому ничего не уходит под панель шага и под строку ресурсов: остров — от верха экрана до панели, корабли — ниже ресурсов. */
+function sceneSite(N, s, v) {
+  const d = N.story, L = [], lab = [], id = d.m, fx = (s && s.fx) || '', buoy = id === 'props/sensor_buoy', dm = G3D.dim(id);
+  const W = $('gl').clientWidth || innerWidth, H = $('gl').clientHeight || innerHeight, hm = Math.max(18, 23 * H / W), ppm = H / hm;
+  const um = y => (H / 2 - y) / ppm, P = (x, u, z) => [x, (u + z * SN) / CT, z];   // um: высота точки экрана над центром кадра, м; P: точка сцены, которая видна на этой высоте
+  const pT = $('mP').getBoundingClientRect().top || H * .6, hB = $('res').getBoundingClientRect().bottom || H * .12;
+  const iT = um(H * .03), bB = um(pT - H * .03), gT = um(hB + H * .05), band = Math.max(3, gT - bB);
+  const up = (q, dy) => [q[0], q[1] + dy, q[2]];
+  let tow = null;   // куда крепится трос буксира
+  if (buoy) { const u = (gT + bB) / 2 - 1.3; [[-2.6, -.5, 2.6], [0, .6, .8], [2.7, -.8, 2.9]].forEach((q, i) => L.push({ k: 'loc' + i, id, p: P(q[0], u + q[1], q[2]), s: 1.6, bob: .14, ph: i })); tow = up(P(-2.6, u - .5, 2.6), 2.4); }
+  else {
+    const w = dm[3] - dm[0], dp = dm[5] - dm[2], wr = w * Math.cos(YAW) + dp * Math.sin(YAW), dr = w * Math.sin(YAW) + dp * Math.cos(YAW);
+    const u1 = dm[4] * CT + dr * .2 * SN, u0 = dm[1] * CT - dr * .2 * SN, sc = Math.min(10.4 / wr, (iT - bB) / (u1 - u0));   // по ширине 10,4 м, но не выше свободной полосы
+    const ip = P(-.6, (iT + bB) / 2 - sc * (u1 + u0) / 2, 1.2), k = G3D.sock(id, 'Tow2') || [-w * .42, .5, .4];
+    L.push({ k: 'loc', id, p: ip, s: sc, r: -18, g: 'st' });
+    tow = [ip[0] + sc * (k[0] * Math.cos(YAW) - k[2] * Math.sin(YAW)), ip[1] + sc * k[1], ip[2] + sc * (k[0] * Math.sin(YAW) + k[2] * Math.cos(YAW))];
+  }
+  L.push({ k: 'ship', id: shipId(), p: P(8.3, gT - band * .42 - .4, 2.9), r: -46, s: 1.05, bob: .16, ph: 0, clip: 'Cruise_spin' });
+  const g1 = P(-8.3, gT - band * .34 - .5, .9), g2 = P(-10, gT - band * .8 - .2, 5);   // два места для гостей слева: дальнее и ближнее
+  if (fx === 'buoys') { const n = /буя/.test(s.t) && s.n ? v.cnt + (v.job ? 1 : 0) : 3; for (let i = 0; i < n; i++) L.push({ k: 'b' + i, id: 'props/sensor_buoy', p: P(-9.6 + i * 2, bB + 1.1 - i * .4, 5 + i), s: 1.25, bob: .12, ph: i }); }
+  if (fx === 'tug') { const t = P(-8.4, gT - band * .46 - .4, 3.6); L.push({ k: 'tug', id: 'ships/repair_tug', p: t, r: 44, s: 1.02, bob: .14, clip: 'Cruise_spin' }, { k: 'cab', id: 'props/tow_cable', p: [t[0] + 1.6, t[1] - .6, t[2] - .4], to: tow }); lab.push(['Буксир Брама', up(t, 2.8)]); }
+  if (fx === 'raiders') { [[g1, 64], [g2, 72]].forEach((q, i) => L.push({ k: 'r' + i, id: 'ships/pirate_frigate', p: q[0], r: q[1], s: .86, bob: .15, ph: i, clip: 'Cruise_spin' })); lab.push(['Резчики', up(g1, 2.8)]); }
+  if (fx === 'klim') { L.push({ k: 'r0', id: 'ships/pirate_frigate', p: g2, r: 72, s: .86, bob: .15, clip: 'Cruise_spin' }, { k: 'kt', id: 'ships/repair_tug_t3', p: g1, r: 52, s: 1, bob: .14, ph: 1, clip: 'Cruise_spin' }); lab.push(['Буксир Клима', up(g1, 2.8)]); }
+  if (fx === 'allies') { [[g1, 62], [g2, 52]].forEach((q, i) => L.push({ k: 'a' + i, id: 'ships/frigate_t1', p: q[0], r: q[1], s: .82, bob: .14, ph: i, clip: 'Cruise_spin' })); lab.push(['Учебная команда', up(g1, 2.3)]); }
+  if (fx === 'storm') [P(-12.2, 3.6, -8.6), P(13.6, 1.2, -10.6), P(1.8, -8.6, 8.4)].forEach((p, i) => L.push({ k: 'sc' + i, id: 'decor/storm_cloud', p, s: 1.5, r: i * 60 }));
+  else [P(-14.2, 1.5, -9.6), P(14.3, .1, -8.6), P(2.8, -10, 9.4)].forEach((p, i) => L.push({ k: 'cl' + i, id: 'decor/cloud_bank', p, s: 1.2, r: i * 70 }));
+  G3D.sync('mission', L, { st: { sway: fx === 'storm' ? .02 : .006, bob: .1 } });
+  G3D.fit('mission', { at: [0, 0, 0], h: 18, w: 23 });
+  const h = lab.map(a => { const q = G3D.px('mission', a[1]); return q[1] - H * .075 < hB ? '' : `<span class="tag" style="left:${q[0].toFixed(0)}px;top:${q[1].toFixed(0)}px">${esc(a[0])}</span>`; }).join('');   // подпись, которой тесно под строкой ресурсов, не показываем
+  if ($('mLab')._h !== h) { $('mLab')._h = h; $('mLab').innerHTML = h; }
+}
+const sbar = j => `<span class="pb" style="position:relative;left:0;top:0;transform:none;width:100%;display:block;margin:.4rem 0" data-t0="${j.t0}" data-end="${j.end}"><i></i><b></b></span>`;
+/* панель шага; та же разметка идёт в журнал для шагов без места (выбор дома) */
+const SHOP = '<button class="btn lnk" data-m="s-shop">Мастерская</button>';
+function stepPanel(v, here) {
+  const s = v.step, job = S.st.job, who = s.who && CAP[s.who] ? `<small class="swho">${esc(CAP[s.who].n)}</small>` : ''; let note = s.d ? `<small class="sd">${esc(s.d)}</small>` : '', t = esc(s.t), mid = '', btn = '', side = '';
+  if (s.k === 'work') {
+    if (job) { t += '…'; mid = sbar(job); }
+    else if (!s.auto) {
+      if (v.need > 1) t += ` — ${v.cnt} из ${v.need}`;
+      const lack = s.use && v.cnt === 0 ? Object.keys(s.use).filter(k => (S.items[k] | 0) < s.use[k]) : [];
+      if (s.use && v.cnt === 0) mid = `<p class="cost">${Object.keys(s.use).map(k => `<span${(S.items[k] | 0) < s.use[k] ? ' class="no"' : ''}>${I(IT[k].ic)}${IT[k].n}: ${S.items[k] | 0} из ${s.use[k]}</span>`).join('')}</p>`;
+      btn = (lack.length && here ? SHOP : '') + `<button class="btn go" data-m="s-do"${lack.length ? ' disabled' : ''}>${esc(s.b)}</button>`;
+    }
+  } else if (s.k === 'pick') btn = s.opts.map((o, i) => `<button class="btn${i ? '' : ' go'}" data-m="s-pick" data-v="${o.id}">${esc(o.l)}</button>`).join('');
+  else if (s.k === 'pay') { const c = R.payOf(s); mid = `<p class="cost">${costRes(c)}</p>`; btn = `<button class="btn go" data-m="s-do"${payable(c) ? '' : ' disabled'}>${esc(s.b)}</button>`; }
+  else if (s.k === 'ports') {   // шесть общих портов: глава 11 — оснастить (eq), глава 12 — вести на буксире (tow)
+    const jp = job && job.port, eq = s.mode === 'eq', kit = (S.items.beacon_lens | 0) > 0 && (S.items.winch | 0) > 0;
+    mid = `<div class="ports">${GD.PORT.map(p => {
+      const rdy = S.pe.indexOf(p.id) >= 0, sv = S.ports.indexOf(p.id) >= 0, on = jp === p.id;
+      const r = eq ? (rdy ? '<span class="st">трос готов</span>' : `<button class="btn" data-m="s-port" data-v="${p.id}"${kit ? '' : ' disabled'}>Оснастить</button>`)
+        : sv ? '<span class="mk">✓</span>' : on ? `<span data-cd="${job.end}"></span>` : rdy ? `<button class="btn" data-m="s-port" data-v="${p.id}"${job ? ' disabled' : ''}>На буксир</button>` : '<span class="st off">суда Марен</span>';
+      return `<div class="prt${(eq ? rdy : sv) ? ' ok' : ''}${!eq && !rdy ? ' off' : ''}"><b>${esc(p.n)}</b>${r}</div>`;
+    }).join('')}</div>`;
+    if (jp) note = `<small class="sd">${esc(GD.PORT.find(p => p.id === jp).n)}: ${esc(KS.PORTX[jp].job)}</small>`;   // пока идёт буксировка — местная работа этого порта (стр. 25)
+    side = eq ? `<span class="cost stock"><span>${I(IT.beacon_lens.ic)}Линз: ${S.items.beacon_lens | 0}</span><span>${I(IT.winch.ic)}Лебёдок: ${S.items.winch | 0}</span><span>Трос готов: ${S.pe.length} из 6</span></span>`
+      : `<span class="cost stock"><span>${I('x/item/towing_chain')}На буксире: ${S.ports.length} из ${S.pe.length}</span>${S.pe.length < 6 ? `<span>Без троса: ${6 - S.pe.length}</span>` : ''}</span>`;
+    btn = (eq ? SHOP : '') + `<button class="btn go" data-m="s-done"${job ? ' disabled' : ''}>${esc(s.b)}</button>`;
+  }
+  return { html: `<p>${who}${t}${note}</p>${mid}`, btn, side, tall: s.k === 'ports' };
+}
+const costRes = c => R.RES.map((r, i) => c[i] ? `<span${S.w[r] < c[i] ? ' class="no"' : ''}>${I(RI[r])}${nf(c[i])}</span>` : '').join('');
+const payable = c => R.RES.every((r, i) => S.w[r] >= c[i]);
+function renderSite() {
+  const n = S.ship.at, N = R.nodes(S)[n], v = R.story(S), s = v && v.step, mine = !!s && s.at === n;
+  if (!G3) { $('mSh').src = `kv/ship/frigate_${S.ship.tier}.webp`; $('mSt').hidden = false; $('mSt').src = `kv/map/${N.story.m2}.webp`; $('mSt').classList.add('still'); $('mTug').hidden = true; $('mEng').classList.add('h'); $('mRope').hidden = true; }
+  $('mission').classList.remove('fog');
+  const far = !mine && s && s.at && R.nodes(S)[s.at] && !S.st.job;   // следующий шаг — в другом месте главы
+  const remote = !mine && s && (s.k === 'craft' || s.k === 'build');   // шаг делается в порту, а корабль пока здесь: мастерская и стройка работают и без него
+  const pn = mine ? stepPanel(v, true) : remote ? { html: `<p>${esc(s.t)}<small class="sd">${s.k === 'craft' ? esc(IT[s.item].n) + ': есть ' + (S.items[s.item] | 0) + ' из ' + s.n + '. Мастерская работает и без корабля.' : 'Стройка идёт в порту и без корабля.'}</small></p>`, btn: s.k === 'craft' ? '<button class="btn go" data-m="s-shop">Мастерская</button>' : '<button class="btn go" data-m="s-port">В порт</button>' } : far ? { html: `<p>Здесь всё сделано.<small class="sd">Дальше — ${esc(R.nodes(S)[s.at].name)}: ${esc(s.t.charAt(0).toLowerCase() + s.t.slice(1))}.</small></p>`, btn: `<button class="btn go" data-m="s-fly" data-v="${s.at}">Лететь</button>` }
+    : { html: `<p>${s && s.k === 'home' ? 'Здесь всё сделано. Пора домой.' : 'Сейчас здесь нет дел по сюжету.'}</p>`, btn: `<button class="btn go" data-m="s-home">В Гавань</button>` };
+  const sig = JSON.stringify([n, pn.html, pn.btn, pn.side]);
+  if (renderMission.sig !== sig) { renderMission.sig = sig; $('mB').innerHTML = `${pn.html}<div class="acts">${pn.side || ''}<button class="btn lnk" data-m="s-map">Карта</button><span class="sbtn${(pn.btn.match(/<button/g) || []).length > 2 ? ' n3' : ''}">${pn.btn}</span></div>`; }
+  if (G3) sceneSite(N, mine ? s : null, v);   // после панели: сцена встаёт в полосу над ней
+}
 const helpersHere = run => run ? run.members.filter(m => now() >= m.at).map(m => m.name) : [];
 function renderMission() {
   if (AS) return renderAssist();
+  if (atSite()) return renderSite();
+  $('mSt').src = 'kv/map/lighthouse.webp'; $('mSt').classList.remove('still');
   const Rn = S.run, sc = S.school, fetch = Rn.rescued === 6, six = R.BAL.seats, mine = Rn.engine === 'aboard' || (Rn.engine === 'carried' && Rn.carrier === S.uid); let t = '', btn = '', extra = '';
   if (fetch && Rn.engine === 'tethered' && sc === 'amber') MS.found = true;
   const engVis = Rn.engine === 'tethered' && (!fetch || MS.found), run = SKY && SKY.run;
@@ -669,6 +796,22 @@ async function ownPickup() {   // свой двигатель: если рейс
 }
 $('mB').addEventListener('click', async e => {
   const b = e.target.closest('[data-m]'); if (!b) return; const m = b.dataset.m;
+  if (m === 's-do') return void act('story.do');
+  if (m === 's-pick') return void act('story.do', { opt: b.dataset.v });
+  if (m === 's-port') return void act('story.do', { port: b.dataset.v });
+  if (m === 's-shop') { siteMap = true; view = 'port'; sel = null; render(); return void openB('workshop'); }
+  if (m === 's-port') { siteMap = true; view = 'port'; sel = null; return void render(); }
+  if (m === 's-done') {   // исход необратим — если взято не всё, сначала спросить
+    const st = R.story(S).step, eq = st && st.mode === 'eq', part = eq ? S.pe.length < 6 : S.ports.length < S.pe.length;
+    if (!part) return void act('story.do', { done: 1 });
+    return void openSheet(eq ? 'Дать гудки?' : 'Записать исход?', () => (eq
+      ? `<p>Трос готов у ${S.pe.length} из 6 портов. Остальным достанется короткий гудок: людей вывезут суда Марен, сами порты останутся. Потом этого не изменить.</p>`
+      : `<p>На буксире ${S.ports.length} из ${S.pe.length} портов с готовым тросом. Остальные станут временными пристанями. Жителей вывезут в любом случае.</p>`)
+      + `<div class="acts"><button class="btn lnk" data-a="close">Ещё подождать</button><button class="btn go" data-a="ports-go">${eq ? 'Дать гудки' : 'Записать исход'}</button></div>`, 1);
+  }
+  if (m === 's-home') return void act('trip.dispatch', { to: 'H' });
+  if (m === 's-fly') return void act('trip.dispatch', { to: b.dataset.v });
+  if (m === 's-map') { siteMap = true; view = 'map'; sel = null; return void render(); }
   if (m === 'tether') act('run.tether');
   else if (m === 'board') { if (Math.abs(gPos - .5) <= .13) act('run.board', { n: S.school === 'green' ? 2 : 1 }); else toast('Порыв ветра — трап увело. Ловите момент!', 1); }
   else if (m === 'return') act('trip.return');
@@ -757,7 +900,7 @@ function openSheet(title, fn, sm) {
 function closeSheet() { sheetFn = null; $('sheet').hidden = true; }
 $('shX').onclick = closeSheet;
 $('sheet').addEventListener('input', e => { if (e.target.id === 'skyCode') skyCodeV = e.target.value.toUpperCase(); });
-$('sheet').addEventListener('click', e => { if (e.target === $('sheet')) return closeSheet(); const a = e.target.closest('[data-a]'); if (a) doA(a.dataset.a, a.dataset.v); });
+$('sheet').addEventListener('click', e => { if (e.target === $('sheet')) return closeSheet(); const m = e.target.closest('[data-m]'); if (m) return void (m.dataset.m === 's-pick' ? act('story.do', { opt: m.dataset.v }) : m.dataset.m === 's-do' ? act('story.do') : 0); const a = e.target.closest('[data-a]'); if (a) doA(a.dataset.a, a.dataset.v); });
 function doA(a, v) {
   switch (a) {
     case 'build': { const r = act(S.b[v] ? 'build.upgrade' : 'build.start', { kind: v }); if (r.ok && !S.b[v]) closeSheet(); break; }
@@ -774,7 +917,11 @@ function doA(a, v) {
     case 'fly': { const r = act('trip.dispatch', { to: v }); if (r.ok) { sel = null; render(); mapHome(true); } break; }
     case 'mail': openMail(v); break;
     case 'mails': openSheet('Письма', shMail); break;
+    case 'claim': { const r = act('mail.claim', {}, 1); if (!r.ok) toast(r.code === 'CARGO_FULL' ? 'На складе нет места.' : ERR.BAD_STATE, 1); openMail('owed'); break; }
     case 'chap': if (!story && +v <= Math.min(S.chapter, CHPIC)) { story = { ids: [], lines: [['#', 'Глава ' + v + '\n' + CHT[+v]]], i: 0 }; sayDraw(); } break;
+    case 'craft': act('craft.start', { item: v }); break;
+    case 'site': siteMap = false; sel = null; render(); break;
+    case 'ports-go': closeSheet(); act('story.do', { done: 1 }); break;
     case 'map': toMap(v || null); break;
     case 'port': closeSheet(); toPort(); break;
     case 'close': closeSheet(); break;
@@ -790,7 +937,7 @@ function upBlock(kind) {
   if (j && j.k === 'build' && j.kind === kind) return `<div class="uph">${has ? bnext(kind, j.to) : ''}<div><h3>${has ? 'Улучшение до уровня ' + ROM[j.to] : 'Стройка'}</h3><p class="cost"><span>${I('ui/item_hammer')}Осталось <span data-cd="${j.end}"></span></span></p></div></div>`;
   const x = R.buildCheck(S, kind);
   if (x.why === 'later') return `<p class="note">Нужен зал порта уровня ${ROM[R.KIND[kind].hall]}. ${WHY.later}</p>`;
-  if (x.why === 'max') return `<p class="note">${WHY.max}</p>`;
+  if (x.why === 'max' || x.why === 'cap') return x.why === 'cap' ? '' : `<p class="note">${WHY.max}</p>`;
   if (x.why === 'restore') return '';
   let h = `<div class="uph">${has ? bnext(kind, lv + 1) : ''}<h3>${has ? 'Уровень ' + ROM[lv + 1] : 'Построить'}</h3></div>`;
   if (!x.c) return h + `<p class="note warn">${why(x)}</p>`;
@@ -807,6 +954,20 @@ function shipBlock() {
   const W = { story: 'Улучшение корабля откроется после главы 3.', yard: 'Нужна верфь уровня ' + ROM[x.need] + '.', away: 'Корабль должен стоять у причала.', hp: 'Сначала почините корабль.', slip: WHY.slip, res: WHY.res };
   return h + `<h3>Следующая ступень: «${nx.name}»</h3><div class="buy">${costRow(x.c, x.t)}<button class="btn go" data-a="shipup"${x.code ? ' disabled' : ''}>Улучшить</button></div>` + (x.code ? `<p class="note warn">${W[x.why] || ''}</p>` : '');
 }
+/* сколько таких деталей ещё попросит текущая глава (для подсказки «нужно N» в мастерской) */
+function needOf(it) {
+  const v = R.story(S); if (!v) return 0; const C = KS.CH[v.n]; let use = 0, make = 0;
+  for (let i = v.i; i < C.steps.length; i++) { const s = C.steps[i]; if (!R.stepOn(S, v.n, s)) continue; if (s.k === 'craft' && s.item === it) make = Math.max(make, s.n); if (s.use && s.use[it] && !(i === v.i && v.cnt > 0)) use += s.use[it]; if (s.k === 'ports' && s.mode === 'eq' && (it === 'beacon_lens' || it === 'winch')) use += 6 - S.pe.length; }
+  return Math.max(use, make);
+}
+function craftBlock() {   // мастерская: рецепты таблицы recipes, которые нужны сюжету; одна работа идёт, до четырёх ждут
+  const open = R.CRAFTS.filter(it => R.recipeOpen(S, it)), need = {}; open.forEach(it => { need[it] = needOf(it); });
+  open.sort((a, b) => (need[b] > (S.items[b] | 0)) - (need[a] > (S.items[a] | 0)));   // сначала то, чего не хватает главе
+  let h = S.cj ? `<p class="cost"><span>${I(IT[S.cj.item].ic)}${IT[S.cj.item].n}: готово через <span data-cd="${S.cj.end}"></span></span>${S.cq.length ? `<span>в очереди ещё ${S.cq.length}</span>` : ''}</p>` : '';
+  for (const it of open) { const x = R.craftCheck(S, it); h += `<div class="buy crf"><span class="cost"><span${need[it] > (S.items[it] | 0) ? ' class="want"' : ''}>${I(IT[it].ic)}${IT[it].n} · есть ${S.items[it] | 0}${need[it] ? ' из ' + need[it] : ''}</span></span>${costRow(x.c, x.t)}<button class="btn go" data-a="craft" data-v="${it}"${x.code ? ' disabled' : ''}>${x.q ? 'В очередь' : 'Изготовить'}</button></div>`; }
+  if (!open.length) h += `<p class="note">Рецептов пока нет.</p>`;
+  return h + (S.fl.recipes ? '' : `<p class="note">Рецепты линзы маяка и лебёдки откроются после главы 7.</p>`);
+}
 function openB(kind) {
   const d = B[kind];
   openSheet(() => d.n + (S.b[kind] ? ' · уровень ' + ROM[S.b[kind]] : ''), () => {
@@ -819,11 +980,13 @@ function openB(kind) {
       else if (Rn.engine === 'port') sp = (S.b.warehouse | 0) >= 1 ? `<p class="note warn">Двигатель в порту. Установка займёт 5 секунд.</p><div class="acts"><button class="btn go" data-a="install">Поставить</button></div>` : `<p class="note warn">Двигатель в порту, но сначала нужен склад.</p>`;
       else sp = `<p class="note">Мачта молчит: ей нужен двигатель. ${Rn.engine === 'aboard' ? 'Сейчас он на борту — его ждут на «Кромке».' : Rn.engine === 'tethered' ? 'Он висит на тросе там, где стояла «Кромка».' : Rn.carrier && Rn.carrier !== S.uid ? 'Его везёт капитан ' + esc(Rn.helper || '') + '.' : 'Корабль уже везёт его в порт.'}</p>`;
     }
+    if (kind === 'workshop' && lv >= 1) sp = craftBlock();
     if (kind === 'shipyard') {
       if (lv === 0) sp = j && j.k === 'restore' ? `<p class="cost"><span>${I('ui/item_hammer')}Запускаем верфь: <span data-cd="${j.end}"></span></span></p>` : `<p class="note">Верфь повреждена бурей. Корабль летает, но улучшать его негде.</p>` + (Rn.engine === 'installed' ? `<div class="buy">${costRow(R.BAL.tut.shipyard.c, R.BAL.tut.shipyard.t)}<button class="btn go" data-a="restore"${j ? ' disabled' : ''}>Запустить</button></div>` : `<p class="note warn">Сначала поставьте двигатель на радиомачту.</p>`);
       else sp = shipBlock();
     }
-    return `<div class="row">${bpic(kind, has ? lv : 1)}<div class="txt">${info ? `<p>${info}</p>` : ''}${kind === 'shipyard' && lv > 0 ? '' : sp}${R.KIND[kind].active && !(kind === 'shipyard' && lv === 0) || !has ? upBlock(kind) : ''}</div></div>${kind === 'shipyard' && lv > 0 ? sp : ''}`;
+    const wide = (kind === 'shipyard' && lv > 0) || (kind === 'workshop' && lv >= 1);   // длинный блок идёт под картинкой во всю ширину
+    return `<div class="row">${bpic(kind, has ? lv : 1)}<div class="txt">${info ? `<p>${info}</p>` : ''}${wide ? '' : sp}${R.KIND[kind].active && !(kind === 'shipyard' && lv === 0) || !has ? upBlock(kind) : ''}</div></div>${wide ? sp : ''}`;
   });
 }
 function openPier() {
@@ -831,7 +994,7 @@ function openPier() {
     const sh = S.ship, j = S.job, cur = R.BAL.ship[sh.tier], home = sh.at === 'H' && !sh.trip; let p = '';
     if (!S.pier) p = j && j.k === 'pier' ? `<p class="cost"><span>${I('ui/item_hammer')}Чиним причал: <span data-cd="${j.end}"></span></span></p>` : `<p class="note warn">Причал разбит бурей. Вылетать и возвращаться можно, а высадить людей — только после ремонта.</p><div class="buy">${costRow(R.BAL.tut.pier.c, R.BAL.tut.pier.t)}<button class="btn go" data-a="repair"${j ? ' disabled' : ''}>Починить</button></div>`;
     else if (S.run.aboard === 6 && home) p = `<div class="buy"><p class="note warn" style="flex:1">На борту шесть человек с «Кромки». Причал готов.</p><button class="btn go" data-a="land">Высадить</button></div>`;
-    else p = `<p class="note">Причал исправен.</p>`;
+    else p = `<p class="note">Причал исправен.${S.fl.repairDock ? ' Здесь работает ремонтный причал Ивы.' : ''}</p>`;
     return p + `<div class="row">${spic(sh.tier, 'pic s')}<div class="txt"><h3>«${cur.name}» · ступень ${ROM[sh.tier]}</h3><p>${sh.pilot ? 'Корабль ведёт Ника Вейл.' : 'На рейс никто не назначен.'} ${home ? 'Корабль у причала.' : 'Корабль в рейсе.'}${S.run.engine === 'aboard' ? ' На борту ящик с двигателем для «Кромки».' : ''}</p>${statRow(cur)}</div></div>`;
   });
 }
@@ -840,10 +1003,14 @@ function shStore() {
 }
 function shJournal() {
   const o = R.objectives(S), m = R.m1(S), EN = { aboard: 'на борту', tethered: 'на тросе', carried: 'в пути', port: 'в порту', installed: 'на мачте' };
-  const strip = `<div class="chs">${[1, 2, 3, 4, 5].map(n => n <= Math.min(o.chapter, CHPIC) ? `<button class="chc${n === o.chapter ? ' on' : ''}" data-a="chap" data-v="${n}">${I(chImg(n))}<small>Глава ${n}</small><b>${esc(CHT[n])}</b></button>` : `<div class="chc lock">${I('x/ui/icon_button_lock')}<small>Глава ${n}</small><b>впереди</b></div>`).join('')}</div>`;
-  return strip + `<h3>Глава ${o.chapter}. ${esc(o.title)}</h3><div class="list">${o.list.map(x => `<div class="li${x.done ? ' done' : ''}">${I(OBJI[x.id] || 'ui/action_quests')}<div><b>${esc(x.text)}</b></div>${x.done ? '<span class="mk">✓</span>' : ''}</div>`).join('')}</div>
-   ${o.chapter >= 4 ? '<p class="note">Глава 4 «Два рассвета» — совместный рейс с другом. Она появится в следующем обновлении; пока можно укреплять порт.</p>' : ''}
-   <h3 style="margin-top:1rem">Журнал рейса</h3><div class="rec"><div><small>Спасено</small><b>${m.rescued} из 6</b></div><div><small>Двигатель</small><b>${EN[m.engine]}</b></div><div><small>Склад</small><b>${ROM[m.warehouse]}</b></div><div><small>Верфь</small><b>${ROM[m.shipyard]}</b></div><div><small>Глава</small><b>${m.chapter}</b></div></div>${SKY && SKY.assists ? `<p class="note">Помощь другим капитанам: доставлено двигателей — ${SKY.assists}.</p>` : ''}`;
+  const c = Math.min(o.chapter, KS.LAST), from = Math.max(1, Math.min(c - 2, KS.LAST - 4)), nums = [0, 1, 2, 3, 4].map(i => from + i);
+  const strip = `<div class="chs">${nums.map(n => n <= Math.min(o.chapter, CHPIC) ? `<button class="chc${n === o.chapter ? ' on' : ''}" data-a="chap" data-v="${n}">${I(chImg(n))}<small>Глава ${n}</small><b>${esc(CHT[n])}</b></button>` : `<div class="chc lock">${I('x/ui/icon_button_lock')}<small>Глава ${n}</small><b>впереди</b></div>`).join('')}</div>`;
+  const v = R.story(S), home = v && v.step && !v.step.at && (v.step.k === 'pick' || v.step.k === 'pay') ? stepPanel(v) : null;   // шаг, который решают дома
+  const items = Object.keys(S.items).filter(k => S.items[k] > 0 && IT[k]), lv = R.level(S);
+  return strip + (o.end ? `<h3>Сюжет пройден</h3><p class="note">Все 21 глава позади. Порт, корабль и экипаж остаются вашими.</p>` : `<h3>Глава ${o.chapter}. ${esc(o.title)}</h3><div class="list">${o.list.map(x => `<div class="li${x.done ? ' done' : ''}">${I(objIc(x))}<div><b>${esc(x.text)}</b></div>${x.done ? '<span class="mk">✓</span>' : ''}</div>`).join('')}</div>`)
+   + (home ? `<div class="hstep">${home.html}<div class="acts">${home.btn}</div></div>` : '')
+   + (items.length ? `<h3 style="margin-top:1rem">Предметы</h3><div class="its">${items.map(k => `<span>${I(IT[k].ic)}${esc(IT[k].n)}${S.items[k] > 1 ? ' × ' + S.items[k] : ''}</span>`).join('')}</div>` : '')
+   + `<h3 style="margin-top:1rem">Журнал рейса</h3><div class="rec"><div><small>Спасено</small><b>${m.rescued} из 6</b></div><div><small>Двигатель</small><b>${EN[m.engine]}</b></div><div><small>Склад</small><b>${ROM[m.warehouse]}</b></div><div><small>Верфь</small><b>${ROM[m.shipyard]}</b></div><div><small>${S.chapter > 12 ? 'Порты' : 'Глава'}</small><b>${S.chapter > 12 ? S.ports.length + ' из 6' : Math.min(m.chapter, KS.LAST)}</b></div><div><small>Уровень</small><b>${lv.lv}</b></div></div><p class="note">Опыт капитана: ${nf(lv.xp)}${lv.next ? ' из ' + nf(lv.next) + ' до уровня ' + (lv.lv + 1) : ''}. Опыт дают главы сюжета.</p>${SKY && SKY.assists ? `<p class="note">Помощь другим капитанам: доставлено двигателей — ${SKY.assists}.</p>` : ''}`;
 }
 function shMail() {
   const L = S.mail.slice().reverse();
@@ -852,10 +1019,10 @@ function shMail() {
 function openMail(id) {
   const d = MAIL[id], m = S.mail.find(x => x.id === id); if (!d || !m) return;
   if (!m.read) act('letter.read', { id }, 1);
-  openSheet(d.t, () => `<div class="letter">${d.pic ? `<span class="lp">${d.pic.map(x => I(x)).join('')}</span>` : ''}<b>${esc(d.from)}</b>${esc(typeof d.body === 'function' ? d.body(S) : d.body)}</div><div class="acts"><button class="btn lnk" data-a="mails">Все письма</button>${id === 'bram' && S.run.rescued < 6 && !S.run.docked && S.ship.at === 'H' && !S.ship.trip ? '<button class="btn go" data-a="map" data-v="K">К карте</button>' : '<button class="btn" data-a="close">Закрыть</button>'}</div>`);
+  openSheet(d.t, () => `<div class="letter">${d.pic ? `<span class="lp">${d.pic.map(x => I(x)).join('')}</span>` : ''}<b>${esc(d.from)}</b>${esc(typeof d.body === 'function' ? d.body(S) : d.body)}</div><div class="acts"><button class="btn lnk" data-a="mails">Все письма</button>${id === 'bram' && S.run.rescued < 6 && !S.run.docked && S.ship.at === 'H' && !S.ship.trip ? '<button class="btn go" data-a="map" data-v="K">К карте</button>' : id === 'owed' && S.owed.some(x => x > 0) ? '<button class="btn go" data-a="claim">Забрать</button>' : '<button class="btn" data-a="close">Закрыть</button>'}</div>`);
 }
 function shCrew() {
-  return `<div class="list">${['nika', 'tikhon', 'bram', 'iva'].map(k => { const c = CAP[k], on = S.crew.indexOf(k) >= 0; return `<div class="li face${on ? '' : ' lock'}">${I(c.img)}<div><b>${c.n}</b><small>${c.r}${on ? (S.ship.pilot === k ? ' · ведёт корабль' : ' · в экипаже') : ''}</small>${on ? '' : `<small>${c.how}</small>`}</div>${on ? (k === 'nika' && !S.ship.pilot ? '<button class="btn go" style="margin-left:auto" data-a="assign" data-v="nika">На рейс</button>' : '<span class="mk">✓</span>') : ''}</div>`; }).join('')}</div>`;
+  return `<div class="list">${['nika', 'tikhon', 'bram', 'iva'].concat(['klim', 'mira'].filter(k => S.crew.indexOf(k) >= 0)).map(k => { const c = CAP[k], on = S.crew.indexOf(k) >= 0; return `<div class="li face${on ? '' : ' lock'}">${I(c.img)}<div><b>${c.n}</b><small>${c.r}${on ? (S.ship.pilot === k ? ' · ведёт корабль' : ' · в экипаже') : ''}</small>${on ? '' : `<small>${c.how}</small>`}</div>${on ? (k === 'nika' && !S.ship.pilot ? '<button class="btn go" style="margin-left:auto" data-a="assign" data-v="nika">На рейс</button>' : '<span class="mk">✓</span>') : ''}</div>`; }).join('')}</div>`;
 }
 function shMenu() {
   const s = SCH[S.school] || SCH.blue;
@@ -867,9 +1034,23 @@ function shMenu() {
 function nextScene() {
   if (story || !started || !S) return; const skip = [];
   for (const sc of SC) { if (S.seen[sc[0]]) continue; if (sc[1](S)) { story = { ids: skip.concat(sc[0]), lines: sc[2], i: 0 }; closeSheet(); sayDraw(); return; } skip.push(sc[0]); }
+  const q = storyScene(); if (q) { story = { ids: q.ids, lines: q.lines, i: 0 }; closeSheet(); sayDraw(); }
+}
+/* сцены глав 4–21 из данных сюжета, по порядку: карточка главы и вступление, реплики после шагов, завершение.
+   Сцена пустой ветки (её реплики не для этого выбора) отмечается просмотренной вместе со следующей показанной. */
+function storyScene() {
+  if (S.chapter < KS.FIRST || !S.seen.mira) return null; const skip = [];
+  for (let n = KS.FIRST; n <= Math.min(S.chapter, KS.LAST); n++) {
+    const C = KS.CH[n], cur = n === S.chapter, id = 'c' + n, upto = cur ? S.st.i : C.steps.length;
+    const Q = [[id + ':in', [['#', 'Глава ' + n + '\n' + C.t]].concat(R.lines(S, n, C.in))]];
+    for (let i = 0; i < upto; i++) if (C.steps[i].say && R.stepOn(S, n, C.steps[i])) Q.push([id + ':' + i, R.lines(S, n, C.steps[i].say)]);
+    if (!cur) Q.push([id + ':out', R.lines(S, n, C.out)]);
+    for (const q of Q) { if (S.seen[q[0]]) continue; if (q[1].length) return { ids: skip.concat(q[0]), lines: q[1] }; skip.push(q[0]); }
+  }
+  return null;
 }
 function sayDraw() {
-  const l = story.lines[story.i], who = l[0], c = CAP[who], txt = typeof l[1] === 'function' ? l[1](S) : l[1], box = $('say');
+  const l = story.lines[story.i], who = l[0], c = who === 'cap' ? { n: 'Капитан ' + S.name, r: '' } : CAP[who], txt = typeof l[1] === 'function' ? l[1](S) : l[1], box = $('say');
   const ch = who === '#' ? txt.split('\n') : null, cn = ch ? parseInt(ch[0].replace(/\D/g, ''), 10) || 0 : 0;
   box.className = 'pan say' + (ch ? ' chap' : (c && c.img ? '' : ' nof') + (who === '' ? ' nar' : ''));
   box.innerHTML = ch ? `${cn && cn <= CHPIC ? I(chImg(cn)) : ''}<small>${esc(ch[0])}</small><p>${esc(ch[1] || '')}</p><i>дальше ›</i>` : `${c && c.img ? I(c.img) : ''}${c ? `<b>${c.n}${c.r ? ' · ' + c.r.charAt(0).toLowerCase() + c.r.slice(1) : ''}</b>` : ''}<p>${esc(txt)}</p><i>дальше ›</i>`;
@@ -885,5 +1066,5 @@ function preload() { ['bg/storm', 'cap/nika', 'cap/bram', 'cap/tikhon', 'cap/mir
 /* ---------- старт страницы ---------- */
 SESS = sGet(); if (SESS && SESS.at) showSigned(); else showLogin(); updInst();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
-if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.__kv = { get S() { return S; }, R, act, sky: () => SKY, sync: skySync, g3: () => G3 ? G3D.stat() : null, skip: ms => { OFF += ms; tick(); }, view: () => view };
+if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.__kv = { get S() { return S; }, R, act, story: () => R.story(S), sky: () => SKY, sync: skySync, g3: () => G3 ? G3D.stat() : null, skip: ms => { OFF += ms; tick(); }, view: () => view };
 })();

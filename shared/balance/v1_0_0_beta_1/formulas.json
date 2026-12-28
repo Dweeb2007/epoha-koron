@@ -1,0 +1,114 @@
+[
+  {
+    "id": "damage",
+    "expression": "max(1, floor(attack * 100 / (100 + armor)))",
+    "result_unit": "int HP",
+    "semantics_ru": "Одновременный залп; armor >= 0",
+    "source": "pdf_v1_p19"
+  },
+  {
+    "id": "hp_next",
+    "expression": "clamp(hp + repair - sum(damage), 0, hpMax)",
+    "result_unit": "int HP",
+    "semantics_ru": "Лечение только живых на начало шага",
+    "source": "pdf_v1_p19"
+  },
+  {
+    "id": "speed",
+    "expression": "max(1, speed * wind * tow * corridor)",
+    "result_unit": "units/s",
+    "semantics_ru": "Сначала фиксированные числа, один множитель каждого типа",
+    "source": "pdf_v1_p14"
+  },
+  {
+    "id": "leg_ms",
+    "expression": "ceil(1000 * length / v)",
+    "result_unit": "ms",
+    "semantics_ru": "В момент входа в ребро; tie-break последовательностью ID",
+    "source": "pdf_v1_p14"
+  },
+  {
+    "id": "build_cost",
+    "expression": "base_cost * 2^(target_level - 1)",
+    "result_unit": "resource",
+    "semantics_ru": "Покомпонентно; исключения обучения",
+    "source": "pdf_v1_p09"
+  },
+  {
+    "id": "build_time",
+    "expression": "base_time * 2^(target_level - 1)",
+    "result_unit": "s",
+    "semantics_ru": "Фиксируется на старте; помощь отдельно",
+    "source": "pdf_v1_p09"
+  },
+  {
+    "id": "offline",
+    "expression": "min(storage_free, floor(rate * min(elapsed_s, 28800)/3600 + fraction))",
+    "result_unit": "resource",
+    "semantics_ru": "Сохранить дробную часть до капа; при переполнении целый излишек сгорает",
+    "source": "pdf_v1_p09"
+  },
+  {
+    "id": "repair_cost",
+    "expression": "ceil(lost_hp / 100) * 5",
+    "result_unit": "metal",
+    "semantics_ru": "Резерв металла отдельно",
+    "source": "pdf_v1_p20"
+  },
+  {
+    "id": "repair_time",
+    "expression": "ceil(lost_hp / 100) * 10",
+    "result_unit": "s",
+    "semantics_ru": "После сокращений ceil; 0 если нет урона",
+    "source": "pdf_v1_p20"
+  },
+  {
+    "id": "escort_split",
+    "expression": "floor(damage * 0.25)",
+    "result_unit": "HP",
+    "semantics_ru": "Перенаправленная доля не применяется повторно",
+    "source": "pdf_v1_p19"
+  },
+  {
+    "id": "cargo_drop",
+    "expression": "floor(cargo_resource * 0.2)",
+    "result_unit": "resource",
+    "semantics_ru": "Только обычное сырьё, не сюжетные предметы",
+    "source": "pdf_v1_p20"
+  },
+  {
+    "id": "gather",
+    "expression": "min(node_remaining, cargo_free, batch_units)",
+    "result_unit": "resource",
+    "semantics_ru": "Сортировать заявки по времени и ID",
+    "source": "pdf_v1_p15"
+  },
+  {
+    "id": "alliance_help",
+    "expression": "min(remaining_s, 30, floor(original_duration_s*0.2)-already_help_s)",
+    "result_unit": "s",
+    "semantics_ru": "Не более пяти уникальных помощников, нижняя граница 0",
+    "source": "pdf_v1_p17"
+  },
+  {
+    "id": "beacon_control",
+    "expression": "+100 ms if exactly one eligible side inside radius",
+    "result_unit": "ms",
+    "semantics_ru": "Пусто/спорно: 0 обеим сторонам",
+    "source": "pdf_v1_p18"
+  },
+  {
+    "id": "rescue_points",
+    "expression": "largest_remainder(10000, contribution_by_world)",
+    "result_unit": "milli_point",
+    "semantics_ru": "Сохранить общий пул: остатки по дробной части, затем ID",
+    "source": "pdf_v1_p26"
+  },
+  {
+    "id": "round_stats",
+    "expression": "floor(value + 0.5)",
+    "result_unit": "integer",
+    "semantics_ru": "Для неотрицательных чисел; половины вверх",
+    "source": "pdf_v1_p12"
+  }
+]

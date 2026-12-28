@@ -1,0 +1,3006 @@
+{
+  "project": "Sky Caravan / Небесный караван",
+  "rules_version": "1.0.0-beta.1",
+  "schema_version": 1,
+  "authority": "JSON/*.json",
+  "csv_encoding": "UTF-8 BOM, comma, blank => null, JSON booleans/objects",
+  "tables": {
+    "resources": {
+      "title_ru": "Ресурсы",
+      "description_ru": "Три основных ресурса; кристаллы добываются в игре, не премиальная валюта. Провизия и эфир — предметы, не новые кошельки.",
+      "primary_key": "id",
+      "columns": [
+        "id",
+        "name_ru",
+        "initial",
+        "initial_capacity",
+        "warehouse_capacity_per_level",
+        "production_per_level_h",
+        "producer_id",
+        "source"
+      ],
+      "row_count": 3,
+      "types": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name_ru": {
+          "type": "string"
+        },
+        "initial": {
+          "type": "integer"
+        },
+        "initial_capacity": {
+          "type": "integer"
+        },
+        "warehouse_capacity_per_level": {
+          "type": "integer"
+        },
+        "production_per_level_h": {
+          "type": "integer"
+        },
+        "producer_id": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "foreign_keys": {
+        "producer_id": "buildings"
+      },
+      "asset_fields": []
+    },
+    "settings": {
+      "title_ru": "Параметры",
+      "description_ru": "Единицы и источники по параметрам. pdf_v1 — число из ТЗ; proposed_v1 — новая настройка.",
+      "primary_key": "id",
+      "columns": [
+        "id",
+        "group",
+        "value",
+        "value_type",
+        "unit",
+        "description_ru",
+        "source"
+      ],
+      "row_count": 109,
+      "types": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "group": {
+          "type": "string"
+        },
+        "value": {
+          "type": [
+            "boolean",
+            "number",
+            "string"
+          ]
+        },
+        "value_type": {
+          "type": "string"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "description_ru": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "foreign_keys": {},
+      "asset_fields": []
+    },
+    "buildings": {
+      "title_ru": "Здания",
+      "description_ru": "18 фиксированных участков. Уровень здания <= уровню зала; I зал уже стоит. Радиомачта = watchtower.",
+      "primary_key": "id",
+      "columns": [
+        "id",
+        "name_ru",
+        "slot_id",
+        "hall_min",
+        "chapter_min",
+        "max_level",
+        "initial_level",
+        "source",
+        "chapter_gate_source"
+      ],
+      "row_count": 18,
+      "types": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name_ru": {
+          "type": "string"
+        },
+        "slot_id": {
+          "type": "string"
+        },
+        "hall_min": {
+          "type": "integer"
+        },
+        "chapter_min": {
+          "type": "integer"
+        },
+        "max_level": {
+          "type": "integer"
+        },
+        "initial_level": {
+          "type": "integer"
+        },
+        "source": {
+          "type": "string"
+        },
+        "chapter_gate_source": {
+          "type": "string"
+        }
+      },
+      "foreign_keys": {},
+      "asset_fields": []
+    },
+    "building_levels": {
+      "title_ru": "Уровни зданий",
+      "description_ru": "90 уровней. Обычная цена и время из ТЗ; обучение имеет приоритетные исключения. Производство в час.",
+      "primary_key": "id",
+      "columns": [
+        "id",
+        "building_id",
+        "level",
+        "required_hall_level",
+        "required_storage_level",
+        "required_shipyard_level",
+        "cost_wood",
+        "cost_metal",
+        "cost_crystal",
+        "duration_s",
+        "effect_key",
+        "effect_value",
+        "effect_source",
+        "model_id",
+        "icon_id",
+        "source"
+      ],
+      "row_count": 90,
+      "types": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "building_id": {
+          "type": "string"
+        },
+        "level": {
+          "type": "integer"
+        },
+        "required_hall_level": {
+          "type": "integer"
+        },
+        "required_storage_level": {
+          "type": "integer"
+        },
+        "required_shipyard_level": {
+          "type": "integer"
+        },
+        "cost_wood": {
+          "type": "integer"
+        },
+        "cost_metal": {
+          "type": "integer"
+        },
+        "cost_crystal": {
+          "type": "integer"
+        },
+        "duration_s": {
+          "type": "integer"
+        },
+        "effect_key": {
+          "type": "string"
+        },
+        "effect_value": {
+          "type": "number"
+        },
+        "effect_source": {
+          "type": "string"
+        },
+        "model_id": {
+          "type": "string"
+        },
+        "icon_id": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "foreign_keys": {
+        "building_id": "buildings"
+      },
+      "asset_fields": [
+        "icon_id",
+        "model_id"
+      ]
+    },
+    "fleet_slots": {
+      "title_ru": "Отряды",
+      "description_ru": "Выбрать максимальную доступную запись; не суммировать.",
+      "primary_key": "id",
+      "columns": [
+        "id",
+        "hall_level",
+        "command_level",
+        "slots",
+        "source"
+      ],
+      "row_count": 3,
+      "types": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "hall_level": {
+          "type": "integer"
+        },
+        "command_level": {
+          "type": "integer"
+        },
+        "slots": {
+          "type": "integer"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "foreign_keys": {},
+      "asset_fields": []
+    },
+    "tutorial_economy": {
+      "title_ru": "Обучение",
+      "description_ru": "Тестовая последовательность. Первоначальная выдача и высадка только один раз; двигатель выдан сюжетом. Не дублировать обычную цену.",
+      "primary_key": "id",
+      "columns": [
+        "id",
+        "order",
+        "name_ru",
+        "delta_wood",
+        "delta_metal",
+        "delta_crystal",
+        "time_s",
+        "expected_wood",
+        "expected_metal",
+        "expected_crystal",
+        "item_id",
+        "item_delta",
+        "source"
+      ],
+      "row_count": 6,
+      "types": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "order": {
+          "type": "integer"
+        },
+        "name_ru": {
+          "type": "string"
+        },
+        "delta_wood": {
+          "type": "integer"
+        },
+        "delta_metal": {
+          "type": "integer"
+        },
+        "delta_crystal": {
+          "type": "integer"
+        },
+        "time_s": {
+          "type": "integer"
+        },
+        "expected_wood": {
+          "type": "integer"
+        },
+        "expected_metal": {
+          "type": "integer"
+        },
+        "expected_crystal": {
+          "type": "integer"
+        },
+        "item_id": {
+          "type": [
+            "null",
+            "string"
+          ]
+        },
+        "item_delta": {
+          "type": "integer"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "foreign_keys": {
+        "item_id": "items"
+      },
+      "asset_fields": []
+    },
+    "ship_classes": {
+      "title_ru": "Классы кораблей",
+      "description_ru": "Расширенные корпуса — фиксированные специализации/варианты (после открытия); только обычный фрегат меняет специализацию. Пиратский корпус NPC.",
+      "primary_key": "id",
+      "columns": [
+        "id",
+        "name_ru",
+        "role",
+        "hp_factor",
+        "attack_factor",
+        "armor_factor",
+        "speed_factor",
+        "cargo_factor",
+        "min_range",
+        "max_range",
+        "price_factor",
+        "chapter_min",
+        "npc_only",
+        "source",
+        "price_source"
+      ],
+      "row_count": 10,
+      "types": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name_ru": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        },
+        "hp_factor": {
+          "type": "number"
+        },
+        "attack_factor": {
+          "type": "number"
+        },
+        "armor_factor": {
+          "type": "number"
+        },
+        "speed_factor": {
+          "type": "number"
+        },
+        "cargo_factor": {
+          "type": "number"
+        },
+        "min_range": {
+          "type": "integer"
+        },
+        "max_range": {
+          "type": "integer"
+        },
+        "price_factor": {
+          "type": "number"
+        },
+        "chapter_min": {
+          "type": "integer"
+        },
+        "npc_only": {
+          "type": "boolean"
+        },
+        "source": {
+          "type": "string"
+        },
+        "price_source": {
+          "type": "string"
+        }
+      },
+      "foreign_keys": {},
+      "asset_fields": []
+    },
+    "ship_levels": {
+      "title_ru": "Параметры флота",
+      "description_ru": "50 комбинаций типа и ступени. Характеристики включают множитель своего корпуса; не применять повторно. Цена T1 для дополнительных корпусов — изготовление; II–V — переход с предыдущей ступени.",
+      "primary_key": "id",
+      "columns": [
+        "id",
+        "ship_class_id",
+        "tier",
+        "name_ru",
+        "hp",
+        "attack",
+        "armor",
+        "speed",
+        "cargo",
+        "min_range",
+        "max_range",
+        "shot_interval_ms",
+        "cost_wood",
+        "cost_metal",
+        "cost_crystal",
+        "duration_s",
+        "required_shipyard_level",
+        "chapter_min",
+        "can_build",
+        "mod_slots",
+        "helper_slots",
+        "flagship_gust_cancel",
+        "model_id",
+        "source"
+      ],
+      "row_count": 50,
+      "types": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ship_class_id": {
+          "type": "string"
+        },
+        "tier": {
+          "type": "integer"
+        },
+        "name_ru": {
+          "type": "string"
+        },
+        "hp": {
+          "type": "integer"
+        },
+        "attack": {
+          "type": "integer"
+        },
+        "armor": {
+          "type": "integer"
+        },
+        "speed": {
+          "type": "integer"
+        },
+        "cargo": {
+          "type": "integer"
+        },
+        "min_range": {
+          "type": "integer"
+        },
+        "max_range": {
+          "type": "integer"
+        },
+        "shot_interval_ms": {
+          "type": "integer"
+        },
+        "cost_wood": {
+          "type": "integer"
+        },
+        "cost_metal": {
+          "type": "integer"
+        },
+        "cost_crystal": {
+          "type": "integer"
+        },
+        "duration_s": {
+          "type": "integer"
+        },
+        "required_shipyard_level": {
+          "type": "integer"
+        },
+        "chapter_min": {
+          "type": "integer"
+        },
+        "can_build": {
+          "type": "boolean"
+        },
+        "mod_slots": {
+          "type": "integer"
+        },
+        "helper_slots": {
+          "type": "integer"
+        },
+        "flagship_gust_cancel": {
+          "type": "integer"
+        },
+        "model_id": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "foreign_keys": {
+        "ship_class_id": "ship_classes"
+      },
+      "asset_fields": [
+        "model_id"
+      ]
+    },
+    "specializations": {
+      "title_ru": "Специализации фрегата",
+      "description_ru": "Только адаптивный фрегат. Standard доступен с I, остальные со II. Скорость тяги и обзор применяются один раз.",
+      "primary_key": "id",
+      "columns": [
+        "id",
+        "name_ru",
+        "hp_factor",
+        "attack_factor",
+        "speed_factor",
+        "cargo_factor",
+        "min_range",
+        "max_range",
+        "tow_speed_factor",
+        "escort_share",
+        "sight",
+        "required_tier",
+        "source"
+      ],
+      "row_count": 5,
+      "types": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name_ru": {
+          "type": "string"
+        },
+        "hp_factor": {
+          "type": "number"
+        },
+        "attack_factor": {
+          "type": "number"
+        },
+        "speed_factor": {
+          "type": "number"
+        },
+        "cargo_factor": {
+          "type": "number"
+        },
+        "min_range": {
+          "type": "integer"
+        },
+        "max_range": {
+          "type": "integer"
+        },
+        "tow_speed_factor": {
+          "type": "number"
+        },
+        "escort_share": {
+          "type": "number"
+        },
+        "sight": {
+          "type": "integer"
+        },
+        "required_tier": {
+          "type": "integer"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "foreign_keys": {},
+      "asset_fields": []
+    },
+    "schools": {
+      "title_ru": "Школы",
+      "description_ru": "Чертежи обучения не дают постоянный PvP бонус. Обмен чертежами с главы 4.",
+      "primary_key": "id",
+      "columns": [
+        "id",
+        "name_ru",
+        "blueprint_id",
+        "initial_effect_ru",
+        "effect_key",
+        "effect_value",
+        "other_school_blueprint_chapter",
+        "source"
+      ],
+      "row_count": 4,
+      "types": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name_ru": {
+          "type": "string"
+        },
+        "blueprint_id": {
+          "type": "string"
+        },
+        "initial_effect_ru": {
+          "type": "string"
+        },
+        "effect_key": {
+          "type": "string"
+        },
+        "effect_value": {
+          "type": "integer"
+        },
+        "other_school_blueprint_chapter": {
+          "type": "integer"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "foreign_keys": {
+        "blueprint_id": "blueprints"
+      },
+      "asset_fields": []
+    },
+    "captains": {
+      "title_ru": "Капитаны",
+      "description_ru": "Мира и Клим вначале сюжетные NPC; позднее открытие как капитанов предложено для расширения. Один персонаж не занимает два места. Актив 1, помощник с III, альтернативы меняются в порту.",
+      "primary_key": "id",
+      "columns": [
+        "id",
+        "name_ru",
+        "role_ru",
+        "unlock_chapter",
+        "unlock_event",
+        "first_active_id",
+        "first_helper_id",
+        "max_level",
+        "model_id",
+        "source"
+      ],
+      "row_count": 6,
+      "types": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name_ru": {
+          "type": "string"
+        },
+        "role_ru": {
+          "type": "string"
+        },
+        "unlock_chapter": {
+          "type": "integer"
+        },
+        "unlock_event": {
+          "type": "string"
+        },
+        "first_active_id": {
+          "type": "string"
+        },
+        "first_helper_id": {
+          "type": "string"
+        },
+        "max_level": {
+          "type": "integer"
+        },
+        "model_id": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "foreign_keys": {
+        "first_active_id": "captain_skills",
+        "first_helper_id": "captain_skills"
+      },
+      "asset_fields": [
+        "model_id"
+      ]
+    },
+    "captain_skills": {
+      "title_ru": "Навыки",
+      "description_ru": "24 иконки, два взаимоисключающих выбора активного приказа/помощника. Значения не складывать при одинаковом слоте. Активы не лечат уничтоженные цели.",
+      "primary_key": "id",
+      "columns": [
+        "id",
+        "captain_id",
+        "name_ru",
+        "slot",
+        "effect_key",
+        "effect_value",
+        "duration_s",
+        "cooldown_s",
+        "range_units",
+        "context",
+        "unlock_captain_level",
+        "max_uses_per_run",
+        "icon_id",
+        "source"
+      ],
+      "row_count": 24,
+      "types": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "captain_id": {
+          "type": "string"
+        },
+        "name_ru": {
+          "type": "string"
+        },
+        "slot": {
+          "type": "string"
+        },
+        "effect_key": {
+          "type": "string"
+        },
+        "effect_value": {
+          "type": "number"
+        },
+        "duration_s": {
+          "type": "integer"
+        },
+        "cooldown_s": {
+          "type": "integer"
+        },
+        "range_units": {
+          "type": "integer"
+        },
+        "context": {
+          "type": "string"
+        },
+        "unlock_captain_level": {
+          "type": "integer"
+        },
+        "max_uses_per_run": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "icon_id": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "foreign_keys": {
+        "captain_id": "captains"
+      },
+      "asset_fields": [
+        "icon_id"
+      ]
+    },
+    "captain_levels": {
+      "title_ru": "Опыт капитанов",
+      "description_ru": "Единая XP-кривая. XP сервер выдаёт за полезное участие; нет за AFK или тренировочный матч.",
+      "primary_key": "id",
+      "columns": [
+        "id",
+        "level",
+        "xp_increment",
+        "xp_total",
+        "unlock_note_ru",
+        "source"
+      ],
+      "row_count": 30,
+      "types": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "level": {
+          "type": "integer"
+        },
+        "xp_increment": {
+          "type": "integer"
+        },
+        "xp_total": {
+          "type": "integer"
+        },
+        "unlock_note_ru": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "foreign_keys": {},
+      "asset_fields": []
+    },
+    "player_levels": {
+      "title_ru": "Уровни игрока",
+      "description_ru": "Уровень профиля не заменяет уровень зала и не добавляет HP/урон.",
+      "primary_key": "id",
+      "columns": [
+        "id",
+        "level",
+        "xp_increment",
+        "xp_total",
+        "source"
+      ],
+      "row_count": 50,
+      "types": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "level": {
+          "type": "integer"
+        },
+        "xp_increment": {
+          "type": "integer"
+        },
+        "xp_total": {
+          "type": "integer"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "foreign_keys": {},
+      "asset_fields": []
+    },
+    "research": {
+      "title_ru": "Исследования",
+      "description_ru": "40 узлов (4 ветви по 10). Первые три из ТЗ; 37 предложены. Один уровень каждого узла. Новые модификаторы только к новым заданиям.",
+      "primary_key": "id",
+      "columns": [
+        "id",
+        "name_ru",
+        "branch",
+        "node_order",
+        "academy_min",
+        "chapter_min",
+        "prerequisite_id",
+        "cost_wood",
+        "cost_metal",
+        "cost_crystal",
+        "duration_s",
+        "effect_key",
+        "effect_value",
+        "effect_operation",
+        "max_level",
+        "icon_id",
+        "source"
+      ],
+      "row_count": 40,
+      "types": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name_ru": {
+          "type": "string"
+        },
+        "branch": {
+          "type": "string"
+        },
+        "node_order": {
+          "type": "integer"
+        },
+        "academy_min": {
+          "type": "integer"
+        },
+        "chapter_min": {
+          "type": "integer"
+        },
+        "prerequisite_id": {
+          "type": [
+            "null",
+            "string"
+          ]
+        },
+        "cost_wood": {
+          "type": "integer"
+        },
+        "cost_metal": {
+          "type": "integer"
+        },
+        "cost_crystal": {
+          "type": "integer"
+        },
+        "duration_s": {
+          "type": "integer"
+        },
+        "effect_key": {
+          "type": "string"
+        },
+        "effect_value": {
+          "type": "number"
+        },
+        "effect_operation": {
+          "type": "string"
+        },
+        "max_level": {
+          "type": "integer"
+        },
+        "icon_id": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "foreign_keys": {
+        "prerequisite_id": "research"
+      },
+      "asset_fields": [
+        "icon_id"
+      ]
+    },
+    "modules": {
+      "title_ru": "Модули",
+      "description_ru": "16 модулей, один модуль на физический слот и один тип эффекта на сокет; замена на стоянке. Если Mount_* отсутствует у исходной модели, логический слот и иконка до ручной установки точки крепления. Бонусы суммируются до потолков.",
+      "primary_key": "id",
+      "columns": [
+        "id",
+        "name_ru",
+        "mount_socket",
+        "effect_key",
+        "effect_value",
+        "tier_min",
+        "chapter_min",
+        "research_id",
+        "cost_wood",
+        "cost_metal",
+        "cost_crystal",
+        "craft_time_s",
+        "model_id",
+        "source"
+      ],
+      "row_count": 16,
+      "types": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name_ru": {
+          "type": "string"
+        },
+        "mount_socket": {
+          "type": "string"
+        },
+        "effect_key": {
+          "type": "string"
+        },
+        "effect_value": {
+          "type": "number"
+        },
+        "tier_min": {
+          "type": "integer"
+        },
+        "chapter_min": {
+          "type": "integer"
+        },
+        "research_id": {
+          "type": [
+            "null",
+            "string"
+          ]
+        },
+        "cost_wood": {
+          "type": "integer"
+        },
+        "cost_metal": {
+          "type": "integer"
+        },
+        "cost_crystal": {
+          "type": "integer"
+        },
+        "craft_time_s": {
+          "type": "integer"
+        },
+        "model_id": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "foreign_keys": {
+        "research_id": "research"
+      },
+      "asset_fields": [
+        "model_id"
+      ]
+    },
+    "items": {
+      "title_ru": "Предметы",
+      "description_ru": "60 предметов с иконками. Сюжетные предметы привязаны к аккаунту; ресурсные коробки раскрываются на сервере, излишек награды остаётся в почте. Боеприпасы — компонент, стрельба не требует расхода снарядов.",
+      "primary_key": "id",
+      "columns": [
+        "id",
+        "name_ru",
+        "kind",
+        "chapter_min",
+        "max_stack",
+        "acquisition",
+        "use_key",
+        "use_value",
+        "tradeable",
+        "drop_on_defeat",
+        "quest_protected",
+        "icon_id",
+        "source"
+      ],
+      "row_count": 60,
+      "types": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name_ru": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "chapter_min": {
+          "type": "integer"
+        },
+        "max_stack": {
+          "type": "integer"
+        },
+        "acquisition": {
+          "type": "string"
+        },
+        "use_key": {
+          "type": "string"
+        },
+        "use_value": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "tradeable": {
+          "type": "boolean"
+        },
+        "drop_on_defeat": {
+          "type": "boolean"
+        },
+        "quest_protected": {
+          "type": "boolean"
+        },
+        "icon_id": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "foreign_keys": {},
+      "asset_fields": [
+        "icon_id"
+      ]
+    },
+    "recipes": {
+      "title_ru": "Рецепты",
+      "description_ru": "Изготовление по одному в отдельной очереди мастерской (предложение). Предмет repair_kit ремонтирует один 100HP блок дома: цена/время не выгоднее обычного ремонта. Провизия и эфир также производятся соответствующим зданием.",
+      "primary_key": "id",
+      "columns": [
+        "id",
+        "item_id",
+        "output_qty",
+        "cost_wood",
+        "cost_metal",
+        "cost_crystal",
+        "duration_s",
+        "building_id",
+        "building_level",
+        "chapter_min",
+        "source"
+      ],
+      "row_count": 41,
+      "types": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "item_id": {
+          "type": "string"
+        },
+        "output_qty": {
+          "type": "integer"
+        },
+        "cost_wood": {
+          "type": "integer"
+        },
+        "cost_metal": {
+          "type": "integer"
+        },
+        "cost_crystal": {
+          "type": "integer"
+        },
+        "duration_s": {
+          "type": "integer"
+        },
+        "building_id": {
+          "type": "string"
+        },
+        "building_level": {
+          "type": "integer"
+        },
+        "chapter_min": {
+          "type": "integer"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "foreign_keys": {
+        "item_id": "items",
+        "building_id": "buildings"
+      },
+      "asset_fields": []
+    },
+    "demo_nodes": {
+      "title_ru": "Узлы демо-карты",
+      "description_ru": "Координаты условные для рендера; длины задаются рёбрами независимо.",
+      "primary_key": "id",
+      "columns": [
+        "id",
+        "name_ru",
+        "map_id",
+        "x_visual",
+        "z_visual",
+        "kind",
+        "model_id",
+        "source",
+        "coordinate_source"
+      ],
+      "row_count": 4,
+      "types": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name_ru": {
+          "type": "string"
+        },
+        "map_id": {
+          "type": "string"
+        },
+        "x_visual": {
+          "type": "integer"
+        },
+        "z_visual": {
+          "type": "integer"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "model_id": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "coordinate_source": {
+          "type": "string"
+        }
+      },
+      "foreign_keys": {},
+      "asset_fields": [
+        "model_id"
+      ]
+    },
+    "demo_edges": {
+      "title_ru": "Рёбра демо-карты",
+      "description_ru": "В M1 H–B–K 280, обход H–M–K 420; путь через M открыт, разведка показывает его.",
+      "primary_key": "id",
+      "columns": [
+        "id",
+        "from_node",
+        "to_node",
+        "length",
+        "open",
+        "known_at_start",
+        "wind",
+        "tow",
+        "corridor",
+        "source"
+      ],
+      "row_count": 8,
+      "types": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "from_node": {
+          "type": "string"
+        },
+        "to_node": {
+          "type": "string"
+        },
+        "length": {
+          "type": "integer"
+        },
+        "open": {
+          "type": "boolean"
+        },
+        "known_at_start": {
+          "type": "boolean"
+        },
+        "wind": {
+          "type": "integer"
+        },
+        "tow": {
+          "type": "integer"
+        },
+        "corridor": {
+          "type": "integer"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "foreign_keys": {
+        "from_node": "demo_nodes",
+        "to_node": "demo_nodes"
+      },
+      "asset_fields": []
+    },
+    "resource_nodes": {
+      "title_ru": "Добыча на карте",
+      "description_ru": "Сервер выдаёт min(остаток, место, порция); порядок время затем ID. 600/20/5с/600с для металла I — из ТЗ.",
+      "primary_key": "id",
+      "columns": [
+        "id",
+        "resource_id",
+        "tier",
+        "capacity",
+        "batch_units",
+        "tick_s",
+        "respawn_s",
+        "model_id",
+        "source"
+      ],
+      "row_count": 15,
+      "types": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "resource_id": {
+          "type": "string"
+        },
+        "tier": {
+          "type": "integer"
+        },
+        "capacity": {
+          "type": "integer"
+        },
+        "batch_units": {
+          "type": "integer"
+        },
+        "tick_s": {
+          "type": "integer"
+        },
+        "respawn_s": {
+          "type": "integer"
+        },
+        "model_id": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "foreign_keys": {
+        "resource_id": "resources"
+      },
+      "asset_fields": [
+        "model_id"
+      ]
+    },
+    "enemies": {
+      "title_ru": "Пираты и боссы",
+      "description_ru": "Предложенные характеристики; 15 минут возрождение патруля и 80 металла/5 кристаллов из ТЗ. Награда по уникальному экземпляру, босс — общий пул, не на каждого.",
+      "primary_key": "id",
+      "columns": [
+        "id",
+        "name_ru",
+        "kind",
+        "chapter_min",
+        "hp",
+        "attack",
+        "armor",
+        "speed",
+        "min_range",
+        "max_range",
+        "shot_interval_ms",
+        "respawn_s",
+        "reward_id",
+        "reward_policy",
+        "model_id",
+        "source",
+        "stats_source"
+      ],
+      "row_count": 9,
+      "types": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name_ru": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "chapter_min": {
+          "type": "integer"
+        },
+        "hp": {
+          "type": "integer"
+        },
+        "attack": {
+          "type": "integer"
+        },
+        "armor": {
+          "type": "integer"
+        },
+        "speed": {
+          "type": "integer"
+        },
+        "min_range": {
+          "type": "integer"
+        },
+        "max_range": {
+          "type": "integer"
+        },
+        "shot_interval_ms": {
+          "type": "integer"
+        },
+        "respawn_s": {
+          "type": "integer"
+        },
+        "reward_id": {
+          "type": "string"
+        },
+        "reward_policy": {
+          "type": "string"
+        },
+        "model_id": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "stats_source": {
+          "type": "string"
+        }
+      },
+      "foreign_keys": {
+        "reward_id": "rewards"
+      },
+      "asset_fields": [
+        "model_id"
+      ]
+    },
+    "boss_phases": {
+      "title_ru": "Фазы боссов",
+      "description_ru": "9 фаз; HP <= порога переводит вперёд, не назад. Телеграф на сервере; удар после предупреждения. Визуальная анимация не источник урона.",
+      "primary_key": "id",
+      "columns": [
+        "id",
+        "enemy_id",
+        "phase",
+        "enter_hp_fraction",
+        "attack_cooldown_s",
+        "telegraph_s",
+        "attack_power",
+        "area_radius",
+        "max_targets",
+        "damage_formula_id",
+        "animation_id",
+        "vfx_id",
+        "sound_id",
+        "source"
+      ],
+      "row_count": 9,
+      "types": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "enemy_id": {
+          "type": "string"
+        },
+        "phase": {
+          "type": "integer"
+        },
+        "enter_hp_fraction": {
+          "type": "number"
+        },
+        "attack_cooldown_s": {
+          "type": "integer"
+        },
+        "telegraph_s": {
+          "type": "integer"
+        },
+        "attack_power": {
+          "type": "integer"
+        },
+        "area_radius": {
+          "type": "integer"
+        },
+        "max_targets": {
+          "type": "integer"
+        },
+        "damage_formula_id": {
+          "type": "string"
+        },
+        "animation_id": {
+          "type": "string"
+        },
+        "vfx_id": {
+          "type": "string"
+        },
+        "sound_id": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "foreign_keys": {
+        "enemy_id": "enemies",
+        "damage_formula_id": "formulas"
+      },
+      "asset_fields": [
+        "animation_id",
+        "sound_id",
+        "vfx_id"
+      ]
+    },
+    "alliance_roles": {
+      "title_ru": "Роли альянса",
+      "description_ru": "Офицер подписывает договор только по делегированию; штурман готовит маршрут/две стоянки, не тратит общий резерв. Лидер наследует полномочия отсутствующих офицеров.",
+      "primary_key": "id",
+      "columns": [
+        "id",
+        "name_ru",
+        "accept_member",
+        "assign_roles",
+        "sign_treaty",
+        "propose_stops",
+        "create_rally",
+        "reserve_shared",
+        "vote",
+        "help_build",
+        "source"
+      ],
+      "row_count": 5,
+      "types": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name_ru": {
+          "type": "string"
+        },
+        "accept_member": {
+          "type": "boolean"
+        },
+        "assign_roles": {
+          "type": "boolean"
+        },
+        "sign_treaty": {
+          "type": "boolean"
+        },
+        "propose_stops": {
+          "type": "boolean"
+        },
+        "create_rally": {
+          "type": "boolean"
+        },
+        "reserve_shared": {
+          "type": "boolean"
+        },
+        "vote": {
+          "type": "boolean"
+        },
+        "help_build": {
+          "type": "boolean"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "foreign_keys": {},
+      "asset_fields": []
+    },
+    "alliance_buildings": {
+      "title_ru": "Постройки альянса",
+      "description_ru": "24 уровня общих зданий используют одну имеющуюся модель на тип. Строятся на общей территории, не в городе игрока. Повреждаемы только во внешних окнах.",
+      "primary_key": "id",
+      "columns": [
+        "id",
+        "name_ru",
+        "level",
+        "cost_wood",
+        "cost_metal",
+        "cost_crystal",
+        "duration_s",
+        "effect_key",
+        "effect_value",
+        "chapter_min",
+        "model_id",
+        "source",
+        "building_type"
+      ],
+      "row_count": 24,
+      "types": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name_ru": {
+          "type": "string"
+        },
+        "level": {
+          "type": "integer"
+        },
+        "cost_wood": {
+          "type": "integer"
+        },
+        "cost_metal": {
+          "type": "integer"
+        },
+        "cost_crystal": {
+          "type": "integer"
+        },
+        "duration_s": {
+          "type": "integer"
+        },
+        "effect_key": {
+          "type": "string"
+        },
+        "effect_value": {
+          "type": "number"
+        },
+        "chapter_min": {
+          "type": "integer"
+        },
+        "model_id": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "building_type": {
+          "type": "string"
+        }
+      },
+      "foreign_keys": {},
+      "asset_fields": [
+        "model_id"
+      ]
+    },
+    "formulas": {
+      "title_ru": "Формулы",
+      "description_ru": "Номера формул — ссылки на реализации, не строки для eval. Все арифметические примеры в validation.",
+      "primary_key": "id",
+      "columns": [
+        "id",
+        "expression",
+        "result_unit",
+        "semantics_ru",
+        "source"
+      ],
+      "row_count": 16,
+      "types": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expression": {
+          "type": "string"
+        },
+        "result_unit": {
+          "type": "string"
+        },
+        "semantics_ru": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "foreign_keys": {},
+      "asset_fields": []
+    },
+    "chapters": {
+      "title_ru": "Главы",
+      "description_ru": "21 глава и 4 сезона, личное прохождение однократно; обучение начисляет ресурсы только операциями tutorial_economy. После первого сезона недели предложены.",
+      "primary_key": "id",
+      "columns": [
+        "id",
+        "chapter",
+        "name_ru",
+        "season_id",
+        "week",
+        "previous_chapter_id",
+        "min_party",
+        "max_party",
+        "reward_id",
+        "repeat_practice",
+        "story_reward_once",
+        "illustration_id",
+        "source",
+        "reward_source"
+      ],
+      "row_count": 21,
+      "types": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "chapter": {
+          "type": "integer"
+        },
+        "name_ru": {
+          "type": "string"
+        },
+        "season_id": {
+          "type": "string"
+        },
+        "week": {
+          "type": "integer"
+        },
+        "previous_chapter_id": {
+          "type": [
+            "null",
+            "string"
+          ]
+        },
+        "min_party": {
+          "type": "integer"
+        },
+        "max_party": {
+          "type": "integer"
+        },
+        "reward_id": {
+          "type": "string"
+        },
+        "repeat_practice": {
+          "type": "boolean"
+        },
+        "story_reward_once": {
+          "type": "boolean"
+        },
+        "illustration_id": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "reward_source": {
+          "type": "string"
+        }
+      },
+      "foreign_keys": {
+        "previous_chapter_id": "chapters",
+        "season_id": "seasons",
+        "reward_id": "rewards"
+      },
+      "asset_fields": [
+        "illustration_id"
+      ]
+    },
+    "chapter_objectives": {
+      "title_ru": "Цели глав",
+      "description_ru": "Обязательные предикаты AND, проверяемые сервером. События с развилкой — агрегированные проверенные итоги (договор или завершённый бой), не запрос клиента.",
+      "primary_key": "id",
+      "columns": [
+        "id",
+        "chapter_id",
+        "sequence",
+        "event_type",
+        "target",
+        "scope",
+        "aggregate",
+        "required",
+        "source"
+      ],
+      "row_count": 50,
+      "types": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "chapter_id": {
+          "type": "string"
+        },
+        "sequence": {
+          "type": "integer"
+        },
+        "event_type": {
+          "type": "string"
+        },
+        "target": {
+          "type": "integer"
+        },
+        "scope": {
+          "type": "string"
+        },
+        "aggregate": {
+          "type": "string"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "foreign_keys": {
+        "chapter_id": "chapters"
+      },
+      "asset_fields": []
+    },
+    "story_grants": {
+      "title_ru": "Сюжетные предметы",
+      "description_ru": "Детерминированная выдача один раз. В стартовой миссии engine — уникальный груз с перевозчиком, а не обычный предмет на каждом клиенте; после доставки доступен radio_install.",
+      "primary_key": "id",
+      "columns": [
+        "id",
+        "item_id",
+        "qty",
+        "chapter_id",
+        "grant_event",
+        "once_per_account",
+        "source"
+      ],
+      "row_count": 16,
+      "types": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "item_id": {
+          "type": "string"
+        },
+        "qty": {
+          "type": "integer"
+        },
+        "chapter_id": {
+          "type": "string"
+        },
+        "grant_event": {
+          "type": "string"
+        },
+        "once_per_account": {
+          "type": "boolean"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "foreign_keys": {
+        "item_id": "items",
+        "chapter_id": "chapters"
+      },
+      "asset_fields": []
+    },
+    "seasons": {
+      "title_ru": "Сезоны",
+      "description_ru": "Сезон I 42 дня; II–IV 21 день — предлагаемые длительности. Начало задаёт сервер, не дата генерации.",
+      "primary_key": "id",
+      "columns": [
+        "id",
+        "name_ru",
+        "first_chapter",
+        "last_chapter",
+        "days",
+        "order",
+        "mode_id",
+        "keep_port",
+        "keep_research",
+        "keep_fleet",
+        "keep_captains",
+        "keep_cosmetics",
+        "keep_story",
+        "reset_points",
+        "reset_temporary_buffs",
+        "illustration_id",
+        "source"
+      ],
+      "row_count": 4,
+      "types": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name_ru": {
+          "type": "string"
+        },
+        "first_chapter": {
+          "type": "integer"
+        },
+        "last_chapter": {
+          "type": "integer"
+        },
+        "days": {
+          "type": "integer"
+        },
+        "order": {
+          "type": "integer"
+        },
+        "mode_id": {
+          "type": "string"
+        },
+        "keep_port": {
+          "type": "boolean"
+        },
+        "keep_research": {
+          "type": "boolean"
+        },
+        "keep_fleet": {
+          "type": "boolean"
+        },
+        "keep_captains": {
+          "type": "boolean"
+        },
+        "keep_cosmetics": {
+          "type": "boolean"
+        },
+        "keep_story": {
+          "type": "boolean"
+        },
+        "reset_points": {
+          "type": "boolean"
+        },
+        "reset_temporary_buffs": {
+          "type": "boolean"
+        },
+        "illustration_id": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "foreign_keys": {},
+      "asset_fields": [
+        "illustration_id"
+      ]
+    },
+    "shared_ports": {
+      "title_ru": "Шесть портов",
+      "description_ru": "Общие цели на четыре мира, не домашние города.",
+      "primary_key": "id",
+      "columns": [
+        "id",
+        "name_ru",
+        "stage_a_task_ru",
+        "success_unlock",
+        "model_id",
+        "damaged_model_id",
+        "restored_model_id",
+        "source"
+      ],
+      "row_count": 6,
+      "types": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name_ru": {
+          "type": "string"
+        },
+        "stage_a_task_ru": {
+          "type": "string"
+        },
+        "success_unlock": {
+          "type": "string"
+        },
+        "model_id": {
+          "type": "string"
+        },
+        "damaged_model_id": {
+          "type": "string"
+        },
+        "restored_model_id": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "foreign_keys": {},
+      "asset_fields": [
+        "damaged_model_id",
+        "model_id",
+        "restored_model_id"
+      ]
+    },
+    "port_stages": {
+      "title_ru": "Этапы спасения",
+      "description_ru": "18 этапов, ровно 10 очков на завершённый этап. Доли по принятым единицам работы, деталям и исправной тяге. Нулевой вклад не закрывает.",
+      "primary_key": "id",
+      "columns": [
+        "id",
+        "port_id",
+        "stage",
+        "requires_stage",
+        "objective",
+        "target",
+        "unit",
+        "lens_qty",
+        "winch_qty",
+        "points_milli",
+        "window_s",
+        "one_time",
+        "source"
+      ],
+      "row_count": 18,
+      "types": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "port_id": {
+          "type": "string"
+        },
+        "stage": {
+          "type": "string"
+        },
+        "requires_stage": {
+          "type": [
+            "null",
+            "string"
+          ]
+        },
+        "objective": {
+          "type": "string"
+        },
+        "target": {
+          "type": "integer"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "lens_qty": {
+          "type": "integer"
+        },
+        "winch_qty": {
+          "type": "integer"
+        },
+        "points_milli": {
+          "type": "integer"
+        },
+        "window_s": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "one_time": {
+          "type": "boolean"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "foreign_keys": {
+        "port_id": "shared_ports",
+        "requires_stage": "port_stages"
+      },
+      "asset_fields": []
+    },
+    "season_outcomes": {
+      "title_ru": "Финалы",
+      "description_ru": "Количество портов определяет сцену, не рейтинг. Эвакуация людей обязательна независимо от результата.",
+      "primary_key": "id",
+      "columns": [
+        "id",
+        "min_ports",
+        "max_ports",
+        "scene_ru",
+        "source"
+      ],
+      "row_count": 3,
+      "types": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "min_ports": {
+          "type": "integer"
+        },
+        "max_ports": {
+          "type": "integer"
+        },
+        "scene_ru": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "foreign_keys": {},
+      "asset_fields": []
+    },
+    "navigation_modes": {
+      "title_ru": "Режимы навигации",
+      "description_ru": "По одному голосу от каждого из шести портов. Внутри порта один голос на аккаунт с выполненным заданием; при равенстве/нет голосов — воздержание.",
+      "primary_key": "id",
+      "columns": [
+        "id",
+        "name_ru",
+        "condition",
+        "description_ru",
+        "source"
+      ],
+      "row_count": 3,
+      "types": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name_ru": {
+          "type": "string"
+        },
+        "condition": {
+          "type": "string"
+        },
+        "description_ru": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "foreign_keys": {},
+      "asset_fields": []
+    },
+    "beacon_stops": {
+      "title_ru": "Стоянки маяка",
+      "description_ru": "Варианты голосования; граф рёбер production — отдельный пакет карты.",
+      "primary_key": "id",
+      "columns": [
+        "id",
+        "name_ru",
+        "benefit_ru",
+        "tradeoff_ru",
+        "source"
+      ],
+      "row_count": 3,
+      "types": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name_ru": {
+          "type": "string"
+        },
+        "benefit_ru": {
+          "type": "string"
+        },
+        "tradeoff_ru": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "foreign_keys": {},
+      "asset_fields": []
+    },
+    "repeatable_tasks": {
+      "title_ru": "Повторяемые задания",
+      "description_ru": "50 суточных + 30 недельных шаблонов; выбирать максимум 5/3 доступных разных семейств. Уровневые варианты одного семейства не суммируются. События со стороны сервера, только в активном окне.",
+      "primary_key": "id",
+      "columns": [
+        "id",
+        "kind",
+        "name_ru",
+        "metric",
+        "target_id",
+        "target_count",
+        "band",
+        "hall_min",
+        "chapter_min",
+        "reward_id",
+        "rotation",
+        "exclude_if_metric_unavailable",
+        "source"
+      ],
+      "row_count": 80,
+      "types": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "type": "string"
+        },
+        "name_ru": {
+          "type": "string"
+        },
+        "metric": {
+          "type": "string"
+        },
+        "target_id": {
+          "type": "string"
+        },
+        "target_count": {
+          "type": "integer"
+        },
+        "band": {
+          "type": "integer"
+        },
+        "hall_min": {
+          "type": "integer"
+        },
+        "chapter_min": {
+          "type": "integer"
+        },
+        "reward_id": {
+          "type": "string"
+        },
+        "rotation": {
+          "type": "string"
+        },
+        "exclude_if_metric_unavailable": {
+          "type": "boolean"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "foreign_keys": {
+        "reward_id": "rewards"
+      },
+      "asset_fields": []
+    },
+    "contracts": {
+      "title_ru": "Контракты",
+      "description_ru": "150 шаблонов: 100 личных, 50 союзных. До 3/2 награждаемых в день на аккаунт. NPC оплачивает заказ, игрок публикует только с резервом. Союзная награда — один пул на всех участников, не полная сумма каждому.",
+      "primary_key": "id",
+      "columns": [
+        "id",
+        "kind",
+        "name_ru",
+        "item_id",
+        "qty",
+        "tier",
+        "required_hall_level",
+        "chapter_min",
+        "ttl_s",
+        "reward_id",
+        "min_stages",
+        "match_target_tag",
+        "source"
+      ],
+      "row_count": 150,
+      "types": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "type": "string"
+        },
+        "name_ru": {
+          "type": "string"
+        },
+        "item_id": {
+          "type": "string"
+        },
+        "qty": {
+          "type": "integer"
+        },
+        "tier": {
+          "type": "integer"
+        },
+        "required_hall_level": {
+          "type": "integer"
+        },
+        "chapter_min": {
+          "type": "integer"
+        },
+        "ttl_s": {
+          "type": "integer"
+        },
+        "reward_id": {
+          "type": "string"
+        },
+        "min_stages": {
+          "type": "integer"
+        },
+        "match_target_tag": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "foreign_keys": {
+        "item_id": "items",
+        "reward_id": "rewards"
+      },
+      "asset_fields": []
+    },
+    "achievements": {
+      "title_ru": "Достижения",
+      "description_ru": "100 ступеней (20 тематик × 5); метрики накопительные, награда за ступень один раз. Все пять ступеней используют родную иконку.",
+      "primary_key": "id",
+      "columns": [
+        "id",
+        "name_ru",
+        "tier",
+        "metric",
+        "target_count",
+        "chapter_min",
+        "previous_id",
+        "reward_id",
+        "icon_id",
+        "source"
+      ],
+      "row_count": 100,
+      "types": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name_ru": {
+          "type": "string"
+        },
+        "tier": {
+          "type": "integer"
+        },
+        "metric": {
+          "type": "string"
+        },
+        "target_count": {
+          "type": "integer"
+        },
+        "chapter_min": {
+          "type": "integer"
+        },
+        "previous_id": {
+          "type": [
+            "null",
+            "string"
+          ]
+        },
+        "reward_id": {
+          "type": "string"
+        },
+        "icon_id": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "foreign_keys": {
+        "previous_id": "achievements",
+        "reward_id": "rewards"
+      },
+      "asset_fields": [
+        "icon_id"
+      ]
+    },
+    "ranks": {
+      "title_ru": "Ранги",
+      "description_ru": "Ранг видимый, не добавляет боевой силы.",
+      "primary_key": "id",
+      "columns": [
+        "id",
+        "name_ru",
+        "player_level_min",
+        "icon_id",
+        "stat_bonus",
+        "source"
+      ],
+      "row_count": 10,
+      "types": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name_ru": {
+          "type": "string"
+        },
+        "player_level_min": {
+          "type": "integer"
+        },
+        "icon_id": {
+          "type": "string"
+        },
+        "stat_bonus": {
+          "type": "integer"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "foreign_keys": {},
+      "asset_fields": [
+        "icon_id"
+      ]
+    },
+    "events": {
+      "title_ru": "События",
+      "description_ru": "15 событий соответствуют имеющимся баннерам (4 сезона, 11 недельных ротаций); события без платного ускорения, сервер фиксирует окна.",
+      "primary_key": "id",
+      "columns": [
+        "id",
+        "name_ru",
+        "kind",
+        "duration_s",
+        "chapter_min",
+        "metric",
+        "target",
+        "reward_id",
+        "art_id",
+        "schedule",
+        "source"
+      ],
+      "row_count": 15,
+      "types": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name_ru": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "duration_s": {
+          "type": "integer"
+        },
+        "chapter_min": {
+          "type": "integer"
+        },
+        "metric": {
+          "type": "string"
+        },
+        "target": {
+          "type": "integer"
+        },
+        "reward_id": {
+          "type": [
+            "null",
+            "string"
+          ]
+        },
+        "art_id": {
+          "type": "string"
+        },
+        "schedule": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "foreign_keys": {
+        "reward_id": "rewards"
+      },
+      "asset_fields": [
+        "art_id"
+      ]
+    },
+    "skins": {
+      "title_ru": "Облики",
+      "description_ru": "25 внешностей, 5 семейств × 5 уровней; чистая косметика. Золотой V флагман — базовый корпус, а не платный скин.",
+      "primary_key": "id",
+      "columns": [
+        "id",
+        "skin_family",
+        "ship_class_id",
+        "tier",
+        "required_tier",
+        "unlock_achievement",
+        "model_id",
+        "icon_id",
+        "stat_bonus",
+        "sale_enabled",
+        "source"
+      ],
+      "row_count": 25,
+      "types": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "skin_family": {
+          "type": "string"
+        },
+        "ship_class_id": {
+          "type": "string"
+        },
+        "tier": {
+          "type": "integer"
+        },
+        "required_tier": {
+          "type": "integer"
+        },
+        "unlock_achievement": {
+          "type": "string"
+        },
+        "model_id": {
+          "type": "string"
+        },
+        "icon_id": {
+          "type": "string"
+        },
+        "stat_bonus": {
+          "type": "integer"
+        },
+        "sale_enabled": {
+          "type": "boolean"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "foreign_keys": {
+        "ship_class_id": "ship_classes",
+        "unlock_achievement": "achievements"
+      },
+      "asset_fields": [
+        "icon_id",
+        "model_id"
+      ]
+    },
+    "chests": {
+      "title_ru": "Сундуки",
+      "description_ru": "Пять гарантированных наборов ресурсов, никакого случайного платного лута.",
+      "primary_key": "id",
+      "columns": [
+        "id",
+        "reward_id",
+        "randomized",
+        "paid",
+        "source"
+      ],
+      "row_count": 5,
+      "types": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reward_id": {
+          "type": "string"
+        },
+        "randomized": {
+          "type": "boolean"
+        },
+        "paid": {
+          "type": "boolean"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "foreign_keys": {
+        "reward_id": "rewards"
+      },
+      "asset_fields": []
+    },
+    "milestones": {
+      "title_ru": "Этапы реализации",
+      "description_ru": "Флаги сервера, активировать после тестов; production конфигурация не выдаёт недоступные главы/ресурсы.",
+      "primary_key": "id",
+      "columns": [
+        "id",
+        "name_ru",
+        "features",
+        "chapter_max",
+        "source"
+      ],
+      "row_count": 6,
+      "types": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name_ru": {
+          "type": "string"
+        },
+        "features": {
+          "type": "string"
+        },
+        "chapter_max": {
+          "type": "integer"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "foreign_keys": {},
+      "asset_fields": []
+    },
+    "commands": {
+      "title_ru": "Команды сервера",
+      "description_ru": "Клиент отправляет intent, сервер валидирует и атомарно сохраняет. Не использовать произвольный eval. Предусловия — человекочитаемые критерии; код реализует.",
+      "primary_key": "id",
+      "columns": [
+        "id",
+        "milestone_id",
+        "actor",
+        "precondition",
+        "event",
+        "idempotency_key",
+        "expected_revision",
+        "source"
+      ],
+      "row_count": 32,
+      "types": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "milestone_id": {
+          "type": "string"
+        },
+        "actor": {
+          "type": "string"
+        },
+        "precondition": {
+          "type": "string"
+        },
+        "event": {
+          "type": "string"
+        },
+        "idempotency_key": {
+          "type": "string"
+        },
+        "expected_revision": {
+          "type": "boolean"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "foreign_keys": {
+        "milestone_id": "milestones"
+      },
+      "asset_fields": []
+    },
+    "error_codes": {
+      "title_ru": "Коды ошибок",
+      "description_ru": "Отказ не меняет ресурсы. STALE_REV — получить снимок, показать обновлённый выбор.",
+      "primary_key": "id",
+      "columns": [
+        "id",
+        "message_ru",
+        "retryable",
+        "source"
+      ],
+      "row_count": 11,
+      "types": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "message_ru": {
+          "type": "string"
+        },
+        "retryable": {
+          "type": "boolean"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "foreign_keys": {},
+      "asset_fields": []
+    },
+    "api_routes": {
+      "title_ru": "HTTP и WebSocket",
+      "description_ru": "Запускать только с авторизацией и проверкой прав. Нет паролей, токенов или URL рабочего сервера.",
+      "primary_key": "id",
+      "columns": [
+        "id",
+        "method",
+        "route",
+        "purpose_ru",
+        "dev_only",
+        "source"
+      ],
+      "row_count": 5,
+      "types": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "method": {
+          "type": "string"
+        },
+        "route": {
+          "type": "string"
+        },
+        "purpose_ru": {
+          "type": "string"
+        },
+        "dev_only": {
+          "type": "boolean"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "foreign_keys": {},
+      "asset_fields": []
+    },
+    "asset_registry": {
+      "title_ru": "Реестр ассетов",
+      "description_ru": "Пути относительно распакованного пакета. Не дублировать GLB при переносе. Каталог содержит все фактически найденные изображения, модели, аудио, FX и дополнительные клипы.",
+      "primary_key": "id",
+      "columns": [
+        "id",
+        "kind",
+        "pack",
+        "path",
+        "sha256"
+      ],
+      "row_count": 1188,
+      "types": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "type": "string"
+        },
+        "pack": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string"
+        }
+      },
+      "foreign_keys": {},
+      "asset_fields": []
+    },
+    "event_media": {
+      "title_ru": "Звуки и эффекты",
+      "description_ru": "45 существующих привязок. Запускаются после принятого gameplay event, а не служат источником урона/награды.",
+      "primary_key": "id",
+      "columns": [
+        "id",
+        "animation_id",
+        "sound_id",
+        "vfx_id",
+        "anchor",
+        "trigger",
+        "source"
+      ],
+      "row_count": 45,
+      "types": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "animation_id": {
+          "type": "string"
+        },
+        "sound_id": {
+          "type": [
+            "null",
+            "string"
+          ]
+        },
+        "vfx_id": {
+          "type": [
+            "null",
+            "string"
+          ]
+        },
+        "anchor": {
+          "type": "string"
+        },
+        "trigger": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "foreign_keys": {},
+      "asset_fields": [
+        "animation_id",
+        "sound_id",
+        "vfx_id"
+      ]
+    },
+    "test_vectors": {
+      "title_ru": "Контрольные примеры",
+      "description_ru": "Контрольные значения; сценарии авторизации/повтора требуют реального сервера и не считаются выполненными только по наличию JSON.",
+      "primary_key": "id",
+      "columns": [
+        "id",
+        "system",
+        "expected",
+        "description_ru",
+        "source"
+      ],
+      "row_count": 15,
+      "types": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "system": {
+          "type": "string"
+        },
+        "expected": {
+          "type": "object"
+        },
+        "description_ru": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "foreign_keys": {},
+      "asset_fields": []
+    },
+    "effect_registry": {
+      "title_ru": "Эффекты правил",
+      "description_ru": "Явные дискриминированные effect_key для серверного switch/registry; эффекты не выполняются как код. Описания на английском для разработчика.",
+      "primary_key": "id",
+      "columns": [
+        "id",
+        "unit",
+        "operation",
+        "semantics",
+        "source"
+      ],
+      "row_count": 79,
+      "types": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unit": {
+          "type": "string"
+        },
+        "operation": {
+          "type": "string"
+        },
+        "semantics": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "foreign_keys": {},
+      "asset_fields": []
+    },
+    "blueprints": {
+      "title_ru": "Чертежи школ",
+      "description_ru": "Получение чужого чертежа по выполненному заказу; один раз на аккаунт.",
+      "primary_key": "id",
+      "columns": [
+        "id",
+        "school_id",
+        "name_ru",
+        "unlock_chapter",
+        "trade_chapter",
+        "is_permanent_combat_bonus",
+        "source"
+      ],
+      "row_count": 4,
+      "types": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "school_id": {
+          "type": "string"
+        },
+        "name_ru": {
+          "type": "string"
+        },
+        "unlock_chapter": {
+          "type": "integer"
+        },
+        "trade_chapter": {
+          "type": "integer"
+        },
+        "is_permanent_combat_bonus": {
+          "type": "boolean"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "foreign_keys": {
+        "school_id": "schools"
+      },
+      "asset_fields": []
+    },
+    "rewards": {
+      "title_ru": "Награды",
+      "description_ru": "Нормализованные детерминированные наборы. Вне обучения числа для баланс-тестов, не обещание реальных выплат. Один пул при коллективной награде; UID на выдачу.",
+      "primary_key": "id",
+      "columns": [
+        "id",
+        "name_ru",
+        "wood",
+        "metal",
+        "crystal",
+        "xp",
+        "item_id",
+        "item_qty",
+        "icon_id",
+        "once",
+        "source"
+      ],
+      "row_count": 383,
+      "types": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name_ru": {
+          "type": "string"
+        },
+        "wood": {
+          "type": "integer"
+        },
+        "metal": {
+          "type": "integer"
+        },
+        "crystal": {
+          "type": "integer"
+        },
+        "xp": {
+          "type": "integer"
+        },
+        "item_id": {
+          "type": "null"
+        },
+        "item_qty": {
+          "type": "integer"
+        },
+        "icon_id": {
+          "type": "string"
+        },
+        "once": {
+          "type": "boolean"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "foreign_keys": {
+        "item_id": "items"
+      },
+      "asset_fields": [
+        "icon_id"
+      ]
+    },
+    "login_rewards": {
+      "title_ru": "Ежедневный вход",
+      "description_ru": "Семь дней по кругу; одно получение на UTC день, пропуск не сбрасывает. После главы 4.",
+      "primary_key": "id",
+      "columns": [
+        "id",
+        "day_index",
+        "reward_id",
+        "repeat_cycle",
+        "claim_once_per_utc_day",
+        "reset_on_miss",
+        "chapter_min",
+        "source"
+      ],
+      "row_count": 7,
+      "types": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "day_index": {
+          "type": "integer"
+        },
+        "reward_id": {
+          "type": "string"
+        },
+        "repeat_cycle": {
+          "type": "boolean"
+        },
+        "claim_once_per_utc_day": {
+          "type": "boolean"
+        },
+        "reset_on_miss": {
+          "type": "boolean"
+        },
+        "chapter_min": {
+          "type": "integer"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "foreign_keys": {
+        "reward_id": "rewards"
+      },
+      "asset_fields": []
+    },
+    "counters": {
+      "title_ru": "Счётчики",
+      "description_ru": "Только подтверждённое полезное участие. Не принимать значения от клиента. У ресурса проверять resource_id; crystal_gathered — частный счётчик кристаллов; не дублировать один результат внутри одной метрики.",
+      "primary_key": "id",
+      "columns": [
+        "id",
+        "aggregation",
+        "accepted_source",
+        "dedupe_scope",
+        "practice_eligible",
+        "scope",
+        "source"
+      ],
+      "row_count": 25,
+      "types": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "aggregation": {
+          "type": "string"
+        },
+        "accepted_source": {
+          "type": "string"
+        },
+        "dedupe_scope": {
+          "type": "string"
+        },
+        "practice_eligible": {
+          "type": "boolean"
+        },
+        "scope": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "foreign_keys": {},
+      "asset_fields": []
+    },
+    "provenance": {
+      "title_ru": "Источники",
+      "description_ru": "Единый словарь provenance. У числовых параметров в JSON сохранён источник.",
+      "primary_key": "id",
+      "columns": [
+        "id",
+        "name_ru",
+        "meaning_ru",
+        "status"
+      ],
+      "row_count": 3,
+      "types": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name_ru": {
+          "type": "string"
+        },
+        "meaning_ru": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        }
+      },
+      "foreign_keys": {},
+      "asset_fields": []
+    }
+  },
+  "table_count": 55,
+  "record_count": 2967,
+  "asset_count": 1188,
+  "reference_count": 2393,
+  "source_pdf_sha256": "b44c7bc4e372732264f589513e68c40428ffa5a7f7dd07faed6e68f2256bee75"
+}

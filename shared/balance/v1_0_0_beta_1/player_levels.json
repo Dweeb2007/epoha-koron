@@ -1,0 +1,352 @@
+[
+  {
+    "id": "player_lv01",
+    "level": 1,
+    "xp_increment": 0,
+    "xp_total": 0,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "player_lv02",
+    "level": 2,
+    "xp_increment": 150,
+    "xp_total": 150,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "player_lv03",
+    "level": 3,
+    "xp_increment": 300,
+    "xp_total": 450,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "player_lv04",
+    "level": 4,
+    "xp_increment": 450,
+    "xp_total": 900,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "player_lv05",
+    "level": 5,
+    "xp_increment": 600,
+    "xp_total": 1500,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "player_lv06",
+    "level": 6,
+    "xp_increment": 750,
+    "xp_total": 2250,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "player_lv07",
+    "level": 7,
+    "xp_increment": 900,
+    "xp_total": 3150,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "player_lv08",
+    "level": 8,
+    "xp_increment": 1050,
+    "xp_total": 4200,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "player_lv09",
+    "level": 9,
+    "xp_increment": 1200,
+    "xp_total": 5400,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "player_lv10",
+    "level": 10,
+    "xp_increment": 1350,
+    "xp_total": 6750,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "player_lv11",
+    "level": 11,
+    "xp_increment": 1500,
+    "xp_total": 8250,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "player_lv12",
+    "level": 12,
+    "xp_increment": 1650,
+    "xp_total": 9900,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "player_lv13",
+    "level": 13,
+    "xp_increment": 1800,
+    "xp_total": 11700,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "player_lv14",
+    "level": 14,
+    "xp_increment": 1950,
+    "xp_total": 13650,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "player_lv15",
+    "level": 15,
+    "xp_increment": 2100,
+    "xp_total": 15750,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "player_lv16",
+    "level": 16,
+    "xp_increment": 2250,
+    "xp_total": 18000,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "player_lv17",
+    "level": 17,
+    "xp_increment": 2400,
+    "xp_total": 20400,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "player_lv18",
+    "level": 18,
+    "xp_increment": 2550,
+    "xp_total": 22950,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "player_lv19",
+    "level": 19,
+    "xp_increment": 2700,
+    "xp_total": 25650,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "player_lv20",
+    "level": 20,
+    "xp_increment": 2850,
+    "xp_total": 28500,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "player_lv21",
+    "level": 21,
+    "xp_increment": 3000,
+    "xp_total": 31500,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "player_lv22",
+    "level": 22,
+    "xp_increment": 3150,
+    "xp_total": 34650,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "player_lv23",
+    "level": 23,
+    "xp_increment": 3300,
+    "xp_total": 37950,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "player_lv24",
+    "level": 24,
+    "xp_increment": 3450,
+    "xp_total": 41400,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "player_lv25",
+    "level": 25,
+    "xp_increment": 3600,
+    "xp_total": 45000,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "player_lv26",
+    "level": 26,
+    "xp_increment": 3750,
+    "xp_total": 48750,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "player_lv27",
+    "level": 27,
+    "xp_increment": 3900,
+    "xp_total": 52650,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "player_lv28",
+    "level": 28,
+    "xp_increment": 4050,
+    "xp_total": 56700,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "player_lv29",
+    "level": 29,
+    "xp_increment": 4200,
+    "xp_total": 60900,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "player_lv30",
+    "level": 30,
+    "xp_increment": 4350,
+    "xp_total": 65250,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "player_lv31",
+    "level": 31,
+    "xp_increment": 4500,
+    "xp_total": 69750,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "player_lv32",
+    "level": 32,
+    "xp_increment": 4650,
+    "xp_total": 74400,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "player_lv33",
+    "level": 33,
+    "xp_increment": 4800,
+    "xp_total": 79200,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "player_lv34",
+    "level": 34,
+    "xp_increment": 4950,
+    "xp_total": 84150,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "player_lv35",
+    "level": 35,
+    "xp_increment": 5100,
+    "xp_total": 89250,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "player_lv36",
+    "level": 36,
+    "xp_increment": 5250,
+    "xp_total": 94500,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "player_lv37",
+    "level": 37,
+    "xp_increment": 5400,
+    "xp_total": 99900,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "player_lv38",
+    "level": 38,
+    "xp_increment": 5550,
+    "xp_total": 105450,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "player_lv39",
+    "level": 39,
+    "xp_increment": 5700,
+    "xp_total": 111150,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "player_lv40",
+    "level": 40,
+    "xp_increment": 5850,
+    "xp_total": 117000,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "player_lv41",
+    "level": 41,
+    "xp_increment": 6000,
+    "xp_total": 123000,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "player_lv42",
+    "level": 42,
+    "xp_increment": 6150,
+    "xp_total": 129150,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "player_lv43",
+    "level": 43,
+    "xp_increment": 6300,
+    "xp_total": 135450,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "player_lv44",
+    "level": 44,
+    "xp_increment": 6450,
+    "xp_total": 141900,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "player_lv45",
+    "level": 45,
+    "xp_increment": 6600,
+    "xp_total": 148500,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "player_lv46",
+    "level": 46,
+    "xp_increment": 6750,
+    "xp_total": 155250,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "player_lv47",
+    "level": 47,
+    "xp_increment": 6900,
+    "xp_total": 162150,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "player_lv48",
+    "level": 48,
+    "xp_increment": 7050,
+    "xp_total": 169200,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "player_lv49",
+    "level": 49,
+    "xp_increment": 7200,
+    "xp_total": 176400,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "player_lv50",
+    "level": 50,
+    "xp_increment": 7350,
+    "xp_total": 183750,
+    "source": "proposed_v1"
+  }
+]

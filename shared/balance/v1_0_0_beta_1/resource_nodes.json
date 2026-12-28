@@ -1,0 +1,167 @@
+[
+  {
+    "id": "wood_node_t1",
+    "resource_id": "wood",
+    "tier": 1,
+    "capacity": 900,
+    "batch_units": 25,
+    "tick_s": 5,
+    "respawn_s": 600,
+    "model_id": "model/world/timber_node",
+    "source": "proposed_v1"
+  },
+  {
+    "id": "wood_node_t2",
+    "resource_id": "wood",
+    "tier": 2,
+    "capacity": 1800,
+    "batch_units": 50,
+    "tick_s": 5,
+    "respawn_s": 600,
+    "model_id": "model/world/timber_node",
+    "source": "proposed_v1"
+  },
+  {
+    "id": "wood_node_t3",
+    "resource_id": "wood",
+    "tier": 3,
+    "capacity": 2700,
+    "batch_units": 75,
+    "tick_s": 5,
+    "respawn_s": 600,
+    "model_id": "model/world/timber_node",
+    "source": "proposed_v1"
+  },
+  {
+    "id": "wood_node_t4",
+    "resource_id": "wood",
+    "tier": 4,
+    "capacity": 3600,
+    "batch_units": 100,
+    "tick_s": 5,
+    "respawn_s": 600,
+    "model_id": "model/world/timber_node",
+    "source": "proposed_v1"
+  },
+  {
+    "id": "wood_node_t5",
+    "resource_id": "wood",
+    "tier": 5,
+    "capacity": 4500,
+    "batch_units": 125,
+    "tick_s": 5,
+    "respawn_s": 600,
+    "model_id": "model/world/timber_node",
+    "source": "proposed_v1"
+  },
+  {
+    "id": "metal_node_t1",
+    "resource_id": "metal",
+    "tier": 1,
+    "capacity": 600,
+    "batch_units": 20,
+    "tick_s": 5,
+    "respawn_s": 600,
+    "model_id": "model/world/metal_node",
+    "source": "pdf_v1_p15"
+  },
+  {
+    "id": "metal_node_t2",
+    "resource_id": "metal",
+    "tier": 2,
+    "capacity": 1200,
+    "batch_units": 40,
+    "tick_s": 5,
+    "respawn_s": 600,
+    "model_id": "model/world/metal_node",
+    "source": "proposed_v1"
+  },
+  {
+    "id": "metal_node_t3",
+    "resource_id": "metal",
+    "tier": 3,
+    "capacity": 1800,
+    "batch_units": 60,
+    "tick_s": 5,
+    "respawn_s": 600,
+    "model_id": "model/world/metal_node",
+    "source": "proposed_v1"
+  },
+  {
+    "id": "metal_node_t4",
+    "resource_id": "metal",
+    "tier": 4,
+    "capacity": 2400,
+    "batch_units": 80,
+    "tick_s": 5,
+    "respawn_s": 600,
+    "model_id": "model/world/metal_node",
+    "source": "proposed_v1"
+  },
+  {
+    "id": "metal_node_t5",
+    "resource_id": "metal",
+    "tier": 5,
+    "capacity": 3000,
+    "batch_units": 100,
+    "tick_s": 5,
+    "respawn_s": 600,
+    "model_id": "model/world/metal_node",
+    "source": "proposed_v1"
+  },
+  {
+    "id": "crystal_node_t1",
+    "resource_id": "crystal",
+    "tier": 1,
+    "capacity": 120,
+    "batch_units": 3,
+    "tick_s": 5,
+    "respawn_s": 600,
+    "model_id": "model/world/crystal_node",
+    "source": "proposed_v1"
+  },
+  {
+    "id": "crystal_node_t2",
+    "resource_id": "crystal",
+    "tier": 2,
+    "capacity": 240,
+    "batch_units": 6,
+    "tick_s": 5,
+    "respawn_s": 600,
+    "model_id": "model/world/crystal_node",
+    "source": "proposed_v1"
+  },
+  {
+    "id": "crystal_node_t3",
+    "resource_id": "crystal",
+    "tier": 3,
+    "capacity": 360,
+    "batch_units": 9,
+    "tick_s": 5,
+    "respawn_s": 600,
+    "model_id": "model/world/crystal_node",
+    "source": "proposed_v1"
+  },
+  {
+    "id": "crystal_node_t4",
+    "resource_id": "crystal",
+    "tier": 4,
+    "capacity": 480,
+    "batch_units": 12,
+    "tick_s": 5,
+    "respawn_s": 600,
+    "model_id": "model/world/crystal_node",
+    "source": "proposed_v1"
+  },
+  {
+    "id": "crystal_node_t5",
+    "resource_id": "crystal",
+    "tier": 5,
+    "capacity": 600,
+    "batch_units": 15,
+    "tick_s": 5,
+    "respawn_s": 600,
+    "model_id": "model/world/crystal_node",
+    "source": "proposed_v1"
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "id": "blue_shipyards",
+    "name_ru": "Синие верфи",
+    "blueprint_id": "blueprint_crane",
+    "initial_effect_ru": "Одним нажатием поднять двигатель",
+    "effect_key": "engine_lift_actions",
+    "effect_value": 1,
+    "other_school_blueprint_chapter": 4,
+    "source": "pdf_v1_p10"
+  },
+  {
+    "id": "wind_gardens",
+    "name_ru": "Сады ветра",
+    "blueprint_id": "blueprint_net",
+    "initial_effect_ru": "Два пассажира за действие",
+    "effect_key": "passengers_per_action",
+    "effect_value": 2,
+    "other_school_blueprint_chapter": 4,
+    "source": "pdf_v1_p10"
+  },
+  {
+    "id": "scarlet_shore",
+    "name_ru": "Алый берег",
+    "blueprint_id": "blueprint_chain",
+    "initial_effect_ru": "Станция зафиксирована",
+    "effect_key": "station_gust_shift_factor",
+    "effect_value": 0,
+    "other_school_blueprint_chapter": 4,
+    "source": "pdf_v1_p10"
+  },
+  {
+    "id": "amber_islands",
+    "name_ru": "Янтарные острова",
+    "blueprint_id": "blueprint_lights",
+    "initial_effect_ru": "Видимая точка троса",
+    "effect_key": "show_tow_point",
+    "effect_value": 1,
+    "other_school_blueprint_chapter": 4,
+    "source": "pdf_v1_p10"
+  }
+]

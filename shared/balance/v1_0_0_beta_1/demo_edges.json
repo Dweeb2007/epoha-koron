@@ -1,0 +1,98 @@
+[
+  {
+    "id": "H_B",
+    "from_node": "H",
+    "to_node": "B",
+    "length": 140,
+    "open": true,
+    "known_at_start": true,
+    "wind": 1,
+    "tow": 1,
+    "corridor": 1,
+    "source": "pdf_v1_p14"
+  },
+  {
+    "id": "B_H",
+    "from_node": "B",
+    "to_node": "H",
+    "length": 140,
+    "open": true,
+    "known_at_start": true,
+    "wind": 1,
+    "tow": 1,
+    "corridor": 1,
+    "source": "pdf_v1_p14"
+  },
+  {
+    "id": "B_K",
+    "from_node": "B",
+    "to_node": "K",
+    "length": 140,
+    "open": true,
+    "known_at_start": true,
+    "wind": 1,
+    "tow": 1,
+    "corridor": 1,
+    "source": "pdf_v1_p14"
+  },
+  {
+    "id": "K_B",
+    "from_node": "K",
+    "to_node": "B",
+    "length": 140,
+    "open": true,
+    "known_at_start": true,
+    "wind": 1,
+    "tow": 1,
+    "corridor": 1,
+    "source": "pdf_v1_p14"
+  },
+  {
+    "id": "H_M",
+    "from_node": "H",
+    "to_node": "M",
+    "length": 210,
+    "open": true,
+    "known_at_start": false,
+    "wind": 1,
+    "tow": 1,
+    "corridor": 1,
+    "source": "pdf_v1_p14"
+  },
+  {
+    "id": "M_H",
+    "from_node": "M",
+    "to_node": "H",
+    "length": 210,
+    "open": true,
+    "known_at_start": false,
+    "wind": 1,
+    "tow": 1,
+    "corridor": 1,
+    "source": "pdf_v1_p14"
+  },
+  {
+    "id": "M_K",
+    "from_node": "M",
+    "to_node": "K",
+    "length": 210,
+    "open": true,
+    "known_at_start": false,
+    "wind": 1,
+    "tow": 1,
+    "corridor": 1,
+    "source": "pdf_v1_p14"
+  },
+  {
+    "id": "K_M",
+    "from_node": "K",
+    "to_node": "M",
+    "length": 210,
+    "open": true,
+    "known_at_start": false,
+    "wind": 1,
+    "tow": 1,
+    "corridor": 1,
+    "source": "pdf_v1_p14"
+  }
+]

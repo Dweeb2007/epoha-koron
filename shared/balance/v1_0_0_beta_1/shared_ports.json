@@ -1,0 +1,62 @@
+[
+  {
+    "id": "port_orchard",
+    "name_ru": "Садовый",
+    "stage_a_task_ru": "Очистить причал от корней",
+    "success_unlock": "seed_contracts",
+    "model_id": "model/campaign/port_orchard",
+    "damaged_model_id": "model/campaign/port_orchard_damaged",
+    "restored_model_id": "model/campaign/port_orchard_restored",
+    "source": "pdf_v1_p25"
+  },
+  {
+    "id": "port_windmill",
+    "name_ru": "Мельничный",
+    "stage_a_task_ru": "Остановить крылья мельницы",
+    "success_unlock": "shared_repair",
+    "model_id": "model/campaign/port_windmill",
+    "damaged_model_id": "model/campaign/port_windmill_damaged",
+    "restored_model_id": "model/campaign/port_windmill_restored",
+    "source": "pdf_v1_p25"
+  },
+  {
+    "id": "port_salt",
+    "name_ru": "Соляная Пристань",
+    "stage_a_task_ru": "Очистить механизм ворот",
+    "success_unlock": "dry_dock",
+    "model_id": "model/campaign/port_salt",
+    "damaged_model_id": "model/campaign/port_salt_damaged",
+    "restored_model_id": "model/campaign/port_salt_restored",
+    "source": "pdf_v1_p25"
+  },
+  {
+    "id": "port_glass",
+    "name_ru": "Стекольный",
+    "stage_a_task_ru": "Охладить печь и упаковать формы",
+    "success_unlock": "lens_workshop",
+    "model_id": "model/campaign/port_glass",
+    "damaged_model_id": "model/campaign/port_glass_damaged",
+    "restored_model_id": "model/campaign/port_glass_restored",
+    "source": "pdf_v1_p25"
+  },
+  {
+    "id": "port_letters",
+    "name_ru": "Остров Писем",
+    "stage_a_task_ru": "Собрать адресные книги",
+    "success_unlock": "postal_contracts",
+    "model_id": "model/campaign/port_letters",
+    "damaged_model_id": "model/campaign/port_letters_damaged",
+    "restored_model_id": "model/campaign/port_letters_restored",
+    "source": "pdf_v1_p25"
+  },
+  {
+    "id": "port_reef",
+    "name_ru": "Тихий Риф",
+    "stage_a_task_ru": "Разведать мели под облаками",
+    "success_unlock": "lower_belt_shortcut",
+    "model_id": "model/campaign/port_reef",
+    "damaged_model_id": "model/campaign/port_reef_damaged",
+    "restored_model_id": "model/campaign/port_reef_restored",
+    "source": "pdf_v1_p25"
+  }
+]

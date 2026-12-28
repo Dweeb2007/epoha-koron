@@ -1,0 +1,983 @@
+[
+  {
+    "id": "economy.offline_cap_s",
+    "group": "economy",
+    "value": 28800,
+    "value_type": "integer",
+    "unit": "s",
+    "description_ru": "Максимум накопленного производства за одно отсутствие",
+    "source": "pdf_v1_p09"
+  },
+  {
+    "id": "economy.production_keep_fraction",
+    "group": "economy",
+    "value": true,
+    "value_type": "boolean",
+    "unit": "bool",
+    "description_ru": "Сохранять дробный остаток",
+    "source": "pdf_v1_p09"
+  },
+  {
+    "id": "economy.overflow_to_mail_rewards",
+    "group": "economy",
+    "value": true,
+    "value_type": "boolean",
+    "unit": "bool",
+    "description_ru": "Награды в почту, излишки производства сгорают",
+    "source": "pdf_v1_p09"
+  },
+  {
+    "id": "economy.builder_queues",
+    "group": "economy",
+    "value": 1,
+    "value_type": "integer",
+    "unit": "queue",
+    "description_ru": "Один строитель",
+    "source": "pdf_v1_p09"
+  },
+  {
+    "id": "economy.research_queues",
+    "group": "economy",
+    "value": 1,
+    "value_type": "integer",
+    "unit": "queue",
+    "description_ru": "Одна лаборатория",
+    "source": "pdf_v1_p09"
+  },
+  {
+    "id": "economy.shipyard_queues",
+    "group": "economy",
+    "value": 1,
+    "value_type": "integer",
+    "unit": "queue",
+    "description_ru": "Один стапель",
+    "source": "pdf_v1_p09"
+  },
+  {
+    "id": "economy.emergency_repair_metal",
+    "group": "economy",
+    "value": 30,
+    "value_type": "integer",
+    "unit": "item",
+    "description_ru": "Отдельный непередаваемый резерв ремонта",
+    "source": "pdf_v1_p09"
+  },
+  {
+    "id": "movement.wind_low",
+    "group": "movement",
+    "value": 0.8,
+    "value_type": "number",
+    "unit": "factor",
+    "description_ru": "Слабый ветер",
+    "source": "pdf_v1_p14"
+  },
+  {
+    "id": "movement.wind_neutral",
+    "group": "movement",
+    "value": 1,
+    "value_type": "integer",
+    "unit": "factor",
+    "description_ru": "Нейтральный ветер",
+    "source": "pdf_v1_p14"
+  },
+  {
+    "id": "movement.wind_high",
+    "group": "movement",
+    "value": 1.2,
+    "value_type": "number",
+    "unit": "factor",
+    "description_ru": "Попутный ветер",
+    "source": "pdf_v1_p14"
+  },
+  {
+    "id": "movement.tow_factor",
+    "group": "movement",
+    "value": 0.65,
+    "value_type": "number",
+    "unit": "factor",
+    "description_ru": "Тяга",
+    "source": "pdf_v1_p14"
+  },
+  {
+    "id": "movement.bram_active_tow_factor",
+    "group": "movement",
+    "value": 0.8125,
+    "value_type": "number",
+    "unit": "factor",
+    "description_ru": "Активный приказ Брама: заменить, не умножать повторно",
+    "source": "pdf_v1_p14"
+  },
+  {
+    "id": "movement.allied_corridor_factor",
+    "group": "movement",
+    "value": 1.15,
+    "value_type": "number",
+    "unit": "factor",
+    "description_ru": "Непрерывный союзный коридор",
+    "source": "pdf_v1_p14"
+  },
+  {
+    "id": "movement.min_speed",
+    "group": "movement",
+    "value": 1,
+    "value_type": "integer",
+    "unit": "world_unit/s",
+    "description_ru": "Минимальная скорость",
+    "source": "pdf_v1_p14"
+  },
+  {
+    "id": "movement.demo_factors_neutral",
+    "group": "movement",
+    "value": true,
+    "value_type": "boolean",
+    "unit": "bool",
+    "description_ru": "В M1 множители пути равны 1",
+    "source": "pdf_v1_p14"
+  },
+  {
+    "id": "map.sight_default",
+    "group": "map",
+    "value": 60,
+    "value_type": "integer",
+    "unit": "world_unit",
+    "description_ru": "Радиус обзора",
+    "source": "pdf_v1_p13"
+  },
+  {
+    "id": "map.sight_scout",
+    "group": "map",
+    "value": 90,
+    "value_type": "integer",
+    "unit": "world_unit",
+    "description_ru": "Радиус разведчика",
+    "source": "pdf_v1_p13"
+  },
+  {
+    "id": "map.scout_report_ttl_s",
+    "group": "map",
+    "value": 300,
+    "value_type": "integer",
+    "unit": "s",
+    "description_ru": "Срок актуальности отчёта",
+    "source": "pdf_v1_p13"
+  },
+  {
+    "id": "map.home_attack_enabled",
+    "group": "map",
+    "value": false,
+    "value_type": "boolean",
+    "unit": "bool",
+    "description_ru": "Дом неприкосновенен",
+    "source": "pdf_v1_p13"
+  },
+  {
+    "id": "party.m1_slots",
+    "group": "party",
+    "value": 2,
+    "value_type": "integer",
+    "unit": "players",
+    "description_ru": "Группа M1",
+    "source": "pdf_v1_p16"
+  },
+  {
+    "id": "party.m2_slots",
+    "group": "party",
+    "value": 4,
+    "value_type": "integer",
+    "unit": "players",
+    "description_ru": "Группа M2+",
+    "source": "pdf_v1_p16"
+  },
+  {
+    "id": "party.invite_ttl_s",
+    "group": "party",
+    "value": 600,
+    "value_type": "integer",
+    "unit": "s",
+    "description_ru": "Одноразовый код",
+    "source": "pdf_v1_p16"
+  },
+  {
+    "id": "party.contract_ttl_s",
+    "group": "party",
+    "value": 86400,
+    "value_type": "integer",
+    "unit": "s",
+    "description_ru": "Асинхронный контракт",
+    "source": "pdf_v1_p16"
+  },
+  {
+    "id": "party.hirelings_from_m2",
+    "group": "party",
+    "value": true,
+    "value_type": "boolean",
+    "unit": "bool",
+    "description_ru": "Наёмники на свободные места",
+    "source": "pdf_v1_p16"
+  },
+  {
+    "id": "party.engine_disconnect_return_s",
+    "group": "party",
+    "value": 30,
+    "value_type": "integer",
+    "unit": "s",
+    "description_ru": "Вернуть груз на трос до отправки",
+    "source": "pdf_v1_p16"
+  },
+  {
+    "id": "alliance.max_members",
+    "group": "alliance",
+    "value": 30,
+    "value_type": "integer",
+    "unit": "players",
+    "description_ru": "Максимум участников",
+    "source": "pdf_v1_p17"
+  },
+  {
+    "id": "alliance.tag_min",
+    "group": "alliance",
+    "value": 3,
+    "value_type": "integer",
+    "unit": "chars",
+    "description_ru": "Мин. длина тега",
+    "source": "pdf_v1_p17"
+  },
+  {
+    "id": "alliance.tag_max",
+    "group": "alliance",
+    "value": 5,
+    "value_type": "integer",
+    "unit": "chars",
+    "description_ru": "Макс. длина тега",
+    "source": "pdf_v1_p17"
+  },
+  {
+    "id": "alliance.help_seconds",
+    "group": "alliance",
+    "value": 30,
+    "value_type": "integer",
+    "unit": "s",
+    "description_ru": "Одна помощь",
+    "source": "pdf_v1_p17"
+  },
+  {
+    "id": "alliance.help_max_players",
+    "group": "alliance",
+    "value": 5,
+    "value_type": "integer",
+    "unit": "players",
+    "description_ru": "Максимум помощников",
+    "source": "pdf_v1_p17"
+  },
+  {
+    "id": "alliance.help_max_fraction",
+    "group": "alliance",
+    "value": 0.2,
+    "value_type": "number",
+    "unit": "fraction",
+    "description_ru": "Суммарный потолок сокращения",
+    "source": "pdf_v1_p17"
+  },
+  {
+    "id": "alliance.join_chapter",
+    "group": "alliance",
+    "value": 4,
+    "value_type": "integer",
+    "unit": "chapter",
+    "description_ru": "Вступление с главы 4",
+    "source": "pdf_v1_p17"
+  },
+  {
+    "id": "beacon.duration_s",
+    "group": "beacon",
+    "value": 180,
+    "value_type": "integer",
+    "unit": "s",
+    "description_ru": "Окно боя",
+    "source": "pdf_v1_p18"
+  },
+  {
+    "id": "beacon.radius",
+    "group": "beacon",
+    "value": 24,
+    "value_type": "integer",
+    "unit": "world_unit",
+    "description_ru": "Радиус контроля",
+    "source": "pdf_v1_p18"
+  },
+  {
+    "id": "beacon.tick_ms",
+    "group": "beacon",
+    "value": 100,
+    "value_type": "integer",
+    "unit": "ms",
+    "description_ru": "Очки единоличного контроля",
+    "source": "pdf_v1_p18"
+  },
+  {
+    "id": "beacon.vote_s",
+    "group": "beacon",
+    "value": 60,
+    "value_type": "integer",
+    "unit": "s",
+    "description_ru": "Голосование",
+    "source": "pdf_v1_p18"
+  },
+  {
+    "id": "beacon.tow_window_s",
+    "group": "beacon",
+    "value": 300,
+    "value_type": "integer",
+    "unit": "s",
+    "description_ru": "Окно доставки",
+    "source": "pdf_v1_p18"
+  },
+  {
+    "id": "beacon.anchor_detour_s",
+    "group": "beacon",
+    "value": 180,
+    "value_type": "integer",
+    "unit": "s",
+    "description_ru": "Запасной якорь",
+    "source": "pdf_v1_p18"
+  },
+  {
+    "id": "beacon.tie_keeps_owner",
+    "group": "beacon",
+    "value": true,
+    "value_type": "boolean",
+    "unit": "bool",
+    "description_ru": "При ничьей владелец и стоянка прежние",
+    "source": "pdf_v1_p18"
+  },
+  {
+    "id": "combat.tick_ms",
+    "group": "combat",
+    "value": 100,
+    "value_type": "integer",
+    "unit": "ms",
+    "description_ru": "Шаг симуляции",
+    "source": "pdf_v1_p19"
+  },
+  {
+    "id": "combat.shot_interval_ticks",
+    "group": "combat",
+    "value": 20,
+    "value_type": "integer",
+    "unit": "ticks",
+    "description_ru": "Выстрел каждые 20 шагов",
+    "source": "pdf_v1_p19"
+  },
+  {
+    "id": "combat.base_range",
+    "group": "combat",
+    "value": 24,
+    "value_type": "integer",
+    "unit": "world_unit",
+    "description_ru": "Дальность",
+    "source": "pdf_v1_p19"
+  },
+  {
+    "id": "combat.battery_min",
+    "group": "combat",
+    "value": 8,
+    "value_type": "integer",
+    "unit": "world_unit",
+    "description_ru": "Нижняя граница включительно",
+    "source": "pdf_v1_p19"
+  },
+  {
+    "id": "combat.battery_max",
+    "group": "combat",
+    "value": 36,
+    "value_type": "integer",
+    "unit": "world_unit",
+    "description_ru": "Верхняя граница включительно",
+    "source": "pdf_v1_p19"
+  },
+  {
+    "id": "combat.armor_constant",
+    "group": "combat",
+    "value": 100,
+    "value_type": "integer",
+    "unit": "stat",
+    "description_ru": "Константа брони",
+    "source": "pdf_v1_p19"
+  },
+  {
+    "id": "combat.critical_enabled",
+    "group": "combat",
+    "value": false,
+    "value_type": "boolean",
+    "unit": "bool",
+    "description_ru": "Случайных критов нет",
+    "source": "pdf_v1_p19"
+  },
+  {
+    "id": "combat.active_cd_s",
+    "group": "combat",
+    "value": 30,
+    "value_type": "integer",
+    "unit": "s",
+    "description_ru": "Приказы Брама, Ивы, Тихона",
+    "source": "pdf_v1_p19"
+  },
+  {
+    "id": "combat.escort_share",
+    "group": "combat",
+    "value": 0.25,
+    "value_type": "number",
+    "unit": "fraction",
+    "description_ru": "Перенаправление урона",
+    "source": "pdf_v1_p19"
+  },
+  {
+    "id": "combat.escort_radius",
+    "group": "combat",
+    "value": 12,
+    "value_type": "integer",
+    "unit": "world_unit",
+    "description_ru": "Радиус прикрытия",
+    "source": "pdf_v1_p19"
+  },
+  {
+    "id": "combat.retreat_s",
+    "group": "combat",
+    "value": 5,
+    "value_type": "integer",
+    "unit": "s",
+    "description_ru": "Выход без стрельбы и контроля",
+    "source": "pdf_v1_p19"
+  },
+  {
+    "id": "combat.offline_hold_s",
+    "group": "combat",
+    "value": 5,
+    "value_type": "integer",
+    "unit": "s",
+    "description_ru": "Безопасное удержание после потери связи",
+    "source": "pdf_v1_p19"
+  },
+  {
+    "id": "tow.attach_distance",
+    "group": "tow",
+    "value": 6,
+    "value_type": "integer",
+    "unit": "world_unit",
+    "description_ru": "Дистанция закрепления",
+    "source": "pdf_v1_p20"
+  },
+  {
+    "id": "tow.attach_s",
+    "group": "tow",
+    "value": 2,
+    "value_type": "integer",
+    "unit": "s",
+    "description_ru": "Закрепление",
+    "source": "pdf_v1_p20"
+  },
+  {
+    "id": "tow.follow_gap",
+    "group": "tow",
+    "value": 6,
+    "value_type": "integer",
+    "unit": "world_unit",
+    "description_ru": "Отставание",
+    "source": "pdf_v1_p20"
+  },
+  {
+    "id": "tow.yellow_above",
+    "group": "tow",
+    "value": 10,
+    "value_type": "integer",
+    "unit": "world_unit",
+    "description_ru": "Порог жёлтого",
+    "source": "pdf_v1_p20"
+  },
+  {
+    "id": "tow.red_above",
+    "group": "tow",
+    "value": 14,
+    "value_type": "integer",
+    "unit": "world_unit",
+    "description_ru": "Порог красного",
+    "source": "pdf_v1_p20"
+  },
+  {
+    "id": "tow.break_red_s",
+    "group": "tow",
+    "value": 3,
+    "value_type": "integer",
+    "unit": "s",
+    "description_ru": "Красная зона до разрыва",
+    "source": "pdf_v1_p20"
+  },
+  {
+    "id": "tow.bram_threshold_factor",
+    "group": "tow",
+    "value": 1.2,
+    "value_type": "number",
+    "unit": "factor",
+    "description_ru": "Помощник Брам",
+    "source": "pdf_v1_p20"
+  },
+  {
+    "id": "tow.gust_offset",
+    "group": "tow",
+    "value": 9,
+    "value_type": "integer",
+    "unit": "world_unit",
+    "description_ru": "Сдвиг поперёк курса",
+    "source": "pdf_v1_p20"
+  },
+  {
+    "id": "tow.gust_duration_s",
+    "group": "tow",
+    "value": 1,
+    "value_type": "integer",
+    "unit": "s",
+    "description_ru": "Длительность порыва",
+    "source": "pdf_v1_p20"
+  },
+  {
+    "id": "tow.gust_warning_s",
+    "group": "tow",
+    "value": 3,
+    "value_type": "integer",
+    "unit": "s",
+    "description_ru": "Предупреждение",
+    "source": "pdf_v1_p20"
+  },
+  {
+    "id": "tow.slack_speed",
+    "group": "tow",
+    "value": 4,
+    "value_type": "integer",
+    "unit": "world_unit/s",
+    "description_ru": "Выбор слабины",
+    "source": "pdf_v1_p20"
+  },
+  {
+    "id": "tow.flagship_gust_cancel",
+    "group": "tow",
+    "value": 1,
+    "value_type": "integer",
+    "unit": "per_run",
+    "description_ru": "Отмена одного порыва",
+    "source": "pdf_v1_p20"
+  },
+  {
+    "id": "repair.auto_return_s",
+    "group": "repair",
+    "value": 30,
+    "value_type": "integer",
+    "unit": "s",
+    "description_ru": "Возврат подбитого судна",
+    "source": "pdf_v1_p20"
+  },
+  {
+    "id": "repair.hp_block",
+    "group": "repair",
+    "value": 100,
+    "value_type": "integer",
+    "unit": "HP",
+    "description_ru": "Начатый блок потерянных HP",
+    "source": "pdf_v1_p20"
+  },
+  {
+    "id": "repair.metal_per_block",
+    "group": "repair",
+    "value": 5,
+    "value_type": "integer",
+    "unit": "metal",
+    "description_ru": "Цена блока",
+    "source": "pdf_v1_p20"
+  },
+  {
+    "id": "repair.seconds_per_block",
+    "group": "repair",
+    "value": 10,
+    "value_type": "integer",
+    "unit": "s",
+    "description_ru": "Время блока",
+    "source": "pdf_v1_p20"
+  },
+  {
+    "id": "repair.crew_unavailable_s",
+    "group": "repair",
+    "value": 60,
+    "value_type": "integer",
+    "unit": "s",
+    "description_ru": "При полном выводе из строя",
+    "source": "pdf_v1_p20"
+  },
+  {
+    "id": "repair.cargo_drop_fraction",
+    "group": "repair",
+    "value": 0.2,
+    "value_type": "number",
+    "unit": "fraction",
+    "description_ru": "Выпадение обычного груза",
+    "source": "pdf_v1_p20"
+  },
+  {
+    "id": "repair.cargo_container_s",
+    "group": "repair",
+    "value": 120,
+    "value_type": "integer",
+    "unit": "s",
+    "description_ru": "Жизнь контейнера",
+    "source": "pdf_v1_p20"
+  },
+  {
+    "id": "match.team_size",
+    "group": "match",
+    "value": 4,
+    "value_type": "integer",
+    "unit": "players",
+    "description_ru": "Игроков в команде",
+    "source": "pdf_v1_p20"
+  },
+  {
+    "id": "match.temporary_tier",
+    "group": "match",
+    "value": 3,
+    "value_type": "integer",
+    "unit": "tier",
+    "description_ru": "Временные корабли",
+    "source": "pdf_v1_p20"
+  },
+  {
+    "id": "match.stations",
+    "group": "match",
+    "value": 2,
+    "value_type": "integer",
+    "unit": "count",
+    "description_ru": "Станции",
+    "source": "pdf_v1_p20"
+  },
+  {
+    "id": "match.duration_s",
+    "group": "match",
+    "value": 600,
+    "value_type": "integer",
+    "unit": "s",
+    "description_ru": "Длительность",
+    "source": "pdf_v1_p20"
+  },
+  {
+    "id": "match.persistent_rewards",
+    "group": "match",
+    "value": false,
+    "value_type": "boolean",
+    "unit": "bool",
+    "description_ru": "Домашнее состояние не меняется",
+    "source": "pdf_v1_p20"
+  },
+  {
+    "id": "season.world_count",
+    "group": "season",
+    "value": 4,
+    "value_type": "integer",
+    "unit": "worlds",
+    "description_ru": "Четыре мира",
+    "source": "pdf_v1_p25"
+  },
+  {
+    "id": "season.shared_ports",
+    "group": "season",
+    "value": 6,
+    "value_type": "integer",
+    "unit": "ports",
+    "description_ru": "Сюжетные порты",
+    "source": "pdf_v1_p25"
+  },
+  {
+    "id": "season.stage_work_goal",
+    "group": "season",
+    "value": 100,
+    "value_type": "integer",
+    "unit": "accepted_work",
+    "description_ru": "Цель этапа A",
+    "source": "pdf_v1_p25"
+  },
+  {
+    "id": "season.stage_points_milli",
+    "group": "season",
+    "value": 10000,
+    "value_type": "integer",
+    "unit": "milli_point",
+    "description_ru": "Ровно 10 очков на этап",
+    "source": "pdf_v1_p25"
+  },
+  {
+    "id": "season.passage_points_milli",
+    "group": "season",
+    "value": 20000,
+    "value_type": "integer",
+    "unit": "milli_point",
+    "description_ru": "Бонус победы",
+    "source": "pdf_v1_p25"
+  },
+  {
+    "id": "season.passage_count",
+    "group": "season",
+    "value": 2,
+    "value_type": "integer",
+    "unit": "battles",
+    "description_ru": "Два боя",
+    "source": "pdf_v1_p25"
+  },
+  {
+    "id": "season.tow_window_s",
+    "group": "season",
+    "value": 90,
+    "value_type": "integer",
+    "unit": "s",
+    "description_ru": "Буксировка в финале",
+    "source": "pdf_v1_p25"
+  },
+  {
+    "id": "season.tow_windows_min",
+    "group": "season",
+    "value": 3,
+    "value_type": "integer",
+    "unit": "windows",
+    "description_ru": "Минимум окон",
+    "source": "pdf_v1_p25"
+  },
+  {
+    "id": "season.s1_duration_days",
+    "group": "season",
+    "value": 42,
+    "value_type": "integer",
+    "unit": "days",
+    "description_ru": "Шесть недель",
+    "source": "pdf_v1_p25"
+  },
+  {
+    "id": "network.retention_s",
+    "group": "network",
+    "value": 300,
+    "value_type": "integer",
+    "unit": "s",
+    "description_ru": "Минимум событий",
+    "source": "pdf_v1_p34"
+  },
+  {
+    "id": "network.battle_snapshot_s",
+    "group": "network",
+    "value": 2,
+    "value_type": "integer",
+    "unit": "s",
+    "description_ru": "Снимки боя",
+    "source": "pdf_v1_p34"
+  },
+  {
+    "id": "network.battle_delta_hz",
+    "group": "network",
+    "value": 5,
+    "value_type": "integer",
+    "unit": "Hz",
+    "description_ru": "Дельты",
+    "source": "pdf_v1_p34"
+  },
+  {
+    "id": "release.real_money_purchases_enabled",
+    "group": "release",
+    "value": false,
+    "value_type": "boolean",
+    "unit": "bool",
+    "description_ru": "В M1 нет покупок, косметика отдельно",
+    "source": "pdf_v1_p38"
+  },
+  {
+    "id": "release.paid_power_enabled",
+    "group": "release",
+    "value": false,
+    "value_type": "boolean",
+    "unit": "bool",
+    "description_ru": "Оплата не даёт боевых преимуществ",
+    "source": "pdf_v1_p38"
+  },
+  {
+    "id": "release.online_target_p95_ms",
+    "group": "release",
+    "value": 300,
+    "value_type": "integer",
+    "unit": "ms",
+    "description_ru": "Цель нагрузочного испытания",
+    "source": "pdf_v1_p38"
+  },
+  {
+    "id": "liveops.daily_pick_count",
+    "group": "liveops",
+    "value": 5,
+    "value_type": "integer",
+    "unit": "tasks",
+    "description_ru": "Сервер выбирает из доступных шаблонов",
+    "source": "proposed_v1"
+  },
+  {
+    "id": "liveops.weekly_pick_count",
+    "group": "liveops",
+    "value": 3,
+    "value_type": "integer",
+    "unit": "tasks",
+    "description_ru": "Сервер выбирает из доступных шаблонов",
+    "source": "proposed_v1"
+  },
+  {
+    "id": "liveops.daily_reset_utc_hour",
+    "group": "liveops",
+    "value": 0,
+    "value_type": "integer",
+    "unit": "hour",
+    "description_ru": "Суточное окно UTC",
+    "source": "proposed_v1"
+  },
+  {
+    "id": "liveops.weekly_reset_utc_weekday",
+    "group": "liveops",
+    "value": 1,
+    "value_type": "integer",
+    "unit": "ISO weekday",
+    "description_ru": "Понедельник UTC",
+    "source": "proposed_v1"
+  },
+  {
+    "id": "liveops.side_contracts_per_day",
+    "group": "liveops",
+    "value": 3,
+    "value_type": "integer",
+    "unit": "contracts",
+    "description_ru": "Лимит награждаемых заказов",
+    "source": "proposed_v1"
+  },
+  {
+    "id": "liveops.alliance_contracts_per_day",
+    "group": "liveops",
+    "value": 2,
+    "value_type": "integer",
+    "unit": "contracts",
+    "description_ru": "Лимит награждаемых заказов на аккаунт",
+    "source": "proposed_v1"
+  },
+  {
+    "id": "liveops.inventory_default_stack",
+    "group": "liveops",
+    "value": 99,
+    "value_type": "integer",
+    "unit": "item",
+    "description_ru": "Обычный стек",
+    "source": "proposed_v1"
+  },
+  {
+    "id": "liveops.max_damage_bonus",
+    "group": "liveops",
+    "value": 0.2,
+    "value_type": "number",
+    "unit": "fraction",
+    "description_ru": "Совокупный бонус атаки от исследования/модулей; классы отдельно",
+    "source": "proposed_v1"
+  },
+  {
+    "id": "liveops.max_hp_bonus",
+    "group": "liveops",
+    "value": 0.2,
+    "value_type": "number",
+    "unit": "fraction",
+    "description_ru": "Совокупный прирост HP от исследования/модулей",
+    "source": "proposed_v1"
+  },
+  {
+    "id": "liveops.max_speed_bonus",
+    "group": "liveops",
+    "value": 0.15,
+    "value_type": "number",
+    "unit": "fraction",
+    "description_ru": "Совокупный прирост базовой скорости",
+    "source": "proposed_v1"
+  },
+  {
+    "id": "liveops.max_repair_time_reduction",
+    "group": "liveops",
+    "value": 0.4,
+    "value_type": "number",
+    "unit": "fraction",
+    "description_ru": "Сокращения времени ремонта суммируются с потолком",
+    "source": "proposed_v1"
+  },
+  {
+    "id": "liveops.max_build_time_reduction",
+    "group": "liveops",
+    "value": 0.25,
+    "value_type": "number",
+    "unit": "fraction",
+    "description_ru": "Сокращения строительства без помощи",
+    "source": "proposed_v1"
+  },
+  {
+    "id": "liveops.max_research_time_reduction",
+    "group": "liveops",
+    "value": 0.25,
+    "value_type": "number",
+    "unit": "fraction",
+    "description_ru": "Сокращения исследования",
+    "source": "proposed_v1"
+  },
+  {
+    "id": "server.api_version",
+    "group": "server",
+    "value": "v1",
+    "value_type": "string",
+    "unit": "string",
+    "description_ru": "Контракт API",
+    "source": "proposed_v1"
+  },
+  {
+    "id": "server.require_authoritative_commands",
+    "group": "server",
+    "value": true,
+    "value_type": "boolean",
+    "unit": "bool",
+    "description_ru": "Клиент не начисляет ресурсы и урон",
+    "source": "proposed_v1"
+  },
+  {
+    "id": "server.development_session_enabled",
+    "group": "server",
+    "value": false,
+    "value_type": "boolean",
+    "unit": "bool",
+    "description_ru": "По умолчанию учебный вход выключен",
+    "source": "proposed_v1"
+  },
+  {
+    "id": "server.free_chat_enabled",
+    "group": "server",
+    "value": false,
+    "value_type": "boolean",
+    "unit": "bool",
+    "description_ru": "Пока нет модерации, только готовые фразы",
+    "source": "proposed_v1"
+  },
+  {
+    "id": "server.command_dedup_by_id",
+    "group": "server",
+    "value": true,
+    "value_type": "boolean",
+    "unit": "bool",
+    "description_ru": "Повтор команды не создаёт награду",
+    "source": "proposed_v1"
+  },
+  {
+    "id": "server.default_rules_version",
+    "group": "server",
+    "value": "1.0.0-beta.1",
+    "value_type": "string",
+    "unit": "string",
+    "description_ru": "Заказ фиксирует версию правил",
+    "source": "proposed_v1"
+  }
+]

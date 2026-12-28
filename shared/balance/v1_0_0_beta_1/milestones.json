@@ -1,0 +1,44 @@
+[
+  {
+    "id": "M0",
+    "name_ru": "Локальная 3D-сцена",
+    "features": "port, camera, assets",
+    "chapter_max": 0,
+    "source": "pdf_v1_p04"
+  },
+  {
+    "id": "M1",
+    "name_ru": "Первые главы",
+    "features": "tutorial, two_players, bootstrap, commands, events",
+    "chapter_max": 3,
+    "source": "pdf_v1_p04"
+  },
+  {
+    "id": "M2",
+    "name_ru": "Кооперация",
+    "features": "four_players, research, upgrade, gather, patrols",
+    "chapter_max": 4,
+    "source": "pdf_v1_p04"
+  },
+  {
+    "id": "M3",
+    "name_ru": "Альянсы",
+    "features": "specializations, alliance, beacon, treaties, combat",
+    "chapter_max": 6,
+    "source": "pdf_v1_p04"
+  },
+  {
+    "id": "M4",
+    "name_ru": "Первый сезон",
+    "features": "four_worlds, shared_ports, scoring, chapter_12",
+    "chapter_max": 12,
+    "source": "pdf_v1_p04"
+  },
+  {
+    "id": "M5",
+    "name_ru": "Продолжение",
+    "features": "match_4v4, chapters_13_21, navigation_vote",
+    "chapter_max": 21,
+    "source": "pdf_v1_p04"
+  }
+]

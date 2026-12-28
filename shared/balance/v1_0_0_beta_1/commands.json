@@ -1,0 +1,322 @@
+[
+  {
+    "id": "party.create",
+    "milestone_id": "M1",
+    "actor": "player",
+    "precondition": "unique host; free fleet",
+    "event": "party.created",
+    "idempotency_key": "account_id+command_id",
+    "expected_revision": true,
+    "source": "pdf_v1_p34"
+  },
+  {
+    "id": "party.join",
+    "milestone_id": "M1",
+    "actor": "player",
+    "precondition": "code valid; free slot",
+    "event": "party.joined",
+    "idempotency_key": "account_id+command_id",
+    "expected_revision": true,
+    "source": "pdf_v1_p34"
+  },
+  {
+    "id": "party.ready",
+    "milestone_id": "M1",
+    "actor": "party_member",
+    "precondition": "owns available ship",
+    "event": "party.ready",
+    "idempotency_key": "account_id+command_id",
+    "expected_revision": true,
+    "source": "pdf_v1_p34"
+  },
+  {
+    "id": "run.start",
+    "milestone_id": "M1",
+    "actor": "party_owner",
+    "precondition": "ready; no active trip",
+    "event": "run.started",
+    "idempotency_key": "account_id+command_id",
+    "expected_revision": true,
+    "source": "pdf_v1_p34"
+  },
+  {
+    "id": "trip.dispatch",
+    "milestone_id": "M1",
+    "actor": "ship_owner",
+    "precondition": "visible valid route; ship free",
+    "event": "trip.dispatched",
+    "idempotency_key": "account_id+command_id",
+    "expected_revision": true,
+    "source": "pdf_v1_p34"
+  },
+  {
+    "id": "run.tether",
+    "milestone_id": "M1",
+    "actor": "party_member",
+    "precondition": "at K; unique engine carrier",
+    "event": "run.tethered",
+    "idempotency_key": "account_id+command_id",
+    "expected_revision": true,
+    "source": "pdf_v1_p34"
+  },
+  {
+    "id": "run.board",
+    "milestone_id": "M1",
+    "actor": "party_member",
+    "precondition": "valid station; capacity; unique passenger",
+    "event": "run.boarded",
+    "idempotency_key": "account_id+command_id",
+    "expected_revision": true,
+    "source": "pdf_v1_p34"
+  },
+  {
+    "id": "run.pickup",
+    "milestone_id": "M1",
+    "actor": "party_member",
+    "precondition": "unique object; in range",
+    "event": "run.picked_up",
+    "idempotency_key": "account_id+command_id",
+    "expected_revision": true,
+    "source": "pdf_v1_p34"
+  },
+  {
+    "id": "trip.return",
+    "milestone_id": "M1",
+    "actor": "ship_owner",
+    "precondition": "allowed return route",
+    "event": "trip.returned",
+    "idempotency_key": "account_id+command_id",
+    "expected_revision": true,
+    "source": "pdf_v1_p34"
+  },
+  {
+    "id": "dock.repair",
+    "milestone_id": "M1",
+    "actor": "port_owner",
+    "precondition": "correct tutorial state",
+    "event": "dock.repaired",
+    "idempotency_key": "account_id+command_id",
+    "expected_revision": true,
+    "source": "pdf_v1_p34"
+  },
+  {
+    "id": "run.land",
+    "milestone_id": "M1",
+    "actor": "port_owner",
+    "precondition": "at home; repaired dock",
+    "event": "run.landed",
+    "idempotency_key": "account_id+command_id",
+    "expected_revision": true,
+    "source": "pdf_v1_p34"
+  },
+  {
+    "id": "build.start",
+    "milestone_id": "M1",
+    "actor": "port_owner",
+    "precondition": "level, reqs, resources, queue",
+    "event": "build.started",
+    "idempotency_key": "account_id+command_id",
+    "expected_revision": true,
+    "source": "pdf_v1_p34"
+  },
+  {
+    "id": "radio.install",
+    "milestone_id": "M1",
+    "actor": "port_owner",
+    "precondition": "delivered engine; warehouse",
+    "event": "radio.installed",
+    "idempotency_key": "account_id+command_id",
+    "expected_revision": true,
+    "source": "pdf_v1_p34"
+  },
+  {
+    "id": "shipyard.restore",
+    "milestone_id": "M1",
+    "actor": "port_owner",
+    "precondition": "radio installed; exact tutorial price",
+    "event": "shipyard.restored",
+    "idempotency_key": "account_id+command_id",
+    "expected_revision": true,
+    "source": "pdf_v1_p34"
+  },
+  {
+    "id": "scout.send",
+    "milestone_id": "M1",
+    "actor": "ship_owner",
+    "precondition": "free fleet; reachable target",
+    "event": "scout.sent",
+    "idempotency_key": "account_id+command_id",
+    "expected_revision": true,
+    "source": "pdf_v1_p34"
+  },
+  {
+    "id": "ship.upgrade",
+    "milestone_id": "M2",
+    "actor": "ship_owner",
+    "precondition": "home, unhurt, next tier, shipyard free",
+    "event": "ship.upgrade_started",
+    "idempotency_key": "account_id+command_id",
+    "expected_revision": true,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "research.start",
+    "milestone_id": "M2",
+    "actor": "port_owner",
+    "precondition": "academy, prereq, cost, queue",
+    "event": "research.started",
+    "idempotency_key": "account_id+command_id",
+    "expected_revision": true,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "gather.start",
+    "milestone_id": "M2",
+    "actor": "ship_owner",
+    "precondition": "visible resource; space",
+    "event": "gather.started",
+    "idempotency_key": "account_id+command_id",
+    "expected_revision": true,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "repair.start",
+    "milestone_id": "M2",
+    "actor": "ship_owner",
+    "precondition": "home, hp loss, resources",
+    "event": "repair.started",
+    "idempotency_key": "account_id+command_id",
+    "expected_revision": true,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "craft.start",
+    "milestone_id": "M2",
+    "actor": "port_owner",
+    "precondition": "recipe unlocked; workshop queue",
+    "event": "craft.started",
+    "idempotency_key": "account_id+command_id",
+    "expected_revision": true,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "captain.assign",
+    "milestone_id": "M2",
+    "actor": "ship_owner",
+    "precondition": "unassigned; ship home",
+    "event": "captain.assigned",
+    "idempotency_key": "account_id+command_id",
+    "expected_revision": true,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "module.equip",
+    "milestone_id": "M2",
+    "actor": "ship_owner",
+    "precondition": "tier and socket, owns module, home",
+    "event": "module.equipped",
+    "idempotency_key": "account_id+command_id",
+    "expected_revision": true,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "alliance.create",
+    "milestone_id": "M3",
+    "actor": "player",
+    "precondition": "chapter>=4; hall, tag unique",
+    "event": "alliance.created",
+    "idempotency_key": "account_id+command_id",
+    "expected_revision": true,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "alliance.join",
+    "milestone_id": "M3",
+    "actor": "player",
+    "precondition": "chapter>=4; one membership",
+    "event": "alliance.joined",
+    "idempotency_key": "account_id+command_id",
+    "expected_revision": true,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "alliance.help",
+    "milestone_id": "M3",
+    "actor": "alliance_member",
+    "precondition": "unique helper, target construction",
+    "event": "alliance.helped",
+    "idempotency_key": "account_id+command_id",
+    "expected_revision": true,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "alliance.rally",
+    "milestone_id": "M3",
+    "actor": "leader_or_officer",
+    "precondition": "point, time, slots",
+    "event": "rally.created",
+    "idempotency_key": "account_id+command_id",
+    "expected_revision": true,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "treaty.sign",
+    "milestone_id": "M3",
+    "actor": "authorized_delegate",
+    "precondition": "both sides confirm, TTL",
+    "event": "treaty.signed",
+    "idempotency_key": "account_id+command_id",
+    "expected_revision": true,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "beacon.vote",
+    "milestone_id": "M3",
+    "actor": "eligible_voter",
+    "precondition": "one vote; open window",
+    "event": "beacon.voted",
+    "idempotency_key": "account_id+command_id",
+    "expected_revision": true,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "combat.order",
+    "milestone_id": "M3",
+    "actor": "ship_owner",
+    "precondition": "visible legal target, owned live ship",
+    "event": "combat.ordered",
+    "idempotency_key": "account_id+command_id",
+    "expected_revision": true,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "combat.retreat",
+    "milestone_id": "M3",
+    "actor": "ship_owner",
+    "precondition": "live ship, not already retreating",
+    "event": "combat.retreating",
+    "idempotency_key": "account_id+command_id",
+    "expected_revision": true,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "season.contribute",
+    "milestone_id": "M4",
+    "actor": "participant",
+    "precondition": "accepted unique work/part/tow",
+    "event": "season.contributed",
+    "idempotency_key": "account_id+command_id",
+    "expected_revision": true,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "navigation.vote",
+    "milestone_id": "M5",
+    "actor": "eligible_account",
+    "precondition": "one vote per port; window",
+    "event": "navigation.voted",
+    "idempotency_key": "account_id+command_id",
+    "expected_revision": true,
+    "source": "proposed_v1"
+  }
+]
