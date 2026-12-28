@@ -2,7 +2,7 @@
    Правила и числа живут в rules.js (KVR); здесь только показ и нажатия. Любое действие игрока — команда act(type, args). */
 (() => {
 'use strict';
-const R = KVR, $ = id => document.getElementById(id), VER = '0.1 · этап М1';
+const R = KVR, $ = id => document.getElementById(id), VER = '0.2 · этап М1, 3D';
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ROM = ['—', 'I', 'II', 'III', 'IV', 'V'];
 let OFF = 0; const now = () => Date.now() + OFF;
@@ -20,6 +20,7 @@ const B = {
   farm: { n: 'Ферма', img: () => 'b/farm' }, windmill: { n: 'Мельница', img: () => 'b/windmill' },
   quarry: { n: 'Карьер', img: () => 'b/stone_quarry', d: 'Даёт металл каждый час.' },
   mast: { n: 'Радиомачта', img: () => 'b/watchtower', d: 'Слушает небо и держит связь с другими портами.' },
+  tower: { n: 'Сторожевая башня', img: () => 'b/watchtower' },
   warehouse: { n: 'Склад', img: () => 'b/warehouse', d: 'Хранит древесину, металл и кристаллы. Всё, что не поместилось, пропадает.' },
   academy: { n: 'Академия', img: () => 'b/academy' },
   hall: { n: 'Зал порта', img: l => 'b/town_hall_' + Math.max(1, Math.min(5, l)), d: 'Главное здание Тихой Гавани. Остальные здания не могут быть выше зала. Для нового уровня нужны склад и верфь текущего уровня.' },
@@ -31,7 +32,13 @@ const B = {
   shipyard: { n: 'Верфь', img: l => 'b/shipyard_' + Math.max(1, Math.min(5, l)), d: 'Улучшает корабль. Один стапель — одна работа.' }
 };
 const PLOT = { P01: [480, 290], P02: [680, 290], P03: [880, 290], P04: [1080, 290], P05: [180, 430], P06: [380, 430], P07: [580, 430], P08: [780, 430], P09: [980, 430], P10: [1180, 430],
-  P11: [260, 570], P12: [460, 570], P13: [660, 570], P14: [860, 570], P15: [1060, 570], P16: [420, 710], P17: [670, 710], P18: [920, 710] };
+  P11: [260, 570], P12: [460, 570], P13: [660, 570], P14: [860, 570], P15: [1060, 570], P16: [420, 710], P17: [670, 710], P18: [920, 710], Radio: [1222, 612] };
+/* 3D: кадр 1536×1024 ↔ метры сцены (набор моделей: наклон камеры 35°, 32 точки на метр, центр земли в точке 720, 500) */
+const SIN35 = Math.sin(35 * Math.PI / 180), COS35 = Math.cos(35 * Math.PI / 180), ZPX = 32 * SIN35, YPX = 32 * COS35;
+const p2w = (px, py) => [(px - 720) / 32, 0, (py - 500) / ZPX], mp2w = (px, py) => [(px - 768) / 32, 0, (py - 512) / ZPX];
+const BS = 1.3, PS = 1.2;   // здания и люди чуть крупнее, чем в наборе: на телефоне иначе мелко
+const B3 = { hall: 'town_hall', quarry: 'stone_quarry', mine: 'crystal_mine', generator: 'aether_generator', alliance: 'alliance_hall', command: 'fleet_command', workshop: 'repair_workshop', tavern: 'captain_tavern', post: 'post_office', tower: 'watchtower' };
+let G3 = false, M3D = null;   // G3 — сцены рисует 3D-движок (js/g3d.js); иначе запасной рисованный вид
 const CAP = {
   nika: { n: 'Ника Вейл', r: 'Штурман', img: 'cap/nika', how: '' },
   tikhon: { n: 'Тихон Лис', r: 'Судовой врач', img: 'cap/tikhon', how: 'Придёт, когда вы высадите шестерых с «Кромки».' },
@@ -203,7 +210,7 @@ let starting = 0;
 async function startGame() {
   if (starting || started) return; starting = 1; goFull(); const pb = $('play'), pm = $('playMsg'); pb.disabled = true; pb.textContent = 'Загружаем…'; pm.textContent = '';
   try {
-    S = await pickState();
+    S = (await Promise.all([pickState(), Promise.race([m3p, new Promise(r => setTimeout(r, 6000))])]))[0];
     if (!S && !pulled) { pm.className = 'amsg bad'; pm.textContent = cloudErr === 'войдите заново' ? 'Вход устарел. Выйдите из аккаунта и войдите снова.' : 'Нет связи с сервером. Проверьте интернет и нажмите «Играть» ещё раз.'; return; }
     if (!S) showOnb(); else enter(true);
   } finally { starting = 0; pb.disabled = false; pb.textContent = 'Играть'; }
@@ -214,7 +221,7 @@ function showOnb() {
   const draw = () => {
     const nm = $('oName') ? $('oName').value : (SESS && SESS.name) || '';
     $('onbB').innerHTML = `<div class="obg"><div><label class="fld"><span>Имя капитана</span><input class="inp" id="oName" maxlength="20" autocomplete="nickname" placeholder="Как вас называть"></label>
-      <div class="shipc">${I('ship/frigate_1')}<div><b>Почтовик</b><small>Ваш первый корабль: прочность 600, скорость 14, трюм 100, шесть мест.</small></div></div>
+      <div class="shipc">${spic(1, 'sh1')}<div><b>Почтовик</b><small>Ваш первый корабль: прочность 600, скорость 14, трюм 100, шесть мест.</small></div></div>
       <p class="note">Порт у всех школ общий — Тихая Гавань. Школа даёт свой приём в спасательном рейсе.</p></div>
       <div><div class="sch">${Object.keys(SCH).map(k => `<button type="button" class="sc${k === school ? ' on' : ''}" data-sc="${k}">${I(SCH[k].em)}<span><b>${SCH[k].n}</b><small><u>${SCH[k].p}</u>: ${SCH[k].d}</small></span></button>`).join('')}</div>
       <div class="acts"><button class="btn go" id="oGo">В порт!</button></div></div></div>`;
@@ -227,9 +234,20 @@ function showOnb() {
   };
   draw();
 }
+const m3p = fetch('kv3d/models.json').then(r => r.ok ? r.json() : null).then(j => { M3D = j; }).catch(() => { });   // список 3D-моделей: габариты и точки крепления
+function init3d() {   // включаем 3D-сцены; если видеокарта или файлы недоступны — остаётся рисованный вид
+  if (init3d.tried) return; init3d.tried = 1;
+  try { G3 = !!(window.G3D && M3D && G3D.init($('gl'), { base: 'kv3d/', models: M3D })); } catch (e) { G3 = false; }
+  $('game').classList.toggle('g3', G3);
+  if (!G3) { $('pbg').src = 'kv/bg/port.webp'; return; }
+  G3D.resize(); camP.c.mx = .1; camP.c.my = .22;
+  $('load').hidden = false; const t0 = Date.now(), iv = setInterval(() => { if (!G3D.busy() || Date.now() - t0 > 9000) { clearInterval(iv); $('load').hidden = true; } }, 200);
+  setTimeout(() => G3D.preload(['campaign/kromka_station', 'ships/repair_tug', 'props/spare_engine', 'props/tow_cable', 'world/city_blue', 'world/relay_beacon', 'world/metal_node', 'campaign/empty_dock', 'characters/lea', 'characters/passenger_m', 'characters/passenger_f', 'characters/dockworker', 'decor/storm_cloud', 'decor/wooden_pier', 'buildings/construction_site', 'buildings/warehouse_t1']), 2500);
+}
 function enter(claim) {
   $('splash').hidden = true; $('splash').classList.remove('ob', 'kb'); $('onb').hidden = true; $('game').hidden = false; document.body.classList.add('ingame');
   started = true; view = 'port'; sel = null; S.uid = SESS && SESS.id || S.uid; closeSheet();
+  init3d();
   const ev = R.advance(S, now()); locSave(); camP.c.s = 0; camP.fit(); camP.center(768, 470); render(); onEvents(ev, true);
   if (SESS) { cloudDirty = 1; cloudPush(true, false, claim); }
   setTimeout(preload, 600);
@@ -282,16 +300,16 @@ function frame() { if (started && S) { if (view === 'map') placeShip(); if (!$('
 requestAnimationFrame(frame);
 
 /* ---------- камера сцены: тянуть пальцем, щипок или колесо — масштаб ---------- */
-function Cam(viewEl, world, mxF, myF, minMul) {
-  const c = { x: 0, y: 0, s: 0, min: .3, max: 1.4, def: .5 }, P = new Map(); let moved = 0, d0 = 0, tm = 0;
+function Cam(viewEl, world, mxF, myF, minMul, cb) {
+  const c = { x: 0, y: 0, s: 0, min: .3, max: 1.4, def: .5, mx: mxF, my: myF }, P = new Map(); let moved = 0, d0 = 0, tm = 0;
   const vw = () => viewEl.clientWidth || innerWidth, vh = () => viewEl.clientHeight || innerHeight;
   /* за край мира можно выйти на небольшой запас (mxF, myF — доля экрана): позади всегда небо */
   const clamp = () => {
-    c.s = Math.min(c.max, Math.max(c.min, c.s)); const w = 1536 * c.s, h = 1024 * c.s, mx = vw() * mxF, my = vh() * myF;
+    c.s = Math.min(c.max, Math.max(c.min, c.s)); const w = 1536 * c.s, h = 1024 * c.s, mx = vw() * c.mx, my = vh() * c.my;
     c.x = vw() - w - mx > mx ? (vw() - w) / 2 : Math.min(mx, Math.max(vw() - w - mx, c.x));
     c.y = vh() - h - my > my ? (vh() - h) / 2 : Math.min(my, Math.max(vh() - h - my, c.y));
   };
-  const apply = () => { world.style.transform = `translate3d(${c.x.toFixed(1)}px,${c.y.toFixed(1)}px,0) scale(${c.s.toFixed(4)})`; world.style.setProperty('--k', (1 / c.s).toFixed(3)); };
+  const apply = () => { world.style.transform = `translate3d(${c.x.toFixed(1)}px,${c.y.toFixed(1)}px,0) scale(${c.s.toFixed(4)})`; world.style.setProperty('--k', (1 / c.s).toFixed(3)); if (cb) cb(c, vw(), vh()); };
   const fit = () => { const cover = Math.max(vw() / 1536, vh() / 1024); c.min = (minMul || 1) * Math.min(cover, Math.max(vh() / 1024, vw() / 1900)); c.def = Math.min(cover, Math.max(vh() / 786, vw() / 1700)); c.max = Math.max(cover * 2.2, 1.15); if (!c.s) c.s = c.def; clamp(); apply(); };
   /* точка мира (wx, wy) встаёт в долю экрана (sx, sy); anim — плавно */
   const center = (wx, wy, sx, sy, anim) => { if (anim) { world.style.transition = 'transform .35s ease'; clearTimeout(tm); tm = setTimeout(() => { world.style.transition = ''; }, 400); } c.x = vw() * (sx == null ? .5 : sx) - wx * c.s; c.y = vh() * (sy == null ? .5 : sy) - wy * c.s; clamp(); apply(); };
@@ -310,8 +328,8 @@ function Cam(viewEl, world, mxF, myF, minMul) {
   const reveal = (wx, wy) => { const sy = c.y + wy * c.s, lo = vh() * .44, hi = vh() * .8; if (sy >= lo && sy <= hi) return; world.style.transition = 'transform .35s ease'; clearTimeout(tm); tm = setTimeout(() => { world.style.transition = ''; }, 400); c.y += sy < lo ? lo - sy : hi - sy; clamp(); apply(); };
   return { c, fit, center, zoomAt, reveal };
 }
-const camP = Cam($('port'), $('pw'), .04, .08), camM = Cam($('map'), $('mw'), .42, .28, .93);
-addEventListener('resize', () => { if (!started) return; if (view === 'port') { camP.c.s = 0; camP.fit(); camP.center(768, 470); } else { camM.c.s = 0; camM.fit(); mapHome(); } });
+const camP = Cam($('port'), $('pw'), .04, .08, 1, (c, w, h) => { if (G3) G3D.view('port', c.x, c.y, c.s, w, h); }), camM = Cam($('map'), $('mw'), .42, .28, .93, (c, w, h) => { if (G3) G3D.view('map', c.x, c.y, c.s, w, h); });
+addEventListener('resize', () => { if (!started) return; if (G3) G3D.resize(); if (view === 'port') { camP.c.s = 0; camP.fit(); camP.center(768, 470); } else { camM.c.s = 0; camM.fit(); mapHome(); } });
 
 /* ---------- куда ведёт текущее задание ---------- */
 function hintKey() {
@@ -335,7 +353,8 @@ function render() {
   if (!started || !S) return;
   const inM = S.ship.at === 'K' && !S.ship.trip;
   $('game').classList.toggle('inm', inM); $('mission').hidden = !inM;
-  const pv = $('port').hidden, mv = $('map').hidden; $('port').hidden = view !== 'port'; $('map').hidden = view !== 'map';
+  if (G3) { G3D.show(inM ? 'mission' : view); $('sky').className = inM ? 'storm' : ''; }
+  const pv = $('port').hidden, mv = $('map').hidden; $('port').hidden = view !== 'port' || (G3 && inM); $('map').hidden = view !== 'map' || (G3 && inM);
   if (view === 'port' && pv) camP.fit(); if (view === 'map' && mv) { camM.fit(); if (!camM.inited) { camM.inited = 1; mapHome(); } }
   if (inM) renderMission();
   renderHud(); if (view === 'port') renderPort(); else renderMap();
@@ -348,8 +367,9 @@ function renderRes() {
 function renderHud() {
   renderRes(); lastW = S.w.wood + '/' + S.w.metal + '/' + S.w.crystal;
   const inM = !$('mission').hidden, fetch = S.run.rescued === 6;
-  $('plate').textContent = inM ? (fetch ? 'Трос в тумане' : 'Спасательная миссия') : view === 'port' ? 'Тихая Гавань' : 'Карта неба';
-  let c = `<span class="chip ch">Глава ${Math.min(4, S.chapter)}</span>`;
+  const mt = inM ? (fetch ? 'Трос в тумане' : 'Спасательная миссия') : '';
+  $('plate').textContent = mt || (view === 'port' ? 'Тихая Гавань' : 'Карта неба'); $('plate').hidden = G3 && inM;   // в 3D-рейсе табличка закрывала бы станцию — название уходит в уголок
+  let c = `<span class="chip ch">Глава ${Math.min(4, S.chapter)}${G3 && inM ? ' · ' + mt : ''}</span>`;
   const j = S.job; if (j) c += `<span class="chip">${I('ui/item_hammer')}${j.k === 'pier' ? 'Причал' : j.k === 'restore' ? 'Верфь' : B[j.kind].n} <span data-cd="${j.end}"></span></span>`;
   if (S.mj) c += `<span class="chip">${I('ui/map_beacon_icon')}Мачта <span data-cd="${S.mj.end}"></span></span>`;
   if (S.ship.upg) c += `<span class="chip">${I('ui/action_fleet')}Корабль <span data-cd="${S.ship.upg.end}"></span></span>`;
@@ -374,57 +394,136 @@ $('side').addEventListener('click', e => { const b = e.target.closest('[data-ope
 
 /* ---------- порт ---------- */
 let portSig = '';
-function plotShown(kind) { const K = R.KIND[kind]; if (kind === 'warehouse') return S.run.rescued === 6; return (S.b.shipyard | 0) >= 1 && !!K; }
+function plotShown(kind) { return kind === 'warehouse' ? S.run.rescued === 6 : (S.b.shipyard | 0) >= 1; }
+function b3id(kind, lv) {   // модель здания нужного уровня
+  if (kind === 'mast') return 'props/radio_mast';
+  if (kind === 'shipyard' && !lv) return 'buildings/shipyard_damaged';
+  return 'buildings/' + (B3[kind] || kind) + '_t' + Math.max(1, Math.min(5, lv));
+}
+/* картинки для окон: в 3D — снимки моделей из набора, иначе рисованные */
+const bpic = (kind, lv) => G3 ? `<img class="pic pv" src="kv3d/pv/${b3id(kind, lv).split('/')[1]}.webp" alt="">` : `<img class="pic" src="kv/${B[kind].img(Math.max(1, lv))}.webp" alt="">`;
+const spic = (tier, cls) => M3D ? `<img class="${cls} pv" src="kv3d/pv/frigate_t${tier}${tier === 5 ? '_gold' : ''}.webp" alt="">` : `<img class="${cls}" src="kv/ship/frigate_${tier}.webp" alt="">`;
+const shipId = () => 'ships/frigate_t' + S.ship.tier + (S.ship.tier === 5 ? '_gold' : '');
+function box3(id, px, py, s) {   // рамка модели в точках кадра: низ по центру (x, y), ширина, высота
+  const d = G3D.dim(id) || [-2, 0, -2, 2, 3, 2]; s = s || BS; const front = d[5] * s * ZPX;
+  return { x: px, y: py + front, w: Math.max(d[3] - d[0], d[5] - d[2]) * s * 35, h: d[4] * s * YPX + front - d[2] * s * ZPX * .6 };
+}
+function people() {   // кто ходит по острову; точки — середины улиц между рядами участков
+  const L = [], P = (k, id, pts, s) => L.push({ k: 'c:' + k, id: 'characters/' + id, p: [pts[0][0], 0, pts[0][1]], s: s || PS, walk: pts });
+  P('nika', 'nika', [[3.4, .2], [-2.6, .1], [8.6, .4]]);
+  if (S.run.rescued === 6) {
+    P('lea', 'lea', [[9.2, 7.7], [4.2, 7.5], [12.4, 10.6]], 1.05); P('p1', 'passenger_m', [[12.6, 9.4], [9.6, 14.2]]); P('p2', 'passenger_f', [[-1.6, 7.6], [3, 7.9]]);
+    P('p3', 'passenger_m', [[-6.4, .2], [-11.6, 0]]); P('p4', 'passenger_f', [[11.8, .6], [15.2, -.4]]); P('p5', 'dockworker', [[9.4, 15.4], [12.2, 15.8]]);
+  }
+  if (S.crew.indexOf('tikhon') >= 0) P('tikhon', 'tikhon', [[-4.6, 7.6], [-9.4, 7.4], [-1.2, 7.8]]);
+  if (S.crew.indexOf('bram') >= 0) P('bram', 'bram', [[13.6, 7.4], [10.2, 7.6]]);
+  return L;
+}
+const CLOUDS = [[-23, -6, -6], [-19, -8, 19], [21, -7, -20], [23, -12, 15], [-5, -6, -23], [4, -13, 24]];
 function renderPort() {
-  const hint = hintKey(), sh = S.ship, j = S.job;
-  const sig = JSON.stringify([S.b, j && [j.k, j.kind, j.end], S.mj && S.mj.end, sh.upg && sh.upg.end, S.pier, sh.at, !!sh.trip, sh.tier, S.run, S.fl, hint]);
+  const hint = hintKey(), sh = S.ship, j = S.job, home = sh.at === 'H' && !sh.trip, eng = S.run.engine;
+  const sig = JSON.stringify([S.b, j && [j.k, j.kind, j.end], S.mj && S.mj.end, sh.upg && sh.upg.end, S.pier, home, sh.tier, S.run, S.fl, S.crew.length, hint, G3]);
   if (sig === portSig) return; portSig = sig;
-  if (hint !== renderPort.hint) { renderPort.hint = hint; const hp = hint === 'pier' ? [1250, 800] : hint.startsWith('b:') ? PLOT[R.KIND[hint.slice(2)].slot] : null; if (hp) camP.reveal(hp[0], hp[1]); }
-  let h = '';
+  if (hint !== renderPort.hint) { renderPort.hint = hint; const hp = hint === 'pier' ? (G3 ? [1150, 880] : [1250, 800]) : hint.startsWith('b:') ? PLOT[R.KIND[hint.slice(2)].slot] : null; if (hp) camP.reveal(hp[0], hp[1]); }
+  let h = ''; const L = [];
   for (const kind in B) {
     const lv = S.b[kind], pos = PLOT[R.KIND[kind].slot], job = j && j.k === 'build' && j.kind === kind ? j : null, hn = hint === 'b:' + kind ? ' hint' : '', st = `left:${pos[0]}px;top:${pos[1]}px;z-index:${pos[1]}`;
+    const wp = kind === 'mast' ? [15.68, .02, 6.1] : p2w(pos[0], pos[1]), yaw = kind === 'mast' ? 0 : -22;
     if (lv != null) {
-      const w = kind === 'hall' || kind === 'shipyard' ? 200 : 180; let ex = '<i class="hit"></i>', off = '';
-      if (kind === 'shipyard' && lv === 0) { off = ' off'; ex += I('fx/smoke', 'fx'); if (j && j.k === 'restore') ex += pbar(j.t0, j.end); else if (S.run.engine === 'installed') ex += `<span class="tag warn">${I('ui/item_hammer')}Запустить</span>`; }
+      let ex = '<i class="hit"></i>', off = '';
+      if (kind === 'shipyard' && lv === 0) { off = ' off'; if (!G3) ex += I('fx/smoke', 'fx'); if (j && j.k === 'restore') ex += pbar(j.t0, j.end); else if (eng === 'installed') ex += `<span class="tag warn">${I('ui/item_hammer')}Запустить</span>`; }
       if (kind === 'shipyard' && sh.upg) ex += pbar(sh.upg.t0, sh.upg.end);
-      if (kind === 'mast') { if (S.mj) ex += pbar(S.mj.t0, S.mj.end); else if (S.run.engine === 'port' && (S.b.warehouse | 0) >= 1) ex += `<span class="tag warn">${I('ui/tech_crystal')}Поставить двигатель</span>`; else if (S.fl.clocks && !S.fl.mira) ex += `<span class="tag warn">${I('ui/map_beacon_icon')}Включить приёмник</span>`; if (S.run.engine !== 'installed') off = ' off'; }
+      if (kind === 'mast') { if (S.mj) ex += pbar(S.mj.t0, S.mj.end); else if (eng === 'port' && (S.b.warehouse | 0) >= 1) ex += `<span class="tag warn">${I('ui/tech_crystal')}Поставить двигатель</span>`; else if (S.fl.clocks && !S.fl.mira) ex += `<span class="tag warn">${I('ui/map_beacon_icon')}Включить приёмник</span>`; if (eng !== 'installed') off = ' off'; }
       if (job) ex += pbar(job.t0, job.end);
-      h += `<div class="sp${off}${hn}" style="${st};width:${w}px;height:${w}px" data-tap="b:${kind}"><img src="kv/${B[kind].img(lv)}.webp" alt="${B[kind].n}" draggable="false">${ex}</div>`;
-    } else if (job) h += `<div class="plot site" style="${st}" data-tap="b:${kind}">${I('b/construction_site')}${pbar(job.t0, job.end)}</div>`;
-    else if (plotShown(kind)) { const x = R.buildCheck(S, kind), lock = x.why === 'later' || x.why === 'hall'; h += `<div class="plot${lock ? ' lock' : ''}${hn}" style="${st}" data-tap="b:${kind}"><b>${lock ? LOCK : '+'}</b></div>`; }
+      if (G3) { const id = b3id(kind, lv), b = box3(id, pos[0], pos[1]); L.push({ k: 'b:' + kind, id, p: wp, r: yaw, s: BS }); h += `<div class="sp g3${hn}" style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;z-index:${pos[1]}" data-tap="b:${kind}">${ex}</div>`; }
+      else { const w = kind === 'hall' || kind === 'shipyard' ? 200 : 180; h += `<div class="sp${off}${hn}" style="${st};width:${w}px;height:${w}px" data-tap="b:${kind}"><img src="kv/${B[kind].img(lv)}.webp" alt="${B[kind].n}" draggable="false">${ex}</div>`; }
+    } else if (job) {
+      if (G3) { const b = box3('buildings/construction_site', pos[0], pos[1]); L.push({ k: 'b:' + kind, id: 'buildings/construction_site', p: wp, r: yaw, s: BS }); h += `<div class="sp g3" style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;z-index:${pos[1]}" data-tap="b:${kind}"><i class="hit"></i>${pbar(job.t0, job.end)}</div>`; }
+      else h += `<div class="plot site" style="${st}" data-tap="b:${kind}">${I('b/construction_site')}${pbar(job.t0, job.end)}</div>`;
+    } else if (plotShown(kind)) {
+      const x = R.buildCheck(S, kind), lock = x.why === 'later' || x.why === 'hall';
+      if (G3) L.push({ k: 'p:' + kind, id: lock ? '#lock' : '#plot', p: [wp[0], .07, wp[2]], size: 4.8 });
+      h += `<div class="plot${G3 ? ' g3' : ''}${lock ? ' lock' : ''}${hn}" style="${st}" data-tap="b:${kind}"><b>${lock ? LOCK : '+'}</b></div>`;
+    }
   }
-  if (sh.at === 'H' && !sh.trip) h += `<div class="sp bob" style="left:1362px;top:812px;width:270px;height:270px;z-index:900" data-tap="pier"><img src="kv/ship/frigate_${sh.tier}.webp" alt="Корабль" draggable="false"><i class="hit"></i>${S.run.aboard ? `<span class="tag">${I('ui/action_alliance')}${S.run.aboard} на борту</span>` : ''}</div>`;
+  if (home) {
+    const tag = S.run.aboard ? `<span class="tag">${I('ui/action_alliance')}${S.run.aboard} на борту</span>` : '';
+    if (G3) { L.push({ k: 'ship', id: shipId(), p: [17.6, 3.65, 13.6], r: -56, s: 1.46, bob: .16 }); h += `<div class="sp g3" style="left:1283px;top:772px;width:236px;height:226px;z-index:900" data-tap="pier"><i class="hit"></i>${tag}</div>`; }
+    else h += `<div class="sp bob" style="left:1362px;top:812px;width:270px;height:270px;z-index:900" data-tap="pier"><img src="kv/ship/frigate_${sh.tier}.webp" alt="Корабль" draggable="false"><i class="hit"></i>${tag}</div>`;
+  }
   $('pobj').innerHTML = h;
   const pier = $('pier'); pier.className = hint === 'pier' ? 'hint' : '';
-  pier.innerHTML = !S.pier ? (j && j.k === 'pier' ? `<span class="tag">${I('ui/item_hammer')}Ремонт <span data-cd="${j.end}"></span></span>` : `<span class="tag warn">${I('ui/item_hammer')}Причал разбит</span>`) : (S.run.aboard === 6 && sh.at === 'H' && !sh.trip ? `<span class="tag warn">${I('ui/action_alliance')}Высадить людей</span>` : '');
+  pier.innerHTML = !S.pier ? (j && j.k === 'pier' ? `<span class="tag">${I('ui/item_hammer')}Ремонт <span data-cd="${j.end}"></span></span>` : `<span class="tag warn">${I('ui/item_hammer')}Причал разбит</span>`) : (S.run.aboard === 6 && home ? `<span class="tag warn">${I('ui/action_alliance')}Высадить людей</span>` : '');
+  if (!G3) return;
+  L.push({ k: 'isl', id: 'port/home_island' }, { k: 'pier', id: S.pier ? 'decor/wooden_pier' : 'decor/pier_damaged', p: [11.8, 0, 17], r: 20, s: 1.7 });
+  CLOUDS.forEach((p, i) => L.push({ k: 'cl' + i, id: 'decor/cloud_bank', p, r: 42, s: 1.64 }));
+  if (eng === 'port' || eng === 'installed') L.push({ k: 'meng', id: 'props/spare_engine', p: [14.2, 0, 7.1], r: 28, s: .62 });
+  if (eng === 'installed') L.push({ k: 'mlight', id: '#glow', p: [15.68, 4.64 * BS, 6.1], col: 0x8ff2ff, size: .24, pulse: .3 });
+  if ((S.b.shipyard | 0) >= 1) L.push({ k: 'paths', id: 'port/garden_paths' });
+  G3D.sync('port', L.concat(people()));
 }
 $('pw').addEventListener('click', e => { const t = e.target.closest('[data-tap]'); if (!t) return; const k = t.dataset.tap; if (k === 'pier') openPier(); else if (k.startsWith('b:')) openB(k.slice(2)); });
 
 /* ---------- карта ---------- */
 const NSP = { H: ['map/city_blue', 250], B: ['map/relay_beacon', 176], K: ['map/lighthouse', 214], M: ['map/stone_node', 204] };
+const N3 = { H: ['world/city_blue', 8.4, -18], B: ['world/relay_beacon', 5.4, 0], K: ['campaign/kromka_station', 7.4, 0], M: ['world/metal_node', 6.4, 0] };   // модель, ширина в метрах, поворот
+const ISL = [['island_grass', 190, 250, 150], ['island_forest', 520, 890, 140], ['island_rocky', 1420, 560, 120], ['island_grass', 930, 130, 120], ['island_forest', 1430, 110, 130], ['island_rocky', 420, 420, 100], ['island_grass', 1300, 930, 110]];
 const kGone = () => S.run.aboard === 6 || S.run.rescued === 6;
 function nodeName(n) { if (n === 'K') return !kGone() ? 'Станция «Кромка»' : S.run.engine === 'tethered' ? 'Трос с двигателем' : 'Здесь была «Кромка»'; return R.MAP.nodes[n].name; }
+const nscale = (id, w) => { const d = G3D.dim(id); return w / Math.max(d[3] - d[0], d[5] - d[2]); };
 function mapStatic() {
-  if ($('misl').firstChild) return;
-  $('misl').innerHTML = [['map/island_grass', 190, 250, 150], ['map/island_forest', 520, 890, 140], ['map/island_rocky', 1420, 560, 120], ['map/island_grass', 930, 130, 120], ['map/island_forest', 1430, 110, 130], ['map/island_rocky', 420, 420, 100], ['map/island_grass', 1300, 930, 110]].map(a => `<img class="isl" src="kv/${a[0]}.webp" style="left:${a[1]}px;top:${a[2]}px;width:${a[3]}px" alt="" draggable="false">`).join('');
+  if (G3 || $('misl').firstChild) return;
+  $('misl').innerHTML = ISL.map(a => `<img class="isl" src="kv/map/${a[0]}.webp" style="left:${a[1]}px;top:${a[2]}px;width:${a[3]}px" alt="" draggable="false">`).join('');
+}
+function ship3() {   // корабль на карте: место и курс
+  const p = R.shipPos(S, now()), w = mp2w(p.moving ? p.x : p.x + 104, p.moving ? p.y : p.y + 16);
+  return { p: [w[0], 3, w[2]], r: p.moving ? Math.atan2(p.hx / 32, p.hy / ZPX) * 180 / Math.PI : -56 };
+}
+function map3(onTrip) {
+  const N = R.MAP.nodes, L = [], Rn = S.run;
+  for (const n in N) {
+    const w = mp2w(N[n].x, N[n].y), id = N3[n][0];
+    if (n === 'K' && kGone()) {
+      L.push({ k: 'n:K', id: 'props/sensor_buoy', p: [w[0], .2, w[2]], s: 1.7, bob: .12 });
+      if (Rn.engine === 'tethered') L.push({ k: 'keng', id: 'props/spare_engine', p: [w[0], -3.7, w[2]], r: 20, s: .9 }, { k: 'kcab', id: 'props/tow_cable', p: [w[0], .3, w[2]], to: [w[0], -3.7 + 1.835 * .9, w[2]] });
+    } else L.push({ k: 'n:' + n, id, p: w, s: nscale(id, N3[n][1]), r: N3[n][2] });
+  }
+  const ed = mp2w(N.B.x + 150, N.B.y + 50); L.push({ k: 'edock', id: 'campaign/empty_dock', p: [ed[0], -.6, ed[2]], s: nscale('campaign/empty_dock', 4.2), r: -30 });
+  ISL.forEach((a, i) => { const w = mp2w(a[1], a[2]), id = 'world/' + a[0]; L.push({ k: 'i' + i, id, p: [w[0], -1.2, w[2]], s: nscale(id, a[3] / 34), r: i * 50 }); });
+  [[150, 700], [620, 210], [1040, 700], [1420, 380], [760, 1010], [60, 60]].forEach((c, i) => { const w = mp2w(c[0], c[1]); L.push({ k: 'c' + i, id: 'decor/cloud_bank', p: [w[0], -8 - i % 3 * 2, w[2]], s: 1 + i % 2 * .35, r: i * 37 }); });
+  for (const e of R.MAP.edges) {   // маршруты: точки между островами
+    const a = mp2w(N[e[0]].x, N[e[0]].y), b = mp2w(N[e[1]].x, N[e[1]].y), dx = b[0] - a[0], dz = b[2] - a[2], len = Math.hypot(dx, dz), on = onTrip(e[0], e[1]), pts = [];
+    for (let t = 4.3; t <= len - 4.3; t += 1.25) pts.push([a[0] + dx * t / len, a[2] + dz * t / len]);
+    L.push({ k: 'r:' + e[0] + e[1] + (on ? '*' : ''), id: '#route', pts, p: [0, .12, 0], size: on ? .66 : .5, col: on ? 0xffd54a : 0xffffff });
+  }
+  const s3 = ship3(); L.push({ k: 'ship', id: shipId(), p: s3.p, r: s3.r, s: 1.05, bob: .12, clip: 'Cruise_spin' });
+  G3D.sync('map', L);
 }
 let mapSig = '';
 function renderMap() {
   mapStatic(); const N = R.MAP.nodes, hint = hintKey(), tr = S.ship.trip;
-  const sig = JSON.stringify([S.run, S.fl, S.b.shipyard, S.chapter, S.mine.left > 0, sel, hint, tr && tr.id, S.ship.tier]); if (sig === mapSig) return; mapSig = sig;
+  const sig = JSON.stringify([S.run, S.fl, S.b.shipyard, S.chapter, S.mine.left > 0, sel, hint, tr && tr.id, S.ship.tier, G3]); if (sig === mapSig) return; mapSig = sig;
   const onTrip = (a, b) => { if (!tr) return false; for (let i = 1; i < tr.route.length; i++) if ((tr.route[i - 1] === a && tr.route[i] === b) || (tr.route[i - 1] === b && tr.route[i] === a)) return true; return false; };
-  $('routes').innerHTML = R.MAP.edges.map(e => { const a = N[e[0]], b = N[e[1]], on = onTrip(e[0], e[1]); return `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${on ? '#ffd54a' : '#fff'}" stroke-width="${on ? 9 : 7}" stroke-dasharray="3 22" stroke-linecap="round" opacity="${on ? 1 : .8}"/>`; }).join('');
+  if (!G3) $('routes').innerHTML = R.MAP.edges.map(e => { const a = N[e[0]], b = N[e[1]], on = onTrip(e[0], e[1]); return `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${on ? '#ffd54a' : '#fff'}" stroke-width="${on ? 9 : 7}" stroke-dasharray="3 22" stroke-linecap="round" opacity="${on ? 1 : .8}"/>`; }).join('');
   let h = '';
   for (const n in N) {
-    let img = NSP[n][0], bdg = ''; const w = NSP[n][1];
-    if (n === 'K' && kGone()) { img = 'map/island_rocky'; if (S.run.engine === 'tethered') bdg = 'ui/tech_crystal'; }
+    let img = NSP[n][0], bdg = ''; const gone = n === 'K' && kGone(), cls = `${sel === n ? ' sel' : ''}${hint === 'n:' + n ? ' hint' : ''}`, nm = `<span class="nm">${esc(nodeName(n))}</span>`;
+    if (gone) { img = 'map/island_rocky'; if (S.run.engine === 'tethered') bdg = 'ui/tech_crystal'; }
     if (n === 'B' && (S.b.shipyard | 0) >= 1 && !S.fl.clocks) bdg = 'ui/action_scout';
     if (n === 'M' && S.chapter >= 4 && S.mine.left > 0) bdg = 'ui/resource_metal';
-    h += `<div class="node${sel === n ? ' sel' : ''}${hint === 'n:' + n ? ' hint' : ''}" style="left:${N[n].x}px;top:${N[n].y}px;width:${w}px;z-index:${N[n].y}" data-node="${n}"><img src="kv/${img}.webp" alt="" draggable="false">${bdg ? `<span class="bdg">${I(bdg)}</span>` : ''}<span class="nm">${esc(nodeName(n))}</span></div>`;
+    bdg = bdg ? `<span class="bdg">${I(bdg)}</span>` : '';
+    if (G3) {   // рамка под нажатие и подпись; сам остров рисует 3D
+      const id = N3[n][0], d = G3D.dim(id), s = nscale(id, N3[n][1]), w = gone ? 150 : N3[n][1] * 33, top = gone ? 96 : d[4] * s * YPX - d[2] * s * ZPX * .5, bot = gone ? 34 : d[5] * s * ZPX + Math.min(1.5, -d[1]) * s * YPX;
+      h += `<div class="node g3${cls}" style="left:${N[n].x}px;top:${N[n].y + bot}px;width:${w}px;height:${top + bot}px;z-index:${N[n].y}" data-node="${n}">${bdg}${nm}</div>`;
+    } else h += `<div class="node${cls}" style="left:${N[n].x}px;top:${N[n].y}px;width:${NSP[n][1]}px;z-index:${N[n].y}" data-node="${n}"><img src="kv/${img}.webp" alt="" draggable="false">${bdg}${nm}</div>`;
   }
-  $('mobj').innerHTML = h; $('mship').firstElementChild.src = `kv/ship/frigate_${S.ship.tier}.webp`; placeShip();
+  $('mobj').innerHTML = h;
+  if (G3) map3(onTrip); else { $('mship').firstElementChild.src = `kv/ship/frigate_${S.ship.tier}.webp`; placeShip(); }
 }
-function placeShip() { const p = R.shipPos(S, now()), e = $('mship'); e.style.left = (p.moving ? p.x : p.x + 96) + 'px'; e.style.top = (p.moving ? p.y : p.y + 6) + 'px'; e.classList.toggle('l', p.dir < 0); }
+function placeShip() {
+  if (G3) { const s3 = ship3(); G3D.move('map', 'ship', s3.p, s3.r); return; }
+  const p = R.shipPos(S, now()), e = $('mship'); e.style.left = (p.moving ? p.x : p.x + 96) + 'px'; e.style.top = (p.moving ? p.y : p.y + 6) + 'px'; e.classList.toggle('l', p.dir < 0);
+}
 $('mw').addEventListener('click', e => { const t = e.target.closest('[data-node]'); sel = t ? t.dataset.node : null; render(); if (sel) focusNode(sel, true); });
 $('ncX').onclick = () => { sel = null; render(); mapHome(true); };
 function renderNcard() {
@@ -457,12 +556,29 @@ function renderNcard() {
 $('ncB').addEventListener('click', e => { const a = e.target.closest('[data-a]'); if (a) doA(a.dataset.a, a.dataset.v); });
 
 /* ---------- рейс у «Кромки» ---------- */
+const WHO = ['lea', 'passenger_m', 'passenger_f', 'dockworker', 'passenger_f', 'passenger_m'];   // шестеро на станции
+function mission3(engVis, fetch) {   // расстановка — как в сцене спасения из набора моделей
+  const Rn = S.run, L = [], st = M3D['campaign/kromka_station'].s, calm = S.school === 'red' && Rn.engine !== 'aboard';
+  if (!fetch) {
+    L.push({ k: 'st', id: 'campaign/kromka_station', g: 'st' }, { k: 'tug', id: 'ships/repair_tug', p: [-5.63, 1.83, 3.79], r: 42, s: 1.06, bob: .14, clip: 'Cruise_spin' });
+    for (let i = Rn.aboard; i < 6; i++) L.push({ k: 'p' + i, id: 'characters/' + WHO[i], p: st['Passenger' + (i + 1)], r: 16, s: .49, g: 'st', clip: i % 2 ? 'Idle' : 'Wave' });
+  } else L.push({ k: 'buoy', id: 'props/sensor_buoy', p: [-.31, 0, 4.39], s: 1.5, g: 'st' });
+  L.push({ k: 'ship', id: shipId(), p: [5.88, 1.4, 2.23], r: -44, s: 1.05, bob: .16, ph: 0, clip: 'Cruise_spin' });
+  if (engVis) { const e = [-1.85, -2.4, 4.51]; L.push({ k: 'eng', id: 'props/spare_engine', p: e, r: 21, s: .88, g: 'st' }, { k: 'cab', id: 'props/tow_cable', p: fetch ? [-.31, .2, 4.39] : st.Tow, to: [e[0], e[1] + 1.835 * .88, e[2]], g: 'st' }); }
+  else if (Rn.engine === 'aboard' || Rn.engine === 'carried') L.push({ k: 'eng', id: 'props/spare_engine', p: [5.88, -1.2, 2.23], r: -44, s: .6, bob: .16, ph: 0 });   // ящик под днищем корабля
+  [[-12, -5, -7], [11, -7, -9], [2, -9, 10]].forEach((p, i) => L.push({ k: 'sc' + i, id: 'decor/storm_cloud', p, s: 1.5, r: i * 60 }));
+  G3D.sync('mission', L, { st: { sway: fetch ? .02 : calm ? .008 : .04, bob: fetch ? .12 : .22 } });
+  G3D.fit('mission', { at: [.2, -4, 1.6], h: 18, w: 23 });
+}
 function renderMission() {
   const Rn = S.run, sc = S.school, fetch = Rn.rescued === 6, six = R.BAL.seats; let t = '', btn = '', extra = '';
   if (fetch && Rn.engine === 'tethered' && sc === 'amber') MS.found = true;
-  $('mSh').src = `kv/ship/frigate_${S.ship.tier}.webp`; $('mSt').hidden = fetch; $('mTug').hidden = fetch;
-  $('mSt').classList.toggle('still', sc === 'red' && Rn.engine !== 'aboard');
-  const engVis = Rn.engine === 'tethered' && (!fetch || MS.found); $('mEng').classList.toggle('h', !engVis); $('mRope').hidden = !engVis;
+  const engVis = Rn.engine === 'tethered' && (!fetch || MS.found);
+  if (G3) mission3(engVis, fetch);
+  else {
+    $('mSh').src = `kv/ship/frigate_${S.ship.tier}.webp`; $('mSt').hidden = fetch; $('mTug').hidden = fetch;
+    $('mSt').classList.toggle('still', sc === 'red' && Rn.engine !== 'aboard'); $('mEng').classList.toggle('h', !engVis); $('mRope').hidden = !engVis;
+  }
   $('mission').classList.toggle('fog', fetch && Rn.engine === 'tethered' && !MS.found);
   const seats = Array.from({ length: six }, (_, i) => Rn.engine === 'aboard' || Rn.engine === 'carried' ? `<span class="seat eng">${I('ui/tech_crystal')}</span>` : `<span class="seat${i < Rn.aboard ? ' on' : ''}">${i < Rn.aboard ? I('ui/action_alliance') : ''}</span>`).join('');
   if (!fetch) {
@@ -519,7 +635,7 @@ function doA(a, v) {
     case 'close': closeSheet(); break;
     case 'install-app': install(); break;
     case 'reset': openSheet('Начать заново?', () => `<p>Порт, корабль и пройденные главы будут сброшены. Вернуть их будет нельзя.</p><div class="acts"><button class="btn" data-a="close">Отмена</button><button class="btn bad" data-a="reset2">Сбросить</button></div>`, 1); break;
-    case 'reset2': closeSheet(); started = false; S = null; portSig = mapSig = ''; renderMission.sig = ''; renderPort.hint = null; try { localStorage.removeItem(LKEY); } catch (e) { } showOnb(); break;
+    case 'reset2': closeSheet(); started = false; S = null; if (G3) G3D.show(null); portSig = mapSig = ''; renderMission.sig = ''; renderPort.hint = null; try { localStorage.removeItem(LKEY); } catch (e) { } showOnb(); break;
     case 'logout': logout(); break;
   }
 }
@@ -540,7 +656,7 @@ const STAT = [['hp', 'ui/stat_health', 'Прочность'], ['dmg', 'ui/stat_a
 const statRow = (t, nx) => `<div class="stats">${STAT.map(s => `<div>${I(s[1])}<span>${t[s[0]]}${nx ? ` <em>+${nx[s[0]] - t[s[0]]}</em>` : ''}</span><small>${s[2]}</small></div>`).join('')}</div>`;
 function shipBlock() {
   const sh = S.ship, T = R.BAL.ship, cur = T[sh.tier], x = R.shipCheck(S), nx = x.to ? T[x.to] : null; let h = '';
-  h += `<div class="row"><img class="pic s" src="kv/ship/frigate_${sh.tier}.webp" alt=""><div class="txt"><h3>«${cur.name}» · ступень ${ROM[sh.tier]}</h3>${statRow(cur, nx)}</div></div>`;
+  h += `<div class="row">${spic(sh.tier, 'pic s')}<div class="txt"><h3>«${cur.name}» · ступень ${ROM[sh.tier]}</h3>${statRow(cur, nx)}</div></div>`;
   if (sh.upg) return h + `<p class="cost"><span>${I('ui/action_fleet')}Корабль на стапеле: <span data-cd="${sh.upg.end}"></span></span></p>`;
   if (!nx) return h + `<p class="note">«Флагман» — высшая ступень.</p>`;
   const W = { story: 'Улучшение корабля откроется после главы 3.', yard: 'Нужна верфь уровня ' + ROM[x.need] + '.', away: 'Корабль должен стоять у причала.', hp: 'Сначала почините корабль.', slip: WHY.slip, res: WHY.res };
@@ -562,7 +678,7 @@ function openB(kind) {
       if (lv === 0) sp = j && j.k === 'restore' ? `<p class="cost"><span>${I('ui/item_hammer')}Запускаем верфь: <span data-cd="${j.end}"></span></span></p>` : `<p class="note">Верфь повреждена бурей. Корабль летает, но улучшать его негде.</p>` + (Rn.engine === 'installed' ? `<div class="buy">${costRow(R.BAL.tut.shipyard.c, R.BAL.tut.shipyard.t)}<button class="btn go" data-a="restore"${j ? ' disabled' : ''}>Запустить</button></div>` : `<p class="note warn">Сначала поставьте двигатель на радиомачту.</p>`);
       else sp = shipBlock();
     }
-    return `<div class="row"><img class="pic" src="kv/${d.img(L)}.webp" alt=""><div class="txt">${info ? `<p>${info}</p>` : ''}${kind === 'shipyard' && lv > 0 ? '' : sp}${R.KIND[kind].active && !(kind === 'shipyard' && lv === 0) || !has ? upBlock(kind) : ''}</div></div>${kind === 'shipyard' && lv > 0 ? sp : ''}`;
+    return `<div class="row">${bpic(kind, has ? lv : 1)}<div class="txt">${info ? `<p>${info}</p>` : ''}${kind === 'shipyard' && lv > 0 ? '' : sp}${R.KIND[kind].active && !(kind === 'shipyard' && lv === 0) || !has ? upBlock(kind) : ''}</div></div>${kind === 'shipyard' && lv > 0 ? sp : ''}`;
   });
 }
 function openPier() {
@@ -571,7 +687,7 @@ function openPier() {
     if (!S.pier) p = j && j.k === 'pier' ? `<p class="cost"><span>${I('ui/item_hammer')}Чиним причал: <span data-cd="${j.end}"></span></span></p>` : `<p class="note warn">Причал разбит бурей. Вылетать и возвращаться можно, а высадить людей — только после ремонта.</p><div class="buy">${costRow(R.BAL.tut.pier.c, R.BAL.tut.pier.t)}<button class="btn go" data-a="repair"${j ? ' disabled' : ''}>Починить</button></div>`;
     else if (S.run.aboard === 6 && home) p = `<div class="buy"><p class="note warn" style="flex:1">На борту шесть человек с «Кромки». Причал готов.</p><button class="btn go" data-a="land">Высадить</button></div>`;
     else p = `<p class="note">Причал исправен.</p>`;
-    return p + `<div class="row"><img class="pic s" src="kv/ship/frigate_${sh.tier}.webp" alt=""><div class="txt"><h3>«${cur.name}» · ступень ${ROM[sh.tier]}</h3><p>${sh.pilot ? 'Корабль ведёт Ника Вейл.' : 'На рейс никто не назначен.'} ${home ? 'Корабль у причала.' : 'Корабль в рейсе.'}${S.run.engine === 'aboard' ? ' На борту ящик с двигателем для «Кромки».' : ''}</p>${statRow(cur)}</div></div>`;
+    return p + `<div class="row">${spic(sh.tier, 'pic s')}<div class="txt"><h3>«${cur.name}» · ступень ${ROM[sh.tier]}</h3><p>${sh.pilot ? 'Корабль ведёт Ника Вейл.' : 'На рейс никто не назначен.'} ${home ? 'Корабль у причала.' : 'Корабль в рейсе.'}${S.run.engine === 'aboard' ? ' На борту ящик с двигателем для «Кромки».' : ''}</p>${statRow(cur)}</div></div>`;
   });
 }
 function shStore() {
@@ -617,10 +733,10 @@ $('story').onclick = () => { if (!story) return; if (++story.i < story.lines.len
 /* ---------- мелочи ---------- */
 document.addEventListener('gesturestart', e => e.preventDefault());   // iPhone: страница не должна увеличиваться щипком
 document.addEventListener('contextmenu', e => { if (!e.target.closest('input,.letter')) e.preventDefault(); });
-function preload() { ['bg/storm', 'bg/sky', 'map/city_blue', 'map/relay_beacon', 'map/lighthouse', 'map/stone_node', 'map/island_rocky', 'cap/nika', 'cap/bram', 'cap/tikhon', 'cap/mira', 'ship/repair_tug', 'ui/tech_crystal', 'ui/action_alliance', 'b/construction_site', 'b/warehouse', 'ui/f_btn_gold', 'ui/f_btn_red'].forEach(n => { const i = new Image(); i.src = 'kv/' + n + '.webp'; }); }
+function preload() { ['bg/storm', 'cap/nika', 'cap/bram', 'cap/tikhon', 'cap/mira', 'ui/tech_crystal', 'ui/action_alliance', 'b/warehouse', 'ui/f_btn_gold', 'ui/f_btn_red'].concat(G3 ? [] : ['map/city_blue', 'map/relay_beacon', 'map/lighthouse', 'map/stone_node', 'map/island_rocky', 'ship/repair_tug', 'b/construction_site']).forEach(n => { const i = new Image(); i.src = 'kv/' + n + '.webp'; }); }
 
 /* ---------- старт страницы ---------- */
 SESS = sGet(); if (SESS && SESS.at) showSigned(); else showLogin(); updInst();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
-if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.__kv = { get S() { return S; }, R, act, skip: ms => { OFF += ms; tick(); }, view: () => view };
+if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.__kv = { get S() { return S; }, R, act, g3: () => G3 ? G3D.stat() : null, skip: ms => { OFF += ms; tick(); }, view: () => view };
 })();

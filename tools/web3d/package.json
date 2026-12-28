@@ -1,0 +1,18 @@
+{
+  "name": "sky-caravan-web3d",
+  "private": true,
+  "type": "module",
+  "description": "Сборка 3D-части «Небесного каравана»: модели из набора SkyCaravan_3D и движок сцены (three.js)",
+  "scripts": {
+    "models": "node pack.mjs",
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "^4.1.0",
+    "@gltf-transform/extensions": "^4.1.0",
+    "@gltf-transform/functions": "^4.1.0",
+    "esbuild": "^0.24.0",
+    "meshoptimizer": "^0.22.0",
+    "three": "^0.170.0"
+  }
+}

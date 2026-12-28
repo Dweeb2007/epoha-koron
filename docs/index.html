@@ -75,6 +75,23 @@ img{-webkit-user-drag:none;user-drag:none}
 @keyframes sway{0%,100%{transform:translate(0,0) rotate(-2deg)}50%{transform:translate(1.4vw,1.2vh) rotate(2.5deg)}}
 @keyframes drift{0%{background-position:0 50%}100%{background-position:-180vh 50%}}
 
+/* ---------- 3D: небо и холст под сценами; поверх остаются только рамки для нажатий, подписи и полосы ---------- */
+#sky{position:absolute;inset:0;background:#2f8fe8 url(kv/bg/sky.webp) center/cover}
+#sky.storm{background:#27307a url(kv/bg/storm.webp) center/cover}
+#gl{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+#game:not(.g3) #sky,#game:not(.g3) #gl{display:none}
+.g3 .scene,.g3 #mission{background:none}
+.g3 .world>.bg,.g3 #misl,.g3 #routes,.g3 #mship,.g3 #mission>img,.g3 #mRope{display:none}
+.sp.g3>.hit{left:5%;right:5%;top:8%}
+.plot.g3{border:0;background:none;width:150px;height:86px;transform:translate(-50%,-50%)}
+.plot.g3>b{display:none}
+.node.g3{transform:translate(-50%,-100%)}
+.node.g3>.nm{top:calc(100% - 4px)}
+.g3 #pier{left:1030px;top:800px;width:250px;height:176px}
+.g3 #pier .tag{left:44%;bottom:calc(100% - 26px)}
+.g3 #pier.hint::before{left:44%;bottom:calc(100% - 20px)}
+.g3 #pier:has(.tag).hint::before{left:44%;bottom:calc(100% - 20px + 3.2rem*var(--k,1))}
+.g3 #pier.hint::after{width:62%;height:70%;bottom:10px}
 /* ---------- карта ---------- */
 #routes{position:absolute;left:0;top:0;width:1536px;height:1024px;pointer-events:none}
 .isl{position:absolute;transform:translate(-50%,-50%);pointer-events:none;opacity:.92}
@@ -140,6 +157,7 @@ img{-webkit-user-drag:none;user-drag:none}
 .row{display:flex;gap:1.5rem;align-items:flex-start}
 .pic{flex:none;width:15rem;height:15rem;object-fit:contain;filter:drop-shadow(0 .5rem .6rem rgba(0,0,0,.45))}
 .pic.s{width:10rem;height:10rem}
+.pv{border-radius:1.3rem;border:.2rem solid var(--gold);background:#e2f0f8;object-fit:cover!important;filter:none!important;box-shadow:0 .3rem .7rem rgba(0,0,0,.35)}
 .txt{flex:1;min-width:0}
 .txt p,.body>p{margin:.1rem 0 .7rem;color:#dbe7ff}
 .txt h3,.body>h3{margin:0 0 .3rem;font:400 1.5rem 'Russo One',sans-serif;color:var(--gold3)}
@@ -277,7 +295,8 @@ button.li:active{background:rgba(29,74,143,.8)}
 </head>
 <body>
 <div id="game" hidden>
-  <div id="port" class="scene"><div class="world" id="pw"><img class="bg" src="kv/bg/port.webp" alt="" draggable="false"><div id="pier" data-tap="pier"></div><div id="pobj"></div></div></div>
+  <div id="sky"></div><canvas id="gl"></canvas>
+  <div id="port" class="scene"><div class="world" id="pw"><img class="bg" id="pbg" alt="" draggable="false"><div id="pier" data-tap="pier"></div><div id="pobj"></div></div></div>
   <div id="map" class="scene" hidden><div class="world" id="mw"><div id="misl"></div><svg id="routes" viewBox="0 0 1536 1024"></svg><div id="mobj"></div><div id="mship"><img alt="" draggable="false"></div></div></div>
   <div id="mission" hidden>
     <img id="mSt" src="kv/map/lighthouse.webp" alt="" draggable="false"><img id="mTug" src="kv/ship/repair_tug.webp" alt="" draggable="false">
@@ -327,7 +346,8 @@ button.li:active{background:rgba(29,74,143,.8)}
   </div></div>
   <div class="pan" id="onb" hidden><h2>Новый капитан</h2><div class="body" id="onbB"></div></div>
 </div>
-<script src="js/rules.js?v=1"></script>
-<script src="js/app.js?v=1"></script>
+<script src="js/rules.js?v=2"></script>
+<script src="js/g3d.js?v=2"></script>
+<script src="js/app.js?v=2"></script>
 </body>
 </html>

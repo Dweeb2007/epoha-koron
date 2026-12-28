@@ -12,7 +12,7 @@ def ok(name, cond, got=None):
 
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'), args=['--no-sandbox'])
+        b = await p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'), args=['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
         ctx = await b.new_context(viewport={'width': W, 'height': H}, device_scale_factor=D, has_touch=True, locale='ru-RU'); pg = await ctx.new_page()
         errs = []; pg.on('pageerror', lambda e: errs.append('PAGE ' + str(e))); pg.on('console', lambda m: errs.append('CONSOLE ' + m.text) if m.type == 'error' else None)
         async def sb(r):
@@ -26,10 +26,11 @@ async def main():
                 return await r.fulfill(status=200, body=json.dumps([{'data': d, 'updated_at': '2026-12-28T00:00:00Z'}] if d else []), headers=hd)
             await r.fulfill(status=200, body='[]', headers=hd)
         await pg.route('https://qbmgppgibffqimfaqcrf.supabase.co/**', sb)
+        if os.environ.get('NO3D'): await pg.route('**/js/g3d.js*', lambda r: r.abort())   # запасной рисованный вид: 3D-движок недоступен
         await pg.add_init_script("if(!localStorage.getItem('epoha-auth'))localStorage.setItem('epoha-auth',%s)" % json.dumps(json.dumps(SESS)))
         shot = lambda n: pg.screenshot(path=O + f'{TAG}_{n}.png')
         ev = lambda s: pg.evaluate(s)
-        async def click(sel, t=4000): await pg.click(sel, timeout=t); await pg.wait_for_timeout(180)
+        async def click(sel, t=15000): await pg.click(sel, timeout=t); await pg.wait_for_timeout(180)
         async def skip(sec): await ev(f'__kv.skip({int(sec*1000)})'); await pg.wait_for_timeout(350)
         async def story(n=None):
             k = 0
@@ -51,6 +52,7 @@ async def main():
         await click('#oGo'); await pg.wait_for_timeout(900)
         ok('в порту, идёт вступление', await ev("!document.getElementById('game').hidden && !document.getElementById('story').hidden"))
         await shot('03_intro'); await story()
+        await ev("window.G3D && G3D.rate && G3D.rate(250)")   # в проверке 3D рисуется реже: без видеокарты кадр дорогой
         await shot('04_port_start')
         ok('на острове только зал, мачта и верфь', await ev("document.querySelectorAll('#pobj .sp[data-tap^=\"b:\"]').length") == 3)
         # глава 1
@@ -133,7 +135,8 @@ async def main():
         await pg.evaluate("localStorage.removeItem('kv-save')"); await pg.reload(); await pg.wait_for_timeout(1500); await click('#play'); await pg.wait_for_timeout(1200)
         s = json.loads(await st()); ok('после входа с «другого устройства» прогресс подтянулся из облака', s['m']['chapter'] == 4 and s['m']['shipyard'] == 1 and await ev("document.getElementById('story').hidden"), s)
         await shot('41_reload')
-        print('errs', errs[:10]); ok('ошибок в консоли нет', not errs, errs[:3])
+        if os.environ.get('NO3D'): errs[:] = [e for e in errs if 'ERR_FAILED' not in e and 'g3d' not in e]
+        print('3d', await ev("JSON.stringify(__kv.g3())")); print('errs', errs[:10]); ok('ошибок в консоли нет', not errs, errs[:3])
         await b.close()
     bad = [n for n, c in res if not c]; print(f'\n{len(res) - len(bad)} из {len(res)} проверок пройдено'); sys.exit(1 if bad else 0)
 asyncio.run(main())

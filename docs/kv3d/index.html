@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Небесный караван — модели</title>
+<link rel="icon" type="image/png" href="../icons/icon-192.png">
+<style>
+/* Осмотр 3D-моделей игры на этом устройстве: развитый порт (как в образце набора) или одна модель по выбору.
+   Страница нужна для проверки: грузятся ли модели и сколько кадров в секунду выдаёт телефон или компьютер. */
+html,body{margin:0;height:100%;overflow:hidden;background:#2f8fe8 url(../kv/bg/sky.webp) center/cover;font:15px/1.35 system-ui,sans-serif;color:#fff5d8}
+canvas{position:fixed;left:0;top:0;width:100%;height:100%;display:block}
+#i{position:fixed;left:12px;top:10px;max-width:min(92vw,52ch);padding:8px 12px;border-radius:12px;background:rgba(11,31,68,.88);border:2px solid #f2c14e}
+#i b{color:#ffe7a3}
+select{margin-top:6px;max-width:100%;font:inherit;padding:4px 6px;border-radius:8px;border:1px solid #f2c14e;background:#06132c;color:#fff}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="i"><b>Небесный караван</b> — модели<br><span id="st">Загрузка…</span><br><select id="pick"><option value="">Порт целиком</option></select></div>
+<script src="../js/g3d.js?v=2"></script>
+<script>
+(async () => {
+  const st = document.getElementById('st'), pick = document.getElementById('pick'), one = new URLSearchParams(location.search).get('m');
+  let M; try { M = await (await fetch('models.json')).json(); } catch (e) { st.textContent = 'Не удалось загрузить список моделей.'; return; }
+  for (const id of Object.keys(M).sort()) { const o = document.createElement('option'); o.value = o.textContent = id; if (id === one) o.selected = true; pick.appendChild(o); }
+  pick.onchange = () => { location.search = pick.value ? '?m=' + encodeURIComponent(pick.value) : ''; };
+  if (!G3D.init(document.getElementById('c'), { base: './', models: M })) { st.textContent = 'Это устройство не показывает 3D (WebGL недоступен).'; return; }
+  if (one && M[one]) {
+    const d = M[one].d, s = 9 / Math.max(d[3] - d[0], d[4] - d[1], d[5] - d[2]);
+    G3D.sync('mission', [{ k: 'm', id: one, s, p: [-(d[0] + d[3]) / 2 * s, -(d[1] + d[4]) / 2 * s, -(d[2] + d[5]) / 2 * s], r: 0, clip: (M[one].c || [])[0] }]);
+    G3D.fit('mission', { at: [0, 0, 0], h: 14, w: 14 }); G3D.show('mission');
+  } else {
+    const SL = [['sawmill', 480, 290], ['farm', 680, 290], ['windmill', 880, 290], ['stone_quarry', 1080, 290], ['watchtower', 180, 430], ['warehouse', 380, 430], ['academy', 580, 430], ['town_hall', 780, 430], ['aether_generator', 980, 430], ['crystal_mine', 1180, 430],
+      ['infirmary', 260, 570], ['market', 460, 570], ['alliance_hall', 660, 570], ['fleet_command', 860, 570], ['repair_workshop', 1060, 570], ['captain_tavern', 420, 710], ['post_office', 670, 710], ['shipyard', 920, 710]];
+    const Z = 32 * Math.sin(35 * Math.PI / 180), L = [{ k: 'isl', id: 'port/home_island' }, { k: 'paths', id: 'port/garden_paths' }, { k: 'pier', id: 'decor/wooden_pier', p: [11.8, 0, 17], r: 20, s: 1.7 },
+      { k: 'mast', id: 'props/radio_mast', p: [15.68, .02, 6.1], s: 1.3 }, { k: 'ship', id: 'ships/frigate_t5_gold', p: [17.6, 3.65, 13.6], r: -56, s: 1.46, bob: .16, clip: 'Cruise_spin' }];
+    SL.forEach((a, i) => L.push({ k: 'b' + i, id: 'buildings/' + a[0] + (a[0] === 'town_hall' || a[0] === 'shipyard' ? '_t5' : '_t4'), p: [(a[1] - 720) / 32, 0, (a[2] - 500) / Z], r: -22, s: 1.3 }));
+    [['nika', 3.4, .2, -2.6, .1], ['lea', 9.2, 7.7, 4.2, 7.5], ['tikhon', -4.6, 7.6, -9.4, 7.4], ['bram', 13.6, 7.4, 10.2, 7.6], ['passenger_f', -1.6, 7.6, 3, 7.9], ['passenger_m', -6.4, .2, -11.6, 0], ['dockworker', 9.4, 15.4, 12.2, 15.8]]
+      .forEach((c, i) => L.push({ k: 'c' + i, id: 'characters/' + c[0], p: [c[1], 0, c[2]], s: 1.2, walk: [[c[1], c[2]], [c[3], c[4]]] }));
+    [[-23, -6, -6], [-19, -8, 19], [21, -7, -20], [23, -12, 15], [-5, -6, -23]].forEach((p, i) => L.push({ k: 'cl' + i, id: 'decor/cloud_bank', p, r: 42, s: 1.64 }));
+    G3D.sync('port', L);
+    const fitp = () => { const w = innerWidth, h = innerHeight, s = Math.min(w / 1640, h / 1130); G3D.resize(); G3D.view('port', (w - 1536 * s) / 2, (h - 1024 * s) / 2 - 30 * s, s, w, h); };
+    fitp(); addEventListener('resize', fitp); G3D.show('port');
+  }
+  let f0 = 0, t0 = performance.now();
+  setInterval(() => {
+    const s = G3D.stat(), t = performance.now(), fps = (s.frames - f0) * 1000 / (t - t0); f0 = s.frames; t0 = t;
+    st.textContent = G3D.busy() ? 'Загрузка моделей: осталось ' + G3D.busy() : 'Кадров в секунду: ' + fps.toFixed(0) + ' (предел 30) · треугольников: ' + s.tris.toLocaleString('ru') + ' · предметов: ' + s.objs;
+    window.__st = { fps, tris: s.tris, calls: s.calls, objs: s.objs, busy: G3D.busy(), lost: s.lost };
+  }, 1000);
+})();
+</script>
+</body>
+</html>

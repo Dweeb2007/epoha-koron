@@ -5,7 +5,7 @@ SESS = {'at': 'test', 'rt': 'r', 'id': '00000000-0000-0000-0000-000000000003', '
 res = []
 def ok(name, cond, got=None): res.append(bool(cond)); print(('  ok   ' if cond else '  FAIL ') + name + ('' if cond else '  -> ' + str(got)))
 async def page(p, store, net):
-    b = await p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'), args=['--no-sandbox'])
+    b = await p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'), args=['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
     ctx = await b.new_context(viewport={'width': 844, 'height': 390}, device_scale_factor=1, has_touch=True, locale='ru-RU'); pg = await ctx.new_page()
     errs = []; pg.on('pageerror', lambda e: errs.append('PAGE ' + str(e)))
     async def sb(r):

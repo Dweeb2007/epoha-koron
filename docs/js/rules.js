@@ -41,10 +41,10 @@
     edges: [['H', 'B', 140], ['B', 'K', 140], ['H', 'M', 210], ['M', 'K', 210]]
   };
 
-  /* ---------- 18 участков порта (стр. 7–8): у участка одна функция ---------- */
+  /* ---------- 18 участков порта (стр. 7–8): у участка одна функция. Радиомачта стоит отдельно, на якоре Radio острова ---------- */
   const KIND = {
     sawmill: { slot: 'P01', hall: 1, active: 1 }, farm: { slot: 'P02', hall: 2 }, windmill: { slot: 'P03', hall: 2 },
-    quarry: { slot: 'P04', hall: 1, active: 1 }, mast: { slot: 'P05', hall: 1 }, warehouse: { slot: 'P06', hall: 1, active: 1 },
+    quarry: { slot: 'P04', hall: 1, active: 1 }, mast: { slot: 'Radio', hall: 1 }, tower: { slot: 'P05', hall: 2 }, warehouse: { slot: 'P06', hall: 1, active: 1 },
     academy: { slot: 'P07', hall: 2 }, hall: { slot: 'P08', hall: 1, active: 1 }, generator: { slot: 'P09', hall: 3 },
     mine: { slot: 'P10', hall: 2, active: 1 }, infirmary: { slot: 'P11', hall: 2 }, market: { slot: 'P12', hall: 2 },
     alliance: { slot: 'P13', hall: 2 }, command: { slot: 'P14', hall: 2 }, workshop: { slot: 'P15', hall: 2 },
@@ -112,7 +112,7 @@
     const tr = S.ship.trip; if (!tr) { const n = MAP.nodes[S.ship.at]; return { x: n.x, y: n.y, moving: false, at: S.ship.at, dir: 1 }; }
     let i = 0; while (i < tr.t.length - 2 && now >= tr.t[i + 1]) i++;
     const a = MAP.nodes[tr.route[i]], b = MAP.nodes[tr.route[i + 1]], k = Math.min(1, Math.max(0, (now - tr.t[i]) / (tr.t[i + 1] - tr.t[i])));
-    return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, moving: true, at: null, dir: b.x >= a.x ? 1 : -1, eta: tr.t[tr.t.length - 1] };
+    return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, moving: true, at: null, dir: b.x >= a.x ? 1 : -1, hx: b.x - a.x, hy: b.y - a.y, eta: tr.t[tr.t.length - 1] };
   }
 
   /* ---------- течение времени: производство и всё, что завершается по сроку ---------- */
