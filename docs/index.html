@@ -358,6 +358,18 @@ button.chc:active{transform:scale(.96)}
 #kicked{position:fixed;inset:0;z-index:95;display:grid;place-items:center;background:rgba(5,14,34,.9);padding:2rem}
 #kicked>.pan{width:min(46rem,100%)}
 #load{position:fixed;inset:0;z-index:55;display:grid;place-items:center;background:rgba(5,14,34,.5);font:400 1.6rem 'Russo One',sans-serif;color:var(--gold3)}
+
+/* окно «Звук» */
+.snd{margin:.2rem 0 .6rem}
+.snd label{display:grid;grid-template-columns:13rem 1fr 4.6rem;align-items:center;gap:1rem;min-height:4.4rem;font-size:1.45rem}
+.snd label span{display:flex;flex-direction:column;line-height:1.15}.snd label small{font-size:1.05rem;color:var(--mut)}
+.snd label b{text-align:right;color:var(--gold);font-weight:600}
+.snd.off label{opacity:.45}
+.snd input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:3.2rem;background:none;margin:0;touch-action:pan-y}
+.snd input[type=range]::-webkit-slider-runnable-track{height:.8rem;border-radius:.4rem;background:#1b3a66;border:.1rem solid #35589a}
+.snd input[type=range]::-moz-range-track{height:.8rem;border-radius:.4rem;background:#1b3a66;border:.1rem solid #35589a}
+.snd input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:2.6rem;height:2.6rem;margin-top:-1rem;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a8,#e0a93a);border:.14rem solid #7a5512;box-shadow:0 .15rem .4rem rgba(0,0,0,.5)}
+.snd input[type=range]::-moz-range-thumb{width:2.6rem;height:2.6rem;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a8,#e0a93a);border:.14rem solid #7a5512}
 </style>
 </head>
 <body>
@@ -415,10 +427,12 @@ button.chc:active{transform:scale(.96)}
   </div></div>
   <div class="pan" id="onb" hidden><h2>Новый капитан</h2><div class="body" id="onbB"></div></div>
 </div>
-<script src="js/gd.js?v=6"></script>
-<script src="js/story.js?v=6"></script>
-<script src="js/rules.js?v=6"></script>
-<script src="js/g3d.js?v=6"></script>
-<script src="js/app.js?v=6"></script>
+<script src="js/gd.js?v=7"></script>
+<script src="js/story.js?v=7"></script>
+<script src="js/rules.js?v=7"></script>
+<script src="js/sndl.js?v=7"></script>
+<script src="js/snd.js?v=7"></script>
+<script src="js/g3d.js?v=7"></script>
+<script src="js/app.js?v=7"></script>
 </body>
 </html>

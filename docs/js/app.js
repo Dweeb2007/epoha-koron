@@ -2,7 +2,7 @@
    Правила и числа живут в rules.js (KVR); здесь только показ и нажатия. Любое действие игрока — команда act(type, args). */
 (() => {
 'use strict';
-const R = KVR, $ = id => document.getElementById(id), VER = '0.5 · сюжет глав 1–21, 3D, общее небо';
+const R = KVR, $ = id => document.getElementById(id), VER = '0.6 · сюжет глав 1–21, звук, 3D, общее небо';
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ROM = ['—', 'I', 'II', 'III', 'IV', 'V'];
 let OFF = 0; const now = () => Date.now() + OFF;
@@ -94,7 +94,48 @@ let SESS = null, S = null, EPO = null, started = false, view = 'port', sel = nul
 let MS = { found: false, hook: false, until: 0 }, siteMap = false;   // siteMap — игрок у места сюжета, но смотрит карту
 const atSite = () => !!S && R.isSlot(S.ship.at) && !S.ship.trip;
 const toastBox = $('toasts');
-function toast(t, bad) { const e = document.createElement('div'); e.className = 'toast' + (bad ? ' bad' : ''); e.textContent = t; toastBox.appendChild(e); while (toastBox.children.length > 3) toastBox.firstChild.remove(); setTimeout(() => e.remove(), 2600); }
+function toast(t, bad) { if (bad) sfx('ui_error'); const e = document.createElement('div'); e.className = 'toast' + (bad ? ' bad' : ''); e.textContent = t; toastBox.appendChild(e); while (toastBox.children.length > 3) toastBox.firstChild.remove(); setTimeout(() => e.remove(), 2600); }
+
+/* ---------- звук (docs/js/snd.js; набор SkyCaravan_Audio). Только сопровождение: правила от него не зависят ---------- */
+const SOK = !!(window.SND && SND.ok);
+let clickT = 0, unreadWas = -1, sndMenu = null;
+function sfx(id, o) { if (!SOK) return; if (clickT) { clearTimeout(clickT); clickT = 0; } SND.play(id, o); }   // свой звук действия заменяет общий щелчок кнопки
+document.addEventListener('click', e => { if (SOK && !clickT && e.target.closest && e.target.closest('button,.btn,[data-a],[data-m],[data-open],[data-node]')) clickT = setTimeout(() => { clickT = 0; SND.play('ui_click', { vol: .7 }); }, 0); }, true);
+/* Музыка и фон места сюжета: по тому, что там сейчас происходит, иначе — тема сезона. */
+function siteSnd(sv) {
+  const s = sv && sv.step, n = S.chapter, here = !!s && s.at === S.ship.at, fx = here ? s.fx || '' : '';
+  if (here && s.k === 'ports' && s.mode === 'tow') return ['event_evacuation', 'amb_storm'];
+  if (fx === 'storm') return ['event_storm', 'amb_storm'];
+  if (here && (s.fight || fx === 'raiders' || fx === 'klim')) return [fx === 'allies' ? 'battle_alliance' : 'battle_corsairs', 'amb_high_altitude'];
+  if (here && s.hold) return [fx === 'tug' ? 'event_evacuation' : 'battle_beacon', 'amb_lighthouse'];
+  return [n >= 19 ? 'event_final' : n >= 16 ? 'event_trade' : n >= 13 ? 'event_lower' : n >= 10 ? 'event_storm' : 'world_frontier', n >= 16 && n <= 18 ? 'amb_market' : 'amb_high_altitude'];
+}
+function sndScene() {   // что должно звучать на этом экране
+  if (!SOK) return; const h = new Date().getHours();
+  if (!started || !S) { SND.music(h >= 19 || h < 6 ? 'menu_starlight' : 'menu_dawn'); SND.amb(null); SND.loop('eng', null); return; }
+  let m, a, eng = null; const n = S.chapter;
+  if (!$('mission').hidden) { const site = !AS && atSite() && !siteMap, q = site ? siteSnd(R.story(S)) : ['event_rescue', 'amb_storm']; m = q[0]; a = q[1]; }
+  else if (view === 'map') { m = n >= 16 ? 'world_golden' : n >= 13 ? 'world_frost' : n >= 10 ? 'world_frontier' : 'world_clouds'; a = 'amb_cloudsea'; if (S.ship.trip) eng = S.ship.tier >= 4 ? 'ship_engine_heavy' : 'ship_engine_cruise'; }
+  else { m = h >= 5 && h < 11 ? 'city_morning' : h >= 11 && h < 15 ? 'city_market' : h >= 15 && h < 18 ? 'city_workshop' : 'city_evening'; a = h >= 21 || h < 5 ? 'amb_port_night' : 'amb_port_day'; }
+  SND.music(m); SND.amb(a, .8); SND.loop('eng', eng, .45);
+}
+const EVS = {
+  'trip.started': 'ship_takeoff', 'dock.repair.started': 'build_hammer', 'dock.repaired': 'build_complete', 'build.started': 'build_place',
+  'radio.install.started': 'build_metal', 'radio.installed': 'ship_aether_charge', 'shipyard.restore.started': 'build_saw', 'shipyard.restored': 'build_ship',
+  'ship.upgrade.started': 'build_metal', 'ship.upgraded': 'build_upgrade_ship', 'run.tethered': 'ship_rope_attach', 'run.boarded': 'ui_slot', 'run.landed': 'ship_cargo_unload',
+  'engine.delivered': 'ship_cargo_unload', 'cargo.unloaded': 'ship_cargo_unload', 'scout.arrived': 'ui_quest', 'radio.message': 'ui_chat', 'craft.started': 'build_metal', 'craft.done': 'build_research_done',
+  'item.granted': 'ui_reward', 'chapter.reward': 'ui_level', 'mail.claimed': 'ui_gold', 'port.ready': 'ship_rope_attach', 'port.tow.started': 'ship_winch', 'port.saved': 'battle_capture_complete',
+  'story.pick': 'ui_confirm', 'crew.assigned': 'ui_confirm', 'station.adrift': 'battle_alarm'
+};
+function evSnd(e) {   // звук подтверждённого события правил
+  const p = e.p || {}, t = e.type; let id = EVS[t];
+  if (t === 'trip.arrived') id = p.at === 'H' ? 'ship_dock' : 'ship_landing';
+  else if (t === 'build.done') id = p.to > 1 ? 'build_upgrade' : 'build_complete';
+  else if (t === 'mine.loaded') id = p.r === 'wood' ? 'build_harvest_wood' : 'build_harvest_metal';
+  else if (t === 'story.work.started') { const s = (KS.CH[S.chapter] || { steps: [] }).steps[p.i] || {}; id = s.fight ? 'battle_cannon_light' : s.fx === 'raiders' || s.fx === 'klim' ? 'battle_boarding' : s.hold ? 'battle_capture_start' : s.use ? 'ship_cargo_unload' : s.fx === 'tug' ? 'ship_winch' : s.fx === 'buoys' ? 'ship_rope_attach' : s.fx === 'storm' ? 'battle_alarm' : 'ui_confirm'; if (s.fight) sfx('battle_hit_wood', { delay: .7 }); }
+  else if (t === 'story.step') { const s = (KS.CH[p.ch] || { steps: [] }).steps[p.i] || {}, r = s.fight && S.st.res && S.st.res[p.ch]; id = 'ui_quest'; if (r && SOK) SND.sting(r === 'win' ? 'battle_victory' : 'battle_defeat'); }
+  if (id) sfx(id);
+}
 
 /* ---------- аккаунты (Supabase Auth; тот же сервер и те же учётные записи, что были у «Короны») ---------- */
 const SB_URL = 'https://qbmgppgibffqimfaqcrf.supabase.co', SB_KEY = 'sb_publishable_CmILbfYqJrjom8irS3nVSA_0fobAkh4', AKEY = 'epoha-auth', LKEY = 'kv-save';
@@ -262,7 +303,7 @@ function enter(claim) {
   init3d();
   const ev = R.advance(S, now()); locSave(); camP.c.s = 0; camP.fit(); camP.center(768, 470); render(); onEvents(ev, true);
   if (SESS) { cloudDirty = 1; cloudPush(true, false, claim); }
-  setTimeout(preload, 600);
+  setTimeout(preload, 600); unreadWas = S.mail.filter(m => !m.read).length; if (SOK) setTimeout(() => SND.preload(['ui_click', 'ui_open', 'ui_close', 'ui_page', 'ui_confirm', 'ui_error', 'ui_quest', 'ui_reward']), 1500);
   if (G3) setTimeout(() => { const C = KS.CH[S.chapter]; if (C) G3D.preload(Object.keys(C.nodes).map(k => C.nodes[k].m)); }, 2500);
 }
 
@@ -278,7 +319,7 @@ function act(type, args, quiet) {
 const resLine = c => R.RES.map((r, i) => c[i] ? RN[r].toLowerCase() + ' +' + nf(c[i]) : '').filter(Boolean).join(', ') || 'ничего';
 function onEvents(ev, boot) {
   for (const e of ev) {
-    const p = e.p || {};
+    const p = e.p || {}; if (!boot) evSnd(e);
     if (e.type === 'trip.arrived') { siteMap = false; if (p.at === 'H' && view === 'map' && !boot) { view = 'port'; sel = null; } if (p.at !== 'K') MS = { found: false, hook: false, until: 0 }; }
     else if (e.type === 'trip.started') { siteMap = false; MS = { found: false, hook: false, until: 0 }; }
     else if (boot) continue;
@@ -297,6 +338,7 @@ function onEvents(ev, boot) {
     else if (e.type === 'radio.installed') toast('Радиомачта работает.');
     else if (e.type === 'shipyard.restored') toast('Верфь запущена.');
   }
+  const un = S ? S.mail.filter(m => !m.read).length : 0; if (!boot && unreadWas >= 0 && un > unreadWas) sfx('ui_mail'); unreadWas = un;
 }
 let lastW = '', lastProdPush = 0;
 function tick() {
@@ -389,7 +431,7 @@ function render() {
   if (inM) renderMission();
   renderHud(); if (view === 'port') renderPort(); else renderMap();
   if (sheetFn) sheetFn();
-  nextScene(); live();
+  nextScene(); live(); sndScene();
 }
 function renderRes() {
   $('res').innerHTML = R.RES.map(r => `<span${S.w[r] >= R.cap(S, r) ? ' class="full"' : ''}>${I(RI[r])}${nf(S.w[r])}</span>`).join('');
@@ -792,7 +834,7 @@ async function ownPickup() {   // свой двигатель: если рейс
     const r = await scmd('run.pickup', { run: run.id });
     if (!r.ok) { toast(r.code === 'NET' ? 'Нет связи с сервером. Повторите.' : r.run && r.run.carrier_name ? 'Двигатель уже забрал капитан ' + r.run.carrier_name + '.' : ERR[r.code] || ERR.BAD_STATE, 1); return; }
   }
-  act('run.pickup');
+  if (act('run.pickup').ok) sfx('ship_winch');
 }
 $('mB').addEventListener('click', async e => {
   const b = e.target.closest('[data-m]'); if (!b) return; const m = b.dataset.m;
@@ -895,11 +937,12 @@ async function skyDo(a, v) {
 /* ---------- окна ---------- */
 function openSheet(title, fn, sm) {
   sheetFn = () => { $('shT').textContent = typeof title === 'function' ? title() : title; const b = $('shB'), st = b.scrollTop, h = fn(); if (b._h !== h) { const f = document.activeElement && b.contains(document.activeElement) ? document.activeElement.id : ''; b._h = h; b.innerHTML = h; b.scrollTop = st; if (f && $(f)) { $(f).focus(); try { $(f).setSelectionRange(99, 99); } catch (e) { } } } };
-  $('shB')._h = null; $('shP').classList.toggle('sm', !!sm); $('sheet').hidden = false; sheetFn(); live();
+  if ($('sheet').hidden) sfx('ui_open'); $('shB')._h = null; $('shP').classList.toggle('sm', !!sm); $('sheet').hidden = false; sheetFn(); live();
 }
-function closeSheet() { sheetFn = null; $('sheet').hidden = true; }
+function closeSheet() { if (sheetFn && started) sfx('ui_close'); sheetFn = null; $('sheet').hidden = true; }
 $('shX').onclick = closeSheet;
-$('sheet').addEventListener('input', e => { if (e.target.id === 'skyCode') skyCodeV = e.target.value.toUpperCase(); });
+$('sheet').addEventListener('input', e => { if (e.target.id === 'skyCode') skyCodeV = e.target.value.toUpperCase(); const k = e.target.dataset.snd; if (k && SOK) { SND.set({ [k]: +e.target.value / 100 }); e.target.nextElementSibling.textContent = e.target.value + '%'; } });
+$('sheet').addEventListener('change', e => { const k = e.target.dataset.snd; if (k && SOK) { sndMenu = SND.get(); sndScene(); if (k === 'sfx') sfx('ui_confirm'); } });
 $('sheet').addEventListener('click', e => { if (e.target === $('sheet')) return closeSheet(); const m = e.target.closest('[data-m]'); if (m) return void (m.dataset.m === 's-pick' ? act('story.do', { opt: m.dataset.v }) : m.dataset.m === 's-do' ? act('story.do') : 0); const a = e.target.closest('[data-a]'); if (a) doA(a.dataset.a, a.dataset.v); });
 function doA(a, v) {
   switch (a) {
@@ -927,7 +970,9 @@ function doA(a, v) {
     case 'close': closeSheet(); break;
     case 'install-app': install(); break;
     case 'reset': openSheet('Начать заново?', () => `<p>Порт, корабль и пройденные главы будут сброшены. Вернуть их будет нельзя.</p><div class="acts"><button class="btn" data-a="close">Отмена</button><button class="btn bad" data-a="reset2">Сбросить</button></div>`, 1); break;
-    case 'reset2': closeSheet(); started = false; S = null; AS = null; if (SKY && SKY.run) scmd('run.close'); if (G3) G3D.show(null); portSig = mapSig = ''; renderMission.sig = ''; renderPort.hint = null; try { localStorage.removeItem(LKEY); } catch (e) { } showOnb(); break;
+    case 'reset2': closeSheet(); started = false; S = null; AS = null; if (SKY && SKY.run) scmd('run.close'); if (G3) G3D.show(null); portSig = mapSig = ''; renderMission.sig = ''; renderPort.hint = null; try { localStorage.removeItem(LKEY); } catch (e) { } showOnb(); sndScene(); break;
+    case 'sound': sndMenu = SND.get(); openSheet('Звук', shSound, 1); break;
+    case 'snd-on': SND.set({ on: SND.get().on ? 0 : 1 }); sndMenu = SND.get(); sndScene(); if (sheetFn) sheetFn(); break;
     case 'logout': logout(); break;
   }
 }
@@ -1027,7 +1072,15 @@ function shCrew() {
 function shMenu() {
   const s = SCH[S.school] || SCH.blue;
   return `<div class="row"><img class="pic s" src="kv/${s.em}.webp" alt=""><div class="txt"><h3>Капитан ${esc(S.name)}</h3><p>${s.n}. ${s.p}: ${s.d}</p><p class="note">Облако: ${esc(cloudStat())}. Версия ${VER}.${SESS && SESS.email ? '<br>Аккаунт: ' + esc(SESS.email) : ''}</p></div></div>
-   <div class="acts">${$('install').hidden ? '' : '<button class="btn lnk" data-a="install-app">Установить на телефон</button>'}<button class="btn lnk" data-a="reset">Начать заново</button><button class="btn bad" data-a="logout">Выйти</button></div>`;
+   <div class="acts">${SOK ? '<button class="btn lnk" data-a="sound">Звук</button>' : ''}${$('install').hidden ? '' : '<button class="btn lnk" data-a="install-app">Установить на телефон</button>'}<button class="btn lnk" data-a="reset">Начать заново</button><button class="btn bad" data-a="logout">Выйти</button></div>`;
+}
+/* Громкость хранится на устройстве. Значения ползунков берём из снимка sndMenu: пока палец тянет ползунок, окно не перерисовывается. */
+function shSound() {
+  const P = sndMenu, pc = v => Math.round(v * 100);
+  const sl = (k, t, d) => `<label><span>${t}<small>${d}</small></span><input type="range" min="0" max="100" step="5" value="${pc(P[k])}" data-snd="${k}" aria-label="${t}"><b>${pc(P[k])}%</b></label>`;
+  return `<div class="snd${P.on ? '' : ' off'}">${sl('music', 'Музыка', 'гавань, карта, сюжет')}${sl('sfx', 'Эффекты', 'корабль, стройка, кнопки')}${sl('amb', 'Окружение', 'ветер, гавань, шторм')}</div>
+   ${/iPhone|iPad|iPod/.test(navigator.userAgent) ? '<p class="note">На iPhone игра молчит, пока включён беззвучный режим — переключатель на боковой грани.</p>' : ''}
+   <div class="acts"><button class="btn lnk" data-a="snd-on">${P.on ? 'Выключить весь звук' : 'Включить звук'}</button><button class="btn" data-a="close">Готово</button></div>`;
 }
 
 /* ---------- сюжет ---------- */
@@ -1056,7 +1109,7 @@ function sayDraw() {
   box.innerHTML = ch ? `${cn && cn <= CHPIC ? I(chImg(cn)) : ''}<small>${esc(ch[0])}</small><p>${esc(ch[1] || '')}</p><i>дальше ›</i>` : `${c && c.img ? I(c.img) : ''}${c ? `<b>${c.n}${c.r ? ' · ' + c.r.charAt(0).toLowerCase() + c.r.slice(1) : ''}</b>` : ''}<p>${esc(txt)}</p><i>дальше ›</i>`;
   $('story').classList.toggle('chap', !!ch); $('story').hidden = false;
 }
-$('story').onclick = () => { if (!story) return; if (++story.i < story.lines.length) return sayDraw(); const ids = story.ids; story = null; $('story').hidden = true; if (ids.length) act('scene.seen', { ids }, 1); };
+$('story').onclick = () => { if (!story) return; sfx('ui_page', { vol: .7 }); if (++story.i < story.lines.length) return sayDraw(); const ids = story.ids; story = null; $('story').hidden = true; if (ids.length) act('scene.seen', { ids }, 1); };
 
 /* ---------- мелочи ---------- */
 document.addEventListener('gesturestart', e => e.preventDefault());   // iPhone: страница не должна увеличиваться щипком
@@ -1064,7 +1117,7 @@ document.addEventListener('contextmenu', e => { if (!e.target.closest('input,.le
 function preload() { ['bg/storm', 'cap/nika', 'cap/bram', 'cap/tikhon', 'cap/mira', 'x/cap/lea', 'x/item/spare_engine', 'x/face/lea', 'x/face/passenger_m', 'x/face/passenger_f', 'x/face/dockworker', 'b/warehouse', 'ui/f_btn_gold', 'ui/f_btn_red'].concat(S ? [S.chapter, S.chapter + 1].filter(n => n <= CHPIC).map(chImg) : []).concat(G3 ? [] : ['map/city_blue', 'map/relay_beacon', 'map/lighthouse', 'map/stone_node', 'map/island_rocky', 'ship/repair_tug', 'b/construction_site']).forEach(n => { const i = new Image(); i.src = 'kv/' + n + '.webp'; }); }
 
 /* ---------- старт страницы ---------- */
-SESS = sGet(); if (SESS && SESS.at) showSigned(); else showLogin(); updInst();
+SESS = sGet(); if (SESS && SESS.at) showSigned(); else showLogin(); updInst(); sndScene();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
-if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.__kv = { get S() { return S; }, R, act, story: () => R.story(S), sky: () => SKY, sync: skySync, g3: () => G3 ? G3D.stat() : null, skip: ms => { OFF += ms; tick(); }, view: () => view };
+if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.__kv = { get S() { return S; }, R, act, snd: () => SOK ? SND.stat() : null, story: () => R.story(S), sky: () => SKY, sync: skySync, g3: () => G3 ? G3D.stat() : null, skip: ms => { OFF += ms; tick(); }, view: () => view };
 })();

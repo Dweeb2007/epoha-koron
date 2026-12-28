@@ -1,0 +1,42 @@
+[
+  {
+    "id": "nika",
+    "name_key": "speaker.nika",
+    "captain_id": "nika"
+  },
+  {
+    "id": "bram",
+    "name_key": "speaker.bram",
+    "captain_id": "bram"
+  },
+  {
+    "id": "iva",
+    "name_key": "speaker.iva",
+    "captain_id": "iva"
+  },
+  {
+    "id": "tikhon",
+    "name_key": "speaker.tikhon",
+    "captain_id": "tikhon"
+  },
+  {
+    "id": "klim",
+    "name_key": "speaker.klim",
+    "captain_id": "klim"
+  },
+  {
+    "id": "mira",
+    "name_key": "speaker.mira",
+    "captain_id": "mira"
+  },
+  {
+    "id": "maren",
+    "name_key": "speaker.maren",
+    "captain_id": null
+  },
+  {
+    "id": "irma",
+    "name_key": "speaker.irma",
+    "captain_id": null
+  }
+]

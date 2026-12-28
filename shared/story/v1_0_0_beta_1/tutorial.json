@@ -1,0 +1,107 @@
+[
+  {
+    "id": "tutorial.1",
+    "command": "party.create",
+    "text_key": "tutorial.1",
+    "optional_for_solo": false,
+    "progress": "server_confirmed_state"
+  },
+  {
+    "id": "tutorial.2",
+    "command": "party.join",
+    "text_key": "tutorial.2",
+    "optional_for_solo": true,
+    "progress": "server_confirmed_state"
+  },
+  {
+    "id": "tutorial.3",
+    "command": "party.ready",
+    "text_key": "tutorial.3",
+    "optional_for_solo": false,
+    "progress": "server_confirmed_state"
+  },
+  {
+    "id": "tutorial.4",
+    "command": "run.start",
+    "text_key": "tutorial.4",
+    "optional_for_solo": false,
+    "progress": "server_confirmed_state"
+  },
+  {
+    "id": "tutorial.5",
+    "command": "trip.dispatch",
+    "text_key": "tutorial.5",
+    "optional_for_solo": false,
+    "progress": "server_confirmed_state"
+  },
+  {
+    "id": "tutorial.6",
+    "command": "run.tether",
+    "text_key": "tutorial.6",
+    "optional_for_solo": false,
+    "progress": "server_confirmed_state"
+  },
+  {
+    "id": "tutorial.7",
+    "command": "run.pickup",
+    "text_key": "tutorial.7",
+    "optional_for_solo": false,
+    "progress": "server_confirmed_state"
+  },
+  {
+    "id": "tutorial.8",
+    "command": "run.board",
+    "text_key": "tutorial.8",
+    "optional_for_solo": false,
+    "progress": "server_confirmed_state"
+  },
+  {
+    "id": "tutorial.9",
+    "command": "trip.return",
+    "text_key": "tutorial.9",
+    "optional_for_solo": false,
+    "progress": "server_confirmed_state"
+  },
+  {
+    "id": "tutorial.10",
+    "command": "dock.repair",
+    "text_key": "tutorial.10",
+    "optional_for_solo": false,
+    "progress": "server_confirmed_state"
+  },
+  {
+    "id": "tutorial.11",
+    "command": "run.land",
+    "text_key": "tutorial.11",
+    "optional_for_solo": false,
+    "progress": "server_confirmed_state"
+  },
+  {
+    "id": "tutorial.12",
+    "command": "build.start",
+    "text_key": "tutorial.12",
+    "optional_for_solo": false,
+    "progress": "server_confirmed_state"
+  },
+  {
+    "id": "tutorial.13",
+    "command": "radio.install",
+    "text_key": "tutorial.13",
+    "optional_for_solo": false,
+    "progress": "server_confirmed_state"
+  },
+  {
+    "id": "tutorial.14",
+    "command": "shipyard.restore",
+    "text_key": "tutorial.14",
+    "optional_for_solo": false,
+    "progress": "server_confirmed_state"
+  },
+  {
+    "id": "tutorial.15",
+    "command": "scout.send",
+    "text_key": "tutorial.15",
+    "optional_for_solo": false,
+    "progress": "server_confirmed_state"
+  }
+]

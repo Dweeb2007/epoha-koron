@@ -1,0 +1,146 @@
+[
+  {
+    "id": "grant_beacon_plate",
+    "item_id": "beacon_plate",
+    "qty": 1,
+    "chapter_id": "ch06",
+    "grant_event": "chapter_completed",
+    "once_per_account": true,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "grant_clock_0317",
+    "item_id": "clock_0317",
+    "qty": 1,
+    "chapter_id": "ch03",
+    "grant_event": "chapter_completed",
+    "once_per_account": true,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "grant_folded_blueprint",
+    "item_id": "folded_blueprint",
+    "qty": 1,
+    "chapter_id": "ch05",
+    "grant_event": "chapter_completed",
+    "once_per_account": true,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "grant_glass_mold",
+    "item_id": "glass_mold",
+    "qty": 1,
+    "chapter_id": "ch07",
+    "grant_event": "chapter_completed",
+    "once_per_account": true,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "grant_glass_ticket_left",
+    "item_id": "glass_ticket_left",
+    "qty": 1,
+    "chapter_id": "ch02",
+    "grant_event": "chapter_completed",
+    "once_per_account": true,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "grant_glass_ticket_right",
+    "item_id": "glass_ticket_right",
+    "qty": 1,
+    "chapter_id": "ch19",
+    "grant_event": "chapter_completed",
+    "once_per_account": true,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "grant_lamp_basket",
+    "item_id": "lamp_basket",
+    "qty": 1,
+    "chapter_id": "ch13",
+    "grant_event": "chapter_completed",
+    "once_per_account": true,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "grant_logbook",
+    "item_id": "logbook",
+    "qty": 1,
+    "chapter_id": "ch05",
+    "grant_event": "chapter_completed",
+    "once_per_account": true,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "grant_meridian_contract",
+    "item_id": "meridian_contract",
+    "qty": 1,
+    "chapter_id": "ch16",
+    "grant_event": "chapter_completed",
+    "once_per_account": true,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "grant_mooring_pass",
+    "item_id": "mooring_pass",
+    "qty": 1,
+    "chapter_id": "ch04",
+    "grant_event": "chapter_completed",
+    "once_per_account": true,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "grant_postal_letter",
+    "item_id": "postal_letter",
+    "qty": 1,
+    "chapter_id": "ch01",
+    "grant_event": "first_run_open",
+    "once_per_account": true,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "grant_rescue_ticket",
+    "item_id": "rescue_ticket",
+    "qty": 1,
+    "chapter_id": "ch02",
+    "grant_event": "chapter_completed",
+    "once_per_account": true,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "grant_silver_coin",
+    "item_id": "silver_coin",
+    "qty": 1,
+    "chapter_id": "ch07",
+    "grant_event": "chapter_completed",
+    "once_per_account": true,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "grant_spare_engine",
+    "item_id": "spare_engine",
+    "qty": 1,
+    "chapter_id": "ch01",
+    "grant_event": "first_run_open",
+    "once_per_account": true,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "grant_star_chart",
+    "item_id": "star_chart",
+    "qty": 1,
+    "chapter_id": "ch10",
+    "grant_event": "chapter_completed",
+    "once_per_account": true,
+    "source": "proposed_v1"
+  },
+  {
+    "id": "grant_wind_lens",
+    "item_id": "wind_lens",
+    "qty": 1,
+    "chapter_id": "ch15",
+    "grant_event": "chapter_completed",
+    "once_per_account": true,
+    "source": "proposed_v1"
+  }
+]

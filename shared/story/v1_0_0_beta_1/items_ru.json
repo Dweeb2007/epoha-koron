@@ -1,0 +1,482 @@
+[
+  {
+    "id": "aether_cell",
+    "name": "Эфирная ячейка",
+    "kind": "consumable",
+    "usage_key": "consume_tow_stabilize",
+    "chapter_min": 7,
+    "quest_protected": false
+  },
+  {
+    "id": "aether_coil",
+    "name": "Эфирная катушка",
+    "kind": "component",
+    "usage_key": "recipe_component",
+    "chapter_min": 7,
+    "quest_protected": false
+  },
+  {
+    "id": "anchor",
+    "name": "Якорь",
+    "kind": "component",
+    "usage_key": "recipe_component",
+    "chapter_min": 4,
+    "quest_protected": false
+  },
+  {
+    "id": "bandage_roll",
+    "name": "Бинты",
+    "kind": "component",
+    "usage_key": "recipe_component",
+    "chapter_min": 4,
+    "quest_protected": false
+  },
+  {
+    "id": "barometer",
+    "name": "Барометр",
+    "kind": "component",
+    "usage_key": "recipe_component",
+    "chapter_min": 4,
+    "quest_protected": false
+  },
+  {
+    "id": "beacon_lens",
+    "name": "Линза маяка",
+    "kind": "story_component",
+    "usage_key": "stage_b_lens",
+    "chapter_min": 7,
+    "quest_protected": true
+  },
+  {
+    "id": "beacon_plate",
+    "name": "Пластина с тремя гнёздами",
+    "kind": "story_key",
+    "usage_key": "chapter_key",
+    "chapter_min": 6,
+    "quest_protected": true
+  },
+  {
+    "id": "bread_basket",
+    "name": "Корзина хлеба",
+    "kind": "contract_cargo",
+    "usage_key": "deliver_contract",
+    "chapter_min": 13,
+    "quest_protected": false
+  },
+  {
+    "id": "bronze_propeller",
+    "name": "Бронзовый винт",
+    "kind": "component",
+    "usage_key": "recipe_component",
+    "chapter_min": 4,
+    "quest_protected": false
+  },
+  {
+    "id": "cannon_barrel",
+    "name": "Ствол пушки",
+    "kind": "component",
+    "usage_key": "recipe_component",
+    "chapter_min": 5,
+    "quest_protected": false
+  },
+  {
+    "id": "cannon_shell",
+    "name": "Снаряд",
+    "kind": "component",
+    "usage_key": "recipe_component",
+    "chapter_min": 5,
+    "quest_protected": false
+  },
+  {
+    "id": "chicken_crate",
+    "name": "Ящик с курами",
+    "kind": "contract_cargo",
+    "usage_key": "deliver_contract",
+    "chapter_min": 3,
+    "quest_protected": false
+  },
+  {
+    "id": "clock_0317",
+    "name": "Часы 03:17",
+    "kind": "story_key",
+    "usage_key": "chapter_key",
+    "chapter_min": 3,
+    "quest_protected": true
+  },
+  {
+    "id": "crystal_bundle",
+    "name": "Связка кристаллов",
+    "kind": "resource_box",
+    "usage_key": "grant_crystal",
+    "chapter_min": 4,
+    "quest_protected": false
+  },
+  {
+    "id": "crystal_lens",
+    "name": "Кристальная линза",
+    "kind": "component",
+    "usage_key": "recipe_component",
+    "chapter_min": 7,
+    "quest_protected": false
+  },
+  {
+    "id": "folded_blueprint",
+    "name": "Сложенный чертёж",
+    "kind": "story_key",
+    "usage_key": "chapter_key",
+    "chapter_min": 5,
+    "quest_protected": true
+  },
+  {
+    "id": "food_crate",
+    "name": "Провизия",
+    "kind": "contract_cargo",
+    "usage_key": "deliver_contract",
+    "chapter_min": 4,
+    "quest_protected": false
+  },
+  {
+    "id": "fuel_drum",
+    "name": "Бочка топлива",
+    "kind": "contract_cargo",
+    "usage_key": "deliver_contract",
+    "chapter_min": 7,
+    "quest_protected": false
+  },
+  {
+    "id": "gear_large",
+    "name": "Большая шестерня",
+    "kind": "component",
+    "usage_key": "recipe_component",
+    "chapter_min": 4,
+    "quest_protected": false
+  },
+  {
+    "id": "gear_small",
+    "name": "Малая шестерня",
+    "kind": "component",
+    "usage_key": "recipe_component",
+    "chapter_min": 4,
+    "quest_protected": false
+  },
+  {
+    "id": "gearbox",
+    "name": "Редуктор",
+    "kind": "component",
+    "usage_key": "recipe_component",
+    "chapter_min": 4,
+    "quest_protected": false
+  },
+  {
+    "id": "glass_mold",
+    "name": "Форма отливки",
+    "kind": "story_key",
+    "usage_key": "chapter_key",
+    "chapter_min": 7,
+    "quest_protected": true
+  },
+  {
+    "id": "glass_ticket_left",
+    "name": "Левая половина билета",
+    "kind": "story_key",
+    "usage_key": "chapter_key",
+    "chapter_min": 2,
+    "quest_protected": true
+  },
+  {
+    "id": "glass_ticket_right",
+    "name": "Правая половина билета",
+    "kind": "story_key",
+    "usage_key": "chapter_key",
+    "chapter_min": 19,
+    "quest_protected": true
+  },
+  {
+    "id": "healing_vial",
+    "name": "Лечебный флакон",
+    "kind": "consumable",
+    "usage_key": "crew_recovery_only",
+    "chapter_min": 4,
+    "quest_protected": false
+  },
+  {
+    "id": "hull_plating",
+    "name": "Обшивка",
+    "kind": "component",
+    "usage_key": "recipe_component",
+    "chapter_min": 4,
+    "quest_protected": false
+  },
+  {
+    "id": "intake_valve",
+    "name": "Впускной клапан",
+    "kind": "component",
+    "usage_key": "recipe_component",
+    "chapter_min": 7,
+    "quest_protected": false
+  },
+  {
+    "id": "lamp_basket",
+    "name": "Корзина с лампой",
+    "kind": "story_key",
+    "usage_key": "chapter_key",
+    "chapter_min": 13,
+    "quest_protected": true
+  },
+  {
+    "id": "logbook",
+    "name": "Судовой журнал",
+    "kind": "story_key",
+    "usage_key": "chapter_key",
+    "chapter_min": 5,
+    "quest_protected": true
+  },
+  {
+    "id": "mail_crate",
+    "name": "Почтовый ящик",
+    "kind": "contract_cargo",
+    "usage_key": "deliver_contract",
+    "chapter_min": 1,
+    "quest_protected": false
+  },
+  {
+    "id": "medicine_box",
+    "name": "Ящик лекарств",
+    "kind": "contract_cargo",
+    "usage_key": "deliver_contract",
+    "chapter_min": 4,
+    "quest_protected": false
+  },
+  {
+    "id": "meridian_contract",
+    "name": "Договор Меридиана",
+    "kind": "story_key",
+    "usage_key": "chapter_key",
+    "chapter_min": 16,
+    "quest_protected": true
+  },
+  {
+    "id": "metal_ingots",
+    "name": "Слитки металла",
+    "kind": "resource_box",
+    "usage_key": "grant_metal",
+    "chapter_min": 4,
+    "quest_protected": false
+  },
+  {
+    "id": "mooring_pass",
+    "name": "Разрешение на швартовку",
+    "kind": "story_key",
+    "usage_key": "chapter_key",
+    "chapter_min": 4,
+    "quest_protected": true
+  },
+  {
+    "id": "postal_letter",
+    "name": "Письмо",
+    "kind": "story_key",
+    "usage_key": "chapter_key",
+    "chapter_min": 1,
+    "quest_protected": true
+  },
+  {
+    "id": "pulley",
+    "name": "Блок троса",
+    "kind": "component",
+    "usage_key": "recipe_component",
+    "chapter_min": 4,
+    "quest_protected": false
+  },
+  {
+    "id": "radio_dial",
+    "name": "Радиошкала",
+    "kind": "component",
+    "usage_key": "recipe_component",
+    "chapter_min": 4,
+    "quest_protected": false
+  },
+  {
+    "id": "radio_receiver",
+    "name": "Радиоприёмник",
+    "kind": "component",
+    "usage_key": "recipe_component",
+    "chapter_min": 4,
+    "quest_protected": false
+  },
+  {
+    "id": "reinforced_rope",
+    "name": "Усиленный канат",
+    "kind": "component",
+    "usage_key": "recipe_component",
+    "chapter_min": 4,
+    "quest_protected": false
+  },
+  {
+    "id": "repair_kit",
+    "name": "Комплект ремонта",
+    "kind": "consumable",
+    "usage_key": "repair_home_100hp",
+    "chapter_min": 4,
+    "quest_protected": false
+  },
+  {
+    "id": "rescue_lifebuoy",
+    "name": "Спасательный круг",
+    "kind": "component",
+    "usage_key": "recipe_component",
+    "chapter_min": 4,
+    "quest_protected": false
+  },
+  {
+    "id": "rescue_ticket",
+    "name": "Билет спасения",
+    "kind": "story_key",
+    "usage_key": "chapter_key",
+    "chapter_min": 2,
+    "quest_protected": true
+  },
+  {
+    "id": "rudder",
+    "name": "Руль",
+    "kind": "component",
+    "usage_key": "recipe_component",
+    "chapter_min": 4,
+    "quest_protected": false
+  },
+  {
+    "id": "sailcloth_roll",
+    "name": "Рулон парусины",
+    "kind": "component",
+    "usage_key": "recipe_component",
+    "chapter_min": 4,
+    "quest_protected": false
+  },
+  {
+    "id": "salt_sack",
+    "name": "Мешок соли",
+    "kind": "contract_cargo",
+    "usage_key": "deliver_contract",
+    "chapter_min": 8,
+    "quest_protected": false
+  },
+  {
+    "id": "seed_pouch",
+    "name": "Мешочек семян",
+    "kind": "contract_cargo",
+    "usage_key": "deliver_contract",
+    "chapter_min": 4,
+    "quest_protected": false
+  },
+  {
+    "id": "sensor_buoy",
+    "name": "Измерительный буй",
+    "kind": "component",
+    "usage_key": "recipe_component",
+    "chapter_min": 4,
+    "quest_protected": false
+  },
+  {
+    "id": "silver_coin",
+    "name": "Серебряная монета",
+    "kind": "story_key",
+    "usage_key": "chapter_key",
+    "chapter_min": 7,
+    "quest_protected": true
+  },
+  {
+    "id": "spare_engine",
+    "name": "Запасной двигатель",
+    "kind": "story_key",
+    "usage_key": "radio_install",
+    "chapter_min": 1,
+    "quest_protected": true
+  },
+  {
+    "id": "star_chart",
+    "name": "Звёздная карта",
+    "kind": "story_key",
+    "usage_key": "chapter_key",
+    "chapter_min": 10,
+    "quest_protected": true
+  },
+  {
+    "id": "steel_rivets",
+    "name": "Стальные заклёпки",
+    "kind": "component",
+    "usage_key": "recipe_component",
+    "chapter_min": 4,
+    "quest_protected": false
+  },
+  {
+    "id": "supply_crate",
+    "name": "Ящик припасов",
+    "kind": "contract_cargo",
+    "usage_key": "deliver_contract",
+    "chapter_min": 4,
+    "quest_protected": false
+  },
+  {
+    "id": "telescope",
+    "name": "Подзорная труба",
+    "kind": "component",
+    "usage_key": "recipe_component",
+    "chapter_min": 4,
+    "quest_protected": false
+  },
+  {
+    "id": "towing_chain",
+    "name": "Буксировочная цепь",
+    "kind": "component",
+    "usage_key": "recipe_component",
+    "chapter_min": 4,
+    "quest_protected": false
+  },
+  {
+    "id": "water_flask",
+    "name": "Фляга воды",
+    "kind": "contract_cargo",
+    "usage_key": "deliver_contract",
+    "chapter_min": 4,
+    "quest_protected": false
+  },
+  {
+    "id": "weather_gauge",
+    "name": "Измеритель ветра",
+    "kind": "component",
+    "usage_key": "recipe_component",
+    "chapter_min": 4,
+    "quest_protected": false
+  },
+  {
+    "id": "winch",
+    "name": "Лебёдка",
+    "kind": "story_component",
+    "usage_key": "stage_b_winch",
+    "chapter_min": 7,
+    "quest_protected": true
+  },
+  {
+    "id": "wind_fuel",
+    "name": "Ветровое топливо",
+    "kind": "contract_cargo",
+    "usage_key": "deliver_contract",
+    "chapter_min": 13,
+    "quest_protected": false
+  },
+  {
+    "id": "wind_lens",
+    "name": "Линза ветра",
+    "kind": "story_key",
+    "usage_key": "chapter_key",
+    "chapter_min": 15,
+    "quest_protected": true
+  },
+  {
+    "id": "wood_bundle",
+    "name": "Связка древесины",
+    "kind": "resource_box",
+    "usage_key": "grant_wood",
+    "chapter_min": 4,
+    "quest_protected": false
+  }
+]

@@ -1,0 +1,611 @@
+[
+  {
+    "chapter_id": "ch01",
+    "lines": [
+      {
+        "speaker_id": "nika",
+        "text_key": "ch01.line1",
+        "trigger": "chapter_enter",
+        "sequence": 1
+      },
+      {
+        "speaker_id": "bram",
+        "text_key": "ch01.line2",
+        "trigger": "chapter_enter",
+        "sequence": 2
+      },
+      {
+        "speaker_id": "tikhon",
+        "text_key": "ch01.line3",
+        "trigger": "chapter_objectives_met",
+        "sequence": 3
+      },
+      {
+        "speaker_id": "nika",
+        "text_key": "ch01.line4",
+        "trigger": "chapter_objectives_met",
+        "sequence": 4
+      }
+    ]
+  },
+  {
+    "chapter_id": "ch02",
+    "lines": [
+      {
+        "speaker_id": "tikhon",
+        "text_key": "ch02.line1",
+        "trigger": "chapter_enter",
+        "sequence": 1
+      },
+      {
+        "speaker_id": "nika",
+        "text_key": "ch02.line2",
+        "trigger": "chapter_enter",
+        "sequence": 2
+      },
+      {
+        "speaker_id": "tikhon",
+        "text_key": "ch02.line3",
+        "trigger": "chapter_objectives_met",
+        "sequence": 3
+      },
+      {
+        "speaker_id": "nika",
+        "text_key": "ch02.line4",
+        "trigger": "chapter_objectives_met",
+        "sequence": 4
+      }
+    ]
+  },
+  {
+    "chapter_id": "ch03",
+    "lines": [
+      {
+        "speaker_id": "bram",
+        "text_key": "ch03.line1",
+        "trigger": "chapter_enter",
+        "sequence": 1
+      },
+      {
+        "speaker_id": "nika",
+        "text_key": "ch03.line2",
+        "trigger": "chapter_enter",
+        "sequence": 2
+      },
+      {
+        "speaker_id": "mira",
+        "text_key": "ch03.line3",
+        "trigger": "chapter_objectives_met",
+        "sequence": 3
+      },
+      {
+        "speaker_id": "nika",
+        "text_key": "ch03.line4",
+        "trigger": "chapter_objectives_met",
+        "sequence": 4
+      }
+    ]
+  },
+  {
+    "chapter_id": "ch04",
+    "lines": [
+      {
+        "speaker_id": "iva",
+        "text_key": "ch04.line1",
+        "trigger": "chapter_enter",
+        "sequence": 1
+      },
+      {
+        "speaker_id": "nika",
+        "text_key": "ch04.line2",
+        "trigger": "chapter_enter",
+        "sequence": 2
+      },
+      {
+        "speaker_id": "iva",
+        "text_key": "ch04.line3",
+        "trigger": "chapter_objectives_met",
+        "sequence": 3
+      },
+      {
+        "speaker_id": "mira",
+        "text_key": "ch04.line4",
+        "trigger": "chapter_objectives_met",
+        "sequence": 4
+      }
+    ]
+  },
+  {
+    "chapter_id": "ch05",
+    "lines": [
+      {
+        "speaker_id": "klim",
+        "text_key": "ch05.line1",
+        "trigger": "chapter_enter",
+        "sequence": 1
+      },
+      {
+        "speaker_id": "nika",
+        "text_key": "ch05.line2",
+        "trigger": "chapter_enter",
+        "sequence": 2
+      },
+      {
+        "speaker_id": "klim",
+        "text_key": "ch05.line3",
+        "trigger": "chapter_objectives_met",
+        "sequence": 3
+      },
+      {
+        "speaker_id": "nika",
+        "text_key": "ch05.line4",
+        "trigger": "chapter_objectives_met",
+        "sequence": 4
+      }
+    ]
+  },
+  {
+    "chapter_id": "ch06",
+    "lines": [
+      {
+        "speaker_id": "nika",
+        "text_key": "ch06.line1",
+        "trigger": "chapter_enter",
+        "sequence": 1
+      },
+      {
+        "speaker_id": "klim",
+        "text_key": "ch06.line2",
+        "trigger": "chapter_enter",
+        "sequence": 2
+      },
+      {
+        "speaker_id": "iva",
+        "text_key": "ch06.line3",
+        "trigger": "chapter_objectives_met",
+        "sequence": 3
+      },
+      {
+        "speaker_id": "nika",
+        "text_key": "ch06.line4",
+        "trigger": "chapter_objectives_met",
+        "sequence": 4
+      }
+    ]
+  },
+  {
+    "chapter_id": "ch07",
+    "lines": [
+      {
+        "speaker_id": "iva",
+        "text_key": "ch07.line1",
+        "trigger": "chapter_enter",
+        "sequence": 1
+      },
+      {
+        "speaker_id": "nika",
+        "text_key": "ch07.line2",
+        "trigger": "chapter_enter",
+        "sequence": 2
+      },
+      {
+        "speaker_id": "iva",
+        "text_key": "ch07.line3",
+        "trigger": "chapter_objectives_met",
+        "sequence": 3
+      },
+      {
+        "speaker_id": "bram",
+        "text_key": "ch07.line4",
+        "trigger": "chapter_objectives_met",
+        "sequence": 4
+      }
+    ]
+  },
+  {
+    "chapter_id": "ch08",
+    "lines": [
+      {
+        "speaker_id": "maren",
+        "text_key": "ch08.line1",
+        "trigger": "chapter_enter",
+        "sequence": 1
+      },
+      {
+        "speaker_id": "bram",
+        "text_key": "ch08.line2",
+        "trigger": "chapter_enter",
+        "sequence": 2
+      },
+      {
+        "speaker_id": "tikhon",
+        "text_key": "ch08.line3",
+        "trigger": "chapter_objectives_met",
+        "sequence": 3
+      },
+      {
+        "speaker_id": "maren",
+        "text_key": "ch08.line4",
+        "trigger": "chapter_objectives_met",
+        "sequence": 4
+      }
+    ]
+  },
+  {
+    "chapter_id": "ch09",
+    "lines": [
+      {
+        "speaker_id": "nika",
+        "text_key": "ch09.line1",
+        "trigger": "chapter_enter",
+        "sequence": 1
+      },
+      {
+        "speaker_id": "mira",
+        "text_key": "ch09.line2",
+        "trigger": "chapter_enter",
+        "sequence": 2
+      },
+      {
+        "speaker_id": "bram",
+        "text_key": "ch09.line3",
+        "trigger": "chapter_objectives_met",
+        "sequence": 3
+      },
+      {
+        "speaker_id": "nika",
+        "text_key": "ch09.line4",
+        "trigger": "chapter_objectives_met",
+        "sequence": 4
+      }
+    ]
+  },
+  {
+    "chapter_id": "ch10",
+    "lines": [
+      {
+        "speaker_id": "mira",
+        "text_key": "ch10.line1",
+        "trigger": "chapter_enter",
+        "sequence": 1
+      },
+      {
+        "speaker_id": "nika",
+        "text_key": "ch10.line2",
+        "trigger": "chapter_enter",
+        "sequence": 2
+      },
+      {
+        "speaker_id": "mira",
+        "text_key": "ch10.line3",
+        "trigger": "chapter_objectives_met",
+        "sequence": 3
+      },
+      {
+        "speaker_id": "iva",
+        "text_key": "ch10.line4",
+        "trigger": "chapter_objectives_met",
+        "sequence": 4
+      }
+    ]
+  },
+  {
+    "chapter_id": "ch11",
+    "lines": [
+      {
+        "speaker_id": "bram",
+        "text_key": "ch11.line1",
+        "trigger": "chapter_enter",
+        "sequence": 1
+      },
+      {
+        "speaker_id": "nika",
+        "text_key": "ch11.line2",
+        "trigger": "chapter_enter",
+        "sequence": 2
+      },
+      {
+        "speaker_id": "mira",
+        "text_key": "ch11.line3",
+        "trigger": "chapter_objectives_met",
+        "sequence": 3
+      },
+      {
+        "speaker_id": "tikhon",
+        "text_key": "ch11.line4",
+        "trigger": "chapter_objectives_met",
+        "sequence": 4
+      }
+    ]
+  },
+  {
+    "chapter_id": "ch12",
+    "lines": [
+      {
+        "speaker_id": "mira",
+        "text_key": "ch12.line1",
+        "trigger": "chapter_enter",
+        "sequence": 1
+      },
+      {
+        "speaker_id": "tikhon",
+        "text_key": "ch12.line2",
+        "trigger": "chapter_enter",
+        "sequence": 2
+      },
+      {
+        "speaker_id": "bram",
+        "text_key": "ch12.line3",
+        "trigger": "chapter_objectives_met",
+        "sequence": 3
+      },
+      {
+        "speaker_id": "nika",
+        "text_key": "ch12.line4",
+        "trigger": "chapter_objectives_met",
+        "sequence": 4
+      }
+    ]
+  },
+  {
+    "chapter_id": "ch13",
+    "lines": [
+      {
+        "speaker_id": "mira",
+        "text_key": "ch13.line1",
+        "trigger": "chapter_enter",
+        "sequence": 1
+      },
+      {
+        "speaker_id": "bram",
+        "text_key": "ch13.line2",
+        "trigger": "chapter_enter",
+        "sequence": 2
+      },
+      {
+        "speaker_id": "nika",
+        "text_key": "ch13.line3",
+        "trigger": "chapter_objectives_met",
+        "sequence": 3
+      },
+      {
+        "speaker_id": "mira",
+        "text_key": "ch13.line4",
+        "trigger": "chapter_objectives_met",
+        "sequence": 4
+      }
+    ]
+  },
+  {
+    "chapter_id": "ch14",
+    "lines": [
+      {
+        "speaker_id": "irma",
+        "text_key": "ch14.line1",
+        "trigger": "chapter_enter",
+        "sequence": 1
+      },
+      {
+        "speaker_id": "nika",
+        "text_key": "ch14.line2",
+        "trigger": "chapter_enter",
+        "sequence": 2
+      },
+      {
+        "speaker_id": "tikhon",
+        "text_key": "ch14.line3",
+        "trigger": "chapter_objectives_met",
+        "sequence": 3
+      },
+      {
+        "speaker_id": "irma",
+        "text_key": "ch14.line4",
+        "trigger": "chapter_objectives_met",
+        "sequence": 4
+      }
+    ]
+  },
+  {
+    "chapter_id": "ch15",
+    "lines": [
+      {
+        "speaker_id": "irma",
+        "text_key": "ch15.line1",
+        "trigger": "chapter_enter",
+        "sequence": 1
+      },
+      {
+        "speaker_id": "bram",
+        "text_key": "ch15.line2",
+        "trigger": "chapter_enter",
+        "sequence": 2
+      },
+      {
+        "speaker_id": "mira",
+        "text_key": "ch15.line3",
+        "trigger": "chapter_objectives_met",
+        "sequence": 3
+      },
+      {
+        "speaker_id": "iva",
+        "text_key": "ch15.line4",
+        "trigger": "chapter_objectives_met",
+        "sequence": 4
+      }
+    ]
+  },
+  {
+    "chapter_id": "ch16",
+    "lines": [
+      {
+        "speaker_id": "mira",
+        "text_key": "ch16.line1",
+        "trigger": "chapter_enter",
+        "sequence": 1
+      },
+      {
+        "speaker_id": "nika",
+        "text_key": "ch16.line2",
+        "trigger": "chapter_enter",
+        "sequence": 2
+      },
+      {
+        "speaker_id": "bram",
+        "text_key": "ch16.line3",
+        "trigger": "chapter_objectives_met",
+        "sequence": 3
+      },
+      {
+        "speaker_id": "mira",
+        "text_key": "ch16.line4",
+        "trigger": "chapter_objectives_met",
+        "sequence": 4
+      }
+    ]
+  },
+  {
+    "chapter_id": "ch17",
+    "lines": [
+      {
+        "speaker_id": "mira",
+        "text_key": "ch17.line1",
+        "trigger": "chapter_enter",
+        "sequence": 1
+      },
+      {
+        "speaker_id": "nika",
+        "text_key": "ch17.line2",
+        "trigger": "chapter_enter",
+        "sequence": 2
+      },
+      {
+        "speaker_id": "irma",
+        "text_key": "ch17.line3",
+        "trigger": "chapter_objectives_met",
+        "sequence": 3
+      },
+      {
+        "speaker_id": "mira",
+        "text_key": "ch17.line4",
+        "trigger": "chapter_objectives_met",
+        "sequence": 4
+      }
+    ]
+  },
+  {
+    "chapter_id": "ch18",
+    "lines": [
+      {
+        "speaker_id": "nika",
+        "text_key": "ch18.line1",
+        "trigger": "chapter_enter",
+        "sequence": 1
+      },
+      {
+        "speaker_id": "mira",
+        "text_key": "ch18.line2",
+        "trigger": "chapter_enter",
+        "sequence": 2
+      },
+      {
+        "speaker_id": "iva",
+        "text_key": "ch18.line3",
+        "trigger": "chapter_objectives_met",
+        "sequence": 3
+      },
+      {
+        "speaker_id": "nika",
+        "text_key": "ch18.line4",
+        "trigger": "chapter_objectives_met",
+        "sequence": 4
+      }
+    ]
+  },
+  {
+    "chapter_id": "ch19",
+    "lines": [
+      {
+        "speaker_id": "tikhon",
+        "text_key": "ch19.line1",
+        "trigger": "chapter_enter",
+        "sequence": 1
+      },
+      {
+        "speaker_id": "iva",
+        "text_key": "ch19.line2",
+        "trigger": "chapter_enter",
+        "sequence": 2
+      },
+      {
+        "speaker_id": "nika",
+        "text_key": "ch19.line3",
+        "trigger": "chapter_objectives_met",
+        "sequence": 3
+      },
+      {
+        "speaker_id": "mira",
+        "text_key": "ch19.line4",
+        "trigger": "chapter_objectives_met",
+        "sequence": 4
+      }
+    ]
+  },
+  {
+    "chapter_id": "ch20",
+    "lines": [
+      {
+        "speaker_id": "nika",
+        "text_key": "ch20.line1",
+        "trigger": "chapter_enter",
+        "sequence": 1
+      },
+      {
+        "speaker_id": "bram",
+        "text_key": "ch20.line2",
+        "trigger": "chapter_enter",
+        "sequence": 2
+      },
+      {
+        "speaker_id": "mira",
+        "text_key": "ch20.line3",
+        "trigger": "chapter_objectives_met",
+        "sequence": 3
+      },
+      {
+        "speaker_id": "nika",
+        "text_key": "ch20.line4",
+        "trigger": "chapter_objectives_met",
+        "sequence": 4
+      }
+    ]
+  },
+  {
+    "chapter_id": "ch21",
+    "lines": [
+      {
+        "speaker_id": "mira",
+        "text_key": "ch21.line1",
+        "trigger": "chapter_enter",
+        "sequence": 1
+      },
+      {
+        "speaker_id": "nika",
+        "text_key": "ch21.line2",
+        "trigger": "chapter_enter",
+        "sequence": 2
+      },
+      {
+        "speaker_id": "irma",
+        "text_key": "ch21.line3",
+        "trigger": "chapter_objectives_met",
+        "sequence": 3
+      },
+      {
+        "speaker_id": "mira",
+        "text_key": "ch21.line4",
+        "trigger": "chapter_objectives_met",
+        "sequence": 4
+      }
+    ]
+  }
+]
