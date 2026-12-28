@@ -171,9 +171,11 @@ async def main():
         await ev("__kv.S.items.beacon_lens=2;__kv.S.items.winch=2;__kv.act('letter.read',{id:'bram'})"); await pg.wait_for_timeout(200)
         await tap('#mB [data-m=s-port][data-v=port_windmill]'); await tap('#mB [data-m=s-port][data-v=port_reef]'); t = await mb()
         ok('два порта оснащены: «трос готов», детали потрачены, остальные кнопки выключены', await ev("__kv.S.pe.join()==='port_windmill,port_reef' && __kv.S.items.beacon_lens===0 && __kv.S.items.winch===0") and await ev("document.querySelectorAll('#mB .prt.ok .st').length") == 2 and 'Трос готов: 2 из 6' in t and await ev("[...document.querySelectorAll('#mB [data-m=s-port]')].every(b=>b.disabled)"), t)
+        c = await ev("__kv.snd().cnt"); ok('у каждого оснащённого порта прозвучал длинный гудок', c.get('ship_horn_long') == 2 and not c.get('ship_horn_short'), {k: v for k, v in c.items() if 'horn' in k})
         await pg.wait_for_timeout(1800 if not NO3D else 200); await shot('10_gudki')
         await tap('#mB [data-m=s-done]'); t = await ev("document.getElementById('shB').textContent"); ok('перед гудками — вопрос: трос готов у 2 из 6, потом не изменить', '2 из 6' in t and 'короткий гудок' in t and 'не изменить' in t, t)
         await tap('#shB [data-a=ports-go]'); ok('гудки даны: дальше — домой', await ev("__kv.story().step.k==='home'"))
+        c = await ev("__kv.snd().cnt"); ok('перекличка шести портов: два длинных гудка и четыре коротких', c.get('ship_horn_long') == 4 and c.get('ship_horn_short') == 4, {k: v for k, v in c.items() if 'horn' in k})
         # глава 12: буксировка
         r = await ev("__drive((S,v)=>S.chapter===12 && v.step && v.step.k==='ports' && v.here, {})"); await story()
         t = await mb(); ok('глава 12: на буксир идут два порта с тросом, четыре — на судах Марен', r == 'stop' and await ev("document.querySelectorAll('#mB [data-m=s-port]').length") == 2 and t.count('суда Марен') == 4 and 'На буксире: 0 из 2' in t and 'Записать исход' in t, t)

@@ -1,0 +1,22 @@
+[
+ {
+  "id": "ship_horn_long",
+  "file": "ship_horn_long.wav",
+  "type": "sfx",
+  "bus": "SFX",
+  "loop": false,
+  "volume_db": -6,
+  "title_ru": "Длинный гудок: трос готов",
+  "sha256": "9b1c88a65cf4a96316ac9c2bc700f9afeabc2c95ea90a05f5102effb659da0cc"
+ },
+ {
+  "id": "ship_horn_short",
+  "file": "ship_horn_short.wav",
+  "type": "sfx",
+  "bus": "SFX",
+  "loop": false,
+  "volume_db": -6,
+  "title_ru": "Короткий гудок: посадка на суда",
+  "sha256": "ce14dbdfb23b48df264bead949b5fbfc3f21a58800203c2b2cc0e71790234a6b"
+ }
+]

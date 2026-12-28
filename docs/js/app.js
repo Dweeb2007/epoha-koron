@@ -2,7 +2,7 @@
    Правила и числа живут в rules.js (KVR); здесь только показ и нажатия. Любое действие игрока — команда act(type, args). */
 (() => {
 'use strict';
-const R = KVR, $ = id => document.getElementById(id), VER = '0.7.1 · сюжет глав 1–21, звук и эффекты, 3D, общее небо';
+const R = KVR, $ = id => document.getElementById(id), VER = '0.7.2 · сюжет глав 1–21, звук и эффекты, 3D, общее небо';
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ROM = ['—', 'I', 'II', 'III', 'IV', 'V'];
 let OFF = 0; const now = () => Date.now() + OFF;
@@ -118,22 +118,28 @@ function sndScene() {   // что должно звучать на этом эк
   else if (view === 'map') { m = n >= 16 ? 'world_golden' : n >= 13 ? 'world_frost' : n >= 10 ? 'world_frontier' : 'world_clouds'; a = 'amb_cloudsea'; if (S.ship.trip) eng = S.ship.tier >= 4 ? 'ship_engine_heavy' : 'ship_engine_cruise'; }
   else { m = h >= 5 && h < 11 ? 'city_morning' : h >= 11 && h < 15 ? 'city_market' : h >= 15 && h < 18 ? 'city_workshop' : 'city_evening'; a = h >= 21 || h < 5 ? 'amb_port_night' : 'amb_port_day'; }
   SND.music(m); SND.amb(a, .8); SND.loop('eng', eng, .45);
+  if (n === 11 && !sndScene.horns && SND.stat().state === 'running') { sndScene.horns = 1; SND.preload(['ship_horn_long', 'ship_horn_short']); }   // гудки главы 11 — заранее, чтобы перекличка шла без задержки
 }
 const EVS = {
   'trip.started': 'ship_takeoff', 'dock.repair.started': 'build_hammer', 'dock.repaired': 'build_complete', 'build.started': 'build_place',
   'radio.install.started': 'build_metal', 'radio.installed': 'ship_aether_charge', 'shipyard.restore.started': 'build_saw', 'shipyard.restored': 'build_ship',
   'ship.upgrade.started': 'build_metal', 'ship.upgraded': 'build_upgrade_ship', 'run.tethered': 'ship_rope_attach', 'run.boarded': 'ui_slot', 'run.landed': 'ship_cargo_unload',
   'engine.delivered': 'ship_cargo_unload', 'cargo.unloaded': 'ship_cargo_unload', 'scout.arrived': 'ui_quest', 'radio.message': 'ui_chat', 'craft.started': 'build_metal', 'craft.done': 'build_research_done',
-  'item.granted': 'ui_reward', 'chapter.reward': 'ui_level', 'mail.claimed': 'ui_gold', 'port.ready': 'ship_rope_attach', 'port.tow.started': 'ship_winch', 'port.saved': 'battle_capture_complete',
+  'item.granted': 'ui_reward', 'chapter.reward': 'ui_level', 'mail.claimed': 'ui_gold', 'port.ready': 'ship_horn_long', 'port.tow.started': 'ship_winch', 'port.saved': 'battle_capture_complete',
   'story.pick': 'ui_confirm', 'crew.assigned': 'ui_confirm', 'station.adrift': 'battle_alarm'
 };
+/* Глава 11, «Над портами шесть гудков»: по очереди все шесть портов — длинный гудок у порта с тросом, короткий у остальных. */
+function hornRoll() {
+  if (!SOK) return; let t = .6;
+  for (const p of GD.PORT) { const lg = S.pe.indexOf(p.id) >= 0; SND.play(lg ? 'ship_horn_long' : 'ship_horn_short', { delay: t, poly: 1, vol: .85 }); t += lg ? 1.7 : .95; }
+}
 function evSnd(e) {   // звук подтверждённого события правил
   const p = e.p || {}, t = e.type; let id = EVS[t];
   if (t === 'trip.arrived') id = p.at === 'H' ? 'ship_dock' : 'ship_landing';
   else if (t === 'build.done') id = p.to > 1 ? 'build_upgrade' : 'build_complete';
   else if (t === 'mine.loaded') id = p.r === 'wood' ? 'build_harvest_wood' : 'build_harvest_metal';
   else if (t === 'story.work.started') { const s = (KS.CH[S.chapter] || { steps: [] }).steps[p.i] || {}; id = s.fight ? 'battle_cannon_light' : s.fx === 'raiders' || s.fx === 'klim' ? 'battle_boarding' : s.hold ? 'battle_capture_start' : s.use ? 'ship_cargo_unload' : s.fx === 'tug' ? 'ship_winch' : s.fx === 'buoys' ? 'ship_rope_attach' : s.fx === 'storm' ? 'battle_alarm' : 'ui_confirm'; if (s.fight) sfx('battle_hit_wood', { delay: .7 }); }
-  else if (t === 'story.step') { const s = (KS.CH[p.ch] || { steps: [] }).steps[p.i] || {}, r = s.fight && S.st.res && S.st.res[p.ch]; if (r && SOK) SND.sting(r === 'win' ? 'battle_victory' : 'battle_defeat'); }
+  else if (t === 'story.step') { const s = (KS.CH[p.ch] || { steps: [] }).steps[p.i] || {}, r = s.fight && S.st.res && S.st.res[p.ch]; if (r && SOK) SND.sting(r === 'win' ? 'battle_victory' : 'battle_defeat'); if (s.k === 'ports' && s.mode === 'eq') hornRoll(); }
   if (id) sfx(id);
 }
 

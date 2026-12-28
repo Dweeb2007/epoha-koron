@@ -41,7 +41,7 @@ async def main():
 
         await pg.goto(URL); await pg.wait_for_timeout(1200)
         s = await st(); hour = await ev('new Date().getHours()')
-        ok('список звуков набора: 120, движок есть', await ev('Object.keys(SND.list).length') == 120 and s['ok'], s)
+        ok('список звуков: 120 из набора и два гудка, движок есть', await ev('Object.keys(SND.list).length') == 122 and s['ok'], s)
         ok('до первого касания звук не запущен, музыка заставки уже выбрана', s['state'] in ('none', 'suspended') and s['want'] == ['music=' + ('menu_starlight' if hour >= 19 or hour < 6 else 'menu_dawn')] and not s['music'], s)
         await pg.click('#play'); ok('после первого касания звук разрешён и заставка заиграла', await until("(s=>s.state==='running'&&/^menu_/.test(s.music||'')&&s.musicOn)(SND.stat())"), await st())
         s = await st(); ok('сдвиг начала у этого браузера измерен по калибровочному щелчку', isinstance(s['lead'], (int, float)) and 0 <= s['lead'] < 0.06, s['lead']); print('     сдвиг начала:', s['lead'], 'с; частота', s['rate'])
@@ -96,7 +96,7 @@ async def main():
             const cor=o=>{let ab=0,aa=0,bb=0;for(let i=0;i<M;i++){const x=d[a0+i],y=d[a1+o+i]||0;ab+=x*y;aa+=x*x;bb+=y*y}return ab/Math.sqrt(aa*bb||1)};
             let best=-2,at=0;for(let o=-40;o<=40;o++){const c=cor(o);if(c>best){best=c;at=o}} if(at!==0)out.off.push(id+':'+at);out.worst=Math.min(out.worst,cor(0));}
           return out})()""")
-        ok('все 120 файлов читаются браузером', r['n'] == 120 and not r['bad'] and not r['short'], r)
+        ok('все 122 файла читаются браузером', r['n'] == 122 and not r['bad'] and not r['short'], r)
         ok('у всех 42 колец конец дорожки сходится с началом отсчёт в отсчёт', r['loops'] == 42 and not r['off'] and r['worst'] > 0.9, r); print('     худшее сходство на стыке:', round(r['worst'], 4))
         s = await st(); ok('ошибок звука нет', s['errs'] == [], s['errs'])
         errs2 = [e for e in errs if 'WebGL' not in e and 'status of 404' not in e]

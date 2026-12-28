@@ -46,6 +46,17 @@ def main():
     items = man['audio']
     if len(items) != man['expected_count']:
         raise SystemExit('в списке набора %d записей, ожидалось %d' % (len(items), man['expected_count']))
+    # свои звуки вне набора (shared/audio-extra/list.json): те же поля, что в списке набора, файл лежит рядом со списком
+    xdir = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'shared', 'audio-extra')
+    extra = json.load(open(os.path.join(xdir, 'list.json'), encoding='utf-8')) if os.path.exists(os.path.join(xdir, 'list.json')) else []
+    have = {it['id'] for it in items}
+    for it in extra:
+        if it['id'] in have:
+            raise SystemExit('свой звук повторяет имя из набора: ' + it['id'])
+        have.add(it['id'])
+        it['_path'] = os.path.join(xdir, it['file'])
+        it['recommended_volume_db'] = it.get('volume_db', 0)
+    items = items + extra
     out = os.path.join(docs, 'snd')
     os.makedirs(out, exist_ok=True)
     for f in os.listdir(out):
@@ -53,14 +64,14 @@ def main():
             os.remove(os.path.join(out, f))
     lst, total, worst = {}, 0, (0, '')
     for it in items:
-        p = os.path.join(src, it['file'])
+        p = it.get('_path') or os.path.join(src, it['file'])
         if hashlib.sha256(open(p, 'rb').read()).hexdigest() != it['sha256']:
             raise SystemExit('не совпал SHA-256: ' + it['file'])
         kind = it['type']
         ch = 1 if kind == 'sfx' else 2
         x = pcm(p, ch)
         n = len(x)
-        if abs(n / SR - it['duration_seconds']) > 0.02:
+        if 'duration_seconds' in it and abs(n / SR - it['duration_seconds']) > 0.02:
             raise SystemExit('%s: длина %.3f с, в списке %.3f с' % (it['id'], n / SR, it['duration_seconds']))
         loop = bool(it['loop'])
         if loop and n < PAD * 2:
@@ -87,14 +98,14 @@ def main():
     zc = pcm(os.path.join(out, 'kv-cal.mp3'), 1)[:, 0].astype(np.int32)
     if int(np.abs(zc).argmax()) != CAL:
         raise SystemExit('калибровочный щелчок сместился: %d' % int(np.abs(zc).argmax()))
-    js = ('/* Список звуков: tools/sndpack.py из набора SkyCaravan_Audio (%s, редакция %s). Руками не править.\n'
+    js = ('/* Список звуков: tools/sndpack.py из набора SkyCaravan_Audio (%s, редакция %s) и shared/audio-extra. Руками не править.\n'
           '   id: [шина m музыка / a окружение / s эффект / u интерфейс, длина в отсчётах, громкость дБ, кольцо] */\n'
           'window.KVSL=%s;\n') % (man['project'], man['edition'],
                                  json.dumps({'sr': SR, 'pad': PAD, 'cal': CAL, 'list': lst}, ensure_ascii=False, separators=(',', ':')))
     open(os.path.join(docs, 'js', 'sndl.js'), 'w', encoding='utf-8').write(js)
     cnt = {k: sum(1 for v in lst.values() if v[0] == k) for k in 'masu'}
-    print('звуков %d (музыка %d, окружение %d, эффекты %d, интерфейс %d), колец %d · %.1f МБ · меньше всего похож на исходный %s (сходство %.2f)'
-          % (len(lst), cnt['m'], cnt['a'], cnt['s'], cnt['u'], sum(v[3] for v in lst.values()), total / 1e6, worst[1], worst[0]))
+    print('звуков %d: из набора %d, своих %d (музыка %d, окружение %d, эффекты %d, интерфейс %d), колец %d · %.1f МБ · меньше всего похож на исходный %s (сходство %.2f)'
+          % (len(lst), len(lst) - len(extra), len(extra), cnt['m'], cnt['a'], cnt['s'], cnt['u'], sum(v[3] for v in lst.values()), total / 1e6, worst[1], worst[0]))
 
 
 if __name__ == '__main__':

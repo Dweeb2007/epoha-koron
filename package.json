@@ -1,6 +1,6 @@
 {
   "name": "sky-caravan",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "private": true,
   "description": "Небесный караван. Когда погаснут маяки — мобильная стратегия о воздушном порте",
   "scripts": {
