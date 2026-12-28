@@ -17,7 +17,7 @@
   const P = Object.assign({}, DEF);
   try { const x = JSON.parse(localStorage.getItem(KEY) || 'null'); if (x) for (const k in DEF) if (typeof x[k] === 'number') P[k] = Math.min(1, Math.max(0, x[k])); } catch (e) { }
   let ctx = null, master = null, bus = null, duck = null, lead = -1, calP = null, live = 0, seq = 0;
-  const buf = {}, wait = {}, errs = [], cnt = {}, lastAt = {};
+  const buf = {}, wait = {}, errs = [], cnt = {}, lastAt = {}, one = {};   // one — звучащий сейчас экземпляр каждого короткого звука
   const ch = {}, want = {};                       // каналы колец: music, amb и именованные (l:<key>)
   const posOf = {}, recent = [];                  // где остановилась музыка (вернёмся — продолжим с того же места) и что звучало последним
   const BUSOF = { m: 'music', a: 'amb', s: 'sfx', u: 'sfx' };
@@ -88,8 +88,12 @@
   function ring(k, id, v) { if (id) want[k] = { id, v: v == null ? 1 : v }; else delete want[k]; sync(); }
   function play(id, o) {
     const L = LIST[id]; if (!L || !ctx || ctx.state !== 'running' || level(BUSOF[L[0]]) <= 0) return false;
-    const t = now(); if (t - (lastAt[id] || 0) < 70 || live >= 14) return false; lastAt[id] = t; cnt[id] = (cnt[id] || 0) + 1;
-    const go = () => { if (!buf[id] || ctx.state !== 'running') return; live++; const x = source(id, bus[BUSOF[L[0]]], o && o.vol, ctx.currentTime + (o && o.delay || 0)); x.s.onended = () => { live = Math.max(0, live - 1); }; };
+    const t = now(); if (t - (lastAt[id] || 0) < 70 || (live >= 16 && !one[id])) return false; lastAt[id] = t; cnt[id] = (cnt[id] || 0) + 1;
+    const go = () => {
+      if (!buf[id] || ctx.state !== 'running') return; const T = ctx.currentTime, was = one[id];
+      if (was) try { was.g.gain.setTargetAtTime(0, T, 0.012); was.s.stop(T + 0.06); } catch (e) { }   // тот же звук не наслаивается сам на себя: прежний быстро гаснет
+      live++; const x = one[id] = source(id, bus[BUSOF[L[0]]], o && o.vol, T + (o && o.delay || 0)); x.s.onended = () => { live = Math.max(0, live - 1); if (one[id] === x) delete one[id]; };
+    };
     if (buf[id]) go(); else load(id).then(() => { if (now() - t < 400) go(); });   // опоздавший звук лучше не играть вовсе
     return true;
   }

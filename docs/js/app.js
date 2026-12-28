@@ -2,7 +2,7 @@
    Правила и числа живут в rules.js (KVR); здесь только показ и нажатия. Любое действие игрока — команда act(type, args). */
 (() => {
 'use strict';
-const R = KVR, $ = id => document.getElementById(id), VER = '0.6 · сюжет глав 1–21, звук, 3D, общее небо';
+const R = KVR, $ = id => document.getElementById(id), VER = '0.7 · сюжет глав 1–21, звук и эффекты, 3D, общее небо';
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ROM = ['—', 'I', 'II', 'III', 'IV', 'V'];
 let OFF = 0; const now = () => Date.now() + OFF;
@@ -98,7 +98,7 @@ function toast(t, bad) { if (bad) sfx('ui_error'); const e = document.createElem
 
 /* ---------- звук (docs/js/snd.js; набор SkyCaravan_Audio). Только сопровождение: правила от него не зависят ---------- */
 const SOK = !!(window.SND && SND.ok);
-let clickT = 0, unreadWas = -1, sndMenu = null;
+let clickT = 0, unreadWas = -1, sndMenu = null, objWas = '';
 function sfx(id, o) { if (!SOK) return; if (clickT) { clearTimeout(clickT); clickT = 0; } SND.play(id, o); }   // свой звук действия заменяет общий щелчок кнопки
 document.addEventListener('click', e => { if (SOK && !clickT && e.target.closest && e.target.closest('button,.btn,[data-a],[data-m],[data-open],[data-node]')) clickT = setTimeout(() => { clickT = 0; SND.play('ui_click', { vol: .7 }); }, 0); }, true);
 /* Музыка и фон места сюжета: по тому, что там сейчас происходит, иначе — тема сезона. */
@@ -133,8 +133,87 @@ function evSnd(e) {   // звук подтверждённого события 
   else if (t === 'build.done') id = p.to > 1 ? 'build_upgrade' : 'build_complete';
   else if (t === 'mine.loaded') id = p.r === 'wood' ? 'build_harvest_wood' : 'build_harvest_metal';
   else if (t === 'story.work.started') { const s = (KS.CH[S.chapter] || { steps: [] }).steps[p.i] || {}; id = s.fight ? 'battle_cannon_light' : s.fx === 'raiders' || s.fx === 'klim' ? 'battle_boarding' : s.hold ? 'battle_capture_start' : s.use ? 'ship_cargo_unload' : s.fx === 'tug' ? 'ship_winch' : s.fx === 'buoys' ? 'ship_rope_attach' : s.fx === 'storm' ? 'battle_alarm' : 'ui_confirm'; if (s.fight) sfx('battle_hit_wood', { delay: .7 }); }
-  else if (t === 'story.step') { const s = (KS.CH[p.ch] || { steps: [] }).steps[p.i] || {}, r = s.fight && S.st.res && S.st.res[p.ch]; id = 'ui_quest'; if (r && SOK) SND.sting(r === 'win' ? 'battle_victory' : 'battle_defeat'); }
+  else if (t === 'story.step') { const s = (KS.CH[p.ch] || { steps: [] }).steps[p.i] || {}, r = s.fight && S.st.res && S.st.res[p.ch]; if (r && SOK) SND.sting(r === 'win' ? 'battle_victory' : 'battle_defeat'); }
   if (id) sfx(id);
+}
+
+/* ---------- эффекты (docs/js/fx.js; набор SkyCaravan_VFX). Только картинка поверх сцены ---------- */
+const FOK = !!window.FX, FXQ = [], MP = {};   // MP — точки сцены рейса на экране (3D): корабль, остров, гости
+const portOn = () => view === 'port' && $('mission').hidden, mapOn = () => view === 'map' && $('mission').hidden, misOn = () => !$('mission').hidden;
+function fxq(where, id, k, o) { if (FOK && where && FX.list[id]) FXQ.push([where, id, k || 1, o || null]); }   // where — «слой|что» или уже найденная точка
+/* Точка привязки «слой|что»: слой, центр в его координатах и сколько точек слоя приходится на метр сцены. */
+function fxPos(where) {
+  const i = where.indexOf('|'), a = i < 0 ? where : where.slice(0, i), b = i < 0 ? '' : where.slice(i + 1);
+  if (a === 'ui') { const el = b ? $(b) : null, r = b ? (el && !el.hidden ? el.getBoundingClientRect() : null) : { left: 0, top: 0, width: innerWidth, height: innerHeight * .84 }; return r && r.width ? [$('fxui'), b === 'obj' ? r.left + r.height * .55 : r.left + r.width / 2, r.top + r.height / 2, innerHeight / 14] : null; }
+  if (a === 'port' || a === 'map') {
+    if (a === 'port' ? !portOn() : !mapOn()) return null;
+    const wr = $(a === 'port' ? 'pw' : 'mw').getBoundingClientRect(), k = wr.width / 1536 || 1; let x, y;
+    if (b === 'ship') { const p = R.shipPos(S, now()); x = p.moving ? p.x : p.x + (G3 ? 104 : 96); y = (p.moving ? p.y : p.y + (G3 ? 16 : 6)) - (G3 ? 3 * YPX : 40); }
+    else { const el = $(a === 'port' ? 'pobj' : 'mobj').querySelector(a === 'port' ? '[data-tap="' + b + '"]' : '[data-node="' + b + '"]') || (b === 'pier' ? $('pier') : null), r = el && el.getBoundingClientRect(); if (!r || !r.width) return null; x = (r.left + r.width / 2 - wr.left) / k; y = (r.top + r.height * (a === 'port' ? .6 : .5) - wr.top) / k; }
+    return [$(a === 'port' ? 'pfx' : 'mfx'), x, y, a === 'port' ? 32 * BS * 1.2 : 26];
+  }
+  if (a === 'mis') {
+    if (!misOn()) return null; let q = G3 ? MP[b] : null;
+    if (!q) { const el = b === 'ship' ? $('mSh') : b === 'isle' ? $('mSt') : $('mTug'), r = el && el.getBoundingClientRect(); if (!r || !r.width) return null; q = [r.left + r.width / 2, r.top + r.height / 2]; }
+    return [$('xfx'), q[0], q[1], innerHeight / 18];
+  }
+  return null;
+}
+function fxFlush() {   // после перерисовки экрана: у новых зданий и узлов уже есть место
+  if (!FXQ.length) return;
+  for (const [where, id, k, o] of FXQ.splice(0)) { if (where === 'ui|obj' && story) continue; const go = () => { const p = typeof where === 'string' ? fxPos(where) : where; if (p) FX.spawn(p[0], id, p[1], p[2], (FX.list[id][3] || 4.2) * p[3] * k, o); }; if (o && o.delay) setTimeout(go, o.delay); else go(); }
+}
+function evFx(e) {   // эффект подтверждённого события правил
+  const p = e.p || {}, t = e.type;
+  if (t === 'build.started') fxq('port|b:' + p.kind, 'construction_dust');
+  else if (t === 'build.done') fxq('port|b:' + p.kind, p.to > 1 ? 'building_upgrade' : 'construction_complete');
+  else if (t === 'dock.repair.started') fxq('port|pier', 'carpentry_chips', 1.6);
+  else if (t === 'dock.repaired') fxq('port|pier', 'construction_complete');
+  else if (t === 'radio.install.started') fxq('port|b:mast', 'forge_sparks', 1.6);
+  else if (t === 'radio.installed') fxq('port|b:mast', 'engine_aether_ignition', 1.8);
+  else if (t === 'shipyard.restore.started') fxq('port|b:shipyard', 'carpentry_chips', 1.8);
+  else if (t === 'shipyard.restored') fxq('port|b:shipyard', 'construction_complete', 1.1);
+  else if (t === 'ship.upgrade.started') fxq('port|pier', 'forge_sparks', 1.8);
+  else if (t === 'ship.upgraded') fxq('port|pier', 'ship_upgrade_gold');
+  else if (t === 'craft.started') fxq('port|b:workshop', 'forge_sparks', 1.6);
+  else if (t === 'craft.done') fxq('port|b:workshop', 'research_discovery');
+  else if (t === 'cargo.unloaded' || t === 'run.landed' || t === 'engine.delivered') fxq('port|pier', 'cargo_pickup', 1.3);
+  else if (t === 'crew.assigned') fxq('port|pier', 'captain_rally');
+  else if (t === 'trip.started') fxq(fxPos('port|pier') || 'map|ship', 'takeoff_cloud');   // место корабля у причала берём сейчас: после перерисовки его там уже нет
+  else if (t === 'trip.arrived') { fxq('port|pier', 'docking_cloud'); fxq('map|' + p.at, 'docking_cloud', 1.2); fxq('mis|ship', 'docking_cloud'); }
+  else if (t === 'mine.loaded') fxq('map|ship', 'cargo_pickup', 1.2);
+  else if (t === 'scout.arrived') fxq('map|B', 'recon_sonar', .8, { loop: 0 });
+  else if (t === 'run.tethered') fxq('mis|isle', 'boarding_tether', 1.8);
+  else if (t === 'run.boarded') fxq('mis|ship', 'rescue_aura', 1.2, { loop: 0 });
+  else if (t === 'port.ready') fxq('mis|isle', 'boarding_tether', 1.8);
+  else if (t === 'port.tow.started') fxq('mis|isle', 'boarding_tether', 1.8);
+  else if (t === 'port.saved') fxq('mis|isle', 'beacon_capture');
+  else if (t === 'item.granted' || t === 'mail.claimed') fxq('ui', 'ui_reward_burst', .9);
+  else if (t === 'chapter.reward') fxq('ui', 'ui_level_up', 1.3);
+  else if (t === 'story.work.started') {
+    const s = (KS.CH[S.chapter] || { steps: [] }).steps[p.i] || {};
+    if (s.fight) { fxq('mis|ship', 'cannon_muzzle_light', 1.6, { flip: 1 }); fxq('mis|g1', 'impact_wood', 1.6, { delay: 700 }); }
+    else if (s.fx === 'raiders' || s.fx === 'klim') fxq('mis|g1', 'boarding_tether', 1.8);
+    else if (s.use) fxq('mis|isle', 'cargo_pickup', 1.4);
+    else if (s.fx === 'tug') fxq('mis|g1', 'boarding_tether', 1.8);
+    else if (s.fx === 'buoys') fxq('mis|isle', 'recon_sonar', .8, { loop: 0 });
+  }
+  else if (t === 'story.step') { const s = (KS.CH[p.ch] || { steps: [] }).steps[p.i] || {}; if (s.hold) fxq('mis|isle', 'beacon_capture'); }
+}
+/* Эффекты, которые держатся, пока длится состояние: кольцо у стройки, шторм на сцене рейса, цель полёта на карте. */
+function fxState() {
+  if (!FOK || !S) return;
+  const j = S.job, pj = j && j.k === 'build' ? fxPos('port|b:' + j.kind) : null;
+  if (pj) FX.spawn(pj[0], 'construction_placement', pj[1], pj[2] + 22, 4.8 * pj[3] * .8, { key: 'site' }); else FX.stop('site');
+  if (misOn() && !$('mission').classList.contains('calm')) { const W = innerWidth, H = innerHeight; FX.spawn($('xfx'), 'storm_gust', W * .17, H * .2, H * .46, { key: 'st1' }); FX.spawn($('xfx'), 'rain_patch', W * .6, H * .3, H * .66, { key: 'st2' }); } else { FX.stop('st1'); FX.stop('st2'); }
+  const tr = S.ship.trip, to = tr && tr.route[tr.route.length - 1], pw = to ? fxPos('map|' + to) : null;
+  if (pw) FX.spawn(pw[0], 'map_waypoint', pw[1], pw[2] + 34, 3.3 * pw[3] * 1.5, { key: 'wp' }); else FX.stop('wp');
+  if (!(mapOn() && tr)) FX.stop('wake');
+}
+function fxWake() {   // след за кораблём на карте: каждый кадр встаёт позади корабля по курсу
+  if (!FOK || !S.ship.trip || !mapOn()) return; const p = R.shipPos(S, now()); if (!p.moving) return;
+  const d = Math.hypot(p.hx, p.hy) || 1, ux = p.hx / d, uy = p.hy / d, sz = 2.6 * 26 * 2.1;
+  FX.spawn($('mfx'), 'cruise_wake', p.x - ux * sz * .58, p.y - (G3 ? 3 * YPX : 40) - uy * sz * .58, sz, { key: 'wake', rot: Math.atan2(uy, ux) * 180 / Math.PI });
 }
 
 /* ---------- аккаунты (Supabase Auth; тот же сервер и те же учётные записи, что были у «Короны») ---------- */
@@ -299,7 +378,7 @@ function init3d() {   // включаем 3D-сцены; если видеока
 }
 function enter(claim) {
   $('splash').hidden = true; $('splash').classList.remove('ob', 'kb'); $('onb').hidden = true; $('game').hidden = false; document.body.classList.add('ingame');
-  started = true; view = 'port'; sel = null; S.uid = SESS && SESS.id || S.uid; closeSheet();
+  started = true; view = 'port'; sel = null; S.uid = SESS && SESS.id || S.uid; closeSheet(); objWas = '';
   init3d();
   const ev = R.advance(S, now()); locSave(); camP.c.s = 0; camP.fit(); camP.center(768, 470); render(); onEvents(ev, true);
   if (SESS) { cloudDirty = 1; cloudPush(true, false, claim); }
@@ -319,7 +398,7 @@ function act(type, args, quiet) {
 const resLine = c => R.RES.map((r, i) => c[i] ? RN[r].toLowerCase() + ' +' + nf(c[i]) : '').filter(Boolean).join(', ') || 'ничего';
 function onEvents(ev, boot) {
   for (const e of ev) {
-    const p = e.p || {}; if (!boot) evSnd(e);
+    const p = e.p || {}; if (!boot) { evSnd(e); evFx(e); }
     if (e.type === 'trip.arrived') { siteMap = false; if (p.at === 'H' && view === 'map' && !boot) { view = 'port'; sel = null; } if (p.at !== 'K') MS = { found: false, hook: false, until: 0 }; }
     else if (e.type === 'trip.started') { siteMap = false; MS = { found: false, hook: false, until: 0 }; }
     else if (boot) continue;
@@ -359,7 +438,7 @@ function live() {
   document.querySelectorAll('.pb[data-end]').forEach(e => { const t0 = +e.dataset.t0, en = +e.dataset.end, k = Math.min(1, Math.max(0, (t - t0) / Math.max(1, en - t0))); e.firstElementChild.style.width = (k * 100) + '%'; e.lastElementChild.textContent = fmt((en - t) / 1000); });
 }
 const pbar = (t0, end) => `<span class="pb" data-t0="${t0}" data-end="${end}"><i></i><b></b></span>`;
-function frame() { if (started && S) { if (view === 'map') placeShip(); if (!$('mission').hidden) gangMove(); } requestAnimationFrame(frame); }
+function frame() { if (started && S) { if (view === 'map') { placeShip(); fxWake(); } if (!$('mission').hidden) gangMove(); } requestAnimationFrame(frame); }
 requestAnimationFrame(frame);
 
 /* ---------- камера сцены: тянуть пальцем, щипок или колесо — масштаб ---------- */
@@ -431,7 +510,7 @@ function render() {
   if (inM) renderMission();
   renderHud(); if (view === 'port') renderPort(); else renderMap();
   if (sheetFn) sheetFn();
-  nextScene(); live(); sndScene();
+  nextScene(); live(); sndScene(); fxState(); fxFlush();
 }
 function renderRes() {
   $('res').innerHTML = R.RES.map(r => `<span${S.w[r] >= R.cap(S, r) ? ' class="full"' : ''}>${I(RI[r])}${nf(S.w[r])}</span>`).join('');
@@ -455,6 +534,7 @@ function renderHud() {
   $('obj').innerHTML = nx ? `${I(objIc(nx))}<span><small>ГЛАВА ${o.chapter} · ${esc(o.title).toUpperCase()}</small><b>${esc(nx.text)}</b></span><i>›</i>`
     : `${I('ui/action_home')}<span><small>СЮЖЕТ ПРОЙДЕН · ОБРАТНЫЙ РЕЙС</small><b>Все 21 глава позади. Порт и корабль остаются вашими</b></span>`;
   $('obj').dataset.go = nx ? nx.id : '';
+  const oid = nx ? o.chapter + ':' + nx.id : 'end'; if (objWas && oid !== objWas) { sfx('ui_quest'); fxq('ui|obj', 'ui_quest_unlock', .8); } objWas = oid;   // задание сменилось
   const sw = $('swap'); sw.firstElementChild.src = 'kv/ui/' + (view === 'port' ? 'action_map' : 'action_home') + '.webp'; sw.lastElementChild.textContent = view === 'port' ? 'Карта' : 'Порт';
   const hk = hintKey(), want = hk.startsWith('n:') ? 'map' : hk ? 'port' : ''; sw.classList.toggle('pulse', !inM && !!want && want !== view);
   $('side').querySelector('[data-open=mail]').classList.toggle('pulse', !!nx && (nx.id === 'letter' || nx.id === 'ticket'));
@@ -694,6 +774,7 @@ function scene3(d) {
   [[-12, -5, -7], [11, -7, -9], [2, -9, 10]].forEach((p, i) => L.push({ k: 'sc' + i, id: 'decor/storm_cloud', p, s: 1.5, r: i * 60 }));
   G3D.sync('mission', L, { st: { sway: d.station ? (d.calm ? .008 : .04) : .02, bob: d.station ? .22 : .12 } });
   G3D.fit('mission', { at: [.2, -4, 1.6], h: 18, w: 23 });
+  MP.ship = G3D.px('mission', [5.88, 2.4, 2.23]); MP.isle = G3D.px('mission', d.station ? [.6, 1.6, .6] : [-.31, 1.6, 4.39]); MP.g1 = G3D.px('mission', [-5.63, 2.4, 3.79]);
   const h = lab.map(a => { const q = G3D.px('mission', a[1]); return `<span class="tag" style="left:${q[0].toFixed(0)}px;top:${q[1].toFixed(0)}px">${esc(a[0])}</span>`; }).join('');
   if ($('mLab')._h !== h) { $('mLab')._h = h; $('mLab').innerHTML = h; }
 }
@@ -728,6 +809,7 @@ function sceneSite(N, s, v) {
   else [P(-14.2, 1.5, -9.6), P(14.3, .1, -8.6), P(2.8, -10, 9.4)].forEach((p, i) => L.push({ k: 'cl' + i, id: 'decor/cloud_bank', p, s: 1.2, r: i * 70 }));
   G3D.sync('mission', L, { st: { sway: fx === 'storm' ? .02 : .006, bob: .1 } });
   G3D.fit('mission', { at: [0, 0, 0], h: 18, w: 23 });
+  MP.ship = G3D.px('mission', up(P(8.3, gT - band * .42 - .4, 2.9), 1)); MP.isle = G3D.px('mission', P(-.6, (iT + bB) / 2, 1.2)); MP.g1 = G3D.px('mission', up(g1, 1));
   const h = lab.map(a => { const q = G3D.px('mission', a[1]); return q[1] - H * .075 < hB ? '' : `<span class="tag" style="left:${q[0].toFixed(0)}px;top:${q[1].toFixed(0)}px">${esc(a[0])}</span>`; }).join('');   // подпись, которой тесно под строкой ресурсов, не показываем
   if ($('mLab')._h !== h) { $('mLab')._h = h; $('mLab').innerHTML = h; }
 }
@@ -1119,5 +1201,5 @@ function preload() { ['bg/storm', 'cap/nika', 'cap/bram', 'cap/tikhon', 'cap/mir
 /* ---------- старт страницы ---------- */
 SESS = sGet(); if (SESS && SESS.at) showSigned(); else showLogin(); updInst(); sndScene();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
-if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.__kv = { get S() { return S; }, R, act, snd: () => SOK ? SND.stat() : null, story: () => R.story(S), sky: () => SKY, sync: skySync, g3: () => G3 ? G3D.stat() : null, skip: ms => { OFF += ms; tick(); }, view: () => view };
+if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.__kv = { get S() { return S; }, R, act, snd: () => SOK ? SND.stat() : null, fx: () => FOK ? FX.stat() : null, story: () => R.story(S), sky: () => SKY, sync: skySync, g3: () => G3 ? G3D.stat() : null, skip: ms => { OFF += ms; tick(); }, view: () => view };
 })();

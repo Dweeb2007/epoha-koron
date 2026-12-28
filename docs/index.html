@@ -359,6 +359,11 @@ button.chc:active{transform:scale(.96)}
 #kicked>.pan{width:min(46rem,100%)}
 #load{position:fixed;inset:0;z-index:55;display:grid;place-items:center;background:rgba(5,14,34,.5);font:400 1.6rem 'Russo One',sans-serif;color:var(--gold3)}
 
+/* эффекты: слои поверх сцен и листы-раскадровки 6×4 */
+.fxl{position:absolute;inset:0;pointer-events:none;z-index:960}
+#mfx{z-index:2500}#xfx{z-index:1}
+#fxui{position:fixed;inset:0;pointer-events:none;z-index:72;overflow:hidden}
+.fx{position:absolute;pointer-events:none;background-repeat:no-repeat;background-size:600% 400%;will-change:background-position}
 /* окно «Звук» */
 .snd{margin:.2rem 0 .6rem}
 .snd label{display:grid;grid-template-columns:13rem 1fr 4.6rem;align-items:center;gap:1rem;min-height:4.4rem;font-size:1.45rem}
@@ -375,12 +380,12 @@ button.chc:active{transform:scale(.96)}
 <body>
 <div id="game" hidden>
   <div id="sky"></div><canvas id="gl"></canvas>
-  <div id="port" class="scene"><div class="world" id="pw"><img class="bg" id="pbg" alt="" draggable="false"><div id="pier" data-tap="pier"></div><div id="pobj"></div></div></div>
-  <div id="map" class="scene" hidden><div class="world" id="mw"><div id="misl"></div><svg id="routes" viewBox="0 0 1536 1024"></svg><div id="mobj"></div><div id="mship"><img alt="" draggable="false"></div></div></div>
+  <div id="port" class="scene"><div class="world" id="pw"><img class="bg" id="pbg" alt="" draggable="false"><div id="pier" data-tap="pier"></div><div id="pobj"></div><div id="pfx" class="fxl"></div></div></div>
+  <div id="map" class="scene" hidden><div class="world" id="mw"><div id="misl"></div><svg id="routes" viewBox="0 0 1536 1024"></svg><div id="mobj"></div><div id="mfx" class="fxl"></div><div id="mship"><img alt="" draggable="false"></div></div></div>
   <div id="mission" hidden>
     <img id="mSt" src="kv/map/lighthouse.webp" alt="" draggable="false"><img id="mTug" src="kv/ship/repair_tug.webp" alt="" draggable="false">
     <div id="mRope"></div><img id="mEng" src="kv/ui/tech_crystal.webp" alt="" draggable="false"><img id="mSh" alt="" draggable="false">
-    <div id="mLab"></div>
+    <div id="xfx" class="fxl"></div><div id="mLab"></div>
     <div class="pan" id="mP"><div class="body" id="mB"></div></div>
   </div>
   <div id="hud">
@@ -427,12 +432,15 @@ button.chc:active{transform:scale(.96)}
   </div></div>
   <div class="pan" id="onb" hidden><h2>Новый капитан</h2><div class="body" id="onbB"></div></div>
 </div>
-<script src="js/gd.js?v=7"></script>
-<script src="js/story.js?v=7"></script>
-<script src="js/rules.js?v=7"></script>
-<script src="js/sndl.js?v=7"></script>
-<script src="js/snd.js?v=7"></script>
-<script src="js/g3d.js?v=7"></script>
-<script src="js/app.js?v=7"></script>
+<div id="fxui"></div>
+<script src="js/gd.js?v=8"></script>
+<script src="js/story.js?v=8"></script>
+<script src="js/rules.js?v=8"></script>
+<script src="js/sndl.js?v=8"></script>
+<script src="js/snd.js?v=8"></script>
+<script src="js/fxl.js?v=8"></script>
+<script src="js/fx.js?v=8"></script>
+<script src="js/g3d.js?v=8"></script>
+<script src="js/app.js?v=8"></script>
 </body>
 </html>

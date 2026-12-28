@@ -12,7 +12,9 @@ ok('калибровочный щелчок на месте', fs.existsSync(path
 ok('длины правдоподобны: эффекты до 4 с, фоны около 15 с, музыка 20–50 с', ids.every(i => { const s = L[i][1] / D.sr, t = L[i][0]; return t === 'm' ? s >= 20 && s <= 50 : t === 'a' ? s > 14 && s < 16 : s > 0.05 && s <= 4; }), ids.filter(i => L[i][0] !== 'm' && L[i][0] !== 'a' && L[i][1] / D.sr > 4));
 
 // всё, что игра называет по имени, есть в списке
-const used = new Set(); for (const m of app.matchAll(/'((?:menu|city|world|battle|event|ui|ship|build|amb)_[a-z_]+)'/g)) used.add(m[1]);
+const fw = {}; new Function('window', fs.readFileSync(path.join(root, 'docs/js/fxl.js'), 'utf8'))(fw); const FXL = fw.KVFL;   // названия эффектов похожи на названия звуков — их не считаем
+ok('названия звуков и эффектов не пересекаются', !ids.some(i => FXL[i]));
+const used = new Set(); for (const m of app.matchAll(/'((?:menu|city|world|battle|event|ui|ship|build|amb)_[a-z_]+)'/g)) if (!FXL[m[1]]) used.add(m[1]);
 const miss = [...used].filter(i => !L[i]);
 ok('каждый звук, который просит игра, есть в наборе', used.size >= 45 && !miss.length, miss);
 ok('музыка сцен — музыкальные дорожки, фон — дорожки окружения', ['menu_dawn', 'menu_starlight', 'city_morning', 'city_market', 'city_evening', 'city_workshop', 'world_clouds', 'world_frontier', 'world_frost', 'world_golden', 'event_rescue', 'event_storm', 'event_evacuation', 'event_lower', 'event_trade', 'event_final', 'battle_corsairs', 'battle_alliance', 'battle_beacon'].every(i => used.has(i) && L[i][0] === 'm' && L[i][3]) && ['amb_port_day', 'amb_port_night', 'amb_cloudsea', 'amb_storm', 'amb_high_altitude', 'amb_lighthouse', 'amb_market'].every(i => used.has(i) && L[i][0] === 'a'));
