@@ -45,7 +45,7 @@
   function get(name) { return fetch(BASE + name + '.mp3').then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(decode); }
   /* Сдвиг начала у этого браузера: ищем калибровочный щелчок. */
   function cal() {
-    if (!calP) calP = get('_cal').then(b => { const d = b.getChannelData(0); let m = 0, at = 0; for (let i = 0; i < d.length; i++) { const v = Math.abs(d[i]); if (v > m) { m = v; at = i; } } const s = at * D.sr / b.sampleRate - D.cal; lead = Math.max(0, Math.round(s)) / D.sr; return lead; }, e => { err('калибровка: ' + (e && e.message || e)); lead = 0; return 0; });
+    if (!calP) calP = get('kv-cal').then(b => { const d = b.getChannelData(0); let m = 0, at = 0; for (let i = 0; i < d.length; i++) { const v = Math.abs(d[i]); if (v > m) { m = v; at = i; } } const s = at * D.sr / b.sampleRate - D.cal; lead = Math.max(0, Math.round(s)) / D.sr; return lead; }, e => { err('калибровка: ' + (e && e.message || e)); lead = 0; return 0; });
     return calP;
   }
   function load(id) {

@@ -7,8 +7,8 @@ const D = win.KVSL, L = D.list, ids = Object.keys(L), app = fs.readFileSync(path
 
 ok('в списке 120 звуков: 24 музыки, 20 фонов, 56 эффектов, 20 сигналов интерфейса', ids.length === 120 && ['m', 'a', 's', 'u'].map(t => ids.filter(i => L[i][0] === t).length).join() === '24,20,56,20', ids.length);
 ok('колец 42: вся музыка, кроме двух заставок, и все фоны', ids.filter(i => L[i][3]).length === 42 && ids.filter(i => L[i][0] === 'm' && !L[i][3]).sort().join() === 'battle_defeat,battle_victory');
-ok('у каждого звука есть файл, лишних файлов нет', ids.every(i => fs.existsSync(path.join(root, 'docs/snd', i + '.mp3'))) && fs.readdirSync(path.join(root, 'docs/snd')).filter(f => f !== '_cal.mp3').length === 120);
-ok('калибровочный щелчок на месте', fs.existsSync(path.join(root, 'docs/snd/_cal.mp3')) && D.cal > 0 && D.pad > 0 && D.sr === 48000);
+ok('у каждого звука есть файл, лишних файлов нет', ids.every(i => fs.existsSync(path.join(root, 'docs/snd', i + '.mp3'))) && fs.readdirSync(path.join(root, 'docs/snd')).filter(f => f !== 'kv-cal.mp3').length === 120);
+ok('калибровочный щелчок на месте', fs.existsSync(path.join(root, 'docs/snd/kv-cal.mp3')) && D.cal > 0 && D.pad > 0 && D.sr === 48000);
 ok('длины правдоподобны: эффекты до 4 с, фоны около 15 с, музыка 20–50 с', ids.every(i => { const s = L[i][1] / D.sr, t = L[i][0]; return t === 'm' ? s >= 20 && s <= 50 : t === 'a' ? s > 14 && s < 16 : s > 0.05 && s <= 4; }), ids.filter(i => L[i][0] !== 'm' && L[i][0] !== 'a' && L[i][1] / D.sr > 4));
 
 // всё, что игра называет по имени, есть в списке
@@ -24,5 +24,10 @@ const evs = app.slice(app.indexOf('const EVS = {'), app.indexOf('function evSnd'
 const noEv = keys.concat(['trip.arrived', 'build.done', 'mine.loaded', 'story.work.started', 'story.step']).filter(k => !rules.includes("'" + k + "'"));
 ok('у каждого озвученного события есть источник в правилах', keys.length >= 25 && !noEv.length, noEv);
 ok('страница подключает список и движок звука раньше игры, а офлайн-кэш о них знает', (h => h.indexOf('js/sndl.js') > 0 && h.indexOf('js/sndl.js') < h.indexOf('js/snd.js') && h.indexOf('js/snd.js') < h.indexOf('js/app.js'))(fs.readFileSync(path.join(root, 'docs/index.html'), 'utf8')) && /js\/sndl\.js','js\/snd\.js/.test(fs.readFileSync(path.join(root, 'docs/sw.js'), 'utf8')));
+
+// GitHub Pages не отдаёт файлы и папки, чьё имя начинается с подчёркивания или точки: так потерялся калибровочный щелчок в 0.6
+const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => (/^[_.]/.test(e.name) ? [path.join(d, e.name)] : []).concat(e.isDirectory() ? walk(path.join(d, e.name)) : []));
+const hidden = walk(path.join(root, 'docs')).map(p => path.relative(root, p));
+ok('в docs нет файлов и папок с именем на «_» или «.» — сайт их не отдаст', !hidden.length, hidden);
 
 console.log(pass + ' проверок пройдено, ' + fail + ' не пройдено'); process.exit(fail ? 1 : 0);
