@@ -61,7 +61,7 @@ async def main():
         await a1("'letter.read',{id:'bram'}"); await pg.wait_for_timeout(1300)
         await a1("'trip.dispatch',{to:'K'}"); await pg.wait_for_timeout(150); s = await pk('port', 'ship'); keys = await ev("G3D.keys('port')")
         ok('вылет: корабль у причала взлетает сам, список сцены им больше не управляет', bool(s) and s['gone'] and s['shot'] == 'ship_takeoff' and 'ship' not in keys, [s, [k for k in keys if k.startswith('ship')]])
-        await step(.9); await shot('02_vzlyot', 350); await step(1.2); s1 = await pk('port', 'ship'); await step(.7); s2 = await pk('port', 'ship'); await shot('02b_uhodit', 350)   # быстро: первый рейс короткий, а на другой сцене порт не живёт
+        await step(.9); await shot('02_vzlyot', 350); await step(1.2); s1 = await pk('port', 'ship'); await step(.7); s2 = await pk('port', 'ship'); await shot('02b_uhodit', 350)   # до прибытия к «Кромке» (20 с): на другой сцене порт не живёт, а недоигранный уход убирается при возвращении
         ok('после взлёта корабль уходит вверх и уменьшается', bool(s1) and bool(s2) and s2['p'][1] > s1['p'][1] + .5 and s2['s'] < 1.46 and s2['tw'], [s1 and s1['p'], s2 and [s2['p'], s2['s']]])
         await step(2.5); s = await pk('port', 'ship'); ok('улетевший корабль убран из сцены', s is None, s)
         # карта
