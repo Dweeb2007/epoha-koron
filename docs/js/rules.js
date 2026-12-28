@@ -139,7 +139,7 @@
     ev.push(E(S, t, 'trip.arrived', { at, kind: tr.kind }));
     if (at === 'K' && S.run.engine === 'aboard' && !S.run.docked) { S.run.docked = true; ev.push(E(S, t, 'station.adrift')); }
     if (at === 'H') {
-      if (S.run.engine === 'carried') { S.run.engine = 'port'; S.run.carrier = null; ev.push(E(S, t, 'engine.delivered')); }
+      if (S.run.engine === 'carried' && (!S.run.carrier || S.run.carrier === S.uid)) { S.run.engine = 'port'; S.run.carrier = null; ev.push(E(S, t, 'engine.delivered')); }   // свой груз; чужой помощник доставляет сам
       if (holdSum(S)) { const n = unload(S); if (n) ev.push(E(S, t, 'cargo.unloaded', { n })); }
     }
     if (at === 'B' && tr.kind === 'scout') { S.fl.clocks = 1; ev.push(E(S, t, 'scout.arrived')); startTrip(S, 'H', 'home', t); }   // Ника осмотрела причалы и сама идёт домой
@@ -216,6 +216,20 @@
   H['run.pickup'] = (S, a, now, ev) => {
     const R = S.run; if (!atK(S) || R.engine !== 'tethered') return 'BAD_STATE'; if (R.aboard) return 'CARGO_FULL';
     R.engine = 'carried'; R.carrier = S.uid; ev.push(E(S, now, 'run.pickup')); return null;
+  };
+  /* общее небо: двигатель с троса забрал другой капитан, вернул на трос или доставил в порт (решает сервер, сюда приходит итог) */
+  H['run.assist'] = (S, a, now, ev) => {
+    const R = S.run; if (R.engine !== 'tethered' || !a.by || a.by === S.uid) return 'BAD_STATE';
+    R.engine = 'carried'; R.carrier = a.by; R.helper = String(a.name || 'Капитан').slice(0, 20); ev.push(E(S, now, 'run.assist', { name: R.helper })); return null;
+  };
+  H['run.assist.back'] = (S, a, now, ev) => {
+    const R = S.run; if (R.engine !== 'carried' || !R.carrier || R.carrier === S.uid) return 'BAD_STATE';
+    R.engine = 'tethered'; R.carrier = null; ev.push(E(S, now, 'run.assist.back')); return null;
+  };
+  H['run.delivered'] = (S, a, now, ev) => {
+    const R = S.run; if (!(R.engine === 'tethered' || (R.engine === 'carried' && R.carrier && R.carrier !== S.uid))) return 'BAD_STATE';
+    R.engine = 'port'; R.carrier = null; R.helper = String(a.name || R.helper || 'Капитан').slice(0, 20); addMail(S, 'helper', now);
+    ev.push(E(S, now, 'engine.delivered', { by: R.helper })); return null;
   };
   H['dock.repair'] = (S, a, now, ev) => {
     if (S.pier) return 'BAD_STATE'; if (S.job) return 'QUEUE_BUSY'; const c = BAL.tut.pier; if (!canPay(S, c.c)) return 'NOT_ENOUGH';

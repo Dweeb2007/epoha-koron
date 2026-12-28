@@ -75,6 +75,23 @@ eq('повтор commandId — тот же ответ, состояние не �
 eq('старая версия — STALE_REV', R.cmd(S2, { id: 'x2', type: 'crew.assign', args: { id: 'nika' }, expectedRev: 1 }, T).code, 'STALE_REV');
 eq('неизвестная команда — BAD_STATE', R.cmd(S2, { id: 'x3', type: 'nope' }, T).code, 'BAD_STATE');
 
+console.log('Общее небо: двигатель везёт другой капитан');
+{
+  const Sx = R.newState('me', 'Владелец', 'blue', T), go = (type, args) => R.cmd(Sx, { id: 'h' + (++n), type, args: args || {} }, T);
+  go('crew.assign', { id: 'nika' }); go('letter.read', { id: 'bram' }); go('trip.dispatch', { to: 'K' }); T += 20000; R.advance(Sx, T);
+  eq('пока двигатель на борту, помощник его не возьмёт', go('run.assist', { by: 'friend', name: 'Вера' }).code, 'BAD_STATE');
+  go('run.tether'); go('run.board', { n: 6 });
+  eq('помощник забрал двигатель с троса', [go('run.assist', { by: 'friend', name: 'Вера' }).ok, Sx.run.engine, Sx.run.carrier], [true, 'carried', 'friend']);
+  go('trip.return'); T += 20000; R.advance(Sx, T);
+  eq('владелец вернулся домой — двигатель всё ещё у помощника', [Sx.ship.at, Sx.run.engine], ['H', 'carried']);
+  eq('помощник пропал: двигатель снова на тросе', [go('run.assist.back').ok, Sx.run.engine, Sx.run.carrier], [true, 'tethered', null]);
+  go('run.assist', { by: 'friend2', name: 'Борис' });
+  eq('доставка: двигатель в порту, письмо о помощи', [go('run.delivered', { by: 'friend2', name: 'Борис' }).ok, Sx.run.engine, Sx.run.helper, Sx.mail.some(m => m.id === 'helper')], [true, 'port', 'Борис', true]);
+  eq('второй раз доставить нельзя', go('run.delivered', { by: 'friend2', name: 'Борис' }).code, 'BAD_STATE');
+  go('dock.repair'); T += 10000; R.advance(Sx, T); go('run.land');
+  eq('за двигателем лететь уже незачем', go('trip.dispatch', { to: 'K' }).code, 'WINDOW_CLOSED');
+}
+
 console.log('Хозяйство после обучения');
 eq('лесопилка 100/60/0, 60 с', [send(S, 'build.start', { kind: 'sawmill' }).ok, wal(S)], [true, [310, 210, 50]]);
 eq('второе здание — очередь занята', send(S, 'build.start', { kind: 'quarry' }).code, 'QUEUE_BUSY');

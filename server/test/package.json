@@ -1,0 +1,8 @@
+{
+  "name": "sky-caravan-server-test",
+  "private": true,
+  "type": "module",
+  "description": "Проверка серверного файла «Небесного каравана» в Postgres, собранном для Node (PGlite): настоящая база не нужна",
+  "scripts": { "test": "node sql.test.mjs", "shim": "node shim.mjs" },
+  "devDependencies": { "@electric-sql/pglite": "^0.2.0" }
+}

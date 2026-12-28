@@ -2,7 +2,7 @@
    Правила и числа живут в rules.js (KVR); здесь только показ и нажатия. Любое действие игрока — команда act(type, args). */
 (() => {
 'use strict';
-const R = KVR, $ = id => document.getElementById(id), VER = '0.2 · этап М1, 3D';
+const R = KVR, $ = id => document.getElementById(id), VER = '0.3 · этап М1, 3D, общее небо';
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ROM = ['—', 'I', 'II', 'III', 'IV', 'V'];
 let OFF = 0; const now = () => Date.now() + OFF;
@@ -57,6 +57,7 @@ const MAIL = {
   leya: { from: 'Лея, пассажирка «Кромки»', t: 'Обратный билет', ic: 'ui/item_scroll', body: 'Билет из синего стекла, две половинки. На одной выбито «Кромка — Столица», на другой — «Обратно».\n\n«Вы же почту возите? Тогда найдите, пожалуйста, куда её теперь отправлять».' },
   bram2: { from: 'Брам Рук', t: 'Двигатель на тросе', ic: 'ui/tech_crystal', body: 'Капитан, шестерых вы вывезли — спасибо.\n\nСтанцию я не удержал: она ушла в облака. Но двигатель цел, висит на страховочном тросе там, где стояла «Кромка». Заберите его. Вашей радиомачте он нужнее, чем пустому небу.\n\nБрам' },
   nika: { from: 'Ника Вейл, штурман', t: 'Пустые причалы', ic: 'ui/action_scout', body: 'Капитан, верфь работает — корабль готов к разведке.\n\nУ сигнального буя стоят причалы, к которым всегда приходили столичные рейсы. Отправьте меня посмотреть, что там сейчас.\n\nНика' },
+  helper: { from: 'Общее небо', t: 'Двигатель доставили', ic: 'ui/action_rally', body: S => 'Капитан ' + (S.run.helper || '') + ' подобрал двигатель с троса у «Кромки» и привёз его в ваш порт.\n\nТеперь двигатель можно ставить на радиомачту.' },
   mira: { from: 'Запись приёмника', t: 'Голос в эфире. Часть первая', ic: 'ui/map_beacon_icon', body: 'Третий день тишины. Часы на причалах стоят: 03:17.\n\n«Мы живы. Если хотите нас найти, погасите свои маяки…»\n\nСигнал повторяется по кругу. Остальное пока не разобрать.' }
 };
 /* сюжетные сцены: показываются по порядку, когда условие выполнено и сцена ещё не видена (S.seen) */
@@ -259,6 +260,7 @@ function act(type, args, quiet) {
   if (!S || KICKED) return { ok: false };
   const r = R.cmd(S, { id: (S.uid || 'p').slice(0, 8) + '-' + Date.now().toString(36) + '-' + (cseq++), type, args: args || {} }, now());
   if (r.ok || (r.events && r.events.length)) dirty(); if (!r.ok && !quiet) toast(ERR[r.code] || ERR.BAD_STATE, 1);
+  if (r.ok) skyAfter(type);
   onEvents(r.events || []); render(); return r;
 }
 function onEvents(ev, boot) {
@@ -272,7 +274,7 @@ function onEvents(ev, boot) {
     else if (e.type === 'cargo.unloaded') toast('Разгрузка: +' + p.n + ' на склад.');
     else if (e.type === 'mine.loaded') toast('Трюм загружен: металл ' + p.metal + '. Идём домой.');
     else if (e.type === 'ship.upgraded') toast('Корабль улучшен: «' + R.BAL.ship[p.to].name + '».');
-    else if (e.type === 'engine.delivered') toast('Двигатель доставлен в порт.');
+    else if (e.type === 'engine.delivered') toast(p.by ? 'Капитан ' + p.by + ' доставил двигатель в ваш порт!' : 'Двигатель доставлен в порт.');
     else if (e.type === 'radio.installed') toast('Радиомачта работает.');
     else if (e.type === 'shipyard.restored') toast('Верфь запущена.');
   }
@@ -335,12 +337,12 @@ addEventListener('resize', () => { if (!started) return; if (G3) G3D.resize(); i
 function hintKey() {
   if (!S) return ''; const o = R.objectives(S).next, id = o && o.id; if (!id) return '';
   const atH = S.ship.at === 'H' && !S.ship.trip;
-  return ({ fly: atH ? 'n:K' : '', tether: 'n:K', board: 'n:K', home: S.ship.trip ? '' : 'n:H', pier: 'pier', land: 'pier', wh: 'b:warehouse', engine: S.run.engine === 'tethered' && atH ? 'n:K' : S.run.engine === 'carried' && !S.ship.trip ? 'n:H' : '', mast: 'b:mast', yard: 'b:shipyard', scout: atH ? 'n:B' : '', radio: 'b:mast', saw: 'b:sawmill', quarry: 'b:quarry', hall2: 'b:hall', ship2: 'b:shipyard' })[id] || '';
+  return ({ fly: atH ? 'n:K' : '', tether: 'n:K', board: 'n:K', home: S.ship.trip ? '' : 'n:H', pier: 'pier', land: 'pier', wh: 'b:warehouse', engine: S.run.engine === 'tethered' && atH ? 'n:K' : S.run.engine === 'carried' && S.run.carrier === S.uid && !S.ship.trip ? 'n:H' : '', mast: 'b:mast', yard: 'b:shipyard', scout: atH ? 'n:B' : '', radio: 'b:mast', saw: 'b:sawmill', quarry: 'b:quarry', hall2: 'b:hall', ship2: 'b:shipyard' })[id] || '';
 }
 const GO = {
   nika: () => openSheet('Экипаж', shCrew), ticket: () => openMail('leya'),
   letter: () => openMail('bram'), fly: () => toMap('K'), tether: () => toMap('K'), board: () => toMap('K'), home: () => toMap('H'), pier: () => { toPort(); openPier(); }, land: () => { toPort(); openPier(); },
-  wh: () => { toPort(); openB('warehouse'); }, engine: () => S.run.engine === 'carried' ? toMap('H') : toMap('K'), mast: () => { toPort(); openB('mast'); }, yard: () => { toPort(); openB('shipyard'); }, scout: () => toMap('B'),
+  wh: () => { toPort(); openB('warehouse'); }, engine: () => S.run.engine !== 'carried' ? toMap('K') : S.run.carrier === S.uid ? toMap('H') : openSheet('Общее небо', shSky), mast: () => { toPort(); openB('mast'); }, yard: () => { toPort(); openB('shipyard'); }, scout: () => toMap('B'),
   radio: () => { toPort(); openB('mast'); }, saw: () => { toPort(); openB('sawmill'); }, quarry: () => { toPort(); openB('quarry'); }, hall2: () => { toPort(); openB('hall'); }, ship2: () => { toPort(); openB('shipyard'); }
 };
 function toPort() { view = 'port'; sel = null; render(); }
@@ -351,7 +353,7 @@ function focusNode(n, anim) { const N = R.MAP.nodes[n]; camM.center(N.x, N.y - 4
 /* ---------- общий показ ---------- */
 function render() {
   if (!started || !S) return;
-  const inM = S.ship.at === 'K' && !S.ship.trip;
+  const inM = !!AS || (S.ship.at === 'K' && !S.ship.trip);
   $('game').classList.toggle('inm', inM); $('mission').hidden = !inM;
   if (G3) { G3D.show(inM ? 'mission' : view); $('sky').className = inM ? 'storm' : ''; }
   const pv = $('port').hidden, mv = $('map').hidden; $('port').hidden = view !== 'port' || (G3 && inM); $('map').hidden = view !== 'map' || (G3 && inM);
@@ -367,7 +369,7 @@ function renderRes() {
 function renderHud() {
   renderRes(); lastW = S.w.wood + '/' + S.w.metal + '/' + S.w.crystal;
   const inM = !$('mission').hidden, fetch = S.run.rescued === 6;
-  const mt = inM ? (fetch ? 'Трос в тумане' : 'Спасательная миссия') : '';
+  const mt = AS ? 'Помощь капитану ' + (AS.owner_name || '') : inM ? (fetch ? 'Трос в тумане' : 'Спасательная миссия') : '';
   $('plate').textContent = mt || (view === 'port' ? 'Тихая Гавань' : 'Карта неба'); $('plate').hidden = G3 && inM;   // в 3D-рейсе табличка закрывала бы станцию — название уходит в уголок
   let c = `<span class="chip ch">Глава ${Math.min(4, S.chapter)}${G3 && inM ? ' · ' + mt : ''}</span>`;
   const j = S.job; if (j) c += `<span class="chip">${I('ui/item_hammer')}${j.k === 'pier' ? 'Причал' : j.k === 'restore' ? 'Верфь' : B[j.kind].n} <span data-cd="${j.end}"></span></span>`;
@@ -390,7 +392,7 @@ function renderHud() {
 $('obj').onclick = () => { const g = $('obj').dataset.go; if (g && GO[g]) GO[g](); else openSheet('Журнал', shJournal); };
 $('swap').onclick = () => { if (view === 'port') toMap(null); else toPort(); };
 $('res').onclick = () => openSheet('Склад', shStore, 1);
-$('side').addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (!b) return; ({ journal: () => openSheet('Журнал', shJournal), mail: () => openSheet('Письма', shMail), crew: () => openSheet('Экипаж', shCrew), menu: () => openSheet('Меню', shMenu, 1) })[b.dataset.open](); });
+$('side').addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (!b) return; ({ sky: () => openSheet('Общее небо', shSky), journal: () => openSheet('Журнал', shJournal), mail: () => openSheet('Письма', shMail), crew: () => openSheet('Экипаж', shCrew), menu: () => openSheet('Меню', shMenu, 1) })[b.dataset.open](); });
 
 /* ---------- порт ---------- */
 let portSig = '';
@@ -496,13 +498,14 @@ function map3(onTrip) {
     for (let t = 4.3; t <= len - 4.3; t += 1.25) pts.push([a[0] + dx * t / len, a[2] + dz * t / len]);
     L.push({ k: 'r:' + e[0] + e[1] + (on ? '*' : ''), id: '#route', pts, p: [0, .12, 0], size: on ? .66 : .5, col: on ? 0xffd54a : 0xffffff });
   }
+  ghosts().forEach(g => { const q = ghostAt(g.trip); if (!q) return; const w = mp2w(q.x, q.y); L.push({ k: 'o:' + g.id, id: 'markers/fleet_' + (SCOL[g.school] || 'blue'), p: [w[0], 2.6, w[2]], r: Math.atan2(q.hx / 32, q.hy / ZPX) * 180 / Math.PI, s: 2.4, bob: .12 }); });   // корабли других капитанов
   const s3 = ship3(); L.push({ k: 'ship', id: shipId(), p: s3.p, r: s3.r, s: 1.05, bob: .12, clip: 'Cruise_spin' });
   G3D.sync('map', L);
 }
 let mapSig = '';
 function renderMap() {
   mapStatic(); const N = R.MAP.nodes, hint = hintKey(), tr = S.ship.trip;
-  const sig = JSON.stringify([S.run, S.fl, S.b.shipyard, S.chapter, S.mine.left > 0, sel, hint, tr && tr.id, S.ship.tier, G3]); if (sig === mapSig) return; mapSig = sig;
+  const sig = JSON.stringify([S.run, S.fl, S.b.shipyard, S.chapter, S.mine.left > 0, sel, hint, tr && tr.id, S.ship.tier, G3, G3 && ghosts().map(g => g.id).join()]); if (sig === mapSig) return; mapSig = sig;
   const onTrip = (a, b) => { if (!tr) return false; for (let i = 1; i < tr.route.length; i++) if ((tr.route[i - 1] === a && tr.route[i] === b) || (tr.route[i - 1] === b && tr.route[i] === a)) return true; return false; };
   if (!G3) $('routes').innerHTML = R.MAP.edges.map(e => { const a = N[e[0]], b = N[e[1]], on = onTrip(e[0], e[1]); return `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${on ? '#ffd54a' : '#fff'}" stroke-width="${on ? 9 : 7}" stroke-dasharray="3 22" stroke-linecap="round" opacity="${on ? 1 : .8}"/>`; }).join('');
   let h = '';
@@ -517,11 +520,21 @@ function renderMap() {
       h += `<div class="node g3${cls}" style="left:${N[n].x}px;top:${N[n].y + bot}px;width:${w}px;height:${top + bot}px;z-index:${N[n].y}" data-node="${n}">${bdg}${nm}</div>`;
     } else h += `<div class="node${cls}" style="left:${N[n].x}px;top:${N[n].y}px;width:${NSP[n][1]}px;z-index:${N[n].y}" data-node="${n}"><img src="kv/${img}.webp" alt="" draggable="false">${bdg}${nm}</div>`;
   }
+  if (G3) ghosts().forEach(g => { h += `<span class="gname" data-g="${g.id}" style="display:none">${esc(g.name)}</span>`; });
   $('mobj').innerHTML = h;
   if (G3) map3(onTrip); else { $('mship').firstElementChild.src = `kv/ship/frigate_${S.ship.tier}.webp`; placeShip(); }
 }
 function placeShip() {
-  if (G3) { const s3 = ship3(); G3D.move('map', 'ship', s3.p, s3.r); return; }
+  if (G3) {
+    const s3 = ship3(); G3D.move('map', 'ship', s3.p, s3.r);
+    ghosts().forEach(g => {   // чужие корабли и подписи над ними
+      const q = ghostAt(g.trip), el = $('mobj').querySelector('[data-g="' + g.id + '"]');
+      if (!q) { if (el) el.style.display = 'none'; G3D.move('map', 'o:' + g.id, [0, -99, 0]); return; }
+      const w = mp2w(q.x, q.y); G3D.move('map', 'o:' + g.id, [w[0], 2.6, w[2]], Math.atan2(q.hx / 32, q.hy / ZPX) * 180 / Math.PI);
+      if (el) { el.style.display = ''; el.style.left = q.x + 'px'; el.style.top = (q.y - 2.6 * YPX - 40) + 'px'; }
+    });
+    return;
+  }
   const p = R.shipPos(S, now()), e = $('mship'); e.style.left = (p.moving ? p.x : p.x + 96) + 'px'; e.style.top = (p.moving ? p.y : p.y + 6) + 'px'; e.classList.toggle('l', p.dir < 0);
 }
 $('mw').addEventListener('click', e => { const t = e.target.closest('[data-node]'); sel = t ? t.dataset.node : null; render(); if (sel) focusNode(sel, true); });
@@ -538,8 +551,8 @@ function renderNcard() {
   else if (n === 'H') h = here ? `<p>Наш порт. Корабль стоит у причала.</p><div class="acts"><button class="btn" data-a="port">В порт</button></div>` : `<p>Наш порт.</p>${way}${go('Вернуться')}`;
   else if (n === 'K') {
     if (Rn.aboard === 6) h = `<p>Станцию сорвало с якорей. Пассажиры у нас на борту — сначала высадите их в Гавани. Двигатель ждёт на тросе.</p>`;
-    else if (Rn.rescued < 6) h = `<p>Брам ждёт двигатель. На станции шесть пассажиров.</p>${way}` + (!sh.pilot ? `<p class="note warn">Сначала назначьте Нику на рейс.</p><div class="acts"><button class="btn" data-a="crew">Экипаж</button></div>` : S.fl.bram ? go('Вылететь') : `<p class="note warn">Сначала откройте письмо Брама.</p><div class="acts"><button class="btn" data-a="mail" data-v="bram">Письмо</button></div>`) + `<p class="note">Рейс вдвоём с другом — в следующем обновлении.</p>`;
-    else if (Rn.engine === 'tethered') h = `<p>Станции больше нет. На страховочном тросе висит наш двигатель.</p>${way}${atH ? go('За двигателем') : ''}`;
+    else if (Rn.rescued < 6) h = `<p>Брам ждёт двигатель. На станции шесть пассажиров.</p>${way}` + (!sh.pilot ? `<p class="note warn">Сначала назначьте Нику на рейс.</p><div class="acts"><button class="btn" data-a="crew">Экипаж</button></div>` : S.fl.bram ? go('Вылететь') : `<p class="note warn">Сначала откройте письмо Брама.</p><div class="acts"><button class="btn" data-a="mail" data-v="bram">Письмо</button></div>`) + (skyOK ? `<div class="acts"><button class="btn lnk" data-a="sky">Позвать капитанов на помощь</button></div>` : '');
+    else if (Rn.engine === 'tethered') h = `<p>Станции больше нет. На страховочном тросе висит наш двигатель.</p>${way}${atH ? go('За двигателем') : ''}` + (skyOK ? `<div class="acts"><button class="btn lnk" data-a="sky">Позвать капитанов на помощь</button></div>` : '');
     else h = `<p>Станцию унесло в облака. Здесь остались только ветер и обрывок цепи.</p>`;
   } else if (n === 'B') {
     if (S.fl.clocks) h = `<p>Причалы столичных рейсов пусты. Часы на них стоят: 03:17.</p>`;
@@ -557,31 +570,41 @@ $('ncB').addEventListener('click', e => { const a = e.target.closest('[data-a]')
 
 /* ---------- рейс у «Кромки» ---------- */
 const WHO = ['lea', 'passenger_m', 'passenger_f', 'dockworker', 'passenger_f', 'passenger_m'];   // шестеро на станции
-function mission3(engVis, fetch) {   // расстановка — как в сцене спасения из набора моделей
-  const Rn = S.run, L = [], st = M3D['campaign/kromka_station'].s, calm = S.school === 'red' && Rn.engine !== 'aboard';
-  if (!fetch) {
-    L.push({ k: 'st', id: 'campaign/kromka_station', g: 'st' }, { k: 'tug', id: 'ships/repair_tug', p: [-5.63, 1.83, 3.79], r: 42, s: 1.06, bob: .14 } /* винт буксира не крутим: в модели он слит с верхней частью и при вращении «улетает» */);
-    for (let i = Rn.aboard; i < 6; i++) L.push({ k: 'p' + i, id: 'characters/' + WHO[i], p: st['Passenger' + (i + 1)], r: 16, s: .49, g: 'st', clip: i % 2 ? 'Idle' : 'Wave' });
+const HSL = [[9.8, .5, 1.2, -62], [-10, .7, 1.6, 62], [11.6, -1.8, 5.6, -50], [-11.8, -1.4, 6, 50], [8.4, 2.6, -3.6, -30], [-8.6, 2.8, -3.8, 30]];   // где встают корабли помощников
+/* Сцена рейса (расстановка — как в сцене спасения из набора моделей). d: station — станция на месте; left — сколько людей на причале;
+   eng: 'hang' — двигатель на тросе, 'ship' — под нашим кораблём; ship — модель у причала (или ''); others — имена капитанов рядом; title — подпись станции */
+function scene3(d) {
+  const L = [], lab = [], st = M3D['campaign/kromka_station'].s;
+  if (d.station) {
+    L.push({ k: 'st', id: 'campaign/kromka_station', g: 'st' }, { k: 'tug', id: 'ships/repair_tug', p: [-5.63, 1.83, 3.79], r: 42, s: 1.06, bob: .14 });   /* винт буксира не крутим: в модели он слит с верхней частью и при вращении «улетает» */
+    for (let i = 6 - d.left; i < 6; i++) L.push({ k: 'p' + i, id: 'characters/' + WHO[i], p: st['Passenger' + (i + 1)], r: 16, s: .49, g: 'st', clip: i % 2 ? 'Idle' : 'Wave' });
   } else L.push({ k: 'buoy', id: 'props/sensor_buoy', p: [-.31, 0, 4.39], s: 1.5, g: 'st' });
-  L.push({ k: 'ship', id: shipId(), p: [5.88, 1.4, 2.23], r: -44, s: 1.05, bob: .16, ph: 0, clip: 'Cruise_spin' });
-  if (engVis) { const e = [-1.85, -2.4, 4.51]; L.push({ k: 'eng', id: 'props/spare_engine', p: e, r: 21, s: .88, g: 'st' }, { k: 'cab', id: 'props/tow_cable', p: fetch ? [-.31, .2, 4.39] : st.Tow, to: [e[0], e[1] + 1.835 * .88, e[2]], g: 'st' }); }
-  else if (Rn.engine === 'aboard' || Rn.engine === 'carried') L.push({ k: 'eng', id: 'props/spare_engine', p: [5.88, -1.2, 2.23], r: -44, s: .6, bob: .16, ph: 0 });   // ящик под днищем корабля
+  if (d.title) lab.push([d.title, d.station ? [1, 5.4, 0] : [-.31, 3.9, 4.39]]);
+  if (d.ship) { L.push({ k: 'ship', id: d.ship, p: [5.88, 1.4, 2.23], r: -44, s: 1.05, bob: .16, ph: 0, clip: 'Cruise_spin' }); if (d.shipName) lab.push([d.shipName, [5.88, 4.3, 2.23]]); }
+  if (d.eng === 'hang') { const e = [-1.85, -2.4, 4.51]; L.push({ k: 'eng', id: 'props/spare_engine', p: e, r: 21, s: .88, g: 'st' }, { k: 'cab', id: 'props/tow_cable', p: d.station ? st.Tow : [-.31, .2, 4.39], to: [e[0], e[1] + 1.835 * .88, e[2]], g: 'st' }); }
+  else if (d.eng === 'ship' && d.ship) L.push({ k: 'eng', id: 'props/spare_engine', p: [5.88, -1.2, 2.23], r: -44, s: .6, bob: .16, ph: 0 });   // ящик под днищем корабля
+  (d.others || []).slice(0, HSL.length).forEach((n, i) => { const s = HSL[i]; L.push({ k: 'h' + i, id: 'ships/frigate_t1', p: [s[0], s[1], s[2]], r: s[3], s: .8, bob: .14, clip: 'Cruise_spin' }); lab.push([n, [s[0], s[1] + 2.5, s[2]]]); });
   [[-12, -5, -7], [11, -7, -9], [2, -9, 10]].forEach((p, i) => L.push({ k: 'sc' + i, id: 'decor/storm_cloud', p, s: 1.5, r: i * 60 }));
-  G3D.sync('mission', L, { st: { sway: fetch ? .02 : calm ? .008 : .04, bob: fetch ? .12 : .22 } });
+  G3D.sync('mission', L, { st: { sway: d.station ? (d.calm ? .008 : .04) : .02, bob: d.station ? .22 : .12 } });
   G3D.fit('mission', { at: [.2, -4, 1.6], h: 18, w: 23 });
+  const h = lab.map(a => { const q = G3D.px('mission', a[1]); return `<span class="tag" style="left:${q[0].toFixed(0)}px;top:${q[1].toFixed(0)}px">${esc(a[0])}</span>`; }).join('');
+  if ($('mLab')._h !== h) { $('mLab')._h = h; $('mLab').innerHTML = h; }
 }
+const helpersHere = run => run ? run.members.filter(m => now() >= m.at).map(m => m.name) : [];
 function renderMission() {
-  const Rn = S.run, sc = S.school, fetch = Rn.rescued === 6, six = R.BAL.seats; let t = '', btn = '', extra = '';
+  if (AS) return renderAssist();
+  const Rn = S.run, sc = S.school, fetch = Rn.rescued === 6, six = R.BAL.seats, mine = Rn.engine === 'aboard' || (Rn.engine === 'carried' && Rn.carrier === S.uid); let t = '', btn = '', extra = '';
   if (fetch && Rn.engine === 'tethered' && sc === 'amber') MS.found = true;
-  const engVis = Rn.engine === 'tethered' && (!fetch || MS.found);
-  if (G3) mission3(engVis, fetch);
+  const engVis = Rn.engine === 'tethered' && (!fetch || MS.found), run = SKY && SKY.run;
+  if (G3) scene3({ station: !fetch, left: six - Rn.aboard, eng: engVis ? 'hang' : mine ? 'ship' : '', ship: shipId(), calm: sc === 'red' && Rn.engine !== 'aboard', others: helpersHere(run) });
   else {
     $('mSh').src = `kv/ship/frigate_${S.ship.tier}.webp`; $('mSt').hidden = fetch; $('mTug').hidden = fetch;
     $('mSt').classList.toggle('still', sc === 'red' && Rn.engine !== 'aboard'); $('mEng').classList.toggle('h', !engVis); $('mRope').hidden = !engVis;
   }
   $('mission').classList.toggle('fog', fetch && Rn.engine === 'tethered' && !MS.found);
-  const seats = Array.from({ length: six }, (_, i) => Rn.engine === 'aboard' || Rn.engine === 'carried' ? `<span class="seat eng">${I('ui/tech_crystal')}</span>` : `<span class="seat${i < Rn.aboard ? ' on' : ''}">${i < Rn.aboard ? I('ui/action_alliance') : ''}</span>`).join('');
-  if (!fetch) {
+  const seats = Array.from({ length: six }, (_, i) => mine ? `<span class="seat eng">${I('ui/tech_crystal')}</span>` : `<span class="seat${i < Rn.aboard ? ' on' : ''}">${i < Rn.aboard ? I('ui/action_alliance') : ''}</span>`).join('');
+  if (Rn.engine === 'carried' && !mine) { t = `Двигатель забрал капитан ${esc(Rn.helper || '')} — он везёт его в ваш порт.`; if (Rn.aboard < six && !fetch) { extra = `<div class="gang"><small>Трап</small><i class="zone"></i><i class="mark" id="gMark" style="left:50%"></i></div>`; btn = ['board', 'Принять на борт']; } else btn = ['return', 'В Гавань']; }
+  else if (!fetch) {
     if (Rn.engine === 'aboard') { t = 'Станцию сорвало с якорей. Ящик с двигателем занял все шесть мест — людей брать некуда.'; btn = ['tether', 'Двигатель на трос']; }
     else if (Rn.aboard < six) {
       t = (sc === 'red' ? 'Страховочная цепь: Брам закрепил станцию, трап стоит ровно.' : 'Ветер водит трап. Нажимайте, когда метка в зелёной зоне.') + (sc === 'green' ? ' Парусная сеть берёт двоих за раз.' : '');
@@ -593,34 +616,137 @@ function renderMission() {
     else if (!MS.hook) { t = (sc === 'amber' ? 'Посадочные огни показали трос в тумане. ' : 'Трос найден. ') + 'Зацепите двигатель лебёдкой.'; btn = ['hook', 'Зацепить']; }
     else { t = 'Двигатель на лебёдке. Поднимайте.'; btn = ['pickup', 'Поднять на борт']; }
   } else { t = 'Двигатель на борту. Возвращаемся.'; btn = ['return', 'В Гавань']; }
-  const sig = JSON.stringify([t, btn, seats, extra]); if (renderMission.sig === sig) return; renderMission.sig = sig;
-  $('mB').innerHTML = `<p>${t}</p>${extra}<div class="acts"><div class="seats"><small>БОРТ</small>${seats}</div>${btn ? `<button class="btn go" data-m="${btn[0]}">${btn[1]}</button>` : ''}</div>`;
+  const call = skyOK && !run && (Rn.engine === 'aboard' || Rn.engine === 'tethered') ? `<button class="btn lnk" data-m="call">Позвать капитанов</button>` : run && run.engine !== 'port' ? `<small class="hlp">Зов открыт · летят: ${run.members.length}</small>` : '';
+  const sig = JSON.stringify([t, btn, seats, extra, call]); if (renderMission.sig === sig) return; renderMission.sig = sig;
+  $('mB').innerHTML = `<p>${t}</p>${extra}<div class="acts"><div class="seats"><small>БОРТ</small>${seats}</div>${call}${btn ? `<button class="btn go" data-m="${btn[0]}">${btn[1]}</button>` : ''}</div>`;
+}
+/* Помощь другому капитану: учебный почтовик летит к его «Кромке»; что можно сделать — решает сервер */
+function renderAssist() {
+  const a = AS, me = SKY.me, mine = a.members.find(m => m.id === me), there = !mine || now() >= mine.at, who = esc(a.owner_name || '');
+  let t = '', btn = '', home = ['as-home', 'Домой'];
+  if (a.engine === 'port') { t = a.delivered_by === me ? `Двигатель доставлен в порт капитана ${who}. Помощь записана в журнал.` : `Двигатель уже в порту капитана ${who}.`; btn = home; }
+  else if (a.closed) { t = `Капитан ${who} закрыл рейс.`; btn = home; }
+  else if (!there) t = `Учебный почтовик идёт к «Кромке» капитана ${who}: <b data-cd="${mine.at}"></b>`;
+  else if (a.engine === 'aboard') t = `Мы у станции. Капитан ${who} ещё не повесил двигатель на трос — ждём.`;
+  else if (a.engine === 'tethered') { t = 'Двигатель висит на тросе. Кто первым подберёт, тот и везёт.'; btn = ['as-pick', 'Подобрать']; }
+  else if (a.carrier === me) { if (a.homeAt == null) { t = `Двигатель у нас. Везём его в порт капитана ${who}?`; btn = ['as-go', 'Везти в порт']; } else t = `Везём двигатель в порт капитана ${who}: <b data-cd="${a.homeAt}"></b>`; }
+  else { t = `Двигатель забрал капитан ${esc(a.carrier_name || '')}. Спасибо, что прилетели!`; btn = home; }
+  const carrying = a.engine === 'carried' && a.carrier === me, flying = carrying && a.homeAt != null;
+  if (G3) scene3({ station: a.station && !flying, left: flying ? 0 : 6 - (a.aboard || 0), eng: flying ? 'ship' : a.engine === 'tethered' ? 'hang' : carrying ? 'ship' : '', ship: there ? 'ships/frigate_t1' : '', shipName: 'Вы', title: flying ? '' : (a.station ? 'Станция' : 'Буй') + ' капитана ' + (a.owner_name || ''), others: flying ? [] : a.members.filter(m => m.id !== me && now() >= m.at).map(m => m.name) });
+  else { $('mSh').src = 'kv/ship/frigate_1.webp'; $('mSt').hidden = !a.station; $('mTug').hidden = !a.station; $('mEng').classList.toggle('h', a.engine !== 'tethered'); $('mRope').hidden = a.engine !== 'tethered'; }
+  $('mission').classList.remove('fog');
+  const leave = btn !== home && !flying ? `<button class="btn lnk" data-m="as-home">Улететь домой</button>` : '';
+  const sig = JSON.stringify(['as', t, btn, leave]); if (renderMission.sig === sig) return; renderMission.sig = sig;
+  $('mB').innerHTML = `<p>${t}</p><div class="acts"><div class="seats"><small>УЧЕБНЫЙ ПОЧТОВИК</small></div>${leave}${btn ? `<button class="btn go" data-m="${btn[0]}">${btn[1]}</button>` : ''}</div>`;
 }
 let gPos = .5;
 function gangMove() { const m = $('gMark'); if (!m) return; gPos = S.school === 'red' ? .5 : .5 + .44 * Math.sin(performance.now() / 520) * Math.cos(performance.now() / 1730); m.style.left = (gPos * 100) + '%'; }
-$('mB').addEventListener('click', e => {
+async function ownPickup() {   // свой двигатель: если рейс объявлен в общем небе, сначала спрашиваем сервер — вдруг его уже везёт помощник
+  const run = SKY && SKY.run;
+  if (run && run.engine !== 'port') {
+    const r = await scmd('run.pickup', { run: run.id });
+    if (!r.ok) { toast(r.code === 'NET' ? 'Нет связи с сервером. Повторите.' : r.run && r.run.carrier_name ? 'Двигатель уже забрал капитан ' + r.run.carrier_name + '.' : ERR[r.code] || ERR.BAD_STATE, 1); return; }
+  }
+  act('run.pickup');
+}
+$('mB').addEventListener('click', async e => {
   const b = e.target.closest('[data-m]'); if (!b) return; const m = b.dataset.m;
   if (m === 'tether') act('run.tether');
   else if (m === 'board') { if (Math.abs(gPos - .5) <= .13) act('run.board', { n: S.school === 'green' ? 2 : 1 }); else toast('Порыв ветра — трап увело. Ловите момент!', 1); }
   else if (m === 'return') act('trip.return');
   else if (m === 'search') { MS.until = now() + 4000; render(); }
   else if (m === 'hook') { MS.hook = true; render(); }
-  else if (m === 'pickup') act('run.pickup');
+  else if (m === 'pickup') ownPickup();
+  else if (m === 'call') openSheet('Общее небо', shSky);
+  else if (m === 'as-pick' || m === 'as-go') {
+    const r = await scmd(m === 'as-pick' ? 'run.pickup' : 'trip.return', { run: AS.id });
+    if (!r.ok) toast(r.code === 'NET' ? 'Нет связи с сервером. Повторите.' : r.run && r.run.carrier_name && r.run.carrier !== SKY.me ? 'Двигатель уже забрал капитан ' + r.run.carrier_name + '.' : ERR[r.code] || ERR.BAD_STATE, 1);
+    else if (r.run) skyTake(r.run);
+  } else if (m === 'as-home') { const id = AS.id; asGone = id; AS = null; renderMission.sig = ''; render(); scmd('party.leave', { run: id }); }
 });
+
+/* ---------- общее небо: много игроков (серверная часть — server/sql/karavan_1.sql) ---------- */
+let SKY = null, skyOK = null, skyOff = 0, skyAt = 0, skyBusy = false, AS = null, asGone = 0, skyCodeV = '';
+const SCOL = { blue: 'blue', green: 'green', red: 'red', amber: 'orange' }, JERR = { CARGO_FULL: 'В этом рейсе уже нет мест.', QUEUE_BUSY: 'Вы уже летите на помощь другому капитану.', WINDOW_CLOSED: 'Этот зов уже закрыт.', NET: 'Нет связи с сервером. Повторите.' };
+const rpc = (fn, body) => sbRest('POST', 'rpc/' + fn, body);
+function myCard() { const tr = S.ship.trip, e = tr && tr.t[tr.t.length - 1]; return { name: S.name, school: S.school, hall: S.b.hall, tier: S.ship.tier, chapter: S.chapter, trip: tr ? { r: tr.route, left: Math.max(0, e - now()), total: e - tr.t[0] } : null }; }
+function stamp(run) { if (run) { const t = now(); run.homeAt = run.home_ms == null ? null : t + run.home_ms; run.members.forEach(m => { m.at = t + m.eta_ms; }); } return run; }   // сроки сервера → наши часы
+function skyTake(run) { if (SKY && run && SKY.assist && SKY.assist.id === run.id) { SKY.assist = AS = stamp(run); renderMission.sig = ''; render(); } }
+async function skySync() {
+  if (!started || !S || KICKED || !SESS || skyBusy || (skyOK === false && Date.now() - skyAt < 60000)) return;
+  skyBusy = true; skyAt = Date.now();
+  try { const r = await rpc('kv_sync', { p: myCard() }); if (r && r.ok) { skyOK = true; skyOff = Date.now() - r.now; stamp(r.run); stamp(r.assist); SKY = r; onSky(); } }
+  catch (e) { if (/http 404/.test(e.message)) skyOK = false; }   // серверная часть ещё не поставлена
+  finally { skyBusy = false; }
+}
+async function scmd(type, args) {   // команда серверу: у каждой свой номер, повтор не выполняется дважды
+  if (!SESS) return { ok: false, code: 'NET' };
+  let r; try { r = await rpc('kv_cmd', { p_id: (SESS.id || 'player').slice(0, 8) + '-' + Date.now().toString(36) + '-' + (cseq++), p_type: type, p_args: args || {} }); } catch (e) { return { ok: false, code: 'NET' }; }
+  setTimeout(skySync, 60); return r || { ok: false, code: 'BAD_STATE' };
+}
+function onSky() {   // сервер сообщил новости: применяем к своему рейсу
+  const Rn = S.run, sr = SKY.run, me = SKY.me, other = Rn.engine === 'carried' && Rn.carrier && Rn.carrier !== S.uid;
+  if (sr) {
+    if (sr.engine === 'carried' && sr.carrier !== me && Rn.engine === 'tethered') { if (act('run.assist', { by: sr.carrier, name: sr.carrier_name }, 1).ok) toast('Капитан ' + (sr.carrier_name || '') + ' подобрал двигатель и везёт в ваш порт.'); }
+    else if (sr.engine === 'tethered' && other) { if (act('run.assist.back', {}, 1).ok) toast('Помощник пропал — двигатель снова на тросе.', 1); }
+    else if (sr.engine === 'port' && sr.delivered_by !== me && (Rn.engine === 'tethered' || other)) act('run.delivered', { by: sr.delivered_by, name: sr.delivered_name }, 1);
+    if ((S.run.engine === 'port' || S.run.engine === 'installed') && !onSky.closing) { onSky.closing = 1; scmd('run.close').then(() => { onSky.closing = 0; }); }
+  }
+  const a = SKY.assist; AS = a && a.id !== asGone ? a : null;
+  const d = $('skyDot'), n = SKY.calls.length; d.hidden = !n; d.textContent = n; d.parentNode.classList.toggle('pulse', n > 0 && !AS);
+  render();
+}
+function skyAfter(type) {   // владелец сообщает серверу о своём рейсе, если позвал на помощь
+  const run = SKY && SKY.run, Rn = S.run; if (!run || skyOK !== true) return;
+  if (type === 'run.tether' || type === 'run.board') scmd('run.report', { engine: Rn.engine === 'aboard' ? 'aboard' : 'tethered', aboard: Rn.aboard, station: Rn.aboard < 6 });
+  else if (type === 'trip.return' && Rn.engine === 'carried' && Rn.carrier === S.uid) scmd('trip.return', { run: run.id });
+}
+setInterval(() => { if (!started || document.hidden) return; const fast = AS || (SKY && SKY.run && SKY.run.engine !== 'port'); if (fast || Date.now() - skyAt >= 4000) skySync(); }, 1500);
+function ghostAt(tr) {   // где сейчас чужой корабль: рейс по общей карте и время сервера
+  const N = R.MAP.nodes, r = tr.r || [], t = Date.now() - skyOff, L = []; if (r.length < 2 || t >= tr.b) return null; let sum = 0;
+  for (let i = 1; i < r.length; i++) { if (!N[r[i - 1]] || !N[r[i]]) return null; const e = R.MAP.edges.find(e => (e[0] === r[i - 1] && e[1] === r[i]) || (e[1] === r[i - 1] && e[0] === r[i])); L.push(e ? e[2] : 1); sum += L[i - 1]; }
+  let d = Math.min(1, Math.max(0, (t - tr.a) / Math.max(1, tr.b - tr.a))) * sum, i = 0; while (i < L.length - 1 && d > L[i]) { d -= L[i]; i++; }
+  const a = N[r[i]], b = N[r[i + 1]], k = Math.min(1, d / L[i]); return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, hx: b.x - a.x, hy: b.y - a.y };
+}
+const ghosts = () => SKY ? SKY.sky.filter(p => p.trip).slice(0, 12) : [];
+function shSky() {
+  if (skyOK === false) return `<p class="note warn">Общее небо включится после обновления сервера игры. Пока можно играть одному.</p>`;
+  if (!SKY) return `<p>Связываемся с небом…</p>`;
+  const Rn = S.run, sr = SKY.run && SKY.run.engine !== 'port' ? SKY.run : null, can = !SKY.run && (Rn.engine === 'aboard' || Rn.engine === 'tethered') && S.fl.bram; let h = '';
+  if (sr) h += `<h3>Мой зов на помощь</h3><div class="li">${I('ui/action_rally')}<div><b>Код: ${esc(sr.code)}</b><small>${sr.code_ms > 0 ? 'Код действует ещё ' + Math.ceil(sr.code_ms / 60000) + ' мин.' : 'Срок кода вышел.'} Зов видят все капитаны в игре.</small><small>${sr.members.length ? 'Летят на помощь: ' + sr.members.map(m => esc(m.name)).join(', ') : 'Пока никто не откликнулся.'}</small></div><button class="btn lnk" data-a="sky-close">Отозвать</button></div>`;
+  else if (can) h += `<div class="buy"><p class="note" style="flex:1">Двигатель с троса может забрать другой капитан и привезти в ваш порт. Позвать можно всех, кто сейчас в игре.</p><button class="btn go" data-a="sky-call">Позвать</button></div>`;
+  h += `<h3 style="margin-top:.8rem">Зовут на помощь</h3>` + (SKY.calls.length ? `<div class="list">${SKY.calls.map(c => `<div class="li">${I((SCH[c.school] || SCH.blue).em)}<div><b>${esc(c.name)}</b><small>${c.engine === 'tethered' ? 'Двигатель на тросе у «Кромки»' : 'Летит к «Кромке» с двигателем'} · летят на помощь: ${c.helpers}</small></div><button class="btn go" data-a="sky-join" data-v="${c.id}"${AS ? ' disabled' : ''}>Лететь</button></div>`).join('')}</div>` : `<p class="note">Сейчас никто не зовёт.</p>`);
+  h += `<div class="buy" style="margin:.6rem 0 1rem"><input class="inp" id="skyCode" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="Код приглашения от друга" value="${esc(skyCodeV)}" style="flex:1;text-transform:uppercase"><button class="btn" data-a="sky-code"${AS ? ' disabled' : ''}>По коду</button></div>`;
+  const row = (p, you) => `<div class="li${you ? ' me' : ''}">${I((SCH[p.school] || SCH.blue).em)}<div><b>${esc(p.name)}${you ? ' (вы)' : ''}</b><small>Зал ${ROM[p.hall] || 'I'} · корабль ${ROM[p.tier] || 'I'} · ${p.trip ? 'в рейсе: ' + esc((R.MAP.nodes[p.trip.r[p.trip.r.length - 1]] || {}).name || 'небо') : 'в порту'}${p.assists ? ' · помог другим: ' + p.assists : ''}</small></div></div>`;
+  return h + `<h3>Капитаны в небе: ${SKY.online}</h3><div class="list">${row({ name: S.name, school: S.school, hall: S.b.hall, tier: S.ship.tier, trip: S.ship.trip ? { r: S.ship.trip.route } : null, assists: SKY.assists }, 1)}${SKY.sky.map(p => row(p)).join('')}</div>`;
+}
+async function skyDo(a, v) {
+  if (a === 'sky-call') { const Rn = S.run, r = await scmd('party.create', { engine: Rn.engine === 'aboard' ? 'aboard' : 'tethered', aboard: Rn.rescued === 6 ? 6 : Rn.aboard, station: !(Rn.aboard === 6 || Rn.rescued === 6), open: true }); toast(r.ok ? 'Зов отправлен всем капитанам в игре.' : JERR[r.code] || ERR.BAD_STATE, !r.ok); }
+  else if (a === 'sky-close') await scmd('run.close');
+  else {
+    const code = (($('skyCode') || {}).value || '').trim(); if (a === 'sky-code' && code.length < 6) return toast('В коде шесть знаков.', 1);
+    const r = await scmd('party.join', a === 'sky-code' ? { code } : { run: +v });
+    if (!r.ok) return toast(JERR[r.code] || (r.code === 'BAD_STATE' ? 'Это ваш собственный рейс.' : ERR.BAD_STATE), 1);
+    skyCodeV = ''; asGone = 0; closeSheet(); if (!SKY.assist) { SKY.assist = AS = stamp(r.run); renderMission.sig = ''; render(); }
+  }
+}
 
 /* ---------- окна ---------- */
 function openSheet(title, fn, sm) {
-  sheetFn = () => { $('shT').textContent = typeof title === 'function' ? title() : title; const b = $('shB'), st = b.scrollTop, h = fn(); if (b._h !== h) { b._h = h; b.innerHTML = h; b.scrollTop = st; } };
+  sheetFn = () => { $('shT').textContent = typeof title === 'function' ? title() : title; const b = $('shB'), st = b.scrollTop, h = fn(); if (b._h !== h) { const f = document.activeElement && b.contains(document.activeElement) ? document.activeElement.id : ''; b._h = h; b.innerHTML = h; b.scrollTop = st; if (f && $(f)) { $(f).focus(); try { $(f).setSelectionRange(99, 99); } catch (e) { } } } };
   $('shB')._h = null; $('shP').classList.toggle('sm', !!sm); $('sheet').hidden = false; sheetFn(); live();
 }
 function closeSheet() { sheetFn = null; $('sheet').hidden = true; }
 $('shX').onclick = closeSheet;
+$('sheet').addEventListener('input', e => { if (e.target.id === 'skyCode') skyCodeV = e.target.value.toUpperCase(); });
 $('sheet').addEventListener('click', e => { if (e.target === $('sheet')) return closeSheet(); const a = e.target.closest('[data-a]'); if (a) doA(a.dataset.a, a.dataset.v); });
 function doA(a, v) {
   switch (a) {
     case 'build': { const r = act(S.b[v] ? 'build.upgrade' : 'build.start', { kind: v }); if (r.ok && !S.b[v]) closeSheet(); break; }
     case 'assign': if (act('crew.assign', { id: v }).ok) toast(CAP[v].n + ' ведёт корабль.'); break;
     case 'crew': openSheet('Экипаж', shCrew); break;
+    case 'sky': openSheet('Общее небо', shSky); break;
+    case 'sky-call': case 'sky-close': case 'sky-join': case 'sky-code': skyDo(a, v); break;
     case 'repair': act('dock.repair'); break;
     case 'land': act('run.land'); break;
     case 'install': act('radio.install'); break;
@@ -635,7 +761,7 @@ function doA(a, v) {
     case 'close': closeSheet(); break;
     case 'install-app': install(); break;
     case 'reset': openSheet('Начать заново?', () => `<p>Порт, корабль и пройденные главы будут сброшены. Вернуть их будет нельзя.</p><div class="acts"><button class="btn" data-a="close">Отмена</button><button class="btn bad" data-a="reset2">Сбросить</button></div>`, 1); break;
-    case 'reset2': closeSheet(); started = false; S = null; if (G3) G3D.show(null); portSig = mapSig = ''; renderMission.sig = ''; renderPort.hint = null; try { localStorage.removeItem(LKEY); } catch (e) { } showOnb(); break;
+    case 'reset2': closeSheet(); started = false; S = null; AS = null; if (SKY && SKY.run) scmd('run.close'); if (G3) G3D.show(null); portSig = mapSig = ''; renderMission.sig = ''; renderPort.hint = null; try { localStorage.removeItem(LKEY); } catch (e) { } showOnb(); break;
     case 'logout': logout(); break;
   }
 }
@@ -672,7 +798,7 @@ function openB(kind) {
       if (S.mj) sp = `<p class="cost"><span>${I('ui/tech_crystal')}Ставим двигатель: <span data-cd="${S.mj.end}"></span></span></p>`;
       else if (Rn.engine === 'installed') sp = S.fl.mira ? `<p class="note">Приёмник записал первую часть послания.</p><div class="acts"><button class="btn" data-a="mail" data-v="mira">Запись</button></div>` : S.fl.clocks ? `<p class="note warn">Эфир ожил. Включите приёмник.</p><div class="acts"><button class="btn go" data-a="listen">Включить</button></div>` : `<p class="note">Мачта работает, но эфир пуст. ${(S.b.shipyard | 0) >= 1 ? 'Пусть Ника осмотрит причалы у буя.' : 'Сначала запустите верфь.'}</p>`;
       else if (Rn.engine === 'port') sp = (S.b.warehouse | 0) >= 1 ? `<p class="note warn">Двигатель в порту. Установка займёт 5 секунд.</p><div class="acts"><button class="btn go" data-a="install">Поставить</button></div>` : `<p class="note warn">Двигатель в порту, но сначала нужен склад.</p>`;
-      else sp = `<p class="note">Мачта молчит: ей нужен двигатель. ${Rn.engine === 'aboard' ? 'Сейчас он на борту — его ждут на «Кромке».' : Rn.engine === 'tethered' ? 'Он висит на тросе там, где стояла «Кромка».' : 'Корабль уже везёт его в порт.'}</p>`;
+      else sp = `<p class="note">Мачта молчит: ей нужен двигатель. ${Rn.engine === 'aboard' ? 'Сейчас он на борту — его ждут на «Кромке».' : Rn.engine === 'tethered' ? 'Он висит на тросе там, где стояла «Кромка».' : Rn.carrier && Rn.carrier !== S.uid ? 'Его везёт капитан ' + esc(Rn.helper || '') + '.' : 'Корабль уже везёт его в порт.'}</p>`;
     }
     if (kind === 'shipyard') {
       if (lv === 0) sp = j && j.k === 'restore' ? `<p class="cost"><span>${I('ui/item_hammer')}Запускаем верфь: <span data-cd="${j.end}"></span></span></p>` : `<p class="note">Верфь повреждена бурей. Корабль летает, но улучшать его негде.</p>` + (Rn.engine === 'installed' ? `<div class="buy">${costRow(R.BAL.tut.shipyard.c, R.BAL.tut.shipyard.t)}<button class="btn go" data-a="restore"${j ? ' disabled' : ''}>Запустить</button></div>` : `<p class="note warn">Сначала поставьте двигатель на радиомачту.</p>`);
@@ -697,7 +823,7 @@ function shJournal() {
   const o = R.objectives(S), m = R.m1(S), EN = { aboard: 'на борту', tethered: 'на тросе', carried: 'в пути', port: 'в порту', installed: 'на мачте' };
   return `<h3>Глава ${o.chapter}. ${esc(o.title)}</h3><div class="list">${o.list.map(x => `<div class="li${x.done ? ' done' : ''}">${I(OBJI[x.id] || 'ui/action_quests')}<div><b>${esc(x.text)}</b></div>${x.done ? '<span class="mk">✓</span>' : ''}</div>`).join('')}</div>
    ${o.chapter >= 4 ? '<p class="note">Глава 4 «Два рассвета» — совместный рейс с другом. Она появится в следующем обновлении; пока можно укреплять порт.</p>' : ''}
-   <h3 style="margin-top:1rem">Журнал рейса</h3><div class="rec"><div><small>Спасено</small><b>${m.rescued} из 6</b></div><div><small>Двигатель</small><b>${EN[m.engine]}</b></div><div><small>Склад</small><b>${ROM[m.warehouse]}</b></div><div><small>Верфь</small><b>${ROM[m.shipyard]}</b></div><div><small>Глава</small><b>${m.chapter}</b></div></div>`;
+   <h3 style="margin-top:1rem">Журнал рейса</h3><div class="rec"><div><small>Спасено</small><b>${m.rescued} из 6</b></div><div><small>Двигатель</small><b>${EN[m.engine]}</b></div><div><small>Склад</small><b>${ROM[m.warehouse]}</b></div><div><small>Верфь</small><b>${ROM[m.shipyard]}</b></div><div><small>Глава</small><b>${m.chapter}</b></div></div>${SKY && SKY.assists ? `<p class="note">Помощь другим капитанам: доставлено двигателей — ${SKY.assists}.</p>` : ''}`;
 }
 function shMail() {
   const L = S.mail.slice().reverse();
@@ -706,7 +832,7 @@ function shMail() {
 function openMail(id) {
   const d = MAIL[id], m = S.mail.find(x => x.id === id); if (!d || !m) return;
   if (!m.read) act('letter.read', { id }, 1);
-  openSheet(d.t, () => `<div class="letter"><b>${esc(d.from)}</b>${esc(d.body)}</div><div class="acts"><button class="btn lnk" data-a="mails">Все письма</button>${id === 'bram' && S.run.rescued < 6 && !S.run.docked && S.ship.at === 'H' && !S.ship.trip ? '<button class="btn go" data-a="map" data-v="K">К карте</button>' : '<button class="btn" data-a="close">Закрыть</button>'}</div>`);
+  openSheet(d.t, () => `<div class="letter"><b>${esc(d.from)}</b>${esc(typeof d.body === 'function' ? d.body(S) : d.body)}</div><div class="acts"><button class="btn lnk" data-a="mails">Все письма</button>${id === 'bram' && S.run.rescued < 6 && !S.run.docked && S.ship.at === 'H' && !S.ship.trip ? '<button class="btn go" data-a="map" data-v="K">К карте</button>' : '<button class="btn" data-a="close">Закрыть</button>'}</div>`);
 }
 function shCrew() {
   return `<div class="list">${['nika', 'tikhon', 'bram', 'iva'].map(k => { const c = CAP[k], on = S.crew.indexOf(k) >= 0; return `<div class="li face${on ? '' : ' lock'}">${I(c.img)}<div><b>${c.n}</b><small>${c.r}${on ? (S.ship.pilot === k ? ' · ведёт корабль' : ' · в экипаже') : ''}</small>${on ? '' : `<small>${c.how}</small>`}</div>${on ? (k === 'nika' && !S.ship.pilot ? '<button class="btn go" style="margin-left:auto" data-a="assign" data-v="nika">На рейс</button>' : '<span class="mk">✓</span>') : ''}</div>`; }).join('')}</div>`;
@@ -738,5 +864,5 @@ function preload() { ['bg/storm', 'cap/nika', 'cap/bram', 'cap/tikhon', 'cap/mir
 /* ---------- старт страницы ---------- */
 SESS = sGet(); if (SESS && SESS.at) showSigned(); else showLogin(); updInst();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
-if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.__kv = { get S() { return S; }, R, act, g3: () => G3 ? G3D.stat() : null, skip: ms => { OFF += ms; tick(); }, view: () => view };
+if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.__kv = { get S() { return S; }, R, act, sky: () => SKY, sync: skySync, g3: () => G3 ? G3D.stat() : null, skip: ms => { OFF += ms; tick(); }, view: () => view };
 })();

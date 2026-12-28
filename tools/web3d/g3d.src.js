@@ -133,7 +133,7 @@ function move(name, k, p, r) {   // быстро подвинуть один п�
 }
 
 /* ---------- камера ---------- */
-function aim(S, X, Y, Z) { const th = S.d.th * RAD, c = S.cam; c.position.set(X, Y + 160 * Math.sin(th), Z + 160 * Math.cos(th)); c.lookAt(X, Y, Z); c.updateProjectionMatrix(); }
+function aim(S, X, Y, Z) { const th = S.d.th * RAD, c = S.cam; c.position.set(X, Y + 160 * Math.sin(th), Z + 160 * Math.cos(th)); c.lookAt(X, Y, Z); c.updateProjectionMatrix(); c.updateMatrixWorld(); c.matrixWorldInverse.copy(c.matrixWorld).invert(); }
 function camV(S) {   // кадр 1536×1024, сдвинутый и увеличенный как слой с подписями
   const v = S.v, d = S.d, c = S.cam, k = PPM * v.s;
   c.left = -v.vw / 2 / k; c.right = v.vw / 2 / k; c.top = v.vh / 2 / k; c.bottom = -v.vh / 2 / k;
@@ -194,6 +194,7 @@ function init(canvas, o) {
 const api = {
   init, sync, move, view, fit, resize,
   show(name) { cur = SC[name] ? name : null; },
+  px(name, p) { const S = SC[name]; if (!S) return null; V.set(p[0], p[1], p[2]).project(S.cam); return [(V.x + 1) / 2 * (cv.clientWidth || 1), (1 - V.y) / 2 * (cv.clientHeight || 1)]; },   // точка сцены → точка экрана
   dim(id) { const m = opt.models && opt.models[id]; return m ? m.d : null; },
   sock(id, name) { const m = opt.models && opt.models[id]; return m && m.s ? m.s[name] : null; },
   preload(ids) { ids.forEach(id => get(id).catch(() => { })); },
