@@ -1,11 +1,12 @@
 {
   "name": "sky-caravan",
-  "version": "0.2.0",
+  "version": "0.4.0",
   "private": true,
   "description": "Небесный караван. Когда погаснут маяки — мобильная стратегия о воздушном порте",
   "scripts": {
     "test": "node tests/rules.test.js",
     "assets": "python3 -B tools/kvpack.py",
+    "assets2": "python3 -B tools/kvpack2.py",
     "serve": "npx serve docs",
     "ios": "npx cap sync ios && npx cap open ios",
     "android": "npx cap sync android && npx cap open android",

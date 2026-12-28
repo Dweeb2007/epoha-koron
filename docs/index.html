@@ -211,6 +211,32 @@ button.li:active{background:rgba(29,74,143,.8)}
 .say>i{position:absolute;right:1.5rem;bottom:.7rem;font:400 1.05rem 'Russo One',sans-serif;font-style:normal;color:var(--gold3);animation:blink 1.2s infinite}
 .say>em{position:absolute;left:50%;top:-3.2rem;transform:translateX(-50%);width:23rem;height:7.2rem;background:url(kv/ui/f_bar.webp) center/100% 100% no-repeat;display:grid;place-items:center;font:400 1.3rem 'Russo One',sans-serif;font-style:normal;color:var(--ink);white-space:nowrap}
 
+/* ---------- расширение набора картинок (kv/x): главы, уровни зданий, предметы в письмах, лица на борту ---------- */
+#story.chap{align-items:center;background:rgba(5,14,34,.8)}
+.say.chap{width:auto;min-height:0;padding:1rem 1rem 1.2rem;text-align:center}
+.say.chap>img{position:static;display:block;width:auto;height:min(27rem,calc(100vh - 13.5rem - var(--st) - var(--sb)));aspect-ratio:766/510;object-fit:cover;border-radius:1rem;border:.2rem solid var(--gold);box-shadow:0 0 0 .14rem #5a3a08;filter:none}
+.say.chap>small{display:block;margin-top:.7rem;font:400 1.15rem 'Russo One',sans-serif;color:var(--gold3);letter-spacing:.14em;text-transform:uppercase}
+.say.chap>p{margin:.1rem 0 0;font:400 2.1rem/1.15 'Russo One',sans-serif;color:#fff;white-space:normal;text-shadow:0 .15rem 0 #06132c}
+.say.chap>i{right:1.2rem;bottom:.5rem}
+.chs{display:grid;grid-template-columns:repeat(5,1fr);gap:.6rem;margin:0 0 1rem}
+.chc{display:block;min-width:0;padding:0 0 .45rem;border-radius:1rem;border:.16rem solid #35589a;background:rgba(6,19,44,.62);color:var(--ink);text-align:center;overflow:hidden}
+.chc>img{display:block;width:100%;aspect-ratio:766/510;object-fit:cover;pointer-events:none}
+.chc>small{display:block;margin-top:.3rem;font:400 .95rem 'Russo One',sans-serif;color:var(--gold3);letter-spacing:.06em}
+.chc>b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;min-height:2.3em;padding:0 .3rem;font:500 1.02rem/1.15 Rubik,sans-serif;overflow:hidden}
+.chc.on{border-color:var(--gold);box-shadow:0 0 0 .12rem #fff3c4,0 0 1rem rgba(242,193,78,.45)}
+button.chc:active{transform:scale(.96)}
+.chc.lock>img{width:46%;margin:11.2% auto;aspect-ratio:1;object-fit:contain;opacity:.55;filter:grayscale(.3)}
+.chc.lock>b{color:var(--mut);font-weight:400}
+.pic.rv,.nx.rv{border-radius:1.3rem;border:.2rem solid var(--gold);background:radial-gradient(ellipse at 50% 88%,rgba(255,255,255,.55),rgba(255,255,255,0) 62%),linear-gradient(#58a9ee,#bfe2fb);padding:.6rem;object-fit:contain;filter:none;box-shadow:0 .3rem .7rem rgba(0,0,0,.35)}
+.uph{display:flex;align-items:center;gap:.9rem}
+.uph h3{margin:0}
+.uph .cost{margin:.2rem 0 0}
+.nx{flex:none;width:6.2rem;height:6.2rem}
+.nx.rv{padding:.25rem;border-radius:1rem}
+.letter>.lp{float:right;display:flex;gap:.4rem;margin:0 0 .5rem 1rem}
+.letter>.lp>img{width:6.4rem;height:6.4rem;object-fit:contain;filter:drop-shadow(0 .3rem .3rem rgba(90,60,10,.35))}
+.seat img[src*="/face/"]{width:100%;height:100%;border-radius:.65rem;object-fit:cover}
+
 /* ---------- рейс у станции ---------- */
 #mission{position:absolute;inset:0;z-index:5;overflow:hidden;background:#27307a url(kv/bg/storm.webp) center/cover}
 #mission::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 60% 40%,transparent 30%,rgba(8,12,50,.55))}
@@ -356,8 +382,8 @@ button.li:active{background:rgba(29,74,143,.8)}
   </div></div>
   <div class="pan" id="onb" hidden><h2>Новый капитан</h2><div class="body" id="onbB"></div></div>
 </div>
-<script src="js/rules.js?v=4"></script>
-<script src="js/g3d.js?v=4"></script>
-<script src="js/app.js?v=4"></script>
+<script src="js/rules.js?v=5"></script>
+<script src="js/g3d.js?v=5"></script>
+<script src="js/app.js?v=5"></script>
 </body>
 </html>

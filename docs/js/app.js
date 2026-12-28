@@ -2,7 +2,7 @@
    Правила и числа живут в rules.js (KVR); здесь только показ и нажатия. Любое действие игрока — команда act(type, args). */
 (() => {
 'use strict';
-const R = KVR, $ = id => document.getElementById(id), VER = '0.3 · этап М1, 3D, общее небо';
+const R = KVR, $ = id => document.getElementById(id), VER = '0.4 · этап М1, 3D, общее небо';
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ROM = ['—', 'I', 'II', 'III', 'IV', 'V'];
 let OFF = 0; const now = () => Date.now() + OFF;
@@ -44,7 +44,7 @@ const CAP = {
   tikhon: { n: 'Тихон Лис', r: 'Судовой врач', img: 'cap/tikhon', how: 'Придёт, когда вы высадите шестерых с «Кромки».' },
   bram: { n: 'Брам Рук', r: 'Буксирщик', img: 'cap/bram', how: 'Придёт, когда двигатель встанет на радиомачту.' },
   iva: { n: 'Ива Рен', r: 'Механик', img: 'cap/iva', how: 'Появится в главе 4 «Два рассвета».' },
-  mira: { n: 'Мира', r: 'Радист', img: 'cap/mira' }, leya: { n: 'Лея', r: 'Пассажирка «Кромки»' }
+  mira: { n: 'Мира', r: 'Радист', img: 'cap/mira' }, leya: { n: 'Лея', r: 'Пассажирка «Кромки»', img: 'x/cap/lea' }
 };
 const SCH = {
   blue: { n: 'Синие верфи', em: 'em/blue_wings', p: 'Кран с запасным плечом', d: 'двигатель поднимается на борт одним действием.' },
@@ -53,16 +53,18 @@ const SCH = {
   amber: { n: 'Янтарные острова', em: 'em/gold_sun', p: 'Посадочные огни', d: 'огни показывают трос в тумане.' }
 };
 const MAIL = {
-  bram: { from: 'Брам Рук, станция «Кромка»', t: 'Посылка для «Кромки»', ic: 'ui/action_mail', body: 'Капитан!\n\nВетер крепчает, станцию бьёт о причальные цепи. Наш двигатель встал. Запасной уже у вас на борту — ящик с моим именем.\n\nДовезите его до «Кромки» как можно скорее. Путь лежит через сигнальный буй. На станции шестеро пассажиров, я при буксире.\n\nБрам Рук, буксирщик' },
-  leya: { from: 'Лея, пассажирка «Кромки»', t: 'Обратный билет', ic: 'ui/item_scroll', body: 'Билет из синего стекла, две половинки. На одной выбито «Кромка — Столица», на другой — «Обратно».\n\n«Вы же почту возите? Тогда найдите, пожалуйста, куда её теперь отправлять».' },
-  bram2: { from: 'Брам Рук', t: 'Двигатель на тросе', ic: 'ui/tech_crystal', body: 'Капитан, шестерых вы вывезли — спасибо.\n\nСтанцию я не удержал: она ушла в облака. Но двигатель цел, висит на страховочном тросе там, где стояла «Кромка». Заберите его. Вашей радиомачте он нужнее, чем пустому небу.\n\nБрам' },
-  nika: { from: 'Ника Вейл, штурман', t: 'Пустые причалы', ic: 'ui/action_scout', body: 'Капитан, верфь работает — корабль готов к разведке.\n\nУ сигнального буя стоят причалы, к которым всегда приходили столичные рейсы. Отправьте меня посмотреть, что там сейчас.\n\nНика' },
-  helper: { from: 'Общее небо', t: 'Двигатель доставили', ic: 'ui/action_rally', body: S => 'Капитан ' + (S.run.helper || '') + ' подобрал двигатель с троса у «Кромки» и привёз его в ваш порт.\n\nТеперь двигатель можно ставить на радиомачту.' },
-  mira: { from: 'Запись приёмника', t: 'Голос в эфире. Часть первая', ic: 'ui/map_beacon_icon', body: 'Третий день тишины. Часы на причалах стоят: 03:17.\n\n«Мы живы. Если хотите нас найти, погасите свои маяки…»\n\nСигнал повторяется по кругу. Остальное пока не разобрать.' }
+  bram: { from: 'Брам Рук, станция «Кромка»', t: 'Посылка для «Кромки»', ic: 'x/item/postal_letter', pic: ['x/item/spare_engine'], body: 'Капитан!\n\nВетер крепчает, станцию бьёт о причальные цепи. Наш двигатель встал. Запасной уже у вас на борту — ящик с моим именем.\n\nДовезите его до «Кромки» как можно скорее. Путь лежит через сигнальный буй. На станции шестеро пассажиров, я при буксире.\n\nБрам Рук, буксирщик' },
+  leya: { from: 'Лея, пассажирка «Кромки»', t: 'Обратный билет', ic: 'x/item/glass_ticket_left', pic: ['x/item/glass_ticket_left', 'x/item/glass_ticket_right'], body: 'Билет из синего стекла, две половинки. На одной выбито «Кромка — Столица», на другой — «Обратно».\n\n«Вы же почту возите? Тогда найдите, пожалуйста, куда её теперь отправлять».' },
+  bram2: { from: 'Брам Рук', t: 'Двигатель на тросе', ic: 'x/item/spare_engine', pic: ['x/item/spare_engine'], body: 'Капитан, шестерых вы вывезли — спасибо.\n\nСтанцию я не удержал: она ушла в облака. Но двигатель цел, висит на страховочном тросе там, где стояла «Кромка». Заберите его. Вашей радиомачте он нужнее, чем пустому небу.\n\nБрам' },
+  nika: { from: 'Ника Вейл, штурман', t: 'Пустые причалы', ic: 'x/item/telescope', pic: ['x/item/telescope'], body: 'Капитан, верфь работает — корабль готов к разведке.\n\nУ сигнального буя стоят причалы, к которым всегда приходили столичные рейсы. Отправьте меня посмотреть, что там сейчас.\n\nНика' },
+  helper: { from: 'Общее небо', t: 'Двигатель доставили', ic: 'ui/action_rally', pic: ['x/item/spare_engine'], body: S => 'Капитан ' + (S.run.helper || '') + ' подобрал двигатель с троса у «Кромки» и привёз его в ваш порт.\n\nТеперь двигатель можно ставить на радиомачту.' },
+  mira: { from: 'Запись приёмника', t: 'Голос в эфире. Часть первая', ic: 'x/item/radio_receiver', pic: ['x/item/radio_receiver', 'x/item/clock_0317'], body: 'Третий день тишины. Часы на причалах стоят: 03:17.\n\n«Мы живы. Если хотите нас найти, погасите свои маяки…»\n\nСигнал повторяется по кругу. Остальное пока не разобрать.' }
 };
+const CHT = ['', 'Посылка для «Кромки»', 'Обратный билет', 'Три дня тишины', 'Два рассвета'], CHPIC = 4;   // иллюстрации глав лежат в kv/x/story
+const chImg = n => 'x/story/ch' + (n < 10 ? '0' : '') + n;
 /* сюжетные сцены: показываются по порядку, когда условие выполнено и сцена ещё не видена (S.seen) */
 const SC = [
-  ['intro', () => true, [['nika', 'Ника Вейл, штурман. Добро пожаловать в Тихую Гавань, капитан! Назначьте меня на рейс — и разберём почту: там письмо с пометкой «срочно».']]],
+  ['intro', () => true, [['#', 'Глава 1\nПосылка для «Кромки»'], ['nika', 'Ника Вейл, штурман. Добро пожаловать в Тихую Гавань, капитан! Назначьте меня на рейс — и разберём почту: там письмо с пометкой «срочно».']]],
   ['adrift', S => S.run.docked, [['nika', 'Причалили… Стойте, цепи лопаются! Станцию сорвало с якорей!'], ['bram', 'Двигатель уже не поможет — снимайте людей! Я удержу станцию буксиром, сколько смогу.'], ['nika', 'Ящик с двигателем занял все шесть мест. Повесим его на страховочный трос — и берём людей.']]],
   ['six', S => S.chapter >= 2, [['bram', 'Все шестеро у вас? Летите! Двигатель на тросе не пропадёт.'], ['#', 'Глава 2\nОбратный билет']]],
   ['homefull', S => S.chapter >= 2 && S.ship.at === 'H' && !S.ship.trip, [['nika', 'Мы дома. Но причал разбит бурей — людям не сойти. Сначала чиним причал.']]],
@@ -77,7 +79,7 @@ const SC = [
 const ERR = { NO_ACCESS: 'Нет доступа.', BAD_STATE: 'Сейчас это сделать нельзя.', CARGO_FULL: 'На борту нет свободных мест.', QUEUE_BUSY: 'Очередь занята — дождитесь конца работ.', NOT_ENOUGH: 'Не хватает ресурсов.', STALE_REV: 'Данные устарели, повторите.', TARGET_HIDDEN: 'Цель скрыта.', WINDOW_CLOSED: 'Сюда сейчас лететь незачем.' };
 const WHY = { later: 'Здание заработает в одном из следующих обновлений.', restore: 'Сначала запустите верфь.', max: 'Это наивысший уровень.', story: 'Сначала высадите людей с «Кромки».', shipyard: 'Сначала запустите верфь: до этого в порту идут только срочные работы.', busy: 'Строитель занят другой работой.', slip: 'Стапель верфи занят.', res: 'Не хватает ресурсов.' };
 const why = x => x.why === 'hall' ? 'Нужен зал порта уровня ' + ROM[x.need] + '.' : x.why === 'hallreq' ? 'Нужны склад и верфь уровня ' + ROM[x.need] + '.' : WHY[x.why] || '';
-const OBJI = { nika: 'ui/action_captain', ticket: 'ui/item_scroll', letter: 'ui/action_mail', fly: 'ui/item_compass', tether: 'ui/tech_crystal', board: 'ui/action_alliance', home: 'ui/action_home', pier: 'ui/item_hammer', land: 'ui/action_alliance', wh: 'ui/item_hammer', engine: 'ui/tech_crystal', mast: 'ui/map_beacon_icon', yard: 'ui/action_fleet', scout: 'ui/action_scout', radio: 'ui/map_beacon_icon', saw: 'ui/item_hammer', quarry: 'ui/item_hammer', hall2: 'ui/item_hammer', ship2: 'ui/action_fleet' };
+const OBJI = { nika: 'ui/action_captain', ticket: 'x/item/glass_ticket_left', letter: 'x/item/postal_letter', fly: 'ui/item_compass', tether: 'x/item/spare_engine', board: 'ui/action_alliance', home: 'ui/action_home', pier: 'ui/item_hammer', land: 'ui/action_alliance', wh: 'ui/item_hammer', engine: 'x/item/spare_engine', mast: 'ui/map_beacon_icon', yard: 'ui/action_fleet', scout: 'x/item/telescope', radio: 'x/item/radio_receiver', saw: 'ui/item_hammer', quarry: 'ui/item_hammer', hall2: 'ui/item_hammer', ship2: 'ui/action_fleet' };
 
 /* ---------- состояние экрана ---------- */
 let SESS = null, S = null, EPO = null, started = false, view = 'port', sel = null, sheetFn = null, story = null;
@@ -243,7 +245,7 @@ function init3d() {   // включаем 3D-сцены; если видеока
   if (!G3) { $('pbg').src = 'kv/bg/port.webp'; return; }
   G3D.resize(); camP.c.mx = .1; camP.c.my = .22;
   $('load').hidden = false; const t0 = Date.now(), iv = setInterval(() => { if (!G3D.busy() || Date.now() - t0 > 9000) { clearInterval(iv); $('load').hidden = true; } }, 200);
-  setTimeout(() => G3D.preload(['campaign/kromka_station', 'ships/repair_tug', 'props/spare_engine', 'props/tow_cable', 'world/city_blue', 'world/relay_beacon', 'world/metal_node', 'campaign/empty_dock', 'characters/lea', 'characters/passenger_m', 'characters/passenger_f', 'characters/dockworker', 'decor/storm_cloud', 'decor/wooden_pier', 'buildings/construction_site', 'buildings/warehouse_t1']), 2500);
+  setTimeout(() => G3D.preload(['campaign/kromka_station', 'ships/repair_tug', 'props/spare_engine', 'props/tow_cable', 'world/city_blue', 'world/relay_beacon', 'world/metal_node', 'campaign/empty_dock', 'characters/postal_worker', 'characters/shipwright', 'characters/dock_engineer', 'characters/lea', 'characters/passenger_m', 'characters/passenger_f', 'characters/dockworker', 'decor/storm_cloud', 'decor/wooden_pier', 'buildings/construction_site', 'buildings/warehouse_t1']), 2500);
 }
 function enter(claim) {
   $('splash').hidden = true; $('splash').classList.remove('ob', 'kb'); $('onb').hidden = true; $('game').hidden = false; document.body.classList.add('ingame');
@@ -403,7 +405,9 @@ function b3id(kind, lv) {   // модель здания нужного уров
   return 'buildings/' + (B3[kind] || kind) + '_t' + Math.max(1, Math.min(5, lv));
 }
 /* картинки для окон: в 3D — снимки моделей из набора, иначе рисованные */
-const bpic = (kind, lv) => G3 ? `<img class="pic pv" src="kv3d/pv/${b3id(kind, lv).split('/')[1]}.webp" alt="">` : `<img class="pic" src="kv/${B[kind].img(Math.max(1, lv))}.webp" alt="">`;
+const bsrc = (kind, lv) => { const id = b3id(kind, lv).split('/')[1]; return /_t[1-5]$/.test(id) ? 'kv/x/b/' + id + '.webp' : 'kv3d/pv/' + id + '.webp'; };
+const bpic = (kind, lv) => G3 ? `<img class="pic ${/\/x\//.test(bsrc(kind, lv)) ? 'rv' : 'pv'}" src="${bsrc(kind, lv)}" alt="">` : `<img class="pic" src="kv/${B[kind].img(Math.max(1, lv))}.webp" alt="">`;
+const bnext = (kind, lv) => G3 && lv >= 1 && lv <= 5 && /\/x\//.test(bsrc(kind, lv)) ? `<img class="nx rv" src="${bsrc(kind, lv)}" alt="">` : '';
 const spic = (tier, cls) => M3D ? `<img class="${cls} pv" src="kv3d/pv/frigate_t${tier}${tier === 5 ? '_gold' : ''}.webp" alt="">` : `<img class="${cls}" src="kv/ship/frigate_${tier}.webp" alt="">`;
 const shipId = () => 'ships/frigate_t' + S.ship.tier + (S.ship.tier === 5 ? '_gold' : '');
 function box3(id, px, py, s) {   // рамка модели в точках кадра: низ по центру (x, y), ширина, высота
@@ -419,6 +423,16 @@ function people() {   // кто ходит по острову; точки — �
   }
   if (S.crew.indexOf('tikhon') >= 0) P('tikhon', 'tikhon', [[-4.6, 7.6], [-9.4, 7.4], [-1.2, 7.8]]);
   if (S.crew.indexOf('bram') >= 0) P('bram', 'bram', [[13.6, 7.4], [10.2, 7.6]]);
+  P('post', 'postal_worker', [[-3.5, -7.5], [5.5, -7.4], [-9, -7.6]]);                      // порт почтовый: почтальон ходит верхней улицей с первого дня
+  if ((S.b.shipyard | 0) >= 1 && !S.ship.upg) P('yard', 'shipwright', [[7.9, 14.7], [4.6, 14.9]]);   // корабел у верфи
+  /* рабочие: стоят лицом к месту работы и стучат молотком, пока идёт стройка, ремонт или установка */
+  const W = (k, id, at, dx, dz) => L.push({ k: 'w:' + k, id: 'characters/' + id, p: [at[0] + dx, at[1] || 0, at[2] + dz], r: Math.atan2(-dx, -dz) * 180 / Math.PI, s: PS, clip: 'Work' });
+  const j = S.job, plot = kind => { const q = PLOT[R.KIND[kind].slot]; return p2w(q[0], q[1]); };
+  if (j && j.k === 'build') { const at = plot(j.kind); W('b1', 'shipwright', at, 2.5, 2.9); W('b2', 'dock_engineer', at, -2.6, 2.7); }
+  if (j && j.k === 'restore') { const at = plot('shipyard'); W('r1', 'shipwright', at, 2.7, 3.1); W('r2', 'dock_engineer', at, -2.4, 3.2); }
+  if (j && j.k === 'pier') { W('p1', 'dock_engineer', [11.8, 0, 17], -1.5, -2.2); W('p2', 'shipwright', [11.8, 0, 17], 1.9, -2.6); }
+  if (S.ship.upg) W('u1', 'shipwright', plot('shipyard'), 2.7, 3.1);
+  if (S.mj) W('m1', 'dock_engineer', [15.68, 0, 6.1], -1.6, 1.7);
   return L;
 }
 const CLOUDS = [[-23, -6, -6], [-19, -8, 19], [21, -7, -20], [23, -12, 15], [-5, -6, -23], [4, -13, 24]];
@@ -435,7 +449,7 @@ function renderPort() {
       let ex = '<i class="hit"></i>', off = '';
       if (kind === 'shipyard' && lv === 0) { off = ' off'; if (!G3) ex += I('fx/smoke', 'fx'); if (j && j.k === 'restore') ex += pbar(j.t0, j.end); else if (eng === 'installed') ex += `<span class="tag warn">${I('ui/item_hammer')}Запустить</span>`; }
       if (kind === 'shipyard' && sh.upg) ex += pbar(sh.upg.t0, sh.upg.end);
-      if (kind === 'mast') { if (S.mj) ex += pbar(S.mj.t0, S.mj.end); else if (eng === 'port' && (S.b.warehouse | 0) >= 1) ex += `<span class="tag warn">${I('ui/tech_crystal')}Поставить двигатель</span>`; else if (S.fl.clocks && !S.fl.mira) ex += `<span class="tag warn">${I('ui/map_beacon_icon')}Включить приёмник</span>`; if (eng !== 'installed') off = ' off'; }
+      if (kind === 'mast') { if (S.mj) ex += pbar(S.mj.t0, S.mj.end); else if (eng === 'port' && (S.b.warehouse | 0) >= 1) ex += `<span class="tag warn">${I('x/item/spare_engine')}Поставить двигатель</span>`; else if (S.fl.clocks && !S.fl.mira) ex += `<span class="tag warn">${I('ui/map_beacon_icon')}Включить приёмник</span>`; if (eng !== 'installed') off = ' off'; }
       if (job) ex += pbar(job.t0, job.end);
       if (G3) { const id = b3id(kind, lv), b = box3(id, pos[0], pos[1]); L.push({ k: 'b:' + kind, id, p: wp, r: yaw, s: BS }); h += `<div class="sp g3${hn}" style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;z-index:${pos[1]}" data-tap="b:${kind}">${ex}</div>`; }
       else { const w = kind === 'hall' || kind === 'shipyard' ? 200 : 180; h += `<div class="sp${off}${hn}" style="${st};width:${w}px;height:${w}px" data-tap="b:${kind}"><img src="kv/${B[kind].img(lv)}.webp" alt="${B[kind].n}" draggable="false">${ex}</div>`; }
@@ -469,6 +483,9 @@ $('pw').addEventListener('click', e => { const t = e.target.closest('[data-tap]'
 /* ---------- карта ---------- */
 const NSP = { H: ['map/city_blue', 250], B: ['map/relay_beacon', 176], K: ['map/lighthouse', 214], M: ['map/stone_node', 204] };
 const N3 = { H: ['world/city_blue', 8.4, -18], B: ['world/relay_beacon', 5.4, 0], K: ['campaign/kromka_station', 7.4, 0], M: ['world/metal_node', 6.4, 0] };   // модель, ширина в метрах, поворот
+const cityId = () => { const h = Math.min(5, S.b.hall | 0); return h >= 2 ? 'world/city_stage_t' + h : 'world/city_blue'; };   // наш город на карте по уровню зала порта
+const ISL3 = [['decor/island_flower_meadow', 190, 250, 150], ['world/island_forest', 520, 890, 140], ['decor/island_crystal_grove', 1420, 560, 120], ['decor/island_mushroom', 930, 130, 120], ['world/island_forest', 1430, 110, 130], ['decor/floating_rock_arch', 420, 420, 84], ['decor/island_split_waterfall', 1300, 930, 124],
+  ['decor/island_frost_bridge', 640, 80, 110], ['decor/island_volcanic', 1490, 800, 96], ['decor/island_desert_arch', 90, 900, 104], ['world/island_rocky', 60, 520, 84]];
 const ISL = [['island_grass', 190, 250, 150], ['island_forest', 520, 890, 140], ['island_rocky', 1420, 560, 120], ['island_grass', 930, 130, 120], ['island_forest', 1430, 110, 130], ['island_rocky', 420, 420, 100], ['island_grass', 1300, 930, 110]];
 const kGone = () => S.run.aboard === 6 || S.run.rescued === 6;
 function nodeName(n) { if (n === 'K') return !kGone() ? 'Станция «Кромка»' : S.run.engine === 'tethered' ? 'Трос с двигателем' : 'Здесь была «Кромка»'; return R.MAP.nodes[n].name; }
@@ -484,14 +501,15 @@ function ship3() {   // корабль на карте: место и курс
 function map3(onTrip) {
   const N = R.MAP.nodes, L = [], Rn = S.run;
   for (const n in N) {
-    const w = mp2w(N[n].x, N[n].y), id = N3[n][0];
+    const w = mp2w(N[n].x, N[n].y), id = n === 'H' ? cityId() : N3[n][0];
+    if (n === 'K' && !kGone()) L.push({ k: 'vortex', id: 'decor/cloud_vortex', p: [w[0], -2.6, w[2]], s: 1.5 });
     if (n === 'K' && kGone()) {
       L.push({ k: 'n:K', id: 'props/sensor_buoy', p: [w[0], .2, w[2]], s: 1.7, bob: .12 });
       if (Rn.engine === 'tethered') L.push({ k: 'keng', id: 'props/spare_engine', p: [w[0], -3.7, w[2]], r: 20, s: .9 }, { k: 'kcab', id: 'props/tow_cable', p: [w[0], .3, w[2]], to: [w[0], -3.7 + 1.835 * .9, w[2]] });
     } else L.push({ k: 'n:' + n, id, p: w, s: nscale(id, N3[n][1]), r: N3[n][2] });
   }
   const ed = mp2w(N.B.x + 150, N.B.y + 50); L.push({ k: 'edock', id: 'campaign/empty_dock', p: [ed[0], -.6, ed[2]], s: nscale('campaign/empty_dock', 4.2), r: -30 });
-  ISL.forEach((a, i) => { const w = mp2w(a[1], a[2]), id = 'world/' + a[0]; L.push({ k: 'i' + i, id, p: [w[0], -1.2, w[2]], s: nscale(id, a[3] / 34), r: i * 50 }); });
+  ISL3.forEach((a, i) => { const w = mp2w(a[1], a[2]), id = a[0]; L.push({ k: 'i' + i, id, p: [w[0], -1.2, w[2]], s: nscale(id, a[3] / 34), r: i * 50 }); });
   [[150, 700], [620, 210], [1040, 700], [1420, 380], [760, 1010], [60, 60]].forEach((c, i) => { const w = mp2w(c[0], c[1]); L.push({ k: 'c' + i, id: 'decor/cloud_bank', p: [w[0], -8 - i % 3 * 2, w[2]], s: 1 + i % 2 * .35, r: i * 37 }); });
   for (const e of R.MAP.edges) {   // маршруты: точки между островами
     const a = mp2w(N[e[0]].x, N[e[0]].y), b = mp2w(N[e[1]].x, N[e[1]].y), dx = b[0] - a[0], dz = b[2] - a[2], len = Math.hypot(dx, dz), on = onTrip(e[0], e[1]), pts = [];
@@ -505,18 +523,18 @@ function map3(onTrip) {
 let mapSig = '';
 function renderMap() {
   mapStatic(); const N = R.MAP.nodes, hint = hintKey(), tr = S.ship.trip;
-  const sig = JSON.stringify([S.run, S.fl, S.b.shipyard, S.chapter, S.mine.left > 0, sel, hint, tr && tr.id, S.ship.tier, G3, G3 && ghosts().map(g => g.id).join()]); if (sig === mapSig) return; mapSig = sig;
+  const sig = JSON.stringify([S.run, S.fl, S.b.shipyard, S.b.hall, S.chapter, S.mine.left > 0, sel, hint, tr && tr.id, S.ship.tier, G3, G3 && ghosts().map(g => g.id).join()]); if (sig === mapSig) return; mapSig = sig;
   const onTrip = (a, b) => { if (!tr) return false; for (let i = 1; i < tr.route.length; i++) if ((tr.route[i - 1] === a && tr.route[i] === b) || (tr.route[i - 1] === b && tr.route[i] === a)) return true; return false; };
   if (!G3) $('routes').innerHTML = R.MAP.edges.map(e => { const a = N[e[0]], b = N[e[1]], on = onTrip(e[0], e[1]); return `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${on ? '#ffd54a' : '#fff'}" stroke-width="${on ? 9 : 7}" stroke-dasharray="3 22" stroke-linecap="round" opacity="${on ? 1 : .8}"/>`; }).join('');
   let h = '';
   for (const n in N) {
     let img = NSP[n][0], bdg = ''; const gone = n === 'K' && kGone(), cls = `${sel === n ? ' sel' : ''}${hint === 'n:' + n ? ' hint' : ''}`, nm = `<span class="nm">${esc(nodeName(n))}</span>`;
-    if (gone) { img = 'map/island_rocky'; if (S.run.engine === 'tethered') bdg = 'ui/tech_crystal'; }
+    if (gone) { img = 'map/island_rocky'; if (S.run.engine === 'tethered') bdg = 'x/item/spare_engine'; }
     if (n === 'B' && (S.b.shipyard | 0) >= 1 && !S.fl.clocks) bdg = 'ui/action_scout';
     if (n === 'M' && S.chapter >= 4 && S.mine.left > 0) bdg = 'ui/resource_metal';
     bdg = bdg ? `<span class="bdg">${I(bdg)}</span>` : '';
     if (G3) {   // рамка под нажатие и подпись; сам остров рисует 3D
-      const id = N3[n][0], d = G3D.dim(id), s = nscale(id, N3[n][1]), w = gone ? 150 : N3[n][1] * 33, top = gone ? 96 : d[4] * s * YPX - d[2] * s * ZPX * .5, bot = gone ? 34 : d[5] * s * ZPX + Math.min(1.5, -d[1]) * s * YPX;
+      const id = n === 'H' ? cityId() : N3[n][0], d = G3D.dim(id), s = nscale(id, N3[n][1]), w = gone ? 150 : N3[n][1] * 33, top = gone ? 96 : d[4] * s * YPX - d[2] * s * ZPX * .5, bot = gone ? 34 : d[5] * s * ZPX + Math.min(1.5, -d[1]) * s * YPX;
       h += `<div class="node g3${cls}" style="left:${N[n].x}px;top:${N[n].y + bot}px;width:${w}px;height:${top + bot}px;z-index:${N[n].y}" data-node="${n}">${bdg}${nm}</div>`;
     } else h += `<div class="node${cls}" style="left:${N[n].x}px;top:${N[n].y}px;width:${NSP[n][1]}px;z-index:${N[n].y}" data-node="${n}"><img src="kv/${img}.webp" alt="" draggable="false">${bdg}${nm}</div>`;
   }
@@ -576,7 +594,7 @@ const HSL = [[9.8, .5, 1.2, -62], [-10, .7, 1.6, 62], [11.6, -1.8, 5.6, -50], [-
 function scene3(d) {
   const L = [], lab = [], st = M3D['campaign/kromka_station'].s;
   if (d.station) {
-    L.push({ k: 'st', id: 'campaign/kromka_station', g: 'st' }, { k: 'tug', id: 'ships/repair_tug', p: [-5.63, 1.83, 3.79], r: 42, s: 1.06, bob: .14 });   /* винт буксира не крутим: в модели он слит с верхней частью и при вращении «улетает» */
+    L.push({ k: 'st', id: 'campaign/kromka_station', g: 'st' }, { k: 'tug', id: 'ships/repair_tug', p: [-5.63, 1.83, 3.79], r: 42, s: 1.06, bob: .14, clip: 'Cruise_spin' });   /* два винта буксира разведены по своим осям при упаковке (tools/web3d/pack.mjs) */
     for (let i = 6 - d.left; i < 6; i++) L.push({ k: 'p' + i, id: 'characters/' + WHO[i], p: st['Passenger' + (i + 1)], r: 16, s: .49, g: 'st', clip: i % 2 ? 'Idle' : 'Wave' });
   } else L.push({ k: 'buoy', id: 'props/sensor_buoy', p: [-.31, 0, 4.39], s: 1.5, g: 'st' });
   if (d.title) lab.push([d.title, d.station ? [1, 5.4, 0] : [-.31, 3.9, 4.39]]);
@@ -602,7 +620,7 @@ function renderMission() {
     $('mSt').classList.toggle('still', sc === 'red' && Rn.engine !== 'aboard'); $('mEng').classList.toggle('h', !engVis); $('mRope').hidden = !engVis;
   }
   $('mission').classList.toggle('fog', fetch && Rn.engine === 'tethered' && !MS.found);
-  const seats = Array.from({ length: six }, (_, i) => mine ? `<span class="seat eng">${I('ui/tech_crystal')}</span>` : `<span class="seat${i < Rn.aboard ? ' on' : ''}">${i < Rn.aboard ? I('ui/action_alliance') : ''}</span>`).join('');
+  const seats = Array.from({ length: six }, (_, i) => mine ? `<span class="seat eng">${I('x/item/spare_engine')}</span>` : `<span class="seat${i < Rn.aboard ? ' on' : ''}">${i < Rn.aboard ? I('x/face/' + WHO[i]) : ''}</span>`).join('');
   if (Rn.engine === 'carried' && !mine) { t = `Двигатель забрал капитан ${esc(Rn.helper || '')} — он везёт его в ваш порт.`; if (Rn.aboard < six && !fetch) { extra = `<div class="gang"><small>Трап</small><i class="zone"></i><i class="mark" id="gMark" style="left:50%"></i></div>`; btn = ['board', 'Принять на борт']; } else btn = ['return', 'В Гавань']; }
   else if (!fetch) {
     if (Rn.engine === 'aboard') { t = 'Станцию сорвало с якорей. Ящик с двигателем занял все шесть мест — людей брать некуда.'; btn = ['tether', 'Двигатель на трос']; }
@@ -756,6 +774,7 @@ function doA(a, v) {
     case 'fly': { const r = act('trip.dispatch', { to: v }); if (r.ok) { sel = null; render(); mapHome(true); } break; }
     case 'mail': openMail(v); break;
     case 'mails': openSheet('Письма', shMail); break;
+    case 'chap': if (!story && +v <= Math.min(S.chapter, CHPIC)) { story = { ids: [], lines: [['#', 'Глава ' + v + '\n' + CHT[+v]]], i: 0 }; sayDraw(); } break;
     case 'map': toMap(v || null); break;
     case 'port': closeSheet(); toPort(); break;
     case 'close': closeSheet(); break;
@@ -768,12 +787,12 @@ function doA(a, v) {
 const costRow = (c, t) => `<p class="cost">${R.RES.map((r, i) => c[i] ? `<span${S.w[r] < c[i] ? ' class="no"' : ''}>${I(RI[r])}${nf(c[i])}</span>` : '').join('')}${t != null ? `<span>${I('ui/item_speedup')}${dur(t)}</span>` : ''}</p>`;
 function upBlock(kind) {
   const lv = S.b[kind], has = lv != null, j = S.job;
-  if (j && j.k === 'build' && j.kind === kind) return `<h3>${has ? 'Улучшение до уровня ' + ROM[j.to] : 'Стройка'}</h3><p class="cost"><span>${I('ui/item_hammer')}Осталось <span data-cd="${j.end}"></span></span></p>`;
+  if (j && j.k === 'build' && j.kind === kind) return `<div class="uph">${has ? bnext(kind, j.to) : ''}<div><h3>${has ? 'Улучшение до уровня ' + ROM[j.to] : 'Стройка'}</h3><p class="cost"><span>${I('ui/item_hammer')}Осталось <span data-cd="${j.end}"></span></span></p></div></div>`;
   const x = R.buildCheck(S, kind);
   if (x.why === 'later') return `<p class="note">Нужен зал порта уровня ${ROM[R.KIND[kind].hall]}. ${WHY.later}</p>`;
   if (x.why === 'max') return `<p class="note">${WHY.max}</p>`;
   if (x.why === 'restore') return '';
-  let h = `<h3>${has ? 'Уровень ' + ROM[lv + 1] : 'Построить'}</h3>`;
+  let h = `<div class="uph">${has ? bnext(kind, lv + 1) : ''}<h3>${has ? 'Уровень ' + ROM[lv + 1] : 'Построить'}</h3></div>`;
   if (!x.c) return h + `<p class="note warn">${why(x)}</p>`;
   let tip = x.code ? why(x) : ''; if (x.why === 'res') tip += S.w.metal < x.c[1] && S.chapter >= 4 ? ' Металл можно привезти с Рудника.' : S.w.wood < x.c[0] && (S.b.sawmill | 0) ? ' Древесину даёт лесопилка.' : '';
   return h + `<div class="buy">${costRow(x.c, x.t)}<button class="btn go" data-a="build" data-v="${kind}"${x.code ? ' disabled' : ''}>${has ? 'Улучшить' : 'Построить'}</button></div>` + (tip ? `<p class="note warn">${tip}</p>` : '');
@@ -795,7 +814,7 @@ function openB(kind) {
     if (R.BAL.prod[kind]) { const p = R.BAL.prod[kind]; info += ` ${has ? 'Сейчас' : 'На уровне I'}: ${p[1] * L} в час.`; }
     if (kind === 'warehouse') info += ` Вместимость на уровне ${ROM[L]}: ${nf(5000 * L)} / ${nf(4000 * L)} / ${nf(600 * L)}.` + (has ? '' : ' Без склада порт вмещает только 1000 / 800 / 100.');
     if (kind === 'mast') {
-      if (S.mj) sp = `<p class="cost"><span>${I('ui/tech_crystal')}Ставим двигатель: <span data-cd="${S.mj.end}"></span></span></p>`;
+      if (S.mj) sp = `<p class="cost"><span>${I('x/item/spare_engine')}Ставим двигатель: <span data-cd="${S.mj.end}"></span></span></p>`;
       else if (Rn.engine === 'installed') sp = S.fl.mira ? `<p class="note">Приёмник записал первую часть послания.</p><div class="acts"><button class="btn" data-a="mail" data-v="mira">Запись</button></div>` : S.fl.clocks ? `<p class="note warn">Эфир ожил. Включите приёмник.</p><div class="acts"><button class="btn go" data-a="listen">Включить</button></div>` : `<p class="note">Мачта работает, но эфир пуст. ${(S.b.shipyard | 0) >= 1 ? 'Пусть Ника осмотрит причалы у буя.' : 'Сначала запустите верфь.'}</p>`;
       else if (Rn.engine === 'port') sp = (S.b.warehouse | 0) >= 1 ? `<p class="note warn">Двигатель в порту. Установка займёт 5 секунд.</p><div class="acts"><button class="btn go" data-a="install">Поставить</button></div>` : `<p class="note warn">Двигатель в порту, но сначала нужен склад.</p>`;
       else sp = `<p class="note">Мачта молчит: ей нужен двигатель. ${Rn.engine === 'aboard' ? 'Сейчас он на борту — его ждут на «Кромке».' : Rn.engine === 'tethered' ? 'Он висит на тросе там, где стояла «Кромка».' : Rn.carrier && Rn.carrier !== S.uid ? 'Его везёт капитан ' + esc(Rn.helper || '') + '.' : 'Корабль уже везёт его в порт.'}</p>`;
@@ -821,7 +840,8 @@ function shStore() {
 }
 function shJournal() {
   const o = R.objectives(S), m = R.m1(S), EN = { aboard: 'на борту', tethered: 'на тросе', carried: 'в пути', port: 'в порту', installed: 'на мачте' };
-  return `<h3>Глава ${o.chapter}. ${esc(o.title)}</h3><div class="list">${o.list.map(x => `<div class="li${x.done ? ' done' : ''}">${I(OBJI[x.id] || 'ui/action_quests')}<div><b>${esc(x.text)}</b></div>${x.done ? '<span class="mk">✓</span>' : ''}</div>`).join('')}</div>
+  const strip = `<div class="chs">${[1, 2, 3, 4, 5].map(n => n <= Math.min(o.chapter, CHPIC) ? `<button class="chc${n === o.chapter ? ' on' : ''}" data-a="chap" data-v="${n}">${I(chImg(n))}<small>Глава ${n}</small><b>${esc(CHT[n])}</b></button>` : `<div class="chc lock">${I('x/ui/icon_button_lock')}<small>Глава ${n}</small><b>впереди</b></div>`).join('')}</div>`;
+  return strip + `<h3>Глава ${o.chapter}. ${esc(o.title)}</h3><div class="list">${o.list.map(x => `<div class="li${x.done ? ' done' : ''}">${I(OBJI[x.id] || 'ui/action_quests')}<div><b>${esc(x.text)}</b></div>${x.done ? '<span class="mk">✓</span>' : ''}</div>`).join('')}</div>
    ${o.chapter >= 4 ? '<p class="note">Глава 4 «Два рассвета» — совместный рейс с другом. Она появится в следующем обновлении; пока можно укреплять порт.</p>' : ''}
    <h3 style="margin-top:1rem">Журнал рейса</h3><div class="rec"><div><small>Спасено</small><b>${m.rescued} из 6</b></div><div><small>Двигатель</small><b>${EN[m.engine]}</b></div><div><small>Склад</small><b>${ROM[m.warehouse]}</b></div><div><small>Верфь</small><b>${ROM[m.shipyard]}</b></div><div><small>Глава</small><b>${m.chapter}</b></div></div>${SKY && SKY.assists ? `<p class="note">Помощь другим капитанам: доставлено двигателей — ${SKY.assists}.</p>` : ''}`;
 }
@@ -832,7 +852,7 @@ function shMail() {
 function openMail(id) {
   const d = MAIL[id], m = S.mail.find(x => x.id === id); if (!d || !m) return;
   if (!m.read) act('letter.read', { id }, 1);
-  openSheet(d.t, () => `<div class="letter"><b>${esc(d.from)}</b>${esc(typeof d.body === 'function' ? d.body(S) : d.body)}</div><div class="acts"><button class="btn lnk" data-a="mails">Все письма</button>${id === 'bram' && S.run.rescued < 6 && !S.run.docked && S.ship.at === 'H' && !S.ship.trip ? '<button class="btn go" data-a="map" data-v="K">К карте</button>' : '<button class="btn" data-a="close">Закрыть</button>'}</div>`);
+  openSheet(d.t, () => `<div class="letter">${d.pic ? `<span class="lp">${d.pic.map(x => I(x)).join('')}</span>` : ''}<b>${esc(d.from)}</b>${esc(typeof d.body === 'function' ? d.body(S) : d.body)}</div><div class="acts"><button class="btn lnk" data-a="mails">Все письма</button>${id === 'bram' && S.run.rescued < 6 && !S.run.docked && S.ship.at === 'H' && !S.ship.trip ? '<button class="btn go" data-a="map" data-v="K">К карте</button>' : '<button class="btn" data-a="close">Закрыть</button>'}</div>`);
 }
 function shCrew() {
   return `<div class="list">${['nika', 'tikhon', 'bram', 'iva'].map(k => { const c = CAP[k], on = S.crew.indexOf(k) >= 0; return `<div class="li face${on ? '' : ' lock'}">${I(c.img)}<div><b>${c.n}</b><small>${c.r}${on ? (S.ship.pilot === k ? ' · ведёт корабль' : ' · в экипаже') : ''}</small>${on ? '' : `<small>${c.how}</small>`}</div>${on ? (k === 'nika' && !S.ship.pilot ? '<button class="btn go" style="margin-left:auto" data-a="assign" data-v="nika">На рейс</button>' : '<span class="mk">✓</span>') : ''}</div>`; }).join('')}</div>`;
@@ -850,16 +870,17 @@ function nextScene() {
 }
 function sayDraw() {
   const l = story.lines[story.i], who = l[0], c = CAP[who], txt = typeof l[1] === 'function' ? l[1](S) : l[1], box = $('say');
-  box.className = 'pan say' + (c && c.img ? '' : ' nof') + (who === '' ? ' nar' : '');
-  box.innerHTML = who === '#' ? `<p class="ru" style="text-align:center;font-size:2.2rem;color:var(--gold3);margin:1.2rem 0">${esc(txt)}</p><i>дальше ›</i>` : `${c && c.img ? I(c.img) : ''}${c ? `<b>${c.n}${c.r ? ' · ' + c.r.toLowerCase() : ''}</b>` : ''}<p>${esc(txt)}</p><i>дальше ›</i>`;
-  $('story').hidden = false;
+  const ch = who === '#' ? txt.split('\n') : null, cn = ch ? parseInt(ch[0].replace(/\D/g, ''), 10) || 0 : 0;
+  box.className = 'pan say' + (ch ? ' chap' : (c && c.img ? '' : ' nof') + (who === '' ? ' nar' : ''));
+  box.innerHTML = ch ? `${cn && cn <= CHPIC ? I(chImg(cn)) : ''}<small>${esc(ch[0])}</small><p>${esc(ch[1] || '')}</p><i>дальше ›</i>` : `${c && c.img ? I(c.img) : ''}${c ? `<b>${c.n}${c.r ? ' · ' + c.r.charAt(0).toLowerCase() + c.r.slice(1) : ''}</b>` : ''}<p>${esc(txt)}</p><i>дальше ›</i>`;
+  $('story').classList.toggle('chap', !!ch); $('story').hidden = false;
 }
-$('story').onclick = () => { if (!story) return; if (++story.i < story.lines.length) return sayDraw(); const ids = story.ids; story = null; $('story').hidden = true; act('scene.seen', { ids }, 1); };
+$('story').onclick = () => { if (!story) return; if (++story.i < story.lines.length) return sayDraw(); const ids = story.ids; story = null; $('story').hidden = true; if (ids.length) act('scene.seen', { ids }, 1); };
 
 /* ---------- мелочи ---------- */
 document.addEventListener('gesturestart', e => e.preventDefault());   // iPhone: страница не должна увеличиваться щипком
 document.addEventListener('contextmenu', e => { if (!e.target.closest('input,.letter')) e.preventDefault(); });
-function preload() { ['bg/storm', 'cap/nika', 'cap/bram', 'cap/tikhon', 'cap/mira', 'ui/tech_crystal', 'ui/action_alliance', 'b/warehouse', 'ui/f_btn_gold', 'ui/f_btn_red'].concat(G3 ? [] : ['map/city_blue', 'map/relay_beacon', 'map/lighthouse', 'map/stone_node', 'map/island_rocky', 'ship/repair_tug', 'b/construction_site']).forEach(n => { const i = new Image(); i.src = 'kv/' + n + '.webp'; }); }
+function preload() { ['bg/storm', 'cap/nika', 'cap/bram', 'cap/tikhon', 'cap/mira', 'x/cap/lea', 'x/item/spare_engine', 'x/face/lea', 'x/face/passenger_m', 'x/face/passenger_f', 'x/face/dockworker', 'b/warehouse', 'ui/f_btn_gold', 'ui/f_btn_red'].concat(S ? [S.chapter, S.chapter + 1].filter(n => n <= CHPIC).map(chImg) : []).concat(G3 ? [] : ['map/city_blue', 'map/relay_beacon', 'map/lighthouse', 'map/stone_node', 'map/island_rocky', 'ship/repair_tug', 'b/construction_site']).forEach(n => { const i = new Image(); i.src = 'kv/' + n + '.webp'; }); }
 
 /* ---------- старт страницы ---------- */
 SESS = sGet(); if (SESS && SESS.at) showSigned(); else showLogin(); updInst();
