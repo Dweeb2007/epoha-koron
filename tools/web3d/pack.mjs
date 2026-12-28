@@ -90,11 +90,14 @@ for (const SRC of ROOTS) {
   }
   console.log(path.basename(SRC) + ': ' + n);
 }
+/* записи «live/…» (модели с меняющейся сеткой) добавляет animpack.mjs — сохраняем их */
+try { const old = JSON.parse(fs.readFileSync(path.join(DOCS, 'kv3d/models.json'), 'utf8')); for (const k of Object.keys(old)) if (k.startsWith('live/') && !out[k]) out[k] = old[k]; } catch (e) { }
 fs.writeFileSync(path.join(DOCS, 'kv3d/models.json'), JSON.stringify(out));
 /* картинки моделей для окон игры (из папки Preview набора) */
 const sharp = (await import('sharp')).default; let pv = 0;
 fs.mkdirSync(path.join(DOCS, 'kv3d/pv'), { recursive: true });
 for (const key of Object.keys(out)) {
+  if (!from[key]) continue;
   const id = key.split('/')[1], src = ['.jpg', '.webp', '.png'].map(x => path.join(from[key], 'Preview', id + x)).find(x => fs.existsSync(x));
   if (src) { await sharp(src).resize(256, 256, { fit: 'cover' }).webp({ quality: 82 }).toFile(path.join(DOCS, 'kv3d/pv', id + '.webp')); pv++; }
 }

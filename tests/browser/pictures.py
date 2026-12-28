@@ -75,7 +75,7 @@ async def main():
         await shot('5_glava2'); await story()
         await a("'trip.return'", '__kv.skip(20300)'); await story(); await a("'dock.repair'", '__kv.skip(10300)', "'run.land'")
         # Лея говорит — с портретом
-        got = await story("/x\\/cap\\/lea/.test(document.getElementById('say').innerHTML)"); ok('у Леи в сцене есть портрет', got)
+        got = await story("/kv\\/cap\\/lea\\./.test(document.getElementById('say').innerHTML)"); ok('у Леи в сцене есть портрет', got)
         if got: await pg.wait_for_timeout(250); await shot('6_leya')
         ok('дальше — карточка «Глава 3»', await story("document.getElementById('say').classList.contains('chap') && /ch03/.test(document.getElementById('say').innerHTML)"))
         await shot('7_glava3'); await story()

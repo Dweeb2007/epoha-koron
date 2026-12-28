@@ -10,7 +10,7 @@ ok('у каждого эффекта есть лист, лишних листо�
 ok('частота кадров 10–34 в секунду, размер в метрах есть у всех, кроме интерфейсных', ids.every(i => L[i][1] >= 10 && L[i][1] <= 34 && (L[i][0] === 'u' ? L[i][3] === 0 : L[i][3] >= 1.5 && L[i][3] <= 7)));
 ok('звук каждого эффекта есть в наборе звуков', ids.every(i => !L[i][4] || SL[L[i][4]]), ids.filter(i => L[i][4] && !SL[L[i][4]]));
 
-const part = app.slice(app.indexOf('/* ---------- эффекты'), app.indexOf('/* ---------- аккаунты')), used = new Set();
+const part = app.slice(app.indexOf('/* ---------- эффекты'), app.indexOf('/* ---------- движения моделей')), used = new Set();   // раздел движений идёт следом, у него своя проверка (tests/anim.test.js)
 for (const m of part.matchAll(/'([a-z]+(?:_[a-z]+)+)'/g)) if (L[m[1]] || /^(ui|construction|cannon|impact|boarding|rescue|beacon|recon|storm|rain|map|cruise|takeoff|docking|cargo|forge|carpentry|research|captain|engine|building|ship)_/.test(m[1])) used.add(m[1]);
 const miss = [...used].filter(i => !L[i]);
 ok('каждый эффект, который просит игра, есть в наборе', used.size >= 22 && !miss.length, miss.length ? miss : used.size);

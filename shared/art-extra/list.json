@@ -1,0 +1,33 @@
+{
+ "note": "Картинки от владельца вне наборов SkyCaravan_*. Собирает tools/artextra.py.",
+ "items": [
+  {
+   "file": "cap_lea.png",
+   "to": "cap/lea",
+   "side": 384,
+   "use": "Лея — портрет для сцен сюжета и писем",
+   "sha256": "839c1a6e874d41f14210d4fece73dd09f6afe27e0d1f231b674a3d750161f9de"
+  },
+  {
+   "file": "cap_maren.png",
+   "to": "cap/maren",
+   "side": 384,
+   "use": "адмирал Ирма Марен — портрет для сцен сюжета",
+   "sha256": "9403cb2e025f2c681a6d15cfd1f1acd7114123d84c207cb89a3559574a8fe830"
+  },
+  {
+   "file": "cap_yara.png",
+   "to": "cap/yara",
+   "side": 384,
+   "use": "Яра, председательница «Меридиана» — портрет для сцен сюжета",
+   "sha256": "a7771b697010c5b3859d045dfc5828e976b54c898d9f04514ad1b50ad5b1bbd0"
+  },
+  {
+   "file": "cap_baker.png",
+   "to": "cap/baker",
+   "side": 384,
+   "use": "старший пекарь буксира-пекарни — портрет для сцен сюжета",
+   "sha256": "2691b81879bca4ba9f5e3c0f56f88f54c64c01ebb97d33e7ea4ed715959facd5"
+  }
+ ]
+}

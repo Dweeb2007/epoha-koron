@@ -17,7 +17,8 @@ ok('длины правдоподобны: эффекты до 4 с, фоны о
 // всё, что игра называет по имени, есть в списке
 const fw = {}; new Function('window', fs.readFileSync(path.join(root, 'docs/js/fxl.js'), 'utf8'))(fw); const FXL = fw.KVFL;   // названия эффектов похожи на названия звуков — их не считаем
 ok('названия звуков и эффектов не пересекаются', !ids.some(i => FXL[i]));
-const used = new Set(); for (const m of app.matchAll(/'((?:menu|city|world|battle|event|ui|ship|build|amb)_[a-z_]+)'/g)) if (!FXL[m[1]]) used.add(m[1]);
+const ANIM = JSON.parse(fs.readFileSync(path.join(root, 'docs/kv3d/anim.json'), 'utf8')).clips;   // и названия движений кораблей (ship_hover, ship_tow…): что есть только среди движений — не звук
+const used = new Set(); for (const m of app.matchAll(/'((?:menu|city|world|battle|event|ui|ship|build|amb)_[a-z_]+)'/g)) if (!FXL[m[1]] && !(ANIM[m[1]] && !L[m[1]])) used.add(m[1]);
 const miss = [...used].filter(i => !L[i]);
 ok('каждый звук, который просит игра, есть в наборе', used.size >= 45 && !miss.length, miss);
 ok('глава «Шесть гудков» играет оба гудка', used.has('ship_horn_long') && used.has('ship_horn_short') && /'port\.ready': 'ship_horn_long'/.test(app) && /function hornRoll/.test(app));

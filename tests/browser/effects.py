@@ -76,6 +76,7 @@ async def main():
         await a1("'run.tether'"); a = await seen('boarding_tether', 'xfx'); ok('трос закреплён — эффект крепления у станции', inside(a), a); await shot('04_tros', 'boarding_tether')
         await pg.wait_for_timeout(900); await a1("'run.board',{n:6}"); a = await seen('rescue_aura', 'xfx'); ok('люди на борту — зона спасения у корабля', inside(a), a); await shot('05_spasenie', 'rescue_aura')
         await story(); await a1("'trip.return'"); await story(); await skip(20.3); await pg.wait_for_timeout(300); await story()
+        if not NO3D: await settle(100); await ev("G3D.step(3.2)")   # в 3D облако ставит сама посадка, в момент касания: проживаем подлёт и посадку
         a = await seen('docking_cloud', 'pfx'); ok('дома — облако причаливания у причала', inside(a), a)
         s = await st(); ok('в порту шторма нет', not s['keys'], s['keys'])
         await pg.wait_for_timeout(1100); await a1("'dock.repair'"); a = await seen('carpentry_chips', 'pfx'); ok('ремонт причала — щепки', inside(a), a)

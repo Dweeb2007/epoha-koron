@@ -10,7 +10,6 @@
   b/      07_buildings   все 90: снимки тех же 3D-моделей по уровням I–V — карточки в окнах зданий
   story/  09_story       иллюстрации глав; показываются только с началом своей главы
   item/   04_inventory   все 60 предметов таблицы баланса: значки писем, заданий, мастерской, журнала
-  cap/    08_portraits   портреты Леи, адмирала Марен и Яры для сюжетных сцен
   face/   08_portraits   лица шестерых с «Кромки» — места на борту в рейсе
   ui/     01_ui          замок для закрытых глав
 """
@@ -24,7 +23,7 @@ STORY = 21                                                   # сколько г
 # предметы: все 60 из таблицы баланса (shared/balance/.../items.json, поле icon_id) — значки писем, заданий, мастерской и журнала
 BAL = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'shared', 'balance', 'v1_0_0_beta_1')
 ITEMS = sorted(x['icon_id'].split('/')[-1] for x in json.load(open(os.path.join(BAL, 'items.json'), encoding='utf-8')))
-CAPS = ['lea', 'admiral_maren', 'yara']
+CAPS = []   # портреты Леи, Марен и Яры из дополнения — снимки 3D-фигурок; с версии 0.8 их заменили рисованные (shared/art-extra, tools/artextra.py)
 FACES = ['lea', 'passenger_m', 'passenger_f', 'dockworker']
 UI = ['icon_button_lock']
 

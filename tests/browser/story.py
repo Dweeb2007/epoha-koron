@@ -50,11 +50,18 @@ async def main():
             else if (s.k === 'pay') { rich(); K.act('story.do'); }
             else if (s.k === 'ports') { if (s.mode === 'eq') for (const id of ports || []) { craft('beacon_lens', 1); craft('winch', 1); K.act('story.do', { port: id }); } else for (const id of (tow || S().pe.slice())) { K.act('story.do', { port: id }); K.skip(91000); } K.act('story.do', { done: 1 }); }
           } return 'end'; }"""
-        said = []
+        said = []; faces = {}
+        async def face():   # кто говорит и какой у него портрет; первый выход каждого из четверых — на снимок
+            for _ in range(8):
+                q = await ev("(()=>{const n=document.querySelector('#say>b'),i=document.querySelector('#say>img');return n?[n.textContent,i?i.getAttribute('src'):'',i?i.naturalWidth:0]:null})()")
+                key = q and next((k for k in ('Лея', 'Ирма Марен', 'Яра', 'Старший пекарь') if q[0].startswith(k)), None)
+                if not key or key in faces: return
+                if q[2] > 0: faces[key] = q[1]; await pg.wait_for_timeout(200); await pg.screenshot(path=O + f'{TAG}_lico_{len(faces)}.png', type='png'); return
+                await pg.wait_for_timeout(120)
         async def story(stop=None, keep=True):
             for _ in range(400):
                 if await ev("document.getElementById('story').hidden"): break
-                if keep: said.append(await ev("document.getElementById('say').textContent"))
+                if keep: said.append(await ev("document.getElementById('say').textContent")); await face()
                 if stop and await ev(stop): return True
                 await pg.mouse.click(W / 2, H - 30); await pg.wait_for_timeout(70)
             return False
@@ -76,7 +83,7 @@ async def main():
         # глава 4: карточка и вступление из данных сюжета
         got = await story("document.getElementById('say').classList.contains('chap') && /ch04/.test(document.getElementById('say').innerHTML)", keep=False)
         ok('после записи Миры — карточка «Глава 4. Два рассвета»', got); await shot('01_glava4')
-        got = await story("/x\\/cap\\/lea/.test(document.getElementById('say').innerHTML) && /Два солнца/.test(document.getElementById('say').textContent)", keep=False)
+        got = await story("/kv\\/cap\\/lea\\./.test(document.getElementById('say').innerHTML) && /Два солнца/.test(document.getElementById('say').textContent)", keep=False)
         ok('вступление главы: Лея с портретом показывает рисунок', got); await shot('02_leya'); await story(keep=False)
         ok('задание внизу экрана: построить лесопилку', 'Построить лесопилку' in await ev("document.getElementById('obj').textContent"), await ev("document.getElementById('obj').textContent"))
         await tap('#side [data-open=journal]'); j = await ev("document.getElementById('shB').textContent")
@@ -207,6 +214,7 @@ async def main():
         await pg.wait_for_timeout(500); await shot('11_zhurnal_konec'); await tap('#shX')
         await tap('#side [data-open=mail]'); ok('в почте — вторая часть записи', 'Часть вторая' in await ev("document.getElementById('shB').textContent")); await tap('#shX')
         await tap('#side [data-open=crew]'); cw = await ev("document.getElementById('shB').textContent"); ok('в экипаже шестеро: с Климом и Мирой', all(x in cw for x in ['Ника Вейл', 'Тихон Лис', 'Брам Рук', 'Ива Рен', 'Клим', 'Мира']), cw); await tap('#shX')
+        ok('у Леи, Марен, Яры и старшего пекаря в сценах рисованные портреты', sorted(faces) == sorted(['Лея', 'Ирма Марен', 'Яра', 'Старший пекарь']) and all(v.startswith('kv/cap/') for v in faces.values()), faces)
         ok('ни одна картинка не потерялась (нет ответов 404)', not bad, bad[:5]); errs = [e for e in errs if not (NO3D and 'WebGL' in e) and 'status of 404' not in e]; ok('ошибок на странице нет', not errs, errs[:5])
         print('ИТОГО: %d из %d' % (sum(res), len(res))); await b.close()
 asyncio.run(main())
