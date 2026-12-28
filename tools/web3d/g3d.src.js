@@ -15,6 +15,7 @@ const PPM = 32, RAD = Math.PI / 180, FWD = new Vector3(0, 0, 1), V = new Vector3
 /* th — наклон камеры; ox, oy — точка кадра 1536×1024, в которой лежит начало координат сцены; sh — полуразмер области теней, м */
 const DEF = { port: { th: 35, ox: 720, oy: 500, sh: 38, map: 2048 }, map: { th: 35, ox: 768, oy: 512, sh: 48, map: 2048 }, mission: { th: 31, sh: 18, map: 1024 } };
 let R = null, cv = null, loader = null, opt = {}, cur = null, lost = false, last = 0, time = 0, pending = 0, frames = 0, gap = 30;   // gap — наименьший промежуток между кадрами, мс
+let q = 0, qa = 0, qn = 0, lastR = 0, prCap = 2;   // качество: 0 — полное; дальше по шагу снижается, если устройство не успевает
 const SC = {}, lib = new Map(), tex = {};
 
 function mk(name) {
@@ -23,7 +24,7 @@ function mk(name) {
   sun.position.set(-50, 62, 26); fill.position.set(50, 60, -9); sun.castShadow = true; sun.shadow.mapSize.set(d.map, d.map);
   c.left = c.bottom = -d.sh; c.right = c.top = d.sh; c.near = 1; c.far = 240; sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.05;
   scene.add(new AmbientLight(0xd9ecff, 1.9), sun, sun.target, fill);
-  return { name, d, scene, cam, objs: new Map(), groups: {}, v: null, f: null };
+  return { name, d, scene, cam, sun, objs: new Map(), groups: {}, v: null, f: null };
 }
 
 /* ---------- модели ---------- */
@@ -146,8 +147,19 @@ function view(name, x, y, s, vw, vh) { const S = SC[name]; if (!S) return; S.v =
 function fit(name, f) { const S = SC[name]; if (!S) return; S.f = f; camF(S); }
 function resize() {
   if (!R) return; const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
-  R.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); R.setSize(w, h, false);
+  R.setPixelRatio(Math.min(window.devicePixelRatio || 1, prCap)); R.setSize(w, h, false);
   for (const k in SC) if (SC[k].f) camF(SC[k]);
+}
+
+/* ---------- качество по силам устройства ---------- */
+function tune(t) {   // средний промежуток между кадрами заметно больше положенных 33 мс — снижаем чёткость, потом тени
+  const d = t - lastR; lastR = t; if (d > 250 || gap > 30 || window.__kvNoTune) return;   // долгий перерыв — вкладка была свёрнута
+  qa += d; if (++qn < 50) return; const avg = qa / qn; qa = qn = 0;
+  if (avg < 46 || q >= 3) return; q++;
+  if (q === 1) prCap = 1.25;
+  else if (q === 2) { prCap = 1; for (const k in SC) { const sh = SC[k].sun.shadow; sh.mapSize.set(1024, 1024); if (sh.map) { sh.map.dispose(); sh.map = null; } } }
+  else { R.shadowMap.enabled = false; for (const k in SC) SC[k].scene.traverse(o => { if (o.material) o.material.needsUpdate = true; }); }
+  resize();
 }
 
 /* ---------- кадр ---------- */
@@ -166,7 +178,7 @@ function frame(t) {
     if (it.swing) e.root.rotation.z = Math.sin(time * 1.3 + e.ph) * it.swing;
     if (it.pulse && e.obj) e.obj.scale.setScalar(1 + Math.sin(time * 4 + e.ph) * it.pulse);
   }
-  R.render(S.scene, S.cam); frames++;
+  R.render(S.scene, S.cam); frames++; tune(t);
 }
 
 function init(canvas, o) {
@@ -187,6 +199,6 @@ const api = {
   preload(ids) { ids.forEach(id => get(id).catch(() => { })); },
   busy() { return pending; },
   rate(ms) { gap = ms || 30; },
-  stat() { return { frames, cur, lost, tris: R ? R.info.render.triangles : 0, calls: R ? R.info.render.calls : 0, objs: cur ? SC[cur].objs.size : 0 }; }
+  stat() { return { frames, cur, lost, q, tris: R ? R.info.render.triangles : 0, calls: R ? R.info.render.calls : 0, objs: cur ? SC[cur].objs.size : 0 }; }
 };
 export default api;

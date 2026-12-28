@@ -6,7 +6,7 @@ res = []
 def ok(name, cond, got=None): res.append(bool(cond)); print(('  ok   ' if cond else '  FAIL ') + name + ('' if cond else '  -> ' + str(got)))
 async def page(p, store, net):
     b = await p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'), args=['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
-    ctx = await b.new_context(viewport={'width': 844, 'height': 390}, device_scale_factor=1, has_touch=True, locale='ru-RU'); pg = await ctx.new_page()
+    ctx = await b.new_context(viewport={'width': 844, 'height': 390}, device_scale_factor=1, has_touch=True, locale='ru-RU'); pg = await ctx.new_page(); await pg.add_init_script('window.__kvNoTune=1')
     errs = []; pg.on('pageerror', lambda e: errs.append('PAGE ' + str(e)))
     async def sb(r):
         u = r.request.url; hd = {'content-type': 'application/json', 'access-control-allow-origin': '*'}

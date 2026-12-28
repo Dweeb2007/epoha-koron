@@ -560,7 +560,7 @@ const WHO = ['lea', 'passenger_m', 'passenger_f', 'dockworker', 'passenger_f', '
 function mission3(engVis, fetch) {   // расстановка — как в сцене спасения из набора моделей
   const Rn = S.run, L = [], st = M3D['campaign/kromka_station'].s, calm = S.school === 'red' && Rn.engine !== 'aboard';
   if (!fetch) {
-    L.push({ k: 'st', id: 'campaign/kromka_station', g: 'st' }, { k: 'tug', id: 'ships/repair_tug', p: [-5.63, 1.83, 3.79], r: 42, s: 1.06, bob: .14, clip: 'Cruise_spin' });
+    L.push({ k: 'st', id: 'campaign/kromka_station', g: 'st' }, { k: 'tug', id: 'ships/repair_tug', p: [-5.63, 1.83, 3.79], r: 42, s: 1.06, bob: .14 } /* винт буксира не крутим: в модели он слит с верхней частью и при вращении «улетает» */);
     for (let i = Rn.aboard; i < 6; i++) L.push({ k: 'p' + i, id: 'characters/' + WHO[i], p: st['Passenger' + (i + 1)], r: 16, s: .49, g: 'st', clip: i % 2 ? 'Idle' : 'Wave' });
   } else L.push({ k: 'buoy', id: 'props/sensor_buoy', p: [-.31, 0, 4.39], s: 1.5, g: 'st' });
   L.push({ k: 'ship', id: shipId(), p: [5.88, 1.4, 2.23], r: -44, s: 1.05, bob: .16, ph: 0, clip: 'Cruise_spin' });

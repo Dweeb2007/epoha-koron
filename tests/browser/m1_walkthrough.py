@@ -27,7 +27,7 @@ async def main():
             await r.fulfill(status=200, body='[]', headers=hd)
         await pg.route('https://qbmgppgibffqimfaqcrf.supabase.co/**', sb)
         if os.environ.get('NO3D'): await pg.route('**/js/g3d.js*', lambda r: r.abort())   # запасной рисованный вид: 3D-движок недоступен
-        await pg.add_init_script("if(!localStorage.getItem('epoha-auth'))localStorage.setItem('epoha-auth',%s)" % json.dumps(json.dumps(SESS)))
+        await pg.add_init_script('window.__kvNoTune=1'); await pg.add_init_script("if(!localStorage.getItem('epoha-auth'))localStorage.setItem('epoha-auth',%s)" % json.dumps(json.dumps(SESS)))
         shot = lambda n: pg.screenshot(path=O + f'{TAG}_{n}.png')
         ev = lambda s: pg.evaluate(s)
         async def click(sel, t=15000): await pg.click(sel, timeout=t); await pg.wait_for_timeout(180)
