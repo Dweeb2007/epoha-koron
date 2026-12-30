@@ -54,37 +54,14 @@ where z.world_id=w and z.id<>a),'[]'),
 'worlds',(select jsonb_agg(to_jsonb(z) order by z.points desc,z.world) from
 (select m.id world,coalesce(sum(sc.score),0) points from kv.map_worlds m left join kv.s4_season_scores sc on m.id=sc.world_id and sc.season_no=kv.tech_season_no(t) group by m.id)z))
 $$;
-do $patch$
-declare d text;
-begin
- select pg_get_functiondef('kv.map_live_slot(uuid,bigint,integer)'::regprocedure) into d;
- d:=replace(d,'''stage5'',kv.s5_status','''stage7'',kv.s7_status(p_user,f.world_id,a,t),''stage5'',kv.s5_status');
- if position('kv.s7_status' in d)=0 then raise exception 'snapshot mismatch';end if;execute d;
- select pg_get_functiondef('public.kv_map_play(uuid,text,text,jsonb)'::regprocedure) into d;
- d:=replace(d,'case p_action when ''move''','case p_action when ''pact_offer'' then array[''alliance''] when ''pact_accept'' then array[''alliance''] when ''pact_end'' then array[''alliance''] when ''move''');
- d:=replace(d,'if p_action in (''goal_claim'',''login_claim'') then res:=','if p_action in (''pact_offer'',''pact_accept'',''pact_end'') then res:=kv.s7_pact(p_user,a,p_args->>''alliance'',p_action,t); elsif p_action in (''goal_claim'',''login_claim'') then res:=');
- d:=replace(d,'oa is null or oa=a then','oa is null or oa=a or kv.s7_friend(a,oa,t) then');
- if position('kv.s7_pact' in d)=0 or position('kv.s7_friend' in d)=0 then raise exception 'action mismatch';end if;execute d;
- select pg_get_functiondef('kv.s4_command(uuid,integer,bigint,text,jsonb,jsonb,kv.map_fleets,uuid)'::regprocedure) into d;
- d:=replace(d,'update kv.s4_trade set buyer=p_user',$code$
- if kv.s7_friend(a,(select alliance_id from kv.map_members where user_id=o.seller),t) then
-  select jsonb_agg(jsonb_set(v,'{ms}',to_jsonb((v->>'ms')::bigint*4/5)) order by i) into route from jsonb_array_elements(route) with ordinality z(v,i);
-  d:=d*4/5;
- end if;
- update kv.s4_trade set buyer=p_user$code$);
- if position('kv.s7_friend' in d)=0 then raise exception 'trade mismatch';end if;execute d;
- select pg_get_functiondef('kv.s4_season_command(uuid,integer,bigint,text,jsonb,jsonb,kv.map_fleets)'::regprocedure) into d;
- d:=replace(d,'t+80000','t+80000+kv.s7_delay(f.world_id,t)');
- d:=replace(d,'t+30000,least(f.hp','t+30000+kv.s7_delay(f.world_id,t),least(f.hp');
- d:=replace(d,'status=''season'',started=t,until_ms=t+30000','status=''season'',started=t,until_ms=t+30000+kv.s7_delay(f.world_id,t)');
- d:=replace(d,'''FRONT_DEPLOYED'',''duration'',30000','''FRONT_DEPLOYED'',''duration'',30000+kv.s7_delay(f.world_id,t)');
- if position('kv.s7_delay' in d)=0 then raise exception 'schedule mismatch';end if;execute d;
-select pg_get_functiondef('kv.s4_rally_command(uuid,integer,bigint,text,jsonb,jsonb,kv.map_fleets,uuid)'::regprocedure) into d;
- d:=replace(d,'mm.alliance_id<>a and f2.hp','mm.alliance_id<>a and not kv.s7_friend(a,mm.alliance_id,t) and f2.hp');if position('kv.s7_friend' in d)=0 then raise exception 'rally mismatch';end if;execute d;
- select pg_get_functiondef('kv.s5_war_command(uuid,bigint,jsonb,uuid,text,jsonb)'::regprocedure) into d;
- d:=replace(d,'if foe is null then','if exists(select from kv.s7_pacts where p_a in(src,dst) and foe in(src,dst) and expires>t) then perform kv.map_fail(''PACT_WAR'');end if; if foe is null then');if position('PACT_WAR' in d)=0 then raise exception 'war mismatch';end if;execute d;
-end $patch$;
-do $$ declare f regprocedure;begin for f in select oid::regprocedure from pg_proc where pronamespace='kv'::regnamespace and proname like 's7\_%' loop
-execute format('revoke all on function %s from public,anon,authenticated',f);
-execute format('grant execute on function %s to service_role',f);end loop;end $$;
+revoke all on function kv.s7_friend(uuid,uuid,bigint) from public,anon,authenticated;
+grant execute on function kv.s7_friend(uuid,uuid,bigint) to service_role;
+revoke all on function kv.s7_delay(text,bigint) from public,anon,authenticated;
+grant execute on function kv.s7_delay(text,bigint) to service_role;
+revoke all on function kv.s7_pact(uuid,uuid,text,text,bigint) from public,anon,authenticated;
+grant execute on function kv.s7_pact(uuid,uuid,text,text,bigint) to service_role;
+revoke all on function kv.s7_cup(bigint) from public,anon,authenticated;
+grant execute on function kv.s7_cup(bigint) to service_role;
+revoke all on function kv.s7_status(uuid,text,uuid,bigint) from public,anon,authenticated;
+grant execute on function kv.s7_status(uuid,text,uuid,bigint) to service_role;
 commit;

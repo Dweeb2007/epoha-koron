@@ -8,7 +8,7 @@ import R from '../../supabase/functions/kv-game/rules.generated.mjs';
 const docs=fileURLToPath(new URL('../../docs',import.meta.url)),db=new PGlite();
 const ids=[1,2].map(n=>'00000000-0000-0000-0000-00000000000'+n);
 await db.exec('create schema auth;create table auth.users(id uuid primary key);create role anon;create role authenticated;create role service_role bypassrls;create table public.saves(user_id uuid primary key,data jsonb,updated_at timestamptz);');
-for(const n of ['karavan_2_authority.sql','karavan_3_world.sql','karavan_4_transfer.sql','karavan_5_map.sql','karavan_6_map_seed.sql','karavan_7_expeditions.sql','karavan_8_expedition_seed.sql','karavan_9_city.sql','karavan_10_research.sql','karavan_11_fleets.sql','karavan_12_liveops.sql','karavan_13_weekly_bands.sql','karavan_14_beta.sql','karavan_15_season.sql'])await db.exec(readFileSync(new URL('../sql/'+n,import.meta.url),'utf8'));
+for(const n of ['karavan_2_authority.sql','karavan_3_world.sql','karavan_4_transfer.sql','karavan_5_map.sql','karavan_6_map_seed.sql','karavan_7_expeditions.sql','karavan_8_expedition_seed.sql','karavan_9_city.sql','karavan_10_research.sql','karavan_11_fleets.sql','karavan_12_liveops.sql','karavan_13_weekly_bands.sql','karavan_14_beta.sql','karavan_15_season.sql','karavan_16_routes.sql','karavan_17_gateway.sql'])await db.exec(readFileSync(new URL('../sql/'+n,import.meta.url),'utf8'));
 for(const [i,u] of ids.entries()){await db.query('insert into auth.users values($1)',[u]);const s=R.newState(u,'Тест '+(i+1),'blue',Date.now());s.chapter=6;s.b.warehouse=1;s.ship.tier=2;s.w={wood:100,metal:100,crystal:10};if(process.env.STAGE4_FIXTURE){s.chapter=11;Object.assign(s.b,{hall:5,warehouse:5,shipyard:5,command:3,tavern:5,market:5,alliance:5,academy:5});s.w={wood:4500,metal:3500,crystal:450};s.ship.tier=5;s.crew=['nika','bram'];s.items={food_crate:99,aether_cell:99};}await db.query('insert into kv.authority_states(user_id,revision,state) values($1,1,$2)',[u,JSON.stringify(s)])}
 let chain=Promise.resolve();
 const work=f=>chain=chain.then(f,f);
@@ -22,7 +22,7 @@ const server=createServer(async(req,res)=>{try{
  if(path==='/'){res.writeHead(200,{'Content-Type':'text/html'});return res.end(fixture)}
  if(path==='/test/map'&&req.method==='POST'){
   const {u,payload}=await body(req),uid=ids[u-1];if(!uid)return send(res,401,{ok:false});
-  const j=await work(()=>payload.op==='map'?q('select public.kv_map_snapshot($1) r',[uid]):q('select public.kv_map_play($1,$2,$3,$4) r',[uid,payload.action||null,payload.id||null,JSON.stringify(payload.op==='map_tick'&&payload.fleet?{fleet:payload.fleet}:payload.args||{})]));return send(res,200,j);
+  const j=await work(()=>payload.op==='map'?q('select public.kv_map_snapshot($1) r',[uid]):q('select public.kv_season_play($1,$2,$3,$4) r',[uid,payload.action||null,payload.id||null,JSON.stringify(payload.op==='map_tick'&&payload.fleet?{fleet:payload.fleet}:payload.args||{})]));return send(res,200,j);
  }
  if(path==='/test/advance'&&req.method==='POST'){const {u}=await body(req),uid=ids[u-1];if(!uid)return send(res,401,{ok:false});await work(()=>db.query("update kv.map_fleets set started=1,until_ms=2 where user_id=$1 and status not in ('idle','capture')",[uid]));return send(res,200,{ok:true})}
  const f=resolve(docs,'.'+path);if(!f.startsWith(docs+'/'))return send(res,403,{});

@@ -5,7 +5,7 @@
 const R = KVR, $ = id => document.getElementById(id);
 // Защищённый сервер — основной. Прежний мир только по ?legacy=1, отдельно.
 const AUTHORITY = new URLSearchParams(location.search).get('legacy') !== '1';
-const VER = AUTHORITY ? '0.16 · воздушная арена' : '0.8 · прежний мир';
+const VER = AUTHORITY ? '0.17 · сезон четырёх миров' : '0.8 · прежний мир';
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ROM = ['—', 'I', 'II', 'III', 'IV', 'V'];
 let OFF = 0, serverClock = 0, serverPerf = 0; const now = () => AUTHORITY && serverClock ? serverClock + Math.max(0,performance.now()-serverPerf) : Date.now() + OFF;
@@ -296,7 +296,7 @@ $('authF').addEventListener('submit', async e => {
   } catch (err) { m.className = 'amsg bad'; m.textContent = 'Нет связи с сервером. Проверьте интернет.'; }
   finally { btn.disabled = false; }
 });
-async function logout() { if (!AUTHORITY) try { await cloudPush(true); } catch (e) { } const t=SESS&&SESS.at, cache=AUTHORITY?secureKey():LKEY; sSet(null); try { localStorage.removeItem(cache); } catch (e) { } if (t) try { await sbAuth('logout', {}, t); } catch (e) { } location.reload(); }
+async function logout() { await window.KVSeason?.clearAlerts(); if (!AUTHORITY) try { await cloudPush(true); } catch (e) { } const t=SESS&&SESS.at, cache=AUTHORITY?secureKey():LKEY; sSet(null); try { localStorage.removeItem(cache); } catch (e) { } if (t) try { await sbAuth('logout', {}, t); } catch (e) { } location.reload(); }
 $('logout').onclick = logout;
 
 /* ---------- сохранение: на устройстве и в облаке (таблица saves — одна строка на игрока) ---------- */
@@ -735,7 +735,7 @@ function openWorld(researchScope=null) {
  if(!AUTHORITY||!S)return;
  if(S.chapter<4){toast('Глобальная карта откроется после третьей главы.',1);return;}
  if(!window.KVAtlas){toast('Обновите страницу, чтобы открыть карту.',1);return;}
- closeSheet();KVAtlas.open(payload=>secureFetch(payload),()=>{toPort();secureSync();},researchScope,SESS?.id);
+ closeSheet();KVAtlas.open(payload=>secureFetch(payload,["map_tick","map_action"].includes(payload.op)?"kv-season":"kv-game"),()=>{toPort();secureSync();},researchScope,SESS?.id);
 }
 $('worldButton').onclick=()=>openWorld();
 $('side').addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (!b) return; ({ sky: () => openSheet('Общее небо', shSky), journal: () => openSheet('Журнал', shJournal), mail: () => openSheet('Письма', shMail), crew: () => openSheet('Экипаж', shCrew), menu: () => openSheet('Меню', shMenu, 1) })[b.dataset.open](); });

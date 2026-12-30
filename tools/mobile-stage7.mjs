@@ -5,6 +5,8 @@ const target=process.argv[2];
 if(!['ios','android'].includes(target))throw Error('Specify ios or android');
 if(!existsSync('docs/kv3d/models.json')||!existsSync('docs/js/season.js'))throw Error('Missing web assets');
 if(target==='ios'&&process.platform!=='darwin')throw Error('iOS requires macOS with Xcode');
+if(!existsSync('node_modules/@capacitor/local-notifications/package.json'))
+ execFileSync(process.platform==='win32'?'npm.cmd':'npm',['install','--no-save','@capacitor/local-notifications@8'],{stdio:'inherit'});
 const cap=(action)=>execFileSync(process.platform==='win32'?'npx.cmd':'npx',['--no-install','cap',action,target],{stdio:'inherit'});
 if(!existsSync(target))cap('add');
 cap('sync');

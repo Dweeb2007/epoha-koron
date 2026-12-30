@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import fs from 'node:fs';
+const scheduled=[],cancelled=[];
+const plugin={requestPermissions:async()=>({display:'granted'}),schedule:async x=>scheduled.push(x),cancel:async x=>cancelled.push(x)};
+const window={Capacitor:{isNativePlatform:()=>true,Plugins:{LocalNotifications:plugin}}};
+vm.runInNewContext(fs.readFileSync(new URL('../../docs/js/season.js',import.meta.url),'utf8'),{window,localStorage:{getItem:()=>null,setItem(){}},clearTimeout});
+const api=window.KVSeason;await api.alerts({});
+const f={no:1,status:'travel',until:62000,home:'test'};
+const snapshot={world:'first',fleet:f,fleets:[f,{...f,no:2}],serverTime:2000};
+api.update(snapshot);api.update(snapshot);
+await new Promise(resolve=>setImmediate(resolve));
+assert.deepEqual(scheduled.map(x=>x.notifications[0].id),[7301,7302]);
+await api.clearAlerts();assert.equal(cancelled.at(-1).notifications.length,3);
+console.log('PASS mocked native scheduling, deduplication, cancellation');

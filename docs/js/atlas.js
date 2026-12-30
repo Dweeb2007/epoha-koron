@@ -195,13 +195,20 @@
     let x=team?9:91,y=15+idx*22;
     if(p.hp>0){if(p.arrival>srv()){x=p.destination===1?26:p.destination===2?74:team?18:82;y=16+idx*22;}
      else if(p.station){x=(p.station===1?35:65)+(team?-9:9);y=14+idx*22;}}
+    ship.dataset.slot=String(p.slot);
+    if(p.arrival>srv()&&p.hp>0){
+     const target=(p.destination===1?35:65)+(team?-9:9),start=team?9:91;
+     const progress=Math.min(1,Math.max(0,1-(p.arrival-srv())/8000));
+     x=start+(target-start)*progress;
+     ship.animate?.([{left:x+'%'},{left:target+'%'}],{duration:Math.max(1,p.arrival-srv()),fill:'forwards'});
+    }
     ship.style.left=x+'%';ship.style.top=y+'%';ship.disabled=selected||p.team===me.team||busy||!!m.finished||me.hp<=0||me.ready>srv()||me.arrival>srv()||p.hp<=0||p.arrival>srv()||!me.station||p.station!==me.station;
     ship.setAttribute('aria-label',(selected?'Ваш корабль':p.team===me.team?'Союзник ':'Атаковать ')+p.name);
     ship.onclick=()=>command('arena_attack',{slot:String(p.slot)});if(p.hp<=0)ship.classList.add('destroyed');
     const img=document.createElement('img');img.src='kv/ship/frigate_3.webp';img.alt='';ship.append(img);
     const label=document.createElement('span');label.textContent=selected?'Вы':p.name;ship.append(label);const hp=document.createElement('progress');hp.value=p.hp;hp.max=1200;hp.title=p.hp+' HP';ship.append(hp);board.append(ship);
    }
-   window.KVSeason?.arena(board);
+   window.KVSeason?.arena(board,m);
  }
  function frontBoard(parent,front,dep,busy,eligible){
   const board=document.createElement('div');board.className='s5-front-board';parent.append(board);
@@ -229,7 +236,7 @@
     line(c,z.delay?'Диспетчерский вылет через '+Math.ceil(z.delay/1000)+' с':'Вылет на фронт доступен сейчас');
     line(c,'Голосование прошлого сезона определяет отправление сразу или в начале каждой минуты.');
     button(c,'На фронт',()=>openStage('front'),'primary');
-    const n=stageCard(root,'Уведомления','Бои, договоры и прибытие флота при открытой карте. Фоновое напоминание зависит от браузера.');
+    const n=stageCard(root,'Уведомления','Бои и договоры при открытой карте. В приложении можно запланировать напоминание о прибытии. В браузере оставьте страницу открытой.');
     const b=button(n,window.KVSeason?.label()||'Уведомления',()=>window.KVSeason?.alerts(b));return
    }
    if(mode==='cup'){
