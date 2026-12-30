@@ -8,9 +8,23 @@ import R from '../../supabase/functions/kv-game/rules.generated.mjs';
 const docs=fileURLToPath(new URL('../../docs',import.meta.url)),db=new PGlite();
 const ids=[1,2,3,4,5,6].map(n=>'00000000-0000-0000-0000-00000000000'+n);
 await db.exec('create schema auth;create table auth.users(id uuid primary key);create role anon;create role authenticated;create role service_role bypassrls;create table public.saves(user_id uuid primary key,data jsonb,updated_at timestamptz);');
-for(const n of ['karavan_2_authority.sql','karavan_3_world.sql','karavan_4_transfer.sql','karavan_5_map.sql','karavan_6_map_seed.sql','karavan_7_expeditions.sql','karavan_8_expedition_seed.sql','karavan_9_city.sql','karavan_10_research.sql','karavan_11_fleets.sql','karavan_12_liveops.sql','karavan_13_weekly_bands.sql','karavan_14_beta.sql','karavan_15_season.sql','karavan_16_routes.sql','karavan_17_gateway.sql','karavan_18_wings.sql','karavan_19_battle.sql','karavan_20_tactics.sql','karavan_21_social.sql'])await db.exec(readFileSync(new URL('../sql/'+n,import.meta.url),'utf8'));
+for(const n of ['karavan_2_authority.sql','karavan_3_world.sql','karavan_4_transfer.sql','karavan_5_map.sql','karavan_6_map_seed.sql','karavan_7_expeditions.sql','karavan_8_expedition_seed.sql','karavan_9_city.sql','karavan_10_research.sql','karavan_11_fleets.sql','karavan_12_liveops.sql','karavan_13_weekly_bands.sql','karavan_14_beta.sql','karavan_15_season.sql','karavan_16_routes.sql','karavan_17_gateway.sql','karavan_18_wings.sql','karavan_19_battle.sql','karavan_20_tactics.sql','karavan_21_social.sql','karavan_22_frontiers.sql'])await db.exec(readFileSync(new URL('../sql/'+n,import.meta.url),'utf8'));
 for(const [i,u] of ids.entries()){await db.query('insert into auth.users values($1)',[u]);const s=R.newState(u,['Ника','Брам','Мира','Корсар','Гром','Барон'][i],'blue',Date.now());s.chapter=6;s.b.warehouse=1;s.ship.tier=2;s.w={wood:100,metal:100,crystal:10};if(process.env.STAGE4_FIXTURE){s.chapter=11;Object.assign(s.b,{hall:5,warehouse:5,shipyard:5,command:3,tavern:5,market:5,alliance:5,academy:5});s.w={wood:4500,metal:3500,crystal:450};s.ship.tier=5;s.crew=['nika','bram'];s.items={food_crate:99,aether_cell:99};}await db.query('insert into kv.authority_states(user_id,revision,state) values($1,1,$2)',[u,JSON.stringify(s)])}
 let chain=Promise.resolve();
+if(process.env.MASS_FIXTURE==='1'){
+ for(let i=0;i<40;i++){
+  const uid='00000000-0000-0000-0001-'+String(i+1).padStart(12,'0');
+  const team=i<20?'SEA':'RIV';
+  await db.query('insert into auth.users values($1)',[uid]);
+  await db.query("insert into kv.authority_states(user_id,revision,state) select $1,1,jsonb_set(state,'{name}',to_jsonb($2::text)) from kv.authority_states where user_id=$3",[uid,'Пилот '+i,ids[0]]);
+  await db.query('select public.kv_map_snapshot($1)',[uid]);
+  const act=async (k,args)=>{const r=(await db.query("select public.kv_wing_play($1,$2,$3,$4) r",[uid,k,'fixture-'+k,JSON.stringify(args)])).rows[0].r;if(!r.ok)throw Error(r.code)};
+  await act(i%20===0?'alliance_create':'alliance_join',i%20===0?{tag:team,name:'Team '+team}:{tag:team});
+  await db.query("update kv.map_fleets set node_id='home_01:nw_fortress' where user_id=$1",[uid]);
+  await act('capture',{});
+  ids.push(uid);
+ }
+}
 const work=f=>chain=chain.then(f,f);
 const q=async(sql,params)=>(await db.query(sql,params)).rows[0].r;
 const doc=readFileSync(resolve(docs,'index.html'),'utf8'),style=doc.slice(doc.indexOf('<style>'),doc.indexOf('</style>')+8),markup=doc.slice(doc.indexOf('<section id="atlas"'),doc.indexOf('<div id="sheet"'));

@@ -110,7 +110,8 @@ const HarborUI=(()=>{
   for(const r of snapshot.regions){ctx.beginPath();r.polygon.forEach(([x,z],i)=>{const p=screen(x,z);i?ctx.lineTo(...p):ctx.moveTo(...p)});ctx.closePath();ctx.fillStyle=r.color+'29';ctx.fill();ctx.strokeStyle=r.color+'ae';ctx.lineWidth=1.4;ctx.stroke()}
   if(view.s<.1){for(const r of snapshot.regions.filter(r=>r.kind==='starter'||r.kind==='neutral')){const xs=r.polygon.map(p=>p[0]),ys=r.polygon.map(p=>p[1]);const [x,y]=screen((Math.min(...xs)+Math.max(...xs))/2,(Math.min(...ys)+Math.max(...ys))/2);ctx.font='700 11px system-ui';ctx.textAlign='center';ctx.fillStyle='#effbff';ctx.fillText(r.name.split(' · ')[0],x,y+(r.kind==='starter'?-10:0),150)}}
   if(view.s>.035){ctx.lineWidth=view.s<.08?.65:1;ctx.strokeStyle=view.s<.08?'rgba(235,246,255,.17)':'rgba(235,246,255,.28)';ctx.setLineDash([4,4]);ctx.beginPath();for(const [a,b] of [...snapshot.edges,...(live?.shortcuts||[])]){const n=nodes.get(a),m=nodes.get(b);if(!n||!m)continue;const [x,y]=screen(n.x,n.z),[xx,yy]=screen(m.x,m.z);if(Math.max(x,xx)<0||Math.min(x,xx)>W||Math.max(y,yy)<0||Math.min(y,yy)>H)continue;ctx.moveTo(x,y);ctx.lineTo(xx,yy)}ctx.stroke();ctx.setLineDash([])}
-  if(live){for(const c of live.claims||[]){if(!c.owner)continue;const n=nodes.get(c.node);if(!n)continue;const [x,y]=screen(n.x,n.z);ctx.beginPath();ctx.arc(x,y,Math.max(9,c.radius*view.s),0,Math.PI*2);ctx.fillStyle=ownerColor(c.owner)+'.23)';ctx.fill();ctx.strokeStyle=ownerColor(c.owner)+'.9)';ctx.stroke();label(x,y-13,'['+c.owner+']')}
+  fog10();
+  if(live){for(const c of live.claims||[]){if(!c.owner)continue;const n=nodes.get(c.node);if(!n)continue;const [x,y]=screen(n.x,n.z);ctx.beginPath();ctx.arc(x,y,Math.max(9,c.radius*view.s),0,Math.PI*2);ctx.fillStyle=ownerColor(c.owner)+'.23)';ctx.fill();ctx.strokeStyle=ownerColor(c.owner)+'.9)';ctx.stroke();label(x,y-38,'['+c.owner+'] '+(['','Аванпост','Крепость'][c.base]||''))}
    for(const c of live.beacons||[]){const n=nodes.get(c.node);if(!n)continue;const [x,y]=screen(n.x,n.z);ctx.beginPath();ctx.arc(x,y,Math.max(12,n.r*view.s*.85),0,Math.PI*2);ctx.strokeStyle=c.owner?ownerColor(c.owner)+'1)':'#ffe5a4';ctx.lineWidth=2.2;ctx.stroke();if(c.owner)label(x,y-18,'['+c.owner+']')}
    const route=live.fleet?.path||[];if(route.length>1){ctx.beginPath();route.forEach((n,i)=>{const p=screen(n.x,n.z);i?ctx.lineTo(...p):ctx.moveTo(...p)});ctx.strokeStyle='#ffe49c';ctx.lineWidth=2.5;ctx.setLineDash([7,5]);ctx.stroke();ctx.setLineDash([])}
   }
@@ -141,6 +142,91 @@ const HarborUI=(()=>{
    }
   }
  }
+ const frontBtn=button($('atlasTools'),'Территории',openFront,'primary');
+ $('atlasTools').prepend(frontBtn);HarborUI.paint(frontBtn,'map_beacon_icon');
+ const board10=document.createElement('dialog');board10.id='front10';document.body.append(board10);
+ board10.onkeydown=e=>e.stopPropagation();
+ const mist=document.createElement('canvas'),mask=mist.getContext('2d');
+ let choosing=false,frontMode='lands';
+ Object.assign(msgCodes,{MOVE_WAIT:'Город можно переносить раз в сутки',MOVE_UNSAFE:'Верните флоты, завершите сделки, сборы и войну',MOVE_SLOT:'Участок занят или принадлежит другой школе',MOVED_PORT:'Город перенесён',BUILT_POST:'Укрепления построены',INTERCEPTED:'Перехват',OUT_OF_RANGE:'Цель вышла из радиуса 60',WAR_NEEDED:'Нужна активная война альянсов',SALVO_WAIT:'Перезарядка перехвата · 6 с'});
+ function fog10(){
+  const v=live?.vision;if(!v)return;
+  const p=fleetPos(live.fleet),h=nodes.get(live.fleet.home);if(!p||!h)return;
+  if(mist.width!==Math.round(W)||mist.height!==Math.round(H)){mist.width=W;mist.height=H}
+  mask.globalCompositeOperation='source-over';mask.clearRect(0,0,W,H);mask.fillStyle='#061c3d83';mask.fillRect(0,0,W,H);
+  mask.globalCompositeOperation='destination-out';
+  for(const z of [...v.zones,{...p,r:v.range},{...h,r:v.home}]){
+   const [x,y]=screen(z.x,z.z),r=Math.max(4,z.r*view.s);
+   if(x+r<0||x-r>W||y+r<0||y-r>H)continue;
+   const g=mask.createRadialGradient(x,y,r*.77,x,y,r);g.addColorStop(0,'#000');g.addColorStop(1,'transparent');mask.fillStyle=g;mask.fillRect(x-r,y-r,2*r,2*r)
+  }
+  ctx.drawImage(mist,0,0,W,H)
+ }
+ function start10(){
+  board10.replaceChildren();button(board10,'Закрыть',()=>board10.close());
+  if(!board10.open)board10.showModal()
+ }
+ function info10(title,body){
+  const c=document.createElement('article'),d=document.createElement('div'),b=document.createElement('b'),s=document.createElement('small');
+  b.textContent=title;s.textContent=body;d.append(b,s);c.append(d);board10.append(c);return c
+ }
+ async function run10(action,args){
+  board10.close();choosing=false;frontBtn.textContent='Территории';
+  const reply=await command(action,args);
+  if(reply?.ok){$('atlasInfo').hidden=true;selected=null;if(action==='relocate')goHome();else if(action==='course')focusFleet()}
+ }
+ function course10(x,z,id=''){return run10('course',{x:String(Math.round(x)),z:String(Math.round(z)),node:id})}
+ function free10(x,y){
+  choosing=false;frontBtn.textContent='Территории';start10();
+  const [a,b]=world(x,y).map(Math.round);
+  const c=info10('Патруль · X '+a+' / Z '+b,'10 минут на позиции, затем автоматическое возвращение в порт. Курс можно изменить в полёте.');
+  button(c,'Лететь сюда',()=>course10(a,b),'primary')
+ }
+ function relocate10(id){
+  start10();const c=info10('Перенести город?',where9(id)+' · Бесплатно раз в 24 часа. Все флоты должны быть в порту. Во время войны и активных сделок перенос закрыт.');
+  button(c,'Подтвердить перенос',()=>run10('relocate',{node:id}),'primary')
+ }
+ function enemies10(){
+  if(!live?.fleet)return [];
+  const p=fleetPos(live.fleet);
+  return live.others.filter(o=>o.hostile&&o.status==='travel'&&Math.hypot(o.position.x-p.x,o.position.z-p.z)<=60)
+ }
+ function openFront(){
+  if(choosing){choosing=false;frontBtn.textContent='Территории';return}
+  if(!live?.vision)return tell('Получаем границы территорий');
+  start10();
+  const f=live.fleet,p=fleetPos(f),nav=document.createElement('nav');board10.append(nav);
+  for(const [k,name,icon] of [['lands','Владения','map_beacon_icon'],['fly','Полёт','action_fleet'],['air','Перехват','stat_attack'],['city','Перенос','action_home']]){
+   const b=button(nav,name,()=>{frontMode=k;openFront()},k===frontMode?'primary':'');HarborUI.paint(b,icon)
+  }
+  if(frontMode==='fly'){
+   const c=info10('Свободный курс','Коснитесь точки в открытом регионе. Для посадки выберите остров на карте. Светлые зоны показывают обзор флота, города и альянса.');
+   button(c,'Выбрать точку',()=>{board10.close();selected=null;$('atlasInfo').hidden=true;choosing=true;frontBtn.textContent='Отмена курса';tell('Коснитесь карты')},'primary');
+   if(f.status==='travel'){button(info10('Флот в полёте','Можно сменить курс или вернуться домой.'),'В порт',()=>course10(0,0,f.home))}
+  }else if(frontMode==='air'){
+   const targets=enemies10();
+   button(info10('Перехват · '+targets.length,'Только во время войны. Дистанция до 60 единиц. Ответный огонь автоматический. Перезарядка 6 секунд.'),'Обновить',async()=>{await tick(true);if(board10.open)openFront()});
+   for(const o of targets)button(info10(o.name+' · №'+o.no,'HP '+o.hp+' / '+o.maxHp),'Перехватить',()=>run10('intercept',{node:o.home,enemyFleet:String(o.no)}),'danger')
+  }else if(frontMode==='city'){
+   const left=live.vision.moved+86400000-srv();
+   info10('Свободные участки вашей школы',left>0?'До переноса '+timeLeft(live.vision.moved+86400000):'Нажмите на участок, чтобы осмотреть его перед переносом. С главы 6.');
+   for(const id of live.vision.slots||[])if(nodes.has(id))button(info10(nodes.get(id).name,where9(id)),'Осмотреть',()=>{board10.close();jump9(id)})
+  }else{
+   info10('Контроль территорий · '+live.vision.zones.length,'Удерживайте точку без врагов дольше соперника за 3 минуты. Защита в зоне 5%, с аванпостом 10%, с крепостью 15%. Подкрепления могут вступать в бой до конца отсчёта.');
+   const dist=c=>Math.hypot(nodes.get(c.node).x-p.x,nodes.get(c.node).z-p.z);
+   for(const c of live.claims.filter(c=>nodes.has(c.node)).sort((a,b)=>Number(!!b.mine)-Number(!!a.mine)||dist(a)-dist(b))){
+    const cap=live.capture.find(x=>x.node===c.node);
+    const r=info10((c.owner?'['+c.owner+'] ':'')+nodes.get(c.node).name,(cap?'Бой · '+timeLeft(cap.end)+' · ':'')+(c.owner?['Участок','Аванпост','Крепость'][c.base]+' · радиус '+c.radius:'Свободно')+' · '+Math.round(dist(c))+' ед.');
+    button(r,'На карте',()=>{board10.close();jump9(c.node)})
+   }
+  }
+ }
+ function sync10(j){
+  if(!j.vision||!snapshot)return;
+  snapshot.home=j.fleet.home;cities.clear();
+  for(const q of j.social.players)if(nodes.has(q.port))cities.set(q.port,{name:q.nick,hall:q.hall,school:q.school,tier:q.tier,node:q.port,own:q.port===snapshot.home});
+  if(!choosing){const n=enemies10().length;frontBtn.textContent=n?'Перехват · '+n:'Территории';if(!board10.open&&n)frontMode='air';else if(!n&&frontMode==='air'&&!board10.open)frontMode='lands'}
+ }
  function select(id){
   selected=id;const n=nodes.get(id),city=cities.get(id);if(!n)return;const own=id===snapshot.home,f=live?.fleet,at=f?.node===id&& !['travel','tow','rescued','trade','contract','mission'].includes(f.status),idle=f?.status==='idle'&&f.until<=srv(),busy=commandBusy||!!pending;
   $('atlasInfo').hidden=false;$('atlasInfoTitle').textContent=city?city.name:n.name;$('atlasInfoKind').textContent=own?'Ваш город · осада только в войне':city?'Город игрока · осада только в войне':names[n.kind]||'Остров';
@@ -148,7 +234,7 @@ const HarborUI=(()=>{
   const t=live?.targets?.find(i=>i.node===id),claim=live?.claims?.find(i=>i.node===id),beacon=live?.beacons?.find(i=>i.node===id),capture=live?.capture?.find(i=>i.node===id);
   if(t){if(t.kind==='resource')text=resName[t.config.resource]+' · уровень '+t.config.tier+' · остаток '+t.remaining+'/'+t.config.capacity;else text=t.config.name+' · HP '+t.remaining+'/'+t.config.hp; if(t.respawn>srv())text+=' · восстановление '+timeLeft(t.respawn)}
   else if(['resource','pirate_base','boss_arena'].includes(n.kind))text='Точный остаток и здоровье станут видны рядом с флотом.';
-  if(claim)text='Владелец: '+(claim.owner?'['+claim.owner+']':'нет')+' · '+(claim.site==='fortress'?'Крепость':'Опорный пункт');
+  if(claim)text=claim.owner?'['+claim.owner+'] · '+['Владение','Аванпост','Крепость'][claim.base||0]+' · радиус '+claim.radius:'Свободная территория · захват 3 мин';
   if(n.kind==='beacon_stop')text=beacon?'Активный маяк · владелец '+(beacon.owner?'['+beacon.owner+']':'нет'):'Потенциальная стоянка маяка';
   if(capture)text+=' · бой за контроль '+timeLeft(capture.end);
   $('atlasInfoText').textContent=text;$('atlasInfoCoord').textContent='X '+n.x+' · Z '+n.z;$('atlasInfoHome').hidden=!own;
@@ -161,6 +247,11 @@ const HarborUI=(()=>{
     button(actions,call,async()=>{if((await send9('pin',id,call))?.ok)open9('pin')});
    }
    if(at&&live.fort)line(actions,'До трёх союзников у города усиливают залп на 15% или защиту на 20% каждый.');
+  }
+  if(live?.vision){
+   if(at&&claim?.mine&&!capture&&claim.base<2)button(actions,claim.base?'Крепость · 400 дер. / 200 мет.':'Аванпост · 200 дер. / 100 мет.',()=>command('fortify'),'primary',busy||!idle);
+   if(!city&&live.vision.slots?.includes(id))button(actions,'Перенести город',()=>relocate10(id),'primary',live.chapter<6||busy);
+   if(f.status==='travel'&&(own||n.kind!=='city_slot'))button(actions,'Изменить курс',()=>course10(n.x,n.z,id),'primary',busy);
   }
   if(at&&f.wing)button(actions,'Боевая эскадра',()=>wings.open(),'primary');
   if(f){
@@ -185,7 +276,7 @@ const HarborUI=(()=>{
  function goHome(){if(!snapshot)return;const n=nodes.get(snapshot.home);if(n){view={x:n.x,z:n.z,s:Math.max(minScale(),Math.min(.4,Math.min(W,H)/1500))};clamp();select(n.id);drawSoon()}}
  function overview(){view={x:0,z:0,s:minScale()};$('atlasInfo').hidden=true;selected=null;drawSoon()}
  function zoom(f,x=W/2,y=H/2){const before=world(x,y);view.s*=f;clamp();const after=world(x,y);view.x+=before[0]-after[0];view.z+=before[1]-after[1];clamp();drawSoon()}
- function hit(x,y){let best=null,score=Infinity;for(const item of shown){const d=Math.hypot(x-item.x,y-item.y);if(d<=item.r+8&&d+(item.city?-3:0)<score){score=d+(item.city?-3:0);best=item.n}}if(best)select(best.id);else{$('atlasInfo').hidden=true;selected=null;drawSoon()}}
+ function hit(x,y){if(choosing)return free10(x,y);let best=null,score=Infinity;for(const item of shown){const d=Math.hypot(x-item.x,y-item.y);if(d<=item.r+8&&d+(item.city?-3:0)<score){score=d+(item.city?-3:0);best=item.n}}if(best)select(best.id);else{$('atlasInfo').hidden=true;selected=null;drawSoon()}}
  function local(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
  canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,local(e));drag=local(e);if(pointers.size===1)gesture=false;else gesture=true});
  canvas.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;const p=local(e),old=pointers.get(e.pointerId);if(pointers.size===2){const other=[...pointers.entries()].find(([id])=>id!==e.pointerId)[1];const a=Math.hypot(old.x-other.x,old.y-other.y),b=Math.hypot(p.x-other.x,p.y-other.y);if(a>5)zoom(b/a,(p.x+other.x)/2,(p.y+other.y)/2);gesture=true}else if(drag&&Math.hypot(p.x-drag.x,p.y-drag.y)>5||gesture){view.x-=(p.x-old.x)/view.s;view.z-=(p.y-old.y)/view.s;clamp();gesture=true;drawSoon()}pointers.set(e.pointerId,p)});
@@ -559,9 +650,9 @@ const HarborUI=(()=>{
   radioBtn.textContent='Связь'+(count?' · '+count:'');
   const call=s.feed.filter(x=>x.src!==s.me&&x.kind==='pin'&&['Сбор на осаду','Нужны подкрепления'].includes(x.text)).pop();
   if(call&&call.id>lastCall){lastCall=call.id;if(live.serverTime-call.time<180000)tell(call.text+' · Связь → Метки')}
-  const alert=fresh.find(x=>['incoming','attack_player','siege'].includes(x.kind));
+  const alert=fresh.find(x=>['incoming','attack_player','siege','intercept'].includes(x.kind));
   if(alert&&alert.id>lastAlert){lastAlert=alert.id;tell((alert.kind==='incoming'?'Вражеский вылет':'Атака')+' · '+nick(alert.src)+' · '+when(alert.time))}
-  if(invited&&person(invited)){const id=invited;invited=null;open9('people',id)}
+  if(invited&&s.players.some(p=>p.token===invited||p.port===invited)){const id=s.players.find(p=>p.token===invited||p.port===invited).port;invited=null;open9('people',id)}
   if(!radio.hidden)render9()
  }
  function render9(first=false){
@@ -595,7 +686,7 @@ const HarborUI=(()=>{
    if(tab9==='friends'){
     const c=row('Пригласить друга','Откройте ссылку в этом же мире после входа и перейдите на карту. Нужен доступ к игре.');
     button(c,'Скопировать ссылку',async()=>{
-     const url=new URL(location.pathname,location.origin);url.searchParams.set('server','1');url.searchParams.set('invite',s.me);
+     const url=new URL(location.pathname,location.origin);url.searchParams.set('server','1');url.searchParams.set('invite',me?.token||s.me);
      try{await navigator.clipboard.writeText(url.href);tell('Ссылка скопирована')}catch{const i=document.createElement('input');i.readOnly=true;i.value=url.href;c.append(i);i.select()}
     })
    }
@@ -633,18 +724,18 @@ const HarborUI=(()=>{
    if(!s.mail.length)row('Донесений пока нет');
    if(s.mail.some(x=>x.dst===s.me&&x.id>s.seen))button(list,'Прочитать все',()=>send9('read'));
    for(const x of s.mail){
-    const d=x.detail,kind=({aid:'Подкрепление',incoming:'Вылет к городу',siege:'Осада',attack_player:'Бой флотов',attack:'Бой на острове',scout:'Разведка'})[x.kind];
+    const d=x.detail,kind=({aid:'Подкрепление',incoming:'Вылет к городу',siege:'Осада',intercept:'Перехват',attack_player:'Бой флотов',attack:'Бой на острове',scout:'Разведка'})[x.kind];
     const c=row((x.dst===s.me&&x.id>s.seen?'● ':'')+kind+' · '+nick(x.src)+(x.dst?' → '+nick(x.dst):''),when(x.time)+' · '+where9(x.loc)+(d.arrival?' · прибытие '+when(d.arrival):'')+(d.damage!=null?' · флот №'+d.fleet+' · залпов '+d.rounds+' · нанесено '+d.damage+' · потеряно HP '+d.lost+' · осталось HP '+d.left+' / '+d.enemyLeft+(d.guards!=null?' · союзники атаки '+d.support+' / обороны '+d.guards:''):''),'action_mail');
     button(c,'К месту',()=>jump9(x.loc))
    }
   }
   list.scrollTop=chat&&(first||follow)?list.scrollHeight:first?0:old
  }
- function applyLive(j){if(!j?.fleet||live&&j.serverTime<live.serverTime)return;live=j;update9();window.KVSeason?.update(j);chosenFleet=j.fleet.no||1;clock0=j.serverTime;clockLocal=performance.now();$('atlasStatus').textContent='Экспедиции · '+(j.alliance?'['+j.alliance.tag+'] '+j.alliance.name:'Без альянса')+' · дерево '+j.wallet.wood+' / металл '+j.wallet.metal+' / кристаллы '+j.wallet.crystal;updateBar();if(selected&&nodes.has(selected))select(selected);alliancePanel();stagePanel();drawSoon()}
+ function applyLive(j){if(!j?.fleet||live&&j.serverTime<live.serverTime)return;live=j;sync10(j);update9();window.KVSeason?.update(j);chosenFleet=j.fleet.no||1;clock0=j.serverTime;clockLocal=performance.now();$('atlasStatus').textContent='Экспедиции · '+(j.alliance?'['+j.alliance.tag+'] '+j.alliance.name:'Без альянса')+' · дерево '+j.wallet.wood+' / металл '+j.wallet.metal+' / кристаллы '+j.wallet.crystal;updateBar();if(selected&&nodes.has(selected))select(selected);alliancePanel();stagePanel();drawSoon()}
  function pendingMapKey(){return accountId?'kv-map-pending:'+accountId:null}
  function savePending(p){const key=pendingMapKey();if(!key)return;try{p?sessionStorage.setItem(key,JSON.stringify(p)):sessionStorage.removeItem(key)}catch{}}
  function loadPending(){const key=pendingMapKey();if(!key)return null;try{const p=JSON.parse(sessionStorage.getItem(key)||'null');return p?.op==='map_action'&&typeof p.id==='string'&&typeof p.action==='string'&&p.args&&typeof p.args==='object'?p:null}catch{return null}}
- function pollDelay(){if(!radio.hidden)return 3000;if(wings?.shown())return 1800;const f=live?.fleet;const arena=live?.stage5?.arena;return arena?.match&&!arena.match.finished||arena?.queued||f&&f.status!=='idle'||!$('atlasStage4').hidden||!$('atlasAlliance').hidden?3000:9000}
+ function pollDelay(){if(live?.fleet.status==='travel'||live?.fleet.status==='capture')return 1800;if(live?.vision&&live?.alliance&&live.chapter>=6)return 2400;if(!radio.hidden)return 3000;if(wings?.shown())return 1800;const f=live?.fleet;const arena=live?.stage5?.arena;return arena?.match&&!arena.match.finished||arena?.queued||f&&f.status!=='idle'||!$('atlasStage4').hidden||!$('atlasAlliance').hidden?3000:9000}
  async function tick(force=false){
   if(!active||!snapshot||loading||tickBusy||commandBusy||document.hidden||navigator.onLine===false||(!force&&Date.now()<nextPoll)||pending&&live)return;
   tickBusy=true;const gen=turn,slot=chosenFleet;
@@ -666,7 +757,7 @@ const HarborUI=(()=>{
   catch(e){if(active&&gen===turn)tell('Ответ потерян. Повторите тот же запрос без двойного действия.')}
   finally{if(active&&gen===turn){commandBusy=false;updateBar();if(selected)select(selected);alliancePanel(true);stagePanel(true);drawSoon()}}
  }
- function close(){reset9();wings?.close();active=false;turn++;loading=false;tickBusy=false;commandBusy=false;clearInterval(poll);clearInterval(anim);clearTimeout(messageTimer);el.hidden=true;snapshot=null;live=null;pending=null;selected=null;nodes.clear();cities.clear();pointers.clear();$('atlasFleetBar').hidden=true;$('atlasMessage').hidden=true;$('atlasAlliance').hidden=true;$('atlasStage4').hidden=true;if(frame){cancelAnimationFrame(frame);frame=0}}
+ function close(){board10.close();choosing=false;reset9();wings?.close();active=false;turn++;loading=false;tickBusy=false;commandBusy=false;clearInterval(poll);clearInterval(anim);clearTimeout(messageTimer);el.hidden=true;snapshot=null;live=null;pending=null;selected=null;nodes.clear();cities.clear();pointers.clear();$('atlasFleetBar').hidden=true;$('atlasMessage').hidden=true;$('atlasAlliance').hidden=true;$('atlasStage4').hidden=true;if(frame){cancelAnimationFrame(frame);frame=0}}
  async function refresh(initial=false){
   if(!active||loading||commandBusy)return;loading=true;const current=++turn;tickBusy=false;$('atlasReload').disabled=true;$('atlasStatus').textContent='Получаем карту с сервера…';
   try{const j=await request({op:'map'});if(!active||current!==turn)return;
@@ -683,7 +774,7 @@ const HarborUI=(()=>{
  }
  function nearest(kind){const p=fleetPos(live?.fleet)||nodes.get(snapshot.home);if(!p)return;let best=null,d=Infinity;for(const n of nodes.values()){if(n.kind!==kind)continue;const x=Math.hypot(n.x-p.x,n.z-p.z);if(x<d){best=n;d=x}}if(best){filter='all';$('atlasFilter').value='all';$('atlasFilter').syncChoice();view={x:best.x,z:best.z,s:Math.max(minScale(),Math.min(.6,Math.min(W,H)/800))};clamp();select(best.id);drawSoon()}}
  function focusFleet(){const f=live?.fleet,p=fleetPos(f);if(!p)return;view={x:p.x,z:p.z,s:Math.max(minScale(),Math.min(.65,Math.min(W,H)/950))};clamp();select(f.node);drawSoon()}
- $('atlasClose').onclick=close;$('atlasHome').onclick=goHome;$('atlasFleet').onclick=focusFleet;$('atlasCommandBtn').onclick=()=>openStage('fleet');$('atlasEventsBtn').onclick=()=>openStage('goals');$('atlasStage4Close').onclick=()=>{$('atlasStage4').hidden=true};$('atlasAllianceBtn').onclick=()=>{$('atlasStage4').hidden=true;allianceView='members';$('atlasAlliance').hidden=false;alliancePanel(true)};$('atlasAllianceClose').onclick=()=>{$('atlasAlliance').hidden=true};$('atlasReturn').onclick=()=>command('return');$('atlasRetry').onclick=()=>{if(pending)command(pending.action,pending.args)};$('atlasOverview').onclick=overview;$('atlasReload').onclick=()=>refresh(!snapshot);$('atlasPlus').onclick=()=>zoom(1.4);$('atlasMinus').onclick=()=>zoom(1/1.4);$('atlasInfoClose').onclick=()=>{$('atlasInfo').hidden=true;selected=null;drawSoon()};$('atlasInfoHome').onclick=()=>{close();onReturn()};$('atlasFilter').onchange=e=>{filter=e.target.value;drawSoon()};window.addEventListener('resize',()=>{if(active)resize()});document.addEventListener('keydown',e=>{if(active&&e.key==='Escape'){if(!radio.hidden)return hide9();if(!$('atlasStage4').hidden)$('atlasStage4').hidden=true;else if(!$('atlasAlliance').hidden)$('atlasAlliance').hidden=true;else close()}});
+ $('atlasClose').onclick=close;$('atlasHome').onclick=goHome;$('atlasFleet').onclick=focusFleet;$('atlasCommandBtn').onclick=()=>openStage('fleet');$('atlasEventsBtn').onclick=()=>openStage('goals');$('atlasStage4Close').onclick=()=>{$('atlasStage4').hidden=true};$('atlasAllianceBtn').onclick=()=>{$('atlasStage4').hidden=true;allianceView='members';$('atlasAlliance').hidden=false;alliancePanel(true)};$('atlasAllianceClose').onclick=()=>{$('atlasAlliance').hidden=true};$('atlasReturn').onclick=()=>command('return');$('atlasRetry').onclick=()=>{if(pending)command(pending.action,pending.args)};$('atlasOverview').onclick=overview;$('atlasReload').onclick=()=>refresh(!snapshot);$('atlasPlus').onclick=()=>zoom(1.4);$('atlasMinus').onclick=()=>zoom(1/1.4);$('atlasInfoClose').onclick=()=>{$('atlasInfo').hidden=true;selected=null;drawSoon()};$('atlasInfoHome').onclick=()=>{close();onReturn()};$('atlasFilter').onchange=e=>{filter=e.target.value;drawSoon()};window.addEventListener('resize',()=>{if(active)resize()});document.addEventListener('keydown',e=>{if(board10.open)return;if(active&&e.key==='Escape'){if(!radio.hidden)return hide9();if(!$('atlasStage4').hidden)$('atlasStage4').hidden=true;else if(!$('atlasAlliance').hidden)$('atlasAlliance').hidden=true;else close()}});
  document.addEventListener('visibilitychange',()=>{if(active&&!document.hidden){nextPoll=0;tick(true)}});window.addEventListener('online',()=>{if(active){nextPoll=0;pollFailures=0;tick(true)}});
  const wings=window.Wings?.setup({root:el,get:()=>live,send:command,srv,sprite:shipSprite,node:id=>nodes.get(id),busy:busyStage,tell});
  $('atlasWing').onclick=()=>wings?.open();

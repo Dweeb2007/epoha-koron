@@ -164,7 +164,7 @@ function setup({root,get,send,srv,sprite,node,busy,tell}){
  canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);point=xy(e)};
  canvas.onpointermove=e=>{if(point)point=xy(e)};
  canvas.onpointercancel=()=>point=null;
- canvas.onpointerup=e=>{const [x,y]=xy(e);point=null;const z=units.filter(z=>z.red&&Math.hypot(z.x-x,z.y-y)<z.s*.85).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0];if(z){aim=z.id;auto=false}
+ canvas.onpointerup=e=>{const [x,y]=xy(e);point=null;const z=units.filter(z=>z.red&&Math.hypot(z.x-x,z.y-y)<Math.max(23,z.s*.85)).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0];if(z){aim=z.id;auto=false}
  else if(x<box.clientWidth*.51&&!busy()&&get().fleet.wing.maneuver<=srv()){
  const pos=(v,l,h)=>String(Math.max(l,Math.min(h,Math.round(v*100))));
  send('maneuver',{x:pos(x/box.clientWidth,15,45),y:pos(y/box.clientHeight,30,70)})}};
@@ -186,22 +186,29 @@ function setup({root,get,send,srv,sprite,node,busy,tell}){
   const npc=j.targets.find(o=>o.node===here&&['pirate','boss'].includes(o.kind)&&o.remaining>0);
   if(j.fort&&!j.fort.own&&j.fort.hp>0&&stationary)foes.unshift({wall:true,npc:true,name:'Бастион '+j.fort.hp,hp:j.fort.hp,maxHp:3000,tier:1,home:here,no:0});
   if(npc&&stationary)foes.push({npc:true,name:npc.config.name||'Пираты',hp:npc.remaining,maxHp:npc.config.hp,tier:3,home:here,no:0});
-  units=[];const sz=Math.min(W*.185,H*.30),y=H*.49;
+  const mass=allies.length>=6||foes.length>6;units=[];const sz=Math.min(W*.185,H*.30),y=H*.49;
   function add(o,x,y,s,red,mine){
-   if(o.wing?.px){x=W*(red?1-o.wing.px/100:o.wing.px/100);y=H*o.wing.py/100;
+   if(!mass&&o.wing?.px){x=W*(red?1-o.wing.px/100:o.wing.px/100);y=H*o.wing.py/100;
     if(!mine&&units.some(z=>Math.hypot(z.x-x,z.y-y)<s*.78))x=red?W*.89:W*.105}
    const k=key(o),prev=positions.get(k);
    if(prev){const blend=Math.min(1,(t-prev.t)/170);x=prev.x+(x-prev.x)*blend;y=prev.y+(y-prev.y)*blend}
    positions.set(k,{t,x,y});
    units.push({id:key(o),f:o,x,y,s,red,mine,npc:o.npc})}
-  add(f,W*.307,y,sz,false,true);
+  if(mass){
+   const side=(group,red)=>{
+    const cols=group.length>10?5:3,rows=Math.ceil(group.length/cols),cw=.46*W/cols,rh=.64*H/rows;
+    group.forEach((o,i)=>add(o,(red?.52:.02)*W+cw*(i%cols+.5),H*.17+rh*(Math.floor(i/cols)+.5),Math.min(cw*.46,rh*.69),red,o===f))
+   };
+   side([f,...allies],false);side(foes,true)
+  }else add(f,W*.307,y,sz,false,true);
   function pack(list,red){const rows=Math.min(3,list.length);list.slice(0,6).forEach((o,i)=>add(o,W*(red?.74+(i>=3?.16:0):.105+(i>=3?.24:0)),H*(.51+((i%3)-(rows-1)/2)*.24),Math.min(sz*(list.length===1&&red?1:.60),W*.13),red,false))}
-  pack(allies,false);pack(foes,true);
+  if(!mass){pack(allies,false);pack(foes,true)}
   let target=units.find(x=>x.red&&x.id===aim);if(!target){if(aim)auto=false;target=units.find(x=>x.red);aim=target?.id||''}
   const can=stationary&&!!target&&(target.npc?f.status==='idle':(!!cap||!!j.fort)&&j.chapter>=6)&&f.status!=='combat'&&target.f.status!=='combat'&&f.until<=now&&f.hp>0&&!busy();
   if(auto&&can&&t>after&&!document.hidden&&panel.hidden)fire();
   const loc=node(here)?.name||'Небесный путь';
   $('strong').textContent=!stationary?'Флот в пути':j.fort?(j.fort.hp?'Стены · '+j.fort.hp+'/3000':'Порт под защитой'):cap?loc+' · '+Math.ceil((cap.end-now)/1000)+' с':target&&!target.npc?'Откройте захват для PvP':target?loc:'Нет противников · '+loc;
+  if(mass)$('strong').textContent=(1+allies.length)+' × '+foes.length+' · '+(target?.f.name||'')+(cap?' · '+Math.ceil((cap.end-now)/1000)+' с':'');
   $('b').textContent='Флот '+f.no+' · '+f.hp+' / '+f.maxHp+' HP';$('progress').max=f.maxHp;$('progress').value=f.hp;
   $('.w8fleet small').textContent=(w.aux?types[w.kind].slice(0,3)+' + '+types[w.aux].slice(0,3):types[w.kind])+' T'+w.tier+' · '+w.count+'/'+w.cap;
   $('[data-fire]').textContent=target?.f.wall?'Осада':'Залп';$('[data-fire]').disabled=!can;$('[data-auto]').disabled=!auto&&!can;$('[data-auto]').textContent=auto?'Стоп':'Авто';
@@ -219,13 +226,16 @@ function setup({root,get,send,srv,sprite,node,busy,tell}){
     c.beginPath();c.moveTo(-48,14);c.lineTo(48,14);c.lineTo(0,55);c.closePath();c.fill();c.stroke();
     for(const a of [-30,30,0]){let b=a?-20:-36;c.fillStyle='#6e7690';c.fillRect(a-13,b,26,44);c.strokeRect(a-13,b,26,44);c.fillStyle='#d33240';c.beginPath();c.moveTo(a-19,b);c.lineTo(a,b-20);c.lineTo(a+19,b);c.closePath();c.fill();c.stroke();c.fillStyle='#261936';c.fillRect(a-4,b+8,8,13)}c.restore()
    }else if(img.complete&&img.naturalWidth){c.save();c.translate(x,Y);if(!red)c.scale(-1,1);c.drawImage(painted(img,red),-s*.5,-s*.42,s,s*.84);c.restore()}
-   tag(x,Math.max(60,Y-s*.67),mine?'Вы':String(o.name).slice(0,15),red,o.hp/o.maxHp);
+   if(mass){
+    c.fillStyle='#09203d';c.fillRect(x-s*.5,Y+s*.42,s,5);c.fillStyle=red?'#ff655d':'#59f5c4';c.fillRect(x-s*.5,Y+s*.42,s*o.hp/o.maxHp,4);
+    if(mine||aim===z.id){c.fillStyle='#062040';c.fillRect(x-32,Y-s*.54-10,64,14);c.font='bold 11px system-ui';c.textAlign='center';c.fillStyle='#fff';c.fillText(mine?'Вы':String(o.name),x,Y-s*.54+1,60)}
+   }else tag(x,Math.max(60,Y-s*.67),mine?'Вы':String(o.name).slice(0,15),red,o.hp/o.maxHp);
    const age=now-o.wing?.shot;
    if(age>=0&&age<3000&&o.wing.loss){const k=age/3000;c.save();c.globalAlpha=1-k;c.fillStyle='#ffdc68';c.font='bold 15px system-ui';c.fillText('−'+o.wing.loss,x+s*.5,Y-k*45);c.translate(x+s*.6,Y+k*80);c.rotate(k*4);if(img.naturalWidth)c.drawImage(painted(img,red),-12,-10,24,20);c.restore()}
   }
   const me=units[0];
   if(point||target){
-   const [x,y]=point||[target.x,target.y];c.strokeStyle='#a9ffff';c.lineWidth=2;c.setLineDash([6,7]);c.lineDashOffset=-t/40;c.beginPath();c.moveTo(me.x+sz*.46,me.y);c.lineTo(x,y);c.stroke();c.setLineDash([]);
+   const [x,y]=point||[target.x,target.y];c.strokeStyle='#a9ffff';c.lineWidth=2;c.setLineDash([6,7]);c.lineDashOffset=-t/40;c.beginPath();c.moveTo(me.x+me.s*.46,me.y);c.lineTo(x,y);c.stroke();c.setLineDash([]);
    if(target&&w.target===target.f.home&&now-w.shot<2800){
     for(let i=0;i<6;i++){const k=((now-w.shot+i*360)%1300)/1300,rev=i%2,X=me.x+(target.x-me.x)*(rev?1-k:k),Y=me.y+(target.y-me.y)*(rev?1-k:k)-Math.sin(k*Math.PI)*(15+i*5);c.save();c.shadowColor='#ff5900';c.shadowBlur=10;c.fillStyle='#fff6a3';c.beginPath();c.ellipse(X,Y,k>.91?13:7,k>.91?13:2,0,0,7);c.fill();c.restore()}
    }
