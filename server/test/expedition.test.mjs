@@ -7,7 +7,7 @@ const eq=(a,b,label)=>{assert.deepEqual(a,b,label);console.log('ok',++count,labe
 const ids=Array.from({length:4},(_,i)=>'00000000-0000-0000-0000-00000000000'+(i+1));
 try{
  await db.exec('create schema auth;create table auth.users(id uuid primary key);create role anon;create role authenticated;create role service_role bypassrls;create table public.saves(user_id uuid primary key,data jsonb,updated_at timestamptz);');
- for(const n of ['karavan_2_authority.sql','karavan_3_world.sql','karavan_4_transfer.sql','karavan_5_map.sql','karavan_6_map_seed.sql','karavan_7_expeditions.sql','karavan_8_expedition_seed.sql','karavan_9_city.sql']){
+ for(const n of ['karavan_2_authority.sql','karavan_3_world.sql','karavan_4_transfer.sql','karavan_5_map.sql','karavan_6_map_seed.sql','karavan_7_expeditions.sql','karavan_8_expedition_seed.sql','karavan_9_city.sql','karavan_10_research.sql']){
  console.log('migration',n);await db.exec(fs.readFileSync(new URL('../sql/'+n,import.meta.url),'utf8'));
  }
  const sql=async(q,args=[])=> (await db.query(q,args)).rows;
@@ -45,9 +45,11 @@ try{
  x=await ok(u,'gather');eq(x.live.fleet.status,'gather','добыча с таймером');
  x=await advance(u);eq(x.live.fleet.cargo.wood,400,'трюм по таблице баланса');
  eq((await state(u)).w.wood,100,'до возвращения ресурсы в трюме');
+ eq(x.live.research.season.points,20,'20 эфирных знаков за добычу 400');
  await ok(u,'return');x=await advance(u);eq((await state(u)).w.wood,500,'автоматическая выгрузка в порт');
  eq(x.live.fleet.cargo.wood,0,'груз не дублируется');
- await ok(u,null);eq((await state(u)).w.wood,500,'повторный sync не выдаёт ресурсы');
+ x=await ok(u,null);eq((await state(u)).w.wood,500,'повторный sync не выдаёт ресурсы');
+ eq(x.live.research.season.points,20,'эфирные знаки за добычу начисляются один раз');
  const pirate=(await one("select node_id from kv.map_targets where node_id='home_01:nw_pirate_1'")).node_id;
  await ok(u,'move',{node:pirate});await advance(u);
  x=await ok(u,'attack',{},'attack-000001');assert(x.damage>0);
@@ -58,6 +60,7 @@ try{
  await ok(u,'return');await advance(u);
  eq((await state(u)).w.metal,180,'награда пирата один раз');
  eq((await state(u)).w.crystal,15,'кристаллы пирата');
+ assert((await ok(u,null)).live.research.season.points>20,'эфирные знаки за доставленные призы');
  await ok(u,'repair');x=await advance(u);eq(x.live.fleet.hp,x.live.fleet.maxHp,'ремонт за металл');
  const create=await ok(u,'alliance_create',{tag:'SKY',name:'Sky Test'});eq(create.live.alliance.tag,'SKY','создание альянса');
  await ok(v,'alliance_join',{tag:'SKY'});eq((await ok(u,null)).live.alliance.count,2,'реальные участники');

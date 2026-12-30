@@ -107,9 +107,42 @@
  canvas.addEventListener('keydown',e=>{if(e.key==='+'||e.key==='=')zoom(1.3);else if(e.key==='-')zoom(1/1.3);else if(e.key==='ArrowLeft')view.x-=100/view.s;else if(e.key==='ArrowRight')view.x+=100/view.s;else if(e.key==='ArrowUp')view.z-=100/view.s;else if(e.key==='ArrowDown')view.z+=100/view.s;else return;e.preventDefault();clamp();drawSoon()});
  let onReturn=()=>{};
  function updateBar(){if(!live?.fleet)return;const f=live.fleet;const rem=f.until>srv()? ' '+timeLeft(f.until):'';const prizes=Object.values(live.prizes||{}).some(n=>n>0)?' · награда ждёт в порту':'';$('atlasFleetReadout').textContent='Флот '+f.tier+' · '+f.hp+'/'+f.maxHp+' HP · груз '+totalCargo(f)+'/'+f.capacity+' · '+(statusNames[f.status]||f.status)+rem+prizes;$('atlasReturn').hidden=f.node===f.home||f.status!=='idle';$('atlasReturn').disabled=commandBusy||!!pending;$('atlasRetry').hidden=!pending;$('atlasFleetBar').hidden=false}
+ let allianceView='members',sharedBranch={alliance:'supply',season:'supply'};
+ const sharedNames={supply:'Снабжение',fleet:'Флот',war:'Военное дело',support:'Поддержка',explore:'Разведка',hull:'Корпус',arms:'Вооружение',wind:'Навигация',rescue:'Спасение',repair:'Ремонт',hunt:'Охота',beacon:'Маяки'};
+ const techMessages={TECH_SELECTED:'Выбрана технология альянса',TECH_DONATED:'Вклад принят',TECH_SEASON_STARTED:'Сезонное исследование начато',TECH_BUSY:'Очередь исследований занята',TECH_MAX:'Максимальный уровень',TECH_PRE:'Не изучена предыдущая технология',TECH_NO_FUNDING:'Нет активного сбора для этой технологии',TECH_DAILY_LIMIT:'Лимит 10 вкладов в сутки',TECH_RESOURCES:'Не хватает ресурсов',TECH_POINTS:'Не хватает эфирных знаков',TECH_ACADEMY:'Повысьте уровень академии',TECH_SEASON_END:'До конца сезона недостаточно времени',OFFICER_ONLY:'Выбор делает лидер или офицер'};
+ Object.assign(msgCodes,techMessages);
+ function techLabel(d,lv){const g=window.KVG?.EFFECTS?.[d.effect],v=lv>0?d.value+(lv-1)*(d.step||0):0;return (g?.n||d.effect)+' '+(d.effect.endsWith('_reduction')?'−':'+')+(d.effect.endsWith('_units')?Number(v.toFixed(2))+' ед.':Number((v*100).toFixed(2))+'%')}
+ function groupResearch(root,scope){
+  const cat=window.KVG?.SHARED_TECH;if(!cat||!live?.research){line(root,'Синхронизируем дерево исследований…');return;}
+  const state=live.research[scope],defs=Object.entries(cat).filter(([id,d])=>d.scope===scope);
+  if(!state){line(root,'Сначала создайте альянс или вступите в существующий.');button(root,'К альянсу',()=>{allianceView='members';alliancePanel(true)},'primary');return;}
+  const levels=state.levels||{},job=state.job,branch=sharedBranch[scope],isAlliance=scope==='alliance';
+  line(root,isAlliance?'Прогресс альянса: '+Object.values(levels).reduce((n,x)=>n+x,0)+'/150 ступеней. Каждый вклад 40 дерева, 25 металла, 2 кристалла.':'Сезон '+state.number+' · эфирные знаки '+state.points+' · до конца '+Math.ceil((state.end-srv())/86400000)+' д. · '+Object.values(levels).reduce((n,x)=>n+x,0)+'/200 ступеней.');
+  line(root,isAlliance?'Доступно вкладов сегодня: '+(10-state.donatedToday)+'. Лидер или офицер выбирает проект; вклад могут делать все участники.':'Знаки выдаются за добычу и доставленные боевые награды. Бонусы сезона действуют на глобальной карте и сбрасываются при смене 28-дневного цикла.');
+  if(job){const active=document.createElement('div');active.className='tech-active';const d=cat[job.id];line(active,(d?.n||job.id)+' · уровень '+job.to);
+   if(job.end>0)line(active,'Завершение через '+timeLeft(job.end));else{line(active,'Вклады: '+job.funded+'/'+job.required);button(active,'Внести вклад',()=>command('alliance_donate',{tech:job.id}),'primary',commandBusy||!!pending||state.donatedToday>=10||live.wallet.wood<40||live.wallet.metal<25||live.wallet.crystal<2)}
+   root.append(active);
+  }
+  const nav=document.createElement('div');nav.className='tech-nav';for(const b of [...new Set(defs.map(([,d])=>d.branch))])button(nav,sharedNames[b]||b,()=>{sharedBranch[scope]=b;alliancePanel(true)},branch===b?'primary':'');root.append(nav);
+  const grid=document.createElement('div');grid.className='atlas-tech-grid';
+  for(const [id,d] of defs.filter(([,d])=>d.branch===branch)){
+   const lv=levels[id]||0,done=lv>=5,card=document.createElement('article');card.className='atlas-tech-card';const h=document.createElement('strong');h.textContent=d.n+' · '+lv+'/5';card.append(h);
+   line(card,lv?techLabel(d,lv):'Не изучено');if(!done){line(card,'Следующий уровень: '+techLabel(d,lv+1));
+    const pre=d.pre&&!levels[d.pre],need=Math.min(25,d.gate+lv),cost=d.points*(lv+1);
+    let why=pre?'Сначала: '+cat[d.pre].n:job?'Очередь занята':isAlliance?!['leader','officer'].includes(state.role)?'Выбирает лидер или офицер':'':live.research.academyLevel<need?'Академия уровня '+need:state.points<cost?'Не хватает знаков':srv()+d.sec*(lv+1)*1000>=state.end?'Сезон близок к концу':'';
+    line(card,isAlliance?'Требуется вкладов: '+(d.points+2*lv)+' · '+d.sec*(lv+1)+' с':'Знаки: '+cost+' · академия '+need+' · '+d.sec*(lv+1)+' с');
+    button(card,isAlliance?'Выбрать проект':'Изучить',()=>command(isAlliance?'alliance_research':'season_research',{tech:id}),'primary',!!why||commandBusy||!!pending);
+    if(why)line(card,why);
+   }else line(card,'✓ Полностью изучено');
+   grid.append(card);
+  }
+  root.append(grid);
+ }
  function alliancePanel(force=false){
   if($('atlasAlliance').hidden)return;
-  const a=live?.alliance,dir=live?.alliances||[],sig=JSON.stringify([a,dir]);if(!force&&sig===allianceSignature)return;allianceSignature=sig;const root=$('atlasAllianceContent');root.replaceChildren();
+  const a=live?.alliance,dir=live?.alliances||[],sig=JSON.stringify([a,dir,allianceView,live?.research,allianceView==='alliance'?live?.wallet:null,(allianceView!=='members'&&live?.research?.[allianceView]?.job?.end>0)?Math.floor(srv()/3000):0]);if(!force&&sig===allianceSignature)return;allianceSignature=sig;const root=$('atlasAllianceContent');root.replaceChildren();
+  const tabs=document.createElement('div');tabs.className='tech-nav';for(const [mode,label] of [['members','Альянс'],['alliance','Исследования альянса'],['season','Сезонные исследования']])button(tabs,label,()=>{allianceView=mode;alliancePanel(true)},allianceView===mode?'primary':'');root.append(tabs);
+  if(allianceView!=='members'){groupResearch(root,allianceView);return;}
   const row=(v)=>{const r=document.createElement('div');r.className='arow';const strong=document.createElement('strong');strong.textContent=v;r.append(strong);root.append(r);return r};
   if(a){row('['+a.tag+'] '+a.name+' · '+a.count+'/30');const roles={leader:'Лидер',officer:'Офицер',member:'Участник'};for(const m of a.members||[]){const r=row(m.name+' · '+roles[m.role]);if(a.role==='leader'&&m.role!=='leader'){button(r,'Офицер',()=>command('alliance_promote',{home:m.home}));button(r,'Передать лидерство',()=>{if(confirm('Передать лидерство этому игроку?'))command('alliance_transfer',{home:m.home})})}}button(root,'Покинуть альянс',()=>{if(confirm('Покинуть альянс?'))command('alliance_leave')},'danger')}
   else{row('Создать свой альянс');const r=document.createElement('div');r.className='arow';const tag=document.createElement('input');tag.placeholder='Тег SKY';tag.maxLength=5;const name=document.createElement('input');name.placeholder='Название';name.maxLength=24;r.append(tag,name);button(r,'Создать',()=>command('alliance_create',{tag:tag.value,name:name.value}),'primary');root.append(r);
@@ -125,7 +158,7 @@
   commandBusy=true;const gen=turn;updateBar();if(selected)select(selected);
   try{const j=await request(pending);if(!active||gen!==turn)return;pending=null;applyLive(j.live);tell((msgCodes[j.code]|| (j.ok?'Готово':'Команда отклонена'))+(Number.isFinite(j.damage)?' · урон '+j.damage+' · потери HP '+j.lost:'')+(j.duration?' · '+Math.ceil(j.duration/1000)+' с':''));alliancePanel(true)}
   catch(e){if(active&&gen===turn)tell('Ответ потерян. Повторите тот же запрос без двойного действия.')}
-  finally{if(active&&gen===turn){commandBusy=false;updateBar();if(selected)select(selected);drawSoon()}}
+  finally{if(active&&gen===turn){commandBusy=false;updateBar();if(selected)select(selected);alliancePanel(true);drawSoon()}}
  }
  function close(){active=false;turn++;loading=false;tickBusy=false;commandBusy=false;clearInterval(poll);clearInterval(anim);clearTimeout(messageTimer);el.hidden=true;snapshot=null;live=null;pending=null;selected=null;nodes.clear();cities.clear();pointers.clear();$('atlasFleetBar').hidden=true;$('atlasMessage').hidden=true;$('atlasAlliance').hidden=true;if(frame){cancelAnimationFrame(frame);frame=0}}
  async function refresh(initial=false){
@@ -139,11 +172,11 @@
   }catch(e){if(active&&current===turn)$('atlasStatus').textContent='Нет связи с сервером карты. Нажмите «Обновить».'}
   finally{if(active&&current===turn){loading=false;$('atlasReload').disabled=false;tick()}}
  }
- function open(fetchSnapshot,back){
-  request=fetchSnapshot;onReturn=back;active=true;snapshot=null;live=null;pending=null;nodes.clear();cities.clear();filter='all';allianceSignature='';$('atlasFilter').value='all';$('atlasTitle').textContent='Глобальная карта';$('atlasInfo').hidden=true;$('atlasHome').disabled=true;$('atlasOverview').disabled=true;el.hidden=false;resize();canvas.focus({preventScroll:true});refresh(true);clearInterval(poll);clearInterval(anim);poll=setInterval(tick,3000);anim=setInterval(()=>{if(active&&live){updateBar();if(['travel','tow','rescued'].includes(live.fleet?.status))drawSoon()}},180)
+ function open(fetchSnapshot,back,researchScope=null){
+  request=fetchSnapshot;onReturn=back;active=true;allianceView=researchScope==='season'?'season':researchScope==='alliance'?'alliance':'members';$('atlasAlliance').hidden=!researchScope;snapshot=null;live=null;pending=null;nodes.clear();cities.clear();filter='all';allianceSignature='';$('atlasFilter').value='all';$('atlasTitle').textContent='Глобальная карта';$('atlasInfo').hidden=true;$('atlasHome').disabled=true;$('atlasOverview').disabled=true;el.hidden=false;resize();canvas.focus({preventScroll:true});if(researchScope)alliancePanel(true);refresh(true);clearInterval(poll);clearInterval(anim);poll=setInterval(tick,3000);anim=setInterval(()=>{if(active&&live){updateBar();if(['travel','tow','rescued'].includes(live.fleet?.status))drawSoon()}},180)
  }
  function nearest(kind){const p=fleetPos(live?.fleet)||nodes.get(snapshot.home);if(!p)return;let best=null,d=Infinity;for(const n of nodes.values()){if(n.kind!==kind)continue;const x=Math.hypot(n.x-p.x,n.z-p.z);if(x<d){best=n;d=x}}if(best){filter='all';$('atlasFilter').value='all';view={x:best.x,z:best.z,s:Math.max(minScale(),Math.min(.6,Math.min(W,H)/800))};clamp();select(best.id);drawSoon()}}
  function focusFleet(){const f=live?.fleet,p=fleetPos(f);if(!p)return;view={x:p.x,z:p.z,s:Math.max(minScale(),Math.min(.65,Math.min(W,H)/950))};clamp();select(f.node);drawSoon()}
- $('atlasClose').onclick=close;$('atlasHome').onclick=goHome;$('atlasFleet').onclick=focusFleet;$('atlasAllianceBtn').onclick=()=>{$('atlasAlliance').hidden=false;alliancePanel(true)};$('atlasAllianceClose').onclick=()=>{$('atlasAlliance').hidden=true};$('atlasReturn').onclick=()=>command('return');$('atlasRetry').onclick=()=>{if(pending)command(pending.action,pending.args)};$('atlasOverview').onclick=overview;$('atlasReload').onclick=()=>refresh(!snapshot);$('atlasPlus').onclick=()=>zoom(1.4);$('atlasMinus').onclick=()=>zoom(1/1.4);$('atlasInfoClose').onclick=()=>{$('atlasInfo').hidden=true;selected=null;drawSoon()};$('atlasInfoHome').onclick=()=>{close();onReturn()};$('atlasFilter').onchange=e=>{filter=e.target.value;drawSoon()};window.addEventListener('resize',()=>{if(active)resize()});document.addEventListener('keydown',e=>{if(active&&e.key==='Escape'){if(!$('atlasAlliance').hidden)$('atlasAlliance').hidden=true;else close()}});
+ $('atlasClose').onclick=close;$('atlasHome').onclick=goHome;$('atlasFleet').onclick=focusFleet;$('atlasAllianceBtn').onclick=()=>{allianceView='members';$('atlasAlliance').hidden=false;alliancePanel(true)};$('atlasAllianceClose').onclick=()=>{$('atlasAlliance').hidden=true};$('atlasReturn').onclick=()=>command('return');$('atlasRetry').onclick=()=>{if(pending)command(pending.action,pending.args)};$('atlasOverview').onclick=overview;$('atlasReload').onclick=()=>refresh(!snapshot);$('atlasPlus').onclick=()=>zoom(1.4);$('atlasMinus').onclick=()=>zoom(1/1.4);$('atlasInfoClose').onclick=()=>{$('atlasInfo').hidden=true;selected=null;drawSoon()};$('atlasInfoHome').onclick=()=>{close();onReturn()};$('atlasFilter').onchange=e=>{filter=e.target.value;drawSoon()};window.addEventListener('resize',()=>{if(active)resize()});document.addEventListener('keydown',e=>{if(active&&e.key==='Escape'){if(!$('atlasAlliance').hidden)$('atlasAlliance').hidden=true;else close()}});
  window.KVAtlas={open,close};
 })();

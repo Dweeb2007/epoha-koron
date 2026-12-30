@@ -5,7 +5,7 @@
 const R = KVR, $ = id => document.getElementById(id);
 // Защищённый сервер — основной. Прежний мир только по ?legacy=1, отдельно.
 const AUTHORITY = new URLSearchParams(location.search).get('legacy') !== '1';
-const VER = AUTHORITY ? '0.11 · развитие порта' : '0.8 · прежний мир';
+const VER = AUTHORITY ? '0.12 · академия 25' : '0.8 · прежний мир';
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ROM = ['—', 'I', 'II', 'III', 'IV', 'V'];
 let OFF = 0, serverClock = 0, serverPerf = 0; const now = () => AUTHORITY && serverClock ? serverClock + Math.max(0,performance.now()-serverPerf) : Date.now() + OFF;
@@ -544,7 +544,7 @@ function onEvents(ev, boot) {
     else if (e.type === 'build.done') toast('Готово: ' + B[p.kind].n + ', уровень ' + ROM[p.to] + '.');
     else if (e.type === 'cargo.unloaded') toast('Разгрузка: +' + p.n + ' на склад.');
     else if (e.type === 'mine.loaded') toast('Трюм загружен: ' + (p.r === 'wood' ? 'древесина ' + p.n : 'металл ' + p.metal) + '. Идём домой.');
-    else if (e.type === 'research.done') {sfx('build_research_done');toast('Исследование завершено: '+GD.TECH[p.id].n);}
+    else if (e.type === 'research.done') {sfx('build_research_done');toast('Исследование завершено: '+GD.TECH[p.id].n+' · ур. '+(p.level||1));}
     else if (e.type === 'market.done') toast('Караван доставил заказ: '+resLine(p.got)+', опыт +'+p.xp+'.');
     else if (e.type === 'craft.done') toast('Готово: ' + IT[p.item].n.toLowerCase() + '.');
     else if (e.type === 'port.ready') toast('Длинный гудок: трос готов у ' + p.n + ' из 6.');
@@ -686,12 +686,13 @@ function renderHud() {
 $('obj').onclick = () => { const g = $('obj').dataset.go, nx = R.objectives(S).next; if (nx && nx.step) goStep(nx.step); else if (g && GO[g]) GO[g](); else openSheet('Журнал', shJournal); };
 $('swap').onclick = () => { if (view === 'port') toMap(null); else toPort(); };
 $('res').onclick = () => openSheet('Склад', shStore, 1);
-$('worldButton').onclick = () => {
+function openWorld(researchScope=null) {
  if(!AUTHORITY||!S)return;
  if(S.chapter<4){toast('Глобальная карта откроется после третьей главы.',1);return;}
  if(!window.KVAtlas){toast('Обновите страницу, чтобы открыть карту.',1);return;}
- closeSheet();KVAtlas.open(payload=>secureFetch(payload),()=>{toPort();secureSync();});
-};
+ closeSheet();KVAtlas.open(payload=>secureFetch(payload),()=>{toPort();secureSync();},researchScope);
+}
+$('worldButton').onclick=()=>openWorld();
 $('side').addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (!b) return; ({ sky: () => openSheet('Общее небо', shSky), journal: () => openSheet('Журнал', shJournal), mail: () => openSheet('Письма', shMail), crew: () => openSheet('Экипаж', shCrew), menu: () => openSheet('Меню', shMenu, 1) })[b.dataset.open](); });
 
 /* ---------- порт ---------- */
@@ -1200,6 +1201,7 @@ async function doA(a, v) {
     case 'craft': act('craft.start', { item: v }); break;
     case 'city-building': openB(v);break;
     case 'research-tab': techTab=v;if(sheetFn)sheetFn();break;
+    case 'shared-research': openWorld(v);break;
     case 'research': await act('research.start',{id:v});break;
     case 'market-tier': marketTier=+v;if(sheetFn)sheetFn();break;
     case 'market-start': await act('market.start',{id:v});break;
@@ -1219,6 +1221,14 @@ async function doA(a, v) {
 const costRow = (c, t) => `<p class="cost">${R.RES.map((r, i) => c[i] ? `<span${S.w[r] < c[i] ? ' class="no"' : ''}>${I(RI[r])}${nf(c[i])}</span>` : '').join('')}${t != null ? `<span>${I('ui/item_speedup')}${dur(t)}</span>` : ''}</p>`;
 function upBlock(kind) {
   const lv = S.b[kind], has = lv != null, j = S.job;
+  if(kind==='academy'){
+    const level=R.academyLevel(S);
+    if(j?.kind==='academy')return '<div class="uph"><div><h3>Академия · уровень '+(j.academyTo||((j.to-1)*5+1))+'</h3><p class="cost">Осталось <span data-cd="'+j.end+'"></span></p></div></div>';
+    const x=R.buildCheck(S,kind);
+    if(level>=25)return '<p class="citydone-text">✓ Высший уровень 25</p>';
+    if(!x.c)return '<p class="note warn">'+why(x)+'</p>';
+    return '<div class="uph">'+(x.visualTo>(lv||0)&&has?bnext(kind,x.visualTo):'')+'<h3>'+(level?'Уровень '+x.to+' из 25':'Построить академию')+'</h3></div><div class="buy">'+costRow(x.c,x.t)+'<button class="btn go" data-a="build" data-v="academy" '+(x.code?'disabled':'')+'>'+(level?'Улучшить':'Построить')+'</button></div>'+(x.code?'<p class="note warn">'+why(x)+'</p>':'');
+  }
   if (j && j.k === 'build' && j.kind === kind) return `<div class="uph">${has ? bnext(kind, j.to) : ''}<div><h3>${has ? 'Улучшение до уровня ' + ROM[j.to] : 'Стройка'}</h3><p class="cost"><span>${I('ui/item_hammer')}Осталось <span data-cd="${j.end}"></span></span></p></div></div>`;
   const x = R.buildCheck(S, kind);
   if (x.why === 'later') return `<p class="note">Нужен зал порта уровня ${ROM[R.KIND[kind].hall]}. ${WHY.later}</p>`;
@@ -1253,22 +1263,25 @@ function craftBlock(kind='workshop') {   // мастерская: рецепты
   if (!open.length) h += `<p class="note">Рецептов пока нет.</p>`;
   return h + (S.fl.recipes ? '' : `<p class="note">Рецепты линзы маяка и лебёдки откроются после главы 7.</p>`);
 }
-const TECH_BRANCH={shipyard:'Верфь',observatory:'Навигация',command:'Командование',economy:'Экономика'};
-const TECH_DESC={repair_time_reduction:'Время ремонта',base_speed_bonus:'Скорость полёта',hp_bonus:'Макс. прочность флота',cargo_bonus:'Объём трюма экспедиции',ship_upgrade_time_reduction:'Время улучшения корабля',aether_cell_recipe_time_reduction:'Время изготовления эфирной ячейки',ship_upgrade_cost_wood_reduction:'Древесина для улучшения корабля',sight_bonus_units:'Радиус разведки',peaceful_route_speed_bonus:'Скорость обычного рейса',emergency_return_time_reduction:'Время спасательной буксировки',lens_recipe_time_reduction:'Время изготовления линзы',wind_fuel_recipe_time_reduction:'Время изготовления ветрового топлива',crew_recovery_time_reduction:'Время спасательной буксировки экипажа',attack_bonus:'Урон экспедиционного флота',tow_speed_bonus:'Скорость буксировки маяка',wood_production_bonus:'Производство древесины',metal_production_bonus:'Производство металла',build_time_reduction:'Время строительства',food_production_bonus:'Производство провизии',food_recipe_time_reduction:'Время изготовления провизии',capacity_bonus:'Вместимость склада',crystal_production_bonus:'Производство кристаллов',market_slot_bonus:'Места торговых заказов',research_time_reduction:'Время исследований'};
+const TECH_BRANCH={economy:'Экономика',construction:'Строительство',shipyard:'Кораблестроение',armament:'Вооружение',command:'Командование',observatory:'Навигация',commerce:'Торговля',engineering:'Инженерия'};
 let techTab='economy',marketTier=1;
-function effectText(d){const neg=d.effect.endsWith('_reduction');return (TECH_DESC[d.effect]||d.effect)+' '+(neg?'−':'+')+(d.effect.endsWith('_units')||d.effect==='market_slot_bonus'?d.value+' ед.':Math.round(d.value*100)+'%');}
+function effectText(d,value){const neg=d.effect.endsWith('_reduction'),v=value===undefined?d.value:value;return (GD.EFFECTS[d.effect]?.n||d.effect)+' '+(neg?'−':'+')+(d.effect.endsWith('_units')||d.effect==='market_slot_bonus'?Number(v.toFixed(2))+' ед.':Number((v*100).toFixed(2))+'%');}
 function researchBlock(){
- const t=S.tech||{},j=S.techJob,complete=Object.keys(t).filter(k=>t[k]===1).length;
+ const j=S.techJob,completed=Object.keys(GD.TECH).filter(k=>R.techLevel(S,k)===GD.TECH[k].max).length;
  const x=Object.entries(GD.TECH).filter(([id,d])=>d.branch===techTab);
- return '<div class="cityhead"><h3>Древо технологий · '+complete+'/40</h3><p>Изучайте четыре ветки. Бонусы действуют после завершения; одна технология одновременно.</p></div>'+
-  (j?'<div class="city-active">'+I('ui/item_speedup')+'<div><b>'+GD.TECH[j.id].n+'</b><small>Осталось <span data-cd="'+j.end+'"></span></small></div></div>':'')+
+ return '<div class="cityhead"><h3>Личные технологии · '+completed+'/120</h3><p>Изучено ступеней: '+R.techProgress(S)+'/720 · Академия '+R.academyLevel(S)+'/25 · ускорение академии '+Math.round(100*R.academyEfficiency(S))+'%</p></div>'+
+  '<div class="tech-progress"><i style="width:'+Math.min(100,100*R.techProgress(S)/720)+'%"></i></div>'+
+  (AUTHORITY?'<div class="citytabs"><button class="btn" data-a="shared-research" data-v="alliance">Технологии альянса (30)</button><button class="btn" data-a="shared-research" data-v="season">Сезонные технологии (40)</button></div>':'')+
+  (j?'<div class="city-active">'+I('ui/item_speedup')+'<div><b>'+GD.TECH[j.id].n+' · ур. '+(j.to||1)+'</b><small>Осталось <span data-cd="'+j.end+'"></span></small></div></div>':'')+
   '<div class="citytabs">'+Object.entries(TECH_BRANCH).map(([id,n])=>'<button class="btn '+(id===techTab?'go':'')+'" data-a="research-tab" data-v="'+id+'">'+n+'</button>').join('')+'</div>'+
   '<div class="citycards">'+x.map(([id,d])=>{
-    const r=R.techCheck(S,id),done=t[id]===1,busy=j?.id===id;
-    const reason={done:'Изучено',chapter:'Откроется с главы '+d.ch,academy:'Академия уровня '+ROM[d.academy],prerequisite:'Сначала: '+(GD.TECH[d.pre]?.n||''),research_busy:'Академия занята',res:'Не хватает ресурсов'}[r.why]||'';
-    return '<article class="citycard '+(done?'citydone':'')+'"><div class="citycard-title">'+I('ui/item_compass')+'<div><b>'+d.n+'</b><small>'+effectText(d)+'</small></div></div>'+(d.sourceEffect!==d.effect?'<small class="citysub">Адаптация эффекта для текущей версии</small>':'')+
-    (done?'<div class="citydone-text">✓ Изучено</div>':busy?'<p class="cost">Исследуется · <span data-cd="'+j.end+'"></span></p>':costRow(r.c,r.t)+'<button class="btn go" data-a="research" data-v="'+id+'" '+(r.code?'disabled':'')+'>Изучить</button>'+(reason?'<small class="citysub">'+reason+'</small>':''))+'</article>'
-  }).join('')+'</div>';
+    const r=R.techCheck(S,id),level=R.techLevel(S,id),done=level===d.max,busy=j?.id===id;
+    const reason={done:'Изучено полностью',chapter:'Откроется с главы '+d.ch,academy:'Академия уровня '+r.need,prerequisite:'Сначала: '+(GD.TECH[d.pre]?.n||''),research_busy:'Академия занята',res:'Не хватает ресурсов'}[r.why]||'';
+    return '<article class="citycard '+(done?'citydone':'')+'"><div class="citycard-title">'+I('ui/item_compass')+'<div><b>'+d.n+' · '+level+'/'+d.max+'</b><small>'+(level?effectText(d,R.rankValue(d,level)):'Не изучено')+'</small></div></div><div class="tech-progress"><i style="width:'+100*level/d.max+'%"></i></div>'+
+    (!done?'<small class="citysub">Уровень '+(level+1)+': '+effectText(d,R.rankValue(d,level+1))+' · академия '+R.techGate(d,level+1)+'</small>':'')+
+    (d.sourceEffect!==d.effect?'<small class="citysub">Адаптация эффекта для текущей версии</small>':'')+
+    (done?'<div class="citydone-text">✓ Изучено</div>':busy?'<p class="cost">Исследуется · <span data-cd="'+j.end+'"></span></p>':costRow(r.c,r.t)+'<button class="btn go" data-a="research" data-v="'+id+'" '+(r.code?'disabled':'')+'>'+(level?'Улучшить':'Изучить')+'</button>'+(reason?'<small class="citysub">'+reason+'</small>':''))+'</article>'
+  }).join('')+'</div><p class="note">Бонусы одного вида складываются до безопасного предела. Показатели отдельных кораблей округляются до целых.</p>';
 }
 function marketBlock(){
  const jobs=S.marketJobs||[],slots=R.marketSlots(S);marketTier=Math.max(1,Math.min(S.b.hall,marketTier));
@@ -1283,7 +1296,7 @@ function marketBlock(){
 }
 function cityInfo(kind,L){
  switch(kind){
-  case 'academy':return 'Исследования I–'+ROM[L]+'.';
+  case 'academy':return '25 уровней развития. Личные исследования: 120 технологий, 720 ступеней.';
   case 'farm':return 'Провизия: '+R.itemProduction(S,kind,L).toFixed(1)+' ед./ч. В запасе: '+(S.items.food_crate|0)+'/99.';
   case 'generator':return 'Эфирные ячейки: '+R.itemProduction(S,kind,L)+' ед./ч. В запасе: '+(S.items.aether_cell|0)+'/99.';
   case 'market':return 'Места доставки: '+(L+R.bonus(S,'market_slot_bonus'))+'.';
@@ -1296,7 +1309,7 @@ function cityInfo(kind,L){
 }
 function openB(kind) {
   const d = B[kind];
-  openSheet(() => d.n + (S.b[kind] ? ' · уровень ' + ROM[S.b[kind]] : ''), () => {
+  openSheet(() => d.n + (S.b[kind] ? ' · уровень ' + (kind==='academy'?R.academyLevel(S):ROM[S.b[kind]]) : ''), () => {
     const lv = S.b[kind], has = lv != null, L = Math.max(1, lv | 0), Rn = S.run, j = S.job; let info = d.d || '', sp = '';
     if (R.BAL.prod[kind]) { const p = R.BAL.prod[kind]; info += ` ${has ? 'Сейчас' : 'На уровне I'}: ${R.production(S,kind,L).toFixed(1).replace(/\.0$/,'')} в час.`; }
     if (kind === 'warehouse') info += ` Вместимость на уровне ${ROM[L]}: ${R.BAL.capWh.map(n=>nf(n*L*(1+R.bonus(S,'capacity_bonus')))).join(' / ')}.` + (has ? '' : ' Без склада порт вмещает только 1000 / 800 / 100.');

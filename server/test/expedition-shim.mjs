@@ -8,13 +8,13 @@ import R from '../../supabase/functions/kv-game/rules.generated.mjs';
 const docs=fileURLToPath(new URL('../../docs',import.meta.url)),db=new PGlite();
 const ids=[1,2].map(n=>'00000000-0000-0000-0000-00000000000'+n);
 await db.exec('create schema auth;create table auth.users(id uuid primary key);create role anon;create role authenticated;create role service_role bypassrls;create table public.saves(user_id uuid primary key,data jsonb,updated_at timestamptz);');
-for(const n of ['karavan_2_authority.sql','karavan_3_world.sql','karavan_4_transfer.sql','karavan_5_map.sql','karavan_6_map_seed.sql','karavan_7_expeditions.sql','karavan_8_expedition_seed.sql','karavan_9_city.sql'])await db.exec(readFileSync(new URL('../sql/'+n,import.meta.url),'utf8'));
+for(const n of ['karavan_2_authority.sql','karavan_3_world.sql','karavan_4_transfer.sql','karavan_5_map.sql','karavan_6_map_seed.sql','karavan_7_expeditions.sql','karavan_8_expedition_seed.sql','karavan_9_city.sql','karavan_10_research.sql'])await db.exec(readFileSync(new URL('../sql/'+n,import.meta.url),'utf8'));
 for(const [i,u] of ids.entries()){await db.query('insert into auth.users values($1)',[u]);const s=R.newState(u,'Тест '+(i+1),'blue',Date.now());s.chapter=6;s.b.warehouse=1;s.ship.tier=2;s.w={wood:100,metal:100,crystal:10};await db.query('insert into kv.authority_states(user_id,revision,state) values($1,1,$2)',[u,JSON.stringify(s)])}
 let chain=Promise.resolve();
 const work=f=>chain=chain.then(f,f);
 const q=async(sql,params)=>(await db.query(sql,params)).rows[0].r;
 const doc=readFileSync(resolve(docs,'index.html'),'utf8'),style=doc.slice(doc.indexOf('<style>'),doc.indexOf('</style>')+8),markup=doc.slice(doc.indexOf('<section id="atlas"'),doc.indexOf('<div id="sheet"'));
-const fixture='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+style+'</head><body>'+markup+'<script src="/js/atlas.js"></script><script>const u=Number(new URLSearchParams(location.search).get("u"))||1;KVAtlas.open(payload=>fetch("/test/map",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({u,payload})}).then(r=>r.json()),()=>window.portReturned=true);</script></body></html>';
+const fixture='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+style+'</head><body>'+markup+'<script src="/js/gd.js"></script><script src="/js/atlas.js"></script><script>const u=Number(new URLSearchParams(location.search).get("u"))||1;KVAtlas.open(payload=>fetch("/test/map",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({u,payload})}).then(r=>r.json()),()=>window.portReturned=true);</script></body></html>';
 async function body(req){let s='';for await(const p of req)s+=p;return JSON.parse(s||'{}')}
 function send(res,status,data){res.writeHead(status,{'Content-Type':'application/json'});res.end(JSON.stringify(data))}
 const server=createServer(async(req,res)=>{try{

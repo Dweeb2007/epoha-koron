@@ -28,7 +28,7 @@ with sync_playwright() as p:
  assert page.locator('.city-active').is_visible()
  post('/test/warp',{'ms':121000})
  page.wait_for_function("__kv.S.tech?.forestry===1",timeout=15000)
- assert page.locator('.citydone-text').is_visible()
+ assert page.locator('[data-a="research"][data-v="forestry"]').is_disabled()
  page.screenshot(path='/tmp/sky-city-academy.png')
  page.locator('#shX').click() if page.locator('#shX').count() else page.keyboard.press('Escape')
  # Use visible store shortcut even if the close button differs.

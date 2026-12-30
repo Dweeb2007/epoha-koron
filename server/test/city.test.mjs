@@ -10,14 +10,14 @@ const eq=(a,b,label)=>{assert.deepEqual(a,b,label);console.log('ok',++count,labe
 let seq=0;
 const fresh=(ch=6,t=now)=>{const s=R.newState(id,'Test City','blue',t);s.chapter=ch;s.b={hall:5,warehouse:5,shipyard:5,academy:5,workshop:5,farm:1,generator:1,market:1,post:1};s.w={wood:20000,metal:16000,crystal:2500};return s};
 const cmd=(s,type,args={},t=s.ts)=>R.cmd(s,{type,args,id:'city-'+(++seq).toString().padStart(8,'0')},t);
-eq(Object.keys(R.GD.TECH).length,40,'40 оригинальных технологий');
+eq(Object.keys(R.GD.TECH).length,120,'120 личных технологий');
 eq(Object.keys(R.GD.CONTRACT).length,100,'100 личных заказов из баланса');
 let s=fresh();
 delete s.tech;delete s.techJob;delete s.marketJobs;delete s.marketDay;delete s.itemFrac;
 R.advance(s,now);eq(s.tech,{},'совместимость со старым сохранением');
 eq(s.chapter,6,'глава сохраняется');
 eq(R.techCheck(s,'airship_engine').why,'prerequisite','зависимости технологии');
-s.b.academy=0;eq(R.techCheck(s,'forestry').why,'academy','нужна академия');
+s.b.academy=0;s.academyLv=0;eq(R.techCheck(s,'forestry').why,'academy','нужна академия');
 s.b.academy=1;eq(R.techCheck(s,'forestry').t,120,'исходный таймер');
 let w=s.w.wood, m=s.w.metal,c=s.w.crystal;
 eq(cmd(s,'research.start',{id:'forestry'}).ok,true,'запуск исследования');
@@ -25,7 +25,7 @@ eq([s.w.wood,s.w.metal,s.w.crystal],[w-80,m-60,c-5],'цена списывает
 eq(cmd(s,'research.start',{id:'wind_map'}).code,'QUEUE_BUSY','одна очередь');
 R.advance(s,now+119999);eq(s.tech.forestry,undefined,'нельзя получить бонус раньше времени');
 R.advance(s,now+120000);eq(s.tech.forestry,1,'серверное завершение');
-eq(R.techCheck(s,'forestry').why,'done','повторное изучение запрещено');
+eq(R.techCheck(s,'forestry').why,'academy','следующая ступень требует академию выше');
 s.b.sawmill=1;eq(R.production(s,'sawmill'),132,'лесопилка +10%');
 s.tech={forestry:1};s.w.wood=0;s.frac.wood=0;
 R.advance(s,now+120000+3600000);eq(s.w.wood,132,'добыча применяет исследование');
@@ -54,7 +54,7 @@ eq(validate({op:'command',revision:1,id:'city-12345678',type:'market.start',args
 const db=new PGlite();
 try{
  await db.exec('create schema auth;create table auth.users(id uuid primary key);create role anon;create role authenticated;create role service_role bypassrls;create table public.saves(user_id uuid primary key,data jsonb,updated_at timestamptz);');
- for(const n of ['karavan_2_authority.sql','karavan_3_world.sql','karavan_4_transfer.sql','karavan_5_map.sql','karavan_6_map_seed.sql','karavan_7_expeditions.sql','karavan_8_expedition_seed.sql','karavan_9_city.sql']) await db.exec(fs.readFileSync(new URL('../sql/'+n,import.meta.url),'utf8'));
+ for(const n of ['karavan_2_authority.sql','karavan_3_world.sql','karavan_4_transfer.sql','karavan_5_map.sql','karavan_6_map_seed.sql','karavan_7_expeditions.sql','karavan_8_expedition_seed.sql','karavan_9_city.sql','karavan_10_research.sql']) await db.exec(fs.readFileSync(new URL('../sql/'+n,import.meta.url),'utf8'));
  const q=async(sql,args=[]) => (await db.query(sql,args)).rows[0].r;
  await db.query('insert into auth.users values($1)',[id]);s=fresh();s.b.academy=5;s.b.farm=0;s.b.generator=0;
  await db.query('insert into kv.authority_states(user_id,revision,state) values($1,1,$2)',[id,JSON.stringify(s)]);
@@ -74,9 +74,9 @@ try{
  s.w.wood=25000;s.ship.tier=2;await db.query('update kv.authority_states set state=$2 where user_id=$1',[id,JSON.stringify(s)]);
  await q('select public.kv_map_snapshot($1) r',[id]);
  let live=await q("select public.kv_map_play($1,null,null,'{}') r",[id]);eq(live.ok,true,'карта после развития города');
- eq(live.live.fleet.maxHp,892,'прочность +5%');eq(live.live.fleet.capacity,172,'трюм +8%');
+ eq(live.live.fleet.maxHp,Math.floor(R.BAL.ship[2].hp*(1+R.bonus(s,'hp_bonus'))+1e-8),'прочность с исследованиями');eq(live.live.fleet.capacity,Math.floor(R.BAL.ship[2].cargo*(1+R.bonus(s,'cargo_bonus'))+1e-8),'трюм с исследованиями');
  assert(live.live.fleet.speed>16);eq(true,true,'ускорение глобальной карты');
- eq(await q("select kv.city_cap($1,'wood') r",[JSON.stringify(s)]),27500,'единая ёмкость для глобального груза');
+ eq(await q("select kv.city_cap($1,'wood') r",[JSON.stringify(s)]),R.cap(s,'wood'),'единая ёмкость для глобального груза');
  for(const role of ['anon','authenticated']){await db.exec('set role '+role);await assert.rejects(q("select kv.city_bonus('{}','attack_bonus') r"),/permission denied/);await db.exec('reset role');}
  eq(true,true,'новые SQL функции закрыты от клиентов');
  // Build, research and trade never overwrite story variables.

@@ -1,0 +1,722 @@
+{
+  "fast_slipway": {
+    "n": "Быстрый стапель",
+    "branch": "shipyard",
+    "order": 1,
+    "academy": 1,
+    "ch": 4,
+    "pre": null,
+    "c": [
+      80,
+      60,
+      5
+    ],
+    "sec": 120,
+    "effect": "repair_time_reduction",
+    "value": 0.1,
+    "sourceEffect": "repair_time_reduction",
+    "sourceValue": 0.1
+  },
+  "airship_engine": {
+    "n": "Воздушный двигатель",
+    "branch": "shipyard",
+    "order": 2,
+    "academy": 1,
+    "ch": 4,
+    "pre": "fast_slipway",
+    "c": [
+      128,
+      96,
+      8
+    ],
+    "sec": 192,
+    "effect": "base_speed_bonus",
+    "value": 0.03,
+    "sourceEffect": "base_speed_bonus",
+    "sourceValue": 0.03
+  },
+  "efficient_propeller": {
+    "n": "Эффективный винт",
+    "branch": "shipyard",
+    "order": 3,
+    "academy": 2,
+    "ch": 4,
+    "pre": "airship_engine",
+    "c": [
+      272,
+      204,
+      17
+    ],
+    "sec": 408,
+    "effect": "base_speed_bonus",
+    "value": 0.03,
+    "sourceEffect": "base_speed_bonus",
+    "sourceValue": 0.03
+  },
+  "reinforced_hull": {
+    "n": "Усиленный корпус",
+    "branch": "shipyard",
+    "order": 4,
+    "academy": 2,
+    "ch": 4,
+    "pre": "efficient_propeller",
+    "c": [
+      512,
+      384,
+      32
+    ],
+    "sec": 768,
+    "effect": "hp_bonus",
+    "value": 0.05,
+    "sourceEffect": "hp_bonus",
+    "sourceValue": 0.05
+  },
+  "lightweight_frame": {
+    "n": "Лёгкая рама",
+    "branch": "shipyard",
+    "order": 5,
+    "academy": 3,
+    "ch": 4,
+    "pre": "reinforced_hull",
+    "c": [
+      848,
+      636,
+      53
+    ],
+    "sec": 1272,
+    "effect": "base_speed_bonus",
+    "value": 0.04,
+    "sourceEffect": "base_speed_bonus",
+    "sourceValue": 0.04
+  },
+  "cargo_racks": {
+    "n": "Грузовые стойки",
+    "branch": "shipyard",
+    "order": 6,
+    "academy": 3,
+    "ch": 4,
+    "pre": "lightweight_frame",
+    "c": [
+      1280,
+      960,
+      80
+    ],
+    "sec": 1920,
+    "effect": "cargo_bonus",
+    "value": 0.08,
+    "sourceEffect": "cargo_bonus",
+    "sourceValue": 0.08
+  },
+  "advanced_rudder": {
+    "n": "Улучшенный руль",
+    "branch": "shipyard",
+    "order": 7,
+    "academy": 4,
+    "ch": 4,
+    "pre": "cargo_racks",
+    "c": [
+      1808,
+      1356,
+      113
+    ],
+    "sec": 2712,
+    "effect": "base_speed_bonus",
+    "value": 0.03,
+    "sourceEffect": "gust_offset_reduction",
+    "sourceValue": 0.1
+  },
+  "shipwright_training": {
+    "n": "Подготовка мастеров",
+    "branch": "shipyard",
+    "order": 8,
+    "academy": 4,
+    "ch": 4,
+    "pre": "advanced_rudder",
+    "c": [
+      2432,
+      1824,
+      152
+    ],
+    "sec": 3648,
+    "effect": "ship_upgrade_time_reduction",
+    "value": 0.1,
+    "sourceEffect": "ship_upgrade_time_reduction",
+    "sourceValue": 0.1
+  },
+  "aether_capacitor": {
+    "n": "Эфирный конденсатор",
+    "branch": "shipyard",
+    "order": 9,
+    "academy": 5,
+    "ch": 4,
+    "pre": "shipwright_training",
+    "c": [
+      3152,
+      2364,
+      197
+    ],
+    "sec": 4728,
+    "effect": "aether_cell_recipe_time_reduction",
+    "value": 0.1,
+    "sourceEffect": "aether_cell_recipe_time_reduction",
+    "sourceValue": 0.1
+  },
+  "flagship_design": {
+    "n": "Проект флагмана",
+    "branch": "shipyard",
+    "order": 10,
+    "academy": 5,
+    "ch": 4,
+    "pre": "aether_capacitor",
+    "c": [
+      3968,
+      2976,
+      248
+    ],
+    "sec": 5952,
+    "effect": "ship_upgrade_cost_wood_reduction",
+    "value": 0.05,
+    "sourceEffect": "ship_upgrade_cost_wood_reduction",
+    "sourceValue": 0.05
+  },
+  "wind_map": {
+    "n": "Карта потоков",
+    "branch": "observatory",
+    "order": 1,
+    "academy": 1,
+    "ch": 4,
+    "pre": null,
+    "c": [
+      80,
+      60,
+      5
+    ],
+    "sec": 120,
+    "effect": "sight_bonus_units",
+    "value": 5,
+    "sourceEffect": "forecast_extra_segments",
+    "sourceValue": 1
+  },
+  "fog_detection": {
+    "n": "Обнаружение в тумане",
+    "branch": "observatory",
+    "order": 2,
+    "academy": 1,
+    "ch": 4,
+    "pre": "wind_map",
+    "c": [
+      128,
+      96,
+      8
+    ],
+    "sec": 192,
+    "effect": "sight_bonus_units",
+    "value": 5,
+    "sourceEffect": "sight_bonus_units",
+    "sourceValue": 5
+  },
+  "weather_station": {
+    "n": "Метеостанция",
+    "branch": "observatory",
+    "order": 3,
+    "academy": 2,
+    "ch": 4,
+    "pre": "fog_detection",
+    "c": [
+      272,
+      204,
+      17
+    ],
+    "sec": 408,
+    "effect": "base_speed_bonus",
+    "value": 0.02,
+    "sourceEffect": "gust_warning_bonus_s",
+    "sourceValue": 1
+  },
+  "route_planning": {
+    "n": "Планирование маршрута",
+    "branch": "observatory",
+    "order": 4,
+    "academy": 2,
+    "ch": 4,
+    "pre": "weather_station",
+    "c": [
+      512,
+      384,
+      32
+    ],
+    "sec": 768,
+    "effect": "peaceful_route_speed_bonus",
+    "value": 0.03,
+    "sourceEffect": "peaceful_route_speed_bonus",
+    "sourceValue": 0.03
+  },
+  "encrypted_radio": {
+    "n": "Шифрованная связь",
+    "branch": "observatory",
+    "order": 5,
+    "academy": 3,
+    "ch": 4,
+    "pre": "route_planning",
+    "c": [
+      848,
+      636,
+      53
+    ],
+    "sec": 1272,
+    "effect": "sight_bonus_units",
+    "value": 5,
+    "sourceEffect": "report_ttl_bonus_s",
+    "sourceValue": 60
+  },
+  "star_navigation": {
+    "n": "Звёздная навигация",
+    "branch": "observatory",
+    "order": 6,
+    "academy": 3,
+    "ch": 4,
+    "pre": "encrypted_radio",
+    "c": [
+      1280,
+      960,
+      80
+    ],
+    "sec": 1920,
+    "effect": "sight_bonus_units",
+    "value": 5,
+    "sourceEffect": "sight_bonus_units",
+    "sourceValue": 5
+  },
+  "emergency_beacon": {
+    "n": "Аварийный буй",
+    "branch": "observatory",
+    "order": 7,
+    "academy": 4,
+    "ch": 4,
+    "pre": "star_navigation",
+    "c": [
+      1808,
+      1356,
+      113
+    ],
+    "sec": 2712,
+    "effect": "emergency_return_time_reduction",
+    "value": 0.1,
+    "sourceEffect": "emergency_return_time_reduction",
+    "sourceValue": 0.1
+  },
+  "beacon_lenses": {
+    "n": "Маячные линзы",
+    "branch": "observatory",
+    "order": 8,
+    "academy": 4,
+    "ch": 4,
+    "pre": "emergency_beacon",
+    "c": [
+      2432,
+      1824,
+      152
+    ],
+    "sec": 3648,
+    "effect": "lens_recipe_time_reduction",
+    "value": 0.15,
+    "sourceEffect": "lens_recipe_time_reduction",
+    "sourceValue": 0.15
+  },
+  "fuel_efficiency": {
+    "n": "Эффективное топливо",
+    "branch": "observatory",
+    "order": 9,
+    "academy": 5,
+    "ch": 4,
+    "pre": "beacon_lenses",
+    "c": [
+      3152,
+      2364,
+      197
+    ],
+    "sec": 4728,
+    "effect": "wind_fuel_recipe_time_reduction",
+    "value": 0.1,
+    "sourceEffect": "wind_fuel_recipe_time_reduction",
+    "sourceValue": 0.1
+  },
+  "storm_stabilizer": {
+    "n": "Стабилизатор шторма",
+    "branch": "observatory",
+    "order": 10,
+    "academy": 5,
+    "ch": 4,
+    "pre": "fuel_efficiency",
+    "c": [
+      3968,
+      2976,
+      248
+    ],
+    "sec": 5952,
+    "effect": "base_speed_bonus",
+    "value": 0.03,
+    "sourceEffect": "gust_offset_reduction",
+    "sourceValue": 0.1
+  },
+  "signal_rally": {
+    "n": "Сигнал сбора",
+    "branch": "command",
+    "order": 1,
+    "academy": 1,
+    "ch": 4,
+    "pre": null,
+    "c": [
+      80,
+      60,
+      5
+    ],
+    "sec": 120,
+    "effect": "peaceful_route_speed_bonus",
+    "value": 0.03,
+    "sourceEffect": "deputy_route_permission",
+    "sourceValue": 1
+  },
+  "crew_training": {
+    "n": "Обучение экипажа",
+    "branch": "command",
+    "order": 2,
+    "academy": 1,
+    "ch": 4,
+    "pre": "signal_rally",
+    "c": [
+      128,
+      96,
+      8
+    ],
+    "sec": 192,
+    "effect": "crew_recovery_time_reduction",
+    "value": 0.05,
+    "sourceEffect": "crew_recovery_time_reduction",
+    "sourceValue": 0.05
+  },
+  "formation_control": {
+    "n": "Управление строем",
+    "branch": "command",
+    "order": 3,
+    "academy": 2,
+    "ch": 4,
+    "pre": "crew_training",
+    "c": [
+      272,
+      204,
+      17
+    ],
+    "sec": 408,
+    "effect": "attack_bonus",
+    "value": 0.02,
+    "sourceEffect": "escort_radius_bonus_units",
+    "sourceValue": 2
+  },
+  "powder_calibration": {
+    "n": "Калибровка пороха",
+    "branch": "command",
+    "order": 4,
+    "academy": 2,
+    "ch": 4,
+    "pre": "formation_control",
+    "c": [
+      512,
+      384,
+      32
+    ],
+    "sec": 768,
+    "effect": "attack_bonus",
+    "value": 0.05,
+    "sourceEffect": "attack_bonus",
+    "sourceValue": 0.05
+  },
+  "rangefinder": {
+    "n": "Дальномер",
+    "branch": "command",
+    "order": 5,
+    "academy": 3,
+    "ch": 4,
+    "pre": "powder_calibration",
+    "c": [
+      848,
+      636,
+      53
+    ],
+    "sec": 1272,
+    "effect": "attack_bonus",
+    "value": 0.02,
+    "sourceEffect": "range_bonus_units",
+    "sourceValue": 1
+  },
+  "medical_supplies": {
+    "n": "Медицинские запасы",
+    "branch": "command",
+    "order": 6,
+    "academy": 3,
+    "ch": 4,
+    "pre": "rangefinder",
+    "c": [
+      1280,
+      960,
+      80
+    ],
+    "sec": 1920,
+    "effect": "crew_recovery_time_reduction",
+    "value": 0.05,
+    "sourceEffect": "crew_recovery_time_reduction",
+    "sourceValue": 0.05
+  },
+  "rescue_protocol": {
+    "n": "Спасательный протокол",
+    "branch": "command",
+    "order": 7,
+    "academy": 4,
+    "ch": 4,
+    "pre": "medical_supplies",
+    "c": [
+      1808,
+      1356,
+      113
+    ],
+    "sec": 2712,
+    "effect": "emergency_return_time_reduction",
+    "value": 0.1,
+    "sourceEffect": "passenger_board_time_reduction",
+    "sourceValue": 0.1
+  },
+  "tow_efficiency": {
+    "n": "Эффективная тяга",
+    "branch": "command",
+    "order": 8,
+    "academy": 4,
+    "ch": 4,
+    "pre": "rescue_protocol",
+    "c": [
+      2432,
+      1824,
+      152
+    ],
+    "sec": 3648,
+    "effect": "tow_speed_bonus",
+    "value": 0.1,
+    "sourceEffect": "attach_time_reduction",
+    "sourceValue": 0.1
+  },
+  "alliance_help": {
+    "n": "Помощь альянса",
+    "branch": "command",
+    "order": 9,
+    "academy": 5,
+    "ch": 4,
+    "pre": "tow_efficiency",
+    "c": [
+      3152,
+      2364,
+      197
+    ],
+    "sec": 4728,
+    "effect": "repair_time_reduction",
+    "value": 0.05,
+    "sourceEffect": "alliance_contract_delivery_discount",
+    "sourceValue": 0.05
+  },
+  "trade_lanes": {
+    "n": "Торговые линии",
+    "branch": "command",
+    "order": 10,
+    "academy": 5,
+    "ch": 4,
+    "pre": "alliance_help",
+    "c": [
+      3968,
+      2976,
+      248
+    ],
+    "sec": 5952,
+    "effect": "peaceful_route_speed_bonus",
+    "value": 0.03,
+    "sourceEffect": "peaceful_route_speed_bonus",
+    "sourceValue": 0.03
+  },
+  "forestry": {
+    "n": "Лесное хозяйство",
+    "branch": "economy",
+    "order": 1,
+    "academy": 1,
+    "ch": 4,
+    "pre": null,
+    "c": [
+      80,
+      60,
+      5
+    ],
+    "sec": 120,
+    "effect": "wood_production_bonus",
+    "value": 0.1,
+    "sourceEffect": "wood_production_bonus",
+    "sourceValue": 0.1
+  },
+  "ore_processing": {
+    "n": "Обработка руды",
+    "branch": "economy",
+    "order": 2,
+    "academy": 1,
+    "ch": 4,
+    "pre": "forestry",
+    "c": [
+      128,
+      96,
+      8
+    ],
+    "sec": 192,
+    "effect": "metal_production_bonus",
+    "value": 0.1,
+    "sourceEffect": "metal_production_bonus",
+    "sourceValue": 0.1
+  },
+  "masonry": {
+    "n": "Каменная кладка",
+    "branch": "economy",
+    "order": 3,
+    "academy": 2,
+    "ch": 4,
+    "pre": "ore_processing",
+    "c": [
+      272,
+      204,
+      17
+    ],
+    "sec": 408,
+    "effect": "build_time_reduction",
+    "value": 0.05,
+    "sourceEffect": "build_time_reduction",
+    "sourceValue": 0.05
+  },
+  "farm_yield": {
+    "n": "Урожайность",
+    "branch": "economy",
+    "order": 4,
+    "academy": 2,
+    "ch": 4,
+    "pre": "masonry",
+    "c": [
+      512,
+      384,
+      32
+    ],
+    "sec": 768,
+    "effect": "food_production_bonus",
+    "value": 0.1,
+    "sourceEffect": "food_production_bonus",
+    "sourceValue": 0.1
+  },
+  "food_preservation": {
+    "n": "Хранение провизии",
+    "branch": "economy",
+    "order": 5,
+    "academy": 3,
+    "ch": 4,
+    "pre": "farm_yield",
+    "c": [
+      848,
+      636,
+      53
+    ],
+    "sec": 1272,
+    "effect": "food_recipe_time_reduction",
+    "value": 0.1,
+    "sourceEffect": "food_recipe_time_reduction",
+    "sourceValue": 0.1
+  },
+  "warehouse_expansion": {
+    "n": "Расширение склада",
+    "branch": "economy",
+    "order": 6,
+    "academy": 3,
+    "ch": 4,
+    "pre": "food_preservation",
+    "c": [
+      1280,
+      960,
+      80
+    ],
+    "sec": 1920,
+    "effect": "capacity_bonus",
+    "value": 0.1,
+    "sourceEffect": "capacity_bonus",
+    "sourceValue": 0.1
+  },
+  "crystal_cutting": {
+    "n": "Огранка кристаллов",
+    "branch": "economy",
+    "order": 7,
+    "academy": 4,
+    "ch": 4,
+    "pre": "warehouse_expansion",
+    "c": [
+      1808,
+      1356,
+      113
+    ],
+    "sec": 2712,
+    "effect": "crystal_production_bonus",
+    "value": 0.1,
+    "sourceEffect": "crystal_production_bonus",
+    "sourceValue": 0.1
+  },
+  "market_contracts": {
+    "n": "Рыночные контракты",
+    "branch": "economy",
+    "order": 8,
+    "academy": 4,
+    "ch": 4,
+    "pre": "crystal_cutting",
+    "c": [
+      2432,
+      1824,
+      152
+    ],
+    "sec": 3648,
+    "effect": "market_slot_bonus",
+    "value": 1,
+    "sourceEffect": "market_slot_bonus",
+    "sourceValue": 1
+  },
+  "fast_builder": {
+    "n": "Быстрый строитель",
+    "branch": "economy",
+    "order": 9,
+    "academy": 5,
+    "ch": 4,
+    "pre": "market_contracts",
+    "c": [
+      3152,
+      2364,
+      197
+    ],
+    "sec": 4728,
+    "effect": "build_time_reduction",
+    "value": 0.1,
+    "sourceEffect": "build_time_reduction",
+    "sourceValue": 0.1
+  },
+  "academy_method": {
+    "n": "Метод академии",
+    "branch": "economy",
+    "order": 10,
+    "academy": 5,
+    "ch": 4,
+    "pre": "fast_builder",
+    "c": [
+      3968,
+      2976,
+      248
+    ],
+    "sec": 5952,
+    "effect": "research_time_reduction",
+    "value": 0.1,
+    "sourceEffect": "research_time_reduction",
+    "sourceValue": 0.1
+  }
+}
