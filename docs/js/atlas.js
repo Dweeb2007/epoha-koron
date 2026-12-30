@@ -295,9 +295,10 @@ const HarborUI=(()=>{
   if(!live?.vision)return tell('Получаем границы территорий');
   start10();
   const f=live.fleet,p=fleetPos(f),nav=document.createElement('nav');board10.append(nav);
-  for(const [k,name,icon] of [['throne','Трон','map_beacon_icon'],['lands','Владения','map_beacon_icon'],['sky','7 зон','action_map'],['fly','Полёт','action_fleet'],['air','Перехват','stat_attack'],['city','Перенос','action_home']]){
+  for(const [k,name,icon] of [['kvk','KvK','action_fleet'],['throne','Трон','map_beacon_icon'],['lands','Владения','map_beacon_icon'],['sky','7 зон','action_map'],['fly','Полёт','action_fleet'],['air','Перехват','stat_attack'],['city','Перенос','action_home']]){
    const b=button(nav,name,()=>{frontMode=k;openFront()},k===frontMode?'primary':'');HarborUI.paint(b,icon)
   }
+  if(frontMode==='kvk'){board10.close();frontMode='lands';openStage('front');return}
   if(frontMode==='throne'){throne16();return}
   if(frontMode==='sky'){if(!region15)region15=belt15(p);forecast15();return}
   if(frontMode==='fly'){
@@ -578,8 +579,8 @@ const HarborUI=(()=>{
  };
  Object.assign(msgCodes,stageMessages);
  const stageTabs=[['fleet','Флоты'],['defense','Оборона'],['captains','Капитаны'],['crew','Экипажи'],['rallies','Эскадры'],['trade','Торговля'],['contracts','Контракты'],['front','Межмировой фронт']];
- const stage5Tabs=[['season','Сезон'],['cup','Плей-офф'],['pacts','Договоры'],['arena','Арена 4×4'],['goals','Задания'],['achievements','Достижения'],['events','События'],['missions','Рейсы'],['skills','Навыки'],['wars','Войны'],['front','Фронт']];
- let goalKind='daily',achievementTier=1,skillTarget='',warTarget='',frontPick='north';
+ const stage5Tabs=[['season','Сезон'],['cup','Плей-офф'],['pacts','Договоры'],['arena','Арена 4×4'],['goals','Задания'],['achievements','Достижения'],['events','События'],['missions','Рейсы'],['skills','Навыки'],['wars','Войны'],['front','KvK']];
+ let goalKind='daily',achievementTier=1,skillTarget='',warTarget='',frontPick='crown';
  const goalCatalog=window.KVStage5Data?.catalog||[],skillCatalog=window.KVStage5Data?.skills||[];
  const s5Names={rescue:'Спасение пассажиров',scout:'Разведка пиратов',storm:'Штормовая экспедиция',auria:'Почта к Аурии',help:'Помощь союзнику'};
  const skillInfo={
@@ -623,11 +624,39 @@ const HarborUI=(()=>{
    }
    window.KVSeason?.arena(board,m);
  }
+ msgCodes.PAIR_BUSY='Сначала отмените приглашение или выйдите из коалиции';
+ function kvk17(root,front,busy){
+  const z=live.kvk;if(!z)return;
+  const world=w=>w?'Мир '+w.slice(-2):'Нет владельца';
+  const act=(op,tag='',value='')=>command('kvk',{op,tag,value});
+  const sides=Object.keys(front.sites.find(s=>s.id==='crown')?.forces||{});
+  const card=stageCard(root,'👑 Сердце небес · '+world(z.owner),sides.length>1?'Бой за столицу · отсчёт сброшен':z.side&&z.ms<180000?world(z.side)+' · '+Math.floor(z.ms/1000)+' из 180 с':'Для захвата удерживайте столицу 3 минуты без противников. Владелец сохраняет её до перезахвата или конца сезона.');
+  card.classList.add('capital17');s5Progress(card,z.ms,180000);
+  line(card,'За 60 очков контроля или 100 урона после сезона получите 5 кристаллов. Ещё 10 — участникам мира, владеющего столицей в конце сезона.');
+  if(front.cycle>1)line(card,'Прошлый сезон · '+world(z.last));
+  if(z.reward)button(card,'Забрать '+z.reward+' крист.',()=>act('prize','',String(front.cycle-1)),'primary',busy);
+  const pair=z.pairs.find(p=>p.active);
+  const c=stageCard(root,pair?'Коалиция · '+live.alliance?.tag+' + '+pair.tag:'Коалиция альянсов',z.boost?'Бонус активен · +10% урона на общей цели':'Лидеры двух альянсов одного мира могут объединиться до конца сезона. На общей цели флоты обоих альянсов вместе наносят на 10% больше урона.');
+  for(const p of z.pairs){
+   line(c,p.active?'Общая цель · '+front.sites.find(s=>s.id===p.goal)?.name:(p.incoming?'Приглашение от ':'Приглашён ')+p.tag);
+   if(p.active)button(c,'Выбрать цель на карте',()=>{frontPick=p.goal;stagePanel(true);root.querySelector('.s5-front-board')?.scrollIntoView({block:'center'})});
+   if(!z.leader)continue;
+   if(p.active&&frontPick!==p.goal)button(c,'Назначить цель · '+front.sites.find(s=>s.id===frontPick)?.name,()=>act('goal',p.tag,frontPick),'primary',busy);
+   if(!p.active&&p.incoming)button(c,'Принять '+p.tag,()=>act('accept',p.tag),'primary',busy);
+   button(c,p.active?'Выйти из коалиции':p.incoming?'Отклонить '+p.tag:'Отменить',()=>act('leave',p.tag),'',busy)
+  }
+  if(z.leader&&!pair&&!z.pairs.some(p=>!p.incoming)){
+   const sel=document.createElement('select');sel.setAttribute('aria-label','Альянс для коалиции');
+   for(const g of live.alliances||[])if(g.tag!==live.alliance?.tag)sel.add(new Option(g.tag+' · '+g.name,g.tag));
+   if(sel.length){c.append(sel);button(c,'Пригласить в коалицию',()=>act('invite',sel.value),'primary',busy)}
+   else line(c,'Нет других альянсов для приглашения.')
+  }
+ }
  function frontBoard(parent,front,dep,busy,eligible){
   const board=document.createElement('div');board.className='s5-front-board';parent.append(board);
   const coords={north:[50,17],east:[83,45],south:[50,82],west:[17,45],cloud:[32,72],crown:[62,43]};
   for(const site of front.sites||[]){const p=coords[site.id]||[50,50],b=document.createElement('button');b.type='button';b.className='s5-port'+(frontPick===site.id?' active':'');b.style.left=p[0]+'%';b.style.top=p[1]+'%';b.setAttribute('aria-label','Порт '+site.name);b.onclick=()=>{frontPick=site.id;stagePanel(true)};
-   const i=document.createElement('img');i.alt='';i.src='kv/map/'+(site.id==='crown'?'ancient_ruins':site.id==='north'?'relay_beacon':'island_grass')+'.webp';b.append(i);const title=document.createElement('span');title.textContent=site.name;b.append(title);
+   const i=document.createElement('img');i.alt='';i.src='kv/map/'+(site.id==='crown'?'ancient_ruins':site.id==='north'?'relay_beacon':'island_grass')+'.webp';b.append(i);const title=document.createElement('span');title.textContent=site.id==='crown'?'👑 Столица':site.name;b.append(title);
    const flags=document.createElement('div');flags.className='s5-flags';for(const [w,n] of Object.entries(site.forces||{})){const flag=document.createElement('span');flag.className='world-'+w.split('_').pop();flag.textContent=w.split('_').pop()+': '+n;flags.append(flag)}if(dep?.site===site.id){const flag=document.createElement('span');flag.className='mine-flag';flag.textContent='Ваш флот';flags.append(flag)}b.append(flags);board.append(b);
   }
   const site=front.sites?.find(x=>x.id===frontPick)||front.sites?.[0];if(!site)return;
@@ -886,8 +915,8 @@ const HarborUI=(()=>{
   if(!force&&root.contains(document.activeElement)&&['INPUT','SELECT'].includes(document.activeElement.tagName))return;
   const is5=stage5Tabs.some(([v])=>v===stageView)&&stageView!=='front';
   const part=stageView==='defense'?[live?.defense,d?.captains,Math.floor(srv()/5000)]:['season','cup','pacts'].includes(stageView)?live?.stage7:is5?live?.stage5:stageView==='fleet'?d?.slots:stageView==='captains'?d?.captains:stageView==='crew'?d?.tavernLevel:stageView==='rallies'?d?.rallies:stageView==='trade'?[d?.trades,d?.credits]:stageView==='contracts'?d?.contracts:d?.front;
-  const sig=JSON.stringify([stageView,chosenFleet,live?.defense?.chief,live?.fleets,part,live?.wallet,live?.alliance?.tag,busy,contractTier,goalKind,achievementTier,frontPick,stageView==='front'?live?.stage5?.portWork:null,['arena','skills','missions','front','wars'].includes(stageView)?Math.floor(srv()/3000):0]);
-  if(!force&&sig===stageSignature)return;stageSignature=sig;const scroll=panel.scrollTop;root.replaceChildren();$('atlasStageTitle').textContent=is5?'События и бои':stageView==='front'?'Межмировой фронт':'Штаб флота';
+  const sig=JSON.stringify([stageView,stageView==='front'?live?.kvk:null,chosenFleet,live?.defense?.chief,live?.fleets,part,live?.wallet,live?.alliance?.tag,busy,contractTier,goalKind,achievementTier,frontPick,stageView==='front'?live?.stage5?.portWork:null,['arena','skills','missions','front','wars'].includes(stageView)?Math.floor(srv()/3000):0]);
+  if(!force&&sig===stageSignature)return;stageSignature=sig;const scroll=panel.scrollTop;root.replaceChildren();$('atlasStageTitle').textContent=is5?'События и бои':stageView==='front'?'KvK · Война королевств':'Штаб флота';
   const nav=document.createElement('div');nav.className='tech-nav';nav.classList.add('harbor-nav');const newGroup=is5||stageView==='front';for(const [mode,name] of (newGroup?stage5Tabs.filter(([key])=>live?.stage7||!['cup','pacts'].includes(key)):stageTabs))button(nav,name,()=>openStage(mode),stageView===mode?'primary':'');button(nav,newGroup?'Штаб флота':'События и бои',()=>openStage(newGroup?'fleet':'goals'),'');root.append(nav);
   if(!d||!f){stageText(root,'Синхронизируем данные флота…');return;}
   const current=()=>f.no||1;
@@ -953,10 +982,11 @@ const HarborUI=(()=>{
   }else if(stageView==='front'){
    const front=d.front;if(!front){stageText(root,'Межмировой фронт недоступен.');return;}
    stageText(root,'Сезон '+front.cycle+' · до конца '+Math.max(0,Math.ceil((front.end-srv())/86400000))+' д. Четыре мира борются за шесть портов: время бесспорного контроля приносит очки миру и участникам.');
+   const overview=document.createElement('div');root.append(overview);kvk17(overview,front,busy);
    const rank=stageCard(root,'Рейтинг миров');for(const q of front.ranking||[])line(rank,'Мир '+q.world.split('_').pop()+(q.world===live.world?' (ваш)':'')+' · '+Math.floor(q.score/1000)+' очков');
    for(const p of front.personal||[]){const c=stageCard(root,'Личный вклад · сезон '+p.cycle,Math.floor(p.score/1000)+' очков контроля · '+p.damage+' урона');button(c,p.claimed?'Награда получена':'Получить награду',()=>command('front_claim',{cycle:String(p.cycle)}),'primary',busy||p.claimed||(p.score<60000&&p.damage<100));}
    const dep=front.deployments?.find(z=>z.fleet===current());if(dep){const c=stageCard(root,'Флот №'+current()+' на фронте',dep.return?'Возвращается · '+timeLeft(dep.return):dep.arrival>srv()?'Прибытие · '+timeLeft(dep.arrival):'На посту · '+dep.hp+'/'+dep.maxHp+' HP');if(!dep.return)button(c,'Вернуться в порт',()=>command('front_return'),'primary',busy);}
-   if(live.stage5){frontBoard(root,front,dep,busy,eligible);panel.scrollTop=scroll;return;}
+   if(live.stage5){const map=document.createElement("div");overview.before(map);frontBoard(map,front,dep,busy,eligible);panel.scrollTop=scroll;return;}
    const g=stageGrid(root);for(const s of front.sites||[]){const c=stageCard(g,s.name,'Вес контроля ×'+s.weight);line(c,Object.keys(s.forces||{}).length?Object.entries(s.forces).map(([w,n])=>'Мир '+w.split('_').pop()+': '+n+' фл.').join(' · '):'Нет прибывших флотов');if(Object.keys(s.scores||{}).length)line(c,Object.entries(s.scores).map(([w,n])=>'Мир '+w.split('_').pop()+' '+Math.floor(n/1000)).join(' · '));
     if(!dep)button(c,'Отправить выбранный флот',()=>command('front_deploy',{site:s.id}),'primary',busy||!eligible||!d.commandLevel||live.chapter<6||f.hp<=0);
     if(dep&&dep.site===s.id&&!dep.return&&dep.arrival<=srv())for(const e of s.enemies||[]){line(c,e.name+' · мир '+e.world.split('_').pop()+' · '+e.hp+'/'+e.maxHp+' HP');button(c,'Атаковать '+e.name,()=>command('front_attack',{enemy:e.id}),'danger',busy||dep.cooldown>srv()||e.cooldown>srv()||dep.hp<=0);}
