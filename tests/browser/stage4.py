@@ -34,8 +34,8 @@ with sync_playwright() as p:
     root.get_by_role('button',name='Контракты',exact=True).click()
     assert root.locator('.stage4-grid .stage4-card').count()==10
     root.get_by_role('button',name='Межмировой фронт',exact=True).click()
-    assert root.locator('.stage4-grid .stage4-card').count()==6
-    root.get_by_role('button',name='Отправить выбранный флот').first.click()
+    assert root.locator('.s5-port').count()==6
+    root.get_by_role('button',name='Отправить флот №2',exact=True).click()
     root.get_by_text('Флот №2 на фронте',exact=True).wait_for()
     if os.environ.get('STAGE4_SCREENSHOT'):q.screenshot(path=os.environ['STAGE4_SCREENSHOT'])
     assert not errors,errors

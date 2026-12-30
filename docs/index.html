@@ -391,7 +391,7 @@ button.chc:active{transform:scale(.96)}
 #atlasHeader h2{font:400 1.55rem 'Russo One',sans-serif;margin:0 0 .25rem;color:#ffe5a4}#atlasStatus{font:500 1rem Rubik,sans-serif;color:#eaf6ff;line-height:1.4}
 .atlasBtn,.atlasFilter{background:linear-gradient(#24547a,#103653);color:#fef5db;border:.15rem solid #edcb78;border-radius:.7rem;box-shadow:0 .2rem .65rem #072b4c66;padding:.65rem .9rem;font:600 1.15rem Rubik,sans-serif;pointer-events:auto;cursor:pointer}
 .atlasBtn:active{transform:scale(.96)}.atlasBtn:disabled{opacity:.5;cursor:default}
-#atlasTools{position:absolute;left:calc(.8rem + var(--sl));top:calc(6.4rem + var(--st));display:flex;align-items:flex-start;flex-direction:column;gap:.5rem;max-width:35vw}
+#atlasTools{position:absolute;left:calc(.8rem + var(--sl));top:calc(6.4rem + var(--st));display:flex;align-items:flex-start;flex-direction:column;gap:.5rem;max-width:35vw;max-height:calc(100% - 11rem - var(--st) - var(--sb));overflow:auto;overscroll-behavior:contain}
 .atlasFilter{display:flex;flex-direction:column;gap:.25rem;padding:.45rem .6rem;font-size:.95rem}.atlasFilter select{background:#0c3355;color:#fff;border:0;border-radius:.35rem;font:600 1.05rem Rubik,sans-serif;max-width:100%;padding:.2rem}
 #atlasZoom{position:absolute;right:calc(.8rem + var(--sr));top:calc(6.4rem + var(--st));display:grid;gap:.45rem}#atlasZoom button{font-size:2.1rem;min-width:3.5rem;padding:.15rem .55rem}
 #atlasLegend{position:absolute;bottom:calc(.55rem + var(--sb));left:calc(.8rem + var(--sl));max-width:calc(100% - 1.6rem - var(--sl) - var(--sr));display:flex;flex-wrap:wrap;align-items:center;gap:.38rem;padding:.5rem .8rem;border-radius:.55rem;background:#0d2e4cde;color:#fff;font:600 .95rem Rubik,sans-serif;pointer-events:none}
@@ -407,9 +407,28 @@ button.chc:active{transform:scale(.96)}
 #atlasActions .primary{background:linear-gradient(#f6d98b,#bc8e37);color:#17324d}
 #atlasActions .danger{background:linear-gradient(#a43a3d,#75242c)}
 #atlasActions .details{display:block;width:100%;color:#bde5ed;font:500 1rem/1.3 Rubik,sans-serif}
+.s5-score{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.45rem .65rem;background:linear-gradient(95deg,#1361afc9,#102d4a 48%,#9d303dc9);border:1px solid #f4d38b90;border-radius:.65rem;font-size:1.25rem;font-variant-numeric:tabular-nums;color:#fff}
+.s5-arena-board,.s5-front-board{position:relative;isolation:isolate;overflow:hidden;min-height:15rem;border:.13rem solid #79cee9;border-radius:.85rem;background:radial-gradient(ellipse at 24% 17%,#e5f8ff8c,transparent 27%),radial-gradient(ellipse at 80% 80%,#e1f8ffa8,transparent 26%),linear-gradient(155deg,#6ad3ec,#2279bb 60%,#154b82);box-shadow:inset 0 0 2rem #ffffff25}
+.s5-arena-board::before,.s5-front-board::before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(90deg,#dcf7ff0d 0 1px,transparent 1px 10%),repeating-linear-gradient(0deg,#dcf7ff0d 0 1px,transparent 1px 20%)}
+.s5-front-board{min-height:22rem}
+.s5-port,.s5-station,.s5-vessel{position:absolute;transform:translate(-50%,-50%);border:0;background:transparent;color:#fff;padding:.15rem;display:flex;flex-direction:column;align-items:center;gap:.1rem;font:700 .95rem/1.12 Rubik,system-ui;cursor:pointer;min-width:3.5rem;max-width:25%;text-align:center;overflow:visible;z-index:2}
+.s5-port img,.s5-station img{width:5.6rem;height:5rem;object-fit:contain;filter:drop-shadow(0 .2rem .3rem #00244080)}
+.s5-port>span,.s5-station>span,.s5-vessel>span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:.25rem;background:#092b49dd;padding:.18rem .28rem;box-shadow:0 1px 2px #001b36}
+.s5-port.active{outline:.16rem solid #fff0ae;border-radius:.65rem;background:#f7e18d22;z-index:3}
+.s5-station{z-index:1;width:23%;height:65%;justify-content:center;border:2px dashed #fce6a0a0;border-radius:50%;background:#0c426f33}
+.s5-station[data-team="1"]{border-color:#5ce9ff;background:#175dbe77}.s5-station[data-team="2"]{border-color:#ff8c89;background:#b52a3777}.s5-station.contested{border-color:#ffe191;background:#ae7d2444}
+.s5-vessel{width:5.7rem;max-width:14%;padding:.12rem;border:1px solid transparent;border-radius:.45rem;z-index:4}
+.s5-vessel img{width:3.8rem;height:2.8rem;object-fit:contain;filter:drop-shadow(0 .12rem .2rem #00253a99)}
+.s5-vessel.blue>span{background:#1359a6}.s5-vessel.red>span{background:#a62333}.s5-vessel.mine{background:#f5e58f44;border-color:#ffed99;z-index:5}.s5-vessel.destroyed{opacity:.42}
+.s5-vessel progress{width:85%;height:.35rem;accent-color:#5cf7bc}.s5-vessel.red progress{accent-color:#ff8e7f}
+.s5-vessel:disabled,.s5-station:disabled{cursor:default;opacity:1}.s5-vessel.destroyed:disabled{opacity:.42}
+.s5-flags{display:flex;justify-content:center;flex-wrap:wrap;gap:.12rem;max-width:100%;font-size:.8rem}.s5-flags span{padding:.12rem .28rem;border-radius:.25rem;background:#173b63;white-space:nowrap}
+.s5-flags .world-01{background:#1776bb}.s5-flags .world-02{background:#a33248}.s5-flags .world-03{background:#278755}.s5-flags .world-04{background:#8658ad}.s5-flags .mine-flag{background:#f3ce75;color:#203a4b}
+@media(max-height:450px){.s5-score{font-size:1rem;padding:.3rem .6rem}.s5-arena-board{min-height:14.5rem}.s5-front-board{min-height:20rem}.s5-vessel{font-size:.82rem}.s5-port{font-size:.85rem}.s5-port img,.s5-station img{width:4.3rem;height:3.8rem}}
 #atlasStage4{position:absolute;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);width:min(69rem,91vw);max-height:calc(96% - var(--st) - var(--sb));overflow:auto;overscroll-behavior:contain;box-sizing:border-box;padding:.9rem 1.1rem;background:linear-gradient(160deg,#285d89,#0c2a49 65%);border:.22rem solid #efd18b;border-radius:1.15rem;box-shadow:0 1rem 3rem #001a35b0;color:#fff}
-#atlasStage4 h2{font:400 1.6rem 'Russo One',sans-serif;color:#ffe6a6;margin:.2rem 2.5rem .65rem 0}
-#atlasStage4Close{position:absolute;right:.6rem;top:.5rem;font-size:1.6rem;padding:.1rem .5rem}
+#atlasStage4Head{position:sticky;top:-.9rem;z-index:7;background:linear-gradient(160deg,#285d89,#163d60);border-radius:.4rem;display:flex;align-items:center;justify-content:space-between;margin:-.2rem 0 .55rem;padding:.15rem .45rem}
+#atlasStage4 h2{font:400 1.6rem 'Russo One',sans-serif;color:#ffe6a6;margin:.2rem .5rem .25rem 0}
+#atlasStage4Close{position:static;flex:0 0 auto;font-size:1.6rem;padding:.1rem .5rem}
 #atlasStage4Content{display:grid;gap:.55rem;font:500 1.05rem/1.35 Rubik,sans-serif}
 #atlasStage4Content p{margin:.25rem 0;color:#e6f2ff;overflow-wrap:anywhere}
 #atlasStage4Content .atlasBtn{font-size:1rem;white-space:normal;min-width:0;max-width:100%}
@@ -486,14 +505,14 @@ button.chc:active{transform:scale(.96)}
 <section id="atlas" hidden aria-label="Глобальная карта">
   <canvas id="atlasCanvas" tabindex="0" aria-label="Карта архипелагов. Перетаскивайте или увеличивайте, нажмите на остров."></canvas>
   <header id="atlasHeader"><div><h2 id="atlasTitle">Глобальная карта</h2><div id="atlasStatus" role="status"></div></div><button id="atlasClose" class="atlasBtn">Назад к игре</button></header>
-  <div id="atlasTools"><button id="atlasHome" class="atlasBtn">Мой город</button><button id="atlasOverview" class="atlasBtn">Весь мир</button><button id="atlasFleet" class="atlasBtn">Мой флот</button><button id="atlasCommandBtn" class="atlasBtn">Штаб флота</button><button id="atlasAllianceBtn" class="atlasBtn">Альянс</button><button id="atlasReload" class="atlasBtn">Обновить</button><label class="atlasFilter"><span>Показать</span><select id="atlasFilter"><option value="all">Все острова</option><option value="resource">Ресурсы</option><option value="pirate_base">Пираты</option><option value="beacons">Маяки и буи</option><option value="alliance_site">Места альянсов</option><option value="city_slot">Города</option></select></label></div>
+  <div id="atlasTools"><button id="atlasHome" class="atlasBtn">Мой город</button><button id="atlasOverview" class="atlasBtn">Весь мир</button><button id="atlasFleet" class="atlasBtn">Мой флот</button><button id="atlasCommandBtn" class="atlasBtn">Штаб флота</button><button id="atlasEventsBtn" class="atlasBtn">События</button><button id="atlasAllianceBtn" class="atlasBtn">Альянс</button><button id="atlasReload" class="atlasBtn">Обновить</button><label class="atlasFilter"><span>Показать</span><select id="atlasFilter"><option value="all">Все острова</option><option value="resource">Ресурсы</option><option value="pirate_base">Пираты</option><option value="beacons">Маяки и буи</option><option value="alliance_site">Места альянсов</option><option value="city_slot">Города</option></select></label></div>
   <div id="atlasZoom"><button id="atlasPlus" aria-label="Приблизить" class="atlasBtn">+</button><button id="atlasMinus" aria-label="Отдалить" class="atlasBtn">−</button></div>
   <div id="atlasLegend"><i style="background:#9fdbef"></i> Участки <i style="background:#85e8a8"></i> Ресурсы <i style="background:#ff9b91"></i> Пираты <i style="background:#ffe397"></i> Маяки <i style="background:#cfbaff"></i> Места альянсов</div>
   <aside id="atlasInfo" hidden><button class="atlasBtn" id="atlasInfoClose" aria-label="Закрыть карточку">×</button><small id="atlasInfoKind"></small><h3 id="atlasInfoTitle"></h3><p id="atlasInfoText"></p><small id="atlasInfoCoord"></small><div id="atlasActions"></div><button class="atlasBtn primary" id="atlasInfoHome" hidden>Открыть порт</button></aside>
   <div id="atlasFleetBar" hidden><span id="atlasFleetReadout"></span><button id="atlasReturn" class="atlasBtn" hidden>В порт</button><button id="atlasRetry" class="atlasBtn" hidden>Повторить связь</button></div>
   <div id="atlasMessage" role="status" hidden></div>
   <section id="atlasAlliance" hidden aria-label="Альянс"><button id="atlasAllianceClose" class="atlasBtn" aria-label="Закрыть альянс">×</button><h2>Альянс</h2><div id="atlasAllianceContent"></div></section>
-  <section id="atlasStage4" hidden aria-label="Штаб флота"><button id="atlasStage4Close" class="atlasBtn" aria-label="Закрыть штаб">×</button><h2>Штаб флота</h2><div id="atlasStage4Content"></div></section>
+  <section id="atlasStage4" hidden aria-label="Штаб флота"><header id="atlasStage4Head"><h2 id="atlasStageTitle">Штаб флота</h2><button id="atlasStage4Close" class="atlasBtn" aria-label="Закрыть штаб">×</button></header><div id="atlasStage4Content"></div></section>
 </section>
 <div id="sheet" hidden><div class="pan" id="shP"><h2 id="shT"></h2><button class="x" id="shX" aria-label="Закрыть">×</button><div class="body" id="shB"></div></div></div>
 <div id="story" hidden><div class="pan say" id="say"></div></div>
@@ -524,16 +543,17 @@ button.chc:active{transform:scale(.96)}
   <div class="pan" id="onb" hidden><h2>Новый капитан</h2><div class="body" id="onbB"></div></div>
 </div>
 <div id="fxui"></div>
-<script src="js/gd.js?v=19"></script>
-<script src="js/story.js?v=19"></script>
-<script src="js/rules.js?v=19"></script>
-<script src="js/sndl.js?v=19"></script>
-<script src="js/snd.js?v=19"></script>
-<script src="js/fxl.js?v=19"></script>
-<script src="js/fx.js?v=19"></script>
-<script src="js/g3d.js?v=19"></script>
-<script src="js/atlas.js?v=19"></script>
-<script src="js/app.js?v=19"></script>
+<script src="js/gd.js?v=20"></script>
+<script src="js/story.js?v=20"></script>
+<script src="js/rules.js?v=20"></script>
+<script src="js/sndl.js?v=20"></script>
+<script src="js/snd.js?v=20"></script>
+<script src="js/fxl.js?v=20"></script>
+<script src="js/fx.js?v=20"></script>
+<script src="js/g3d.js?v=20"></script>
+<script src="js/stage5-data.js?v=20"></script>
+<script src="js/atlas.js?v=20"></script>
+<script src="js/app.js?v=20"></script>
 </body>
 </html>
 

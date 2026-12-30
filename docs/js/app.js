@@ -5,7 +5,7 @@
 const R = KVR, $ = id => document.getElementById(id);
 // Защищённый сервер — основной. Прежний мир только по ?legacy=1, отдельно.
 const AUTHORITY = new URLSearchParams(location.search).get('legacy') !== '1';
-const VER = AUTHORITY ? '0.13 · штаб флота' : '0.8 · прежний мир';
+const VER = AUTHORITY ? '0.14 · арена и события' : '0.8 · прежний мир';
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ROM = ['—', 'I', 'II', 'III', 'IV', 'V'];
 let OFF = 0, serverClock = 0, serverPerf = 0; const now = () => AUTHORITY && serverClock ? serverClock + Math.max(0,performance.now()-serverPerf) : Date.now() + OFF;
@@ -1363,7 +1363,7 @@ function openB(kind) {
       else sp = shipBlock();
     }
     if(AUTHORITY && lv>=1){
-      const stageLinks={command:[['fleet','Управлять флотами'],['rallies','Эскадры'],['front','Межмировой фронт']],tavern:[['captains','Капитаны'],['crew','Экипажи']],alliance:[['rallies','Эскадры'],['contracts','Альянсовые контракты']],market:[['trade','Торговля с игроками']],shipyard:[['fleet','Экспедиционные флоты']]};
+      const stageLinks={command:[['fleet','Управлять флотами'],['rallies','Эскадры'],['front','Межмировой фронт'],['arena','Арена 4×4']],tavern:[['captains','Капитаны'],['crew','Экипажи'],['skills','Навыки капитанов']],alliance:[['rallies','Эскадры'],['contracts','Альянсовые контракты'],['wars','Войны альянсов']],market:[['trade','Торговля с игроками'],['missions','Экспедиционные рейсы']],shipyard:[['fleet','Экспедиционные флоты']]};
       if(stageLinks[kind])sp+='<div class="acts">'+stageLinks[kind].map(([v,n])=>'<button class="btn go" data-a="stage4" data-v="'+v+'">'+n+'</button>').join('')+'</div>';
     }
     const wide = (kind === 'shipyard' && lv > 0) || (['workshop','post','academy','market'].includes(kind) && lv >= 1);   // длинный блок идёт под картинкой во всю ширину
@@ -1388,7 +1388,7 @@ function shJournal() {
   const strip = `<div class="chs">${nums.map(n => n <= Math.min(o.chapter, CHPIC) ? `<button class="chc${n === o.chapter ? ' on' : ''}" data-a="chap" data-v="${n}">${I(chImg(n))}<small>Глава ${n}</small><b>${esc(CHT[n])}</b></button>` : `<div class="chc lock">${I('x/ui/icon_button_lock')}<small>Глава ${n}</small><b>впереди</b></div>`).join('')}</div>`;
   const v = R.story(S), home = v && v.step && !v.step.at && (v.step.k === 'pick' || v.step.k === 'pay') ? stepPanel(v) : null;   // шаг, который решают дома
   const items = Object.keys(S.items).filter(k => S.items[k] > 0 && IT[k]), lv = R.level(S);
-  return strip + (o.end ? `<h3>Сюжет пройден</h3><p class="note">Все 21 глава позади. Порт, корабль и экипаж остаются вашими.</p>` : `<h3>Глава ${o.chapter}. ${esc(o.title)}</h3><div class="list">${o.list.map(x => `<div class="li${x.done ? ' done' : ''}">${I(objIc(x))}<div><b>${esc(x.text)}</b></div>${x.done ? '<span class="mk">✓</span>' : ''}</div>`).join('')}</div>`)
+  return (AUTHORITY&&S.chapter>=4?'<div class="acts"><button class="btn go" data-a="stage4" data-v="goals">Задания и подарки</button><button class="btn" data-a="stage4" data-v="events">События</button><button class="btn" data-a="stage4" data-v="achievements">Достижения</button><button class="btn" data-a="stage4" data-v="arena">Арена 4×4</button></div>':'')+strip + (o.end ? `<h3>Сюжет пройден</h3><p class="note">Все 21 глава позади. Порт, корабль и экипаж остаются вашими.</p>` : `<h3>Глава ${o.chapter}. ${esc(o.title)}</h3><div class="list">${o.list.map(x => `<div class="li${x.done ? ' done' : ''}">${I(objIc(x))}<div><b>${esc(x.text)}</b></div>${x.done ? '<span class="mk">✓</span>' : ''}</div>`).join('')}</div>`)
    + (home ? `<div class="hstep">${home.html}<div class="acts">${home.btn}</div></div>` : '')
    + (items.length ? `<h3 style="margin-top:1rem">Предметы</h3><div class="its">${items.map(k => `<span>${I(IT[k].ic)}${esc(IT[k].n)}${S.items[k] > 1 ? ' × ' + S.items[k] : ''}</span>`).join('')}</div>` : '')
    + `<h3 style="margin-top:1rem">Журнал рейса</h3><div class="rec"><div><small>Спасено</small><b>${m.rescued} из 6</b></div><div><small>Двигатель</small><b>${EN[m.engine]}</b></div><div><small>Склад</small><b>${ROM[m.warehouse]}</b></div><div><small>Верфь</small><b>${ROM[m.shipyard]}</b></div><div><small>${S.chapter > 12 ? 'Порты' : 'Глава'}</small><b>${S.chapter > 12 ? S.ports.length + ' из 6' : Math.min(m.chapter, KS.LAST)}</b></div><div><small>Уровень</small><b>${lv.lv}</b></div></div><p class="note">Опыт капитана: ${nf(lv.xp)}${lv.next ? ' из ' + nf(lv.next) + ' до уровня ' + (lv.lv + 1) : ''}. Опыт дают главы сюжета.</p>${SKY && SKY.assists ? `<p class="note">Помощь другим капитанам: доставлено двигателей — ${SKY.assists}.</p>` : ''}`;
