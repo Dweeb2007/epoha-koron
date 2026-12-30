@@ -87,8 +87,47 @@
   const academyEfficiency=S=>Math.max(0,(academyLevel(S)-1)*.01);
   const techProgress=S=>Object.keys(GD.TECH).reduce((n,id)=>n+techLevel(S,id),0);
   const reduced = (t,b) => Math.max(t===0?0:1,Math.ceil(t*Math.max(.25,1-b)));
-  const production = (S,k,lv=S.b[k]|0) => BAL.prod[k][1]*lv*(1+bonus(S,BAL.prod[k][0]+'_production_bonus'));
-  const itemProduction = (S,k,lv=S.b[k]|0) => k==='farm'?2*lv*(1+bonus(S,'food_production_bonus')):lv*(1+bonus(S,'aether_production_bonus'));
+  // Keep the original story tiers in b. Later levels are additional capital development.
+  const cityLevel=(S,k)=>k==='academy'?academyLevel(S):Math.max(S.b[k]|0,S.city26?.levels?.[k]|0);
+  const jobFor=(S,k)=>[S.job,S.job2].find(j=>j?.kind===k);
+  const crews26=S=>S.chapter>=4&&S.b.hall>=2?2:1;
+  const full26=(S,k)=>!!jobFor(S,k)||!!(S.job&&(crews26(S)===1||S.job2));
+  const plots26=(S,k)=>S.city26?.plots?.[k]||KIND[k].slot;
+  const population26=S=>5*cityLevel(S,'hall')+3*cityLevel(S,'farm')+10*(S.city26?.land||0);
+  const used26=S=>Object.values(S.city26?.workers||{}).reduce((a,b)=>a+b,0);
+  const prestige26=S=>Object.keys(KIND).reduce((a,k)=>a+Math.max(0,cityLevel(S,k)-5),0);
+  const rate26=(S,k)=>1+((S.city26?.workers?.[k]||0)*3+Math.floor(prestige26(S)/10)+Math.max(0,cityLevel(S,'hall')-5)+(S.city26?.decor?1:0))/100;
+  const upgrades26={land:[3,400,250,5,2],wall:[5,220,150,3,1],turrets:[3,300,200,5,2]};
+  function civic26(S,{op,key,value},now,ev){
+    if(S.chapter<4||!S.b.shipyard)return 'BAD_STATE';
+    const c=S.city26||{levels:{},plots:{},workers:{},land:0,wall:0,turrets:0,decor:0,boards:0,blocks:0};
+    const spend=cost=>{if(!canPay(S,cost))return false;pay(S,cost);return true};
+    if(op==='move'){
+      if(![key,value].every(k=>Object.hasOwn(KIND,k)&&k!=='mast'&&!jobFor(S,k))||key===value||!S.b[key])return 'BAD_STATE';
+      const prev=plots26(S,key);c.plots[key]=plots26(S,value);c.plots[value]=prev;
+    }else if(op==='worker'){
+      if(!['sawmill','quarry','mine','farm','generator'].includes(key)||!S.b[key]||!['add','remove'].includes(value))return 'BAD_STATE';
+      const n=(c.workers[key]||0)+(value==='add'?1:-1);
+      if(n<0||n>10||value==='add'&&used26(S)>=population26(S))return 'BAD_STATE';
+      c.workers[key]=n;
+    }else if(op==='boards'){
+      if(!S.b.sawmill||c.boards>=99)return 'BAD_STATE';
+      if(!spend([60,0,0]))return 'NOT_ENOUGH';c.boards++;
+    }else if(op==='blocks'){
+      if(!S.b.workshop||!c.boards||c.blocks>=99)return 'BAD_STATE';
+      if(!spend([0,35,0]))return 'NOT_ENOUGH';c.boards--;c.blocks++;
+    }else if(op==='decor'){
+      if(!/^[0-3]$/.test(key)||c.decor===+key)return 'BAD_STATE';
+      if(+key&&!spend([50,20,0]))return 'NOT_ENOUGH';c.decor=+key;
+    }else if(Object.hasOwn(upgrades26,op)){
+      const [max,w,m,g,b]=upgrades26[op],n=c[op]+1;
+      if(n>max||c.blocks<b||op==='turrets'&&(!S.b.tower||n>c.wall))return 'BAD_STATE';
+      if(!spend([w*n,m*n,g*n]))return 'NOT_ENOUGH';c.blocks-=b;c[op]=n;
+    }else return 'BAD_STATE';
+    S.city26=c;ev.push(E(S,now,'capital.updated',{op,key}));return null;
+  }
+  const production = (S,k,lv=S.b[k]|0) => BAL.prod[k][1]*(lv+Math.max(0,cityLevel(S,k)-5))*rate26(S,k)*(1+bonus(S,BAL.prod[k][0]+'_production_bonus'));
+  const itemProduction = (S,k,lv=S.b[k]|0) => (lv+Math.max(0,cityLevel(S,k)-5))*rate26(S,k)*(k==='farm'?2*(1+bonus(S,'food_production_bonus')):(1+bonus(S,'aether_production_bonus')));
   const itemRoom = (S,id) => Math.max(0,GD.ITEM[id].max-(S.items[id]|0)-(S.cj?.item===id?1:0)-(S.cq||[]).filter(x=>x===id).length);
   function techCheck(S,id) {
     const d=Object.hasOwn(GD.TECH,id)?GD.TECH[id]:null;if(!d)return {code:'BAD_STATE',why:'none'};
@@ -114,14 +153,14 @@
     if((S.items[d.item]|0)<d.qty)return no('NOT_ENOUGH','cargo');
     return x;
   }
-  function cap(S, r) { const L = S.b.warehouse | 0; return Math.floor((L ? BAL.capWh[ri(r)] * L : BAL.cap0[ri(r)])*(1+bonus(S,'capacity_bonus'))+1e-8); }
+  function cap(S, r) { const L = cityLevel(S,'warehouse'); return Math.floor((L ? BAL.capWh[ri(r)] * L : BAL.cap0[ri(r)])*(1+bonus(S,'capacity_bonus'))+1e-8); }
   function canPay(S, c) { return S.w.wood >= c[0] && S.w.metal >= c[1] && S.w.crystal >= c[2]; }
   function pay(S, c) { S.w.wood -= c[0]; S.w.metal -= c[1]; S.w.crystal -= c[2]; }
   function cost(S, kind, to) {
     if (kind === 'pier') return BAL.tut.pier;
     if (kind === 'warehouse' && to === 1 && !S.fl.wh1) return BAL.tut.warehouse;
     if (kind === 'shipyard' && to === 1) return BAL.tut.shipyard;
-    const b = BAL.build[kind === 'hall' ? 'hall' : kind === 'shipyard' ? 'shipyard' : 'normal'], m = Math.pow(2, to - 1);
+    const b = BAL.build[kind === 'hall' ? 'hall' : kind === 'shipyard' ? 'shipyard' : 'normal'], m = to>5?16+4*(to-5):Math.pow(2, to - 1);
     return { c: b.c.map((x,i) =>Math.ceil(x*m*(1-(i===0?bonus(S,'build_cost_wood_reduction'):i===1?bonus(S,'build_cost_metal_reduction'):0)))), t: reduced(b.t * m,bonus(S,'build_time_reduction')) };
   }
   function holdSum(S) { const h = S.ship.hold; return h.wood + h.metal + h.crystal; }
@@ -184,7 +223,7 @@
   function nextDue(S) {
     let t = Infinity, what = null; const sh = S.ship;
     const c = (x, w) => { if (x != null && x < t) { t = x; what = w; } };
-    c(S.job && S.job.end, 'job'); c(S.mj && S.mj.end, 'mast'); c(sh.upg && sh.upg.end, 'upg');
+    c(S.job && S.job.end, 'job'); c(S.job2?.end,'job2'); c(S.mj && S.mj.end, 'mast'); c(sh.upg && sh.upg.end, 'upg');
     c(sh.trip && sh.trip.t[sh.trip.t.length - 1], 'trip'); c(sh.load && sh.load.next, 'load'); c(S.mine.regen, 'regen'); c(S.grove && S.grove.regen, 'regrow');
     c(S.st && S.st.job && S.st.job.end, 'sjob'); c(S.cj && S.cj.end, 'craft');
     c(S.techJob?.end,'research');
@@ -215,12 +254,14 @@
     for (let g = 0; g < 20000; g++) {
       const d = nextDue(S); if (!d.what || d.t > now) break;
       budget = accrue(S, d.t, budget);
-      if (d.what === 'job') {
-        const j = S.job; S.job = null;
+      if (d.what === 'job'||d.what==='job2') {
+        const j = S[d.what]; S[d.what] = null;
+        if(!S.job&&S.job2){S.job=S.job2;S.job2=null}
         if (j.k === 'pier') { S.pier = 1; ev.push(E(S, d.t, 'dock.repaired')); }
         else if (j.k === 'restore') { S.b.shipyard = 1; addMail(S, 'nika', d.t); ev.push(E(S, d.t, 'shipyard.restored')); }
         else {
-          S.b[j.kind] = j.to; if(j.kind==='academy'){S.academyLv=j.academyTo||((j.to-1)*5+1);ev.push(E(S,d.t,'academy.level',{to:S.academyLv}));} if (j.kind === 'warehouse' && j.to === 1) { S.fl.wh1 = 1; if (S.run.engine === 'tethered') addMail(S, 'bram2', d.t); }
+          S.b[j.kind] = Math.min(5,j.to);
+          if(j.to>5){S.city26??={levels:{},plots:{},workers:{},land:0,wall:0,turrets:0,decor:0,boards:0,blocks:0};S.city26.levels[j.kind]=j.to;} if(j.kind==='academy'){S.academyLv=j.academyTo||((j.to-1)*5+1);ev.push(E(S,d.t,'academy.level',{to:S.academyLv}));} if (j.kind === 'warehouse' && j.to === 1) { S.fl.wh1 = 1; if (S.run.engine === 'tethered') addMail(S, 'bram2', d.t); }
           ev.push(E(S, d.t, 'build.done', { kind: j.kind, to: j.to }));
         }
       } else if (d.what === 'mast') { S.mj = null; S.run.engine = 'installed'; S.fl.mast = 1; addCrew(S, 'bram'); ev.push(E(S, d.t, 'radio.installed')); }
@@ -352,7 +393,7 @@
   function lines(S, n, list) { const T = tags(S, n); return (list || []).filter(l => tagOK(T, l[2])); }   // реплики с учётом веток
 
   /* ---------- команды ---------- */
-  const H = {};
+  const H = {'capital.manage':civic26};
   H['letter.read'] = (S, a) => { const m = S.mail.find(x => x.id === a.id); if (!m) return 'BAD_STATE'; m.read = 1; if (a.id === 'bram') S.fl.bram = 1; return null; };
   H['scene.seen'] = (S, a) => { const ids = a.ids || (a.id ? [a.id] : []); if (!ids.length) return 'BAD_STATE'; for (const i of ids) S.seen[i] = 1; return null; };
   H['crew.assign'] = (S, a, now, ev) => {   // в М1 корабль ведёт только штурман
@@ -421,8 +462,8 @@
     return null;
   };
   function buildCheck(S, kind) {   // можно ли начать стройку или улучшение; возвращает {code,why} или {to,c,t}
-    const K = KIND[kind], lv = S.b[kind]; if (!K) return { code: 'BAD_STATE', why: 'none' };
-    if (!K.active) return { code: 'BAD_STATE', why: 'later' };
+    const K = KIND[kind], lv = cityLevel(S,kind); if (!K) return { code: 'BAD_STATE', why: 'none' };
+    if (!K.active && !(kind==='mast'&&S.chapter>=4&&S.run.engine==='installed')) return { code: 'BAD_STATE', why: 'later' };
     if(K.ch&&S.chapter<K.ch)return {code:'BAD_STATE',why:'chapter',need:K.ch};
     if (kind === 'shipyard' && lv === 0) return { code: 'BAD_STATE', why: 'restore' };
     if(kind==='academy'){
@@ -430,24 +471,24 @@
       const c=academyCost(S,to),x={to,visualTo,c:c.c,t:c.t};const need=Math.max(2,visualTo);
       if(S.b.shipyard<1)return {...x,code:'BAD_STATE',why:'shipyard'};
       if(S.b.hall<need)return {...x,code:'BAD_STATE',why:'hall',need};
-      if(S.job)return {...x,code:'QUEUE_BUSY',why:'busy'};
+      if(full26(S,kind))return {...x,code:'QUEUE_BUSY',why:'busy'};
       if(!canPay(S,x.c))return {...x,code:'NOT_ENOUGH',why:'res'};return x;
     }
-    const to = (lv | 0) + 1; if (to > (K.max || MAXLV)) return { code: 'BAD_STATE', why: K.max ? 'cap' : 'max' };
+    const to = (lv | 0) + 1; if (to > (K.max || 25)) return { code: 'BAD_STATE', why: K.max ? 'cap' : 'max' };
     if (kind === 'warehouse' && to === 1) { if (S.run.rescued !== BAL.seats) return { code: 'BAD_STATE', why: 'story' }; }
     else if ((S.b.shipyard | 0) < 1) return { code: 'BAD_STATE', why: 'shipyard' };          // до запуска верфи — только сюжетные расходы
     if (to === 1 && K.hall > S.b.hall) return { code: 'BAD_STATE', why: 'hall', need: K.hall };
-    if (kind === 'hall') { if ((S.b.warehouse | 0) < lv || (S.b.shipyard | 0) < lv) return { code: 'BAD_STATE', why: 'hallreq', need: lv }; }
-    else if (to > S.b.hall) return { code: 'BAD_STATE', why: 'hall', need: to };
+    if (kind === 'hall') { if (cityLevel(S,'warehouse') < lv || cityLevel(S,'shipyard') < lv) return { code: 'BAD_STATE', why: 'hallreq', need: lv }; }
+    else if (to > cityLevel(S,'hall')) return { code: 'BAD_STATE', why: 'hall', need: to };
     const c = cost(S, kind, to);
-    if (S.job) return { code: 'QUEUE_BUSY', why: 'busy', to, c: c.c, t: c.t };
+    if (full26(S,kind)) return { code: 'QUEUE_BUSY', why: 'busy', to, c: c.c, t: c.t };
     if (kind === 'shipyard' && S.ship.upg) return { code: 'QUEUE_BUSY', why: 'slip', to, c: c.c, t: c.t };
     if (!canPay(S, c.c)) return { code: 'NOT_ENOUGH', why: 'res', to, c: c.c, t: c.t };
     return { to, c: c.c, t: c.t };
   }
   function build(S, a, now, ev) {
     const kind = a.kind, x = buildCheck(S, kind); if (x.code) return x.code;
-    pay(S, x.c); S.job = { k:'build',kind,to:kind==='academy'?x.visualTo:x.to,...(kind==='academy'?{academyTo:x.to}:{}),end:now+x.t*1000,t0:now }; ev.push(E(S, now, 'build.started', { kind, to: x.to })); return null;
+    pay(S, x.c); S[S.job?'job2':'job'] = { k:'build',kind,to:kind==='academy'?x.visualTo:x.to,...(kind==='academy'?{academyTo:x.to}:{}),end:now+x.t*1000,t0:now }; ev.push(E(S, now, 'build.started', { kind, to: x.to })); return null;
   }
   H['build.start'] = (S, a, now, ev) => (S.b[a.kind] != null ? 'BAD_STATE' : build(S, a, now, ev));
   H['build.upgrade'] = (S, a, now, ev) => (!S.b[a.kind] ? 'BAD_STATE' : build(S, a, now, ev));
@@ -473,7 +514,7 @@
     if ((S.b.shipyard | 0) < to) return { code: 'BAD_STATE', why: 'yard', need: to, to, c: d.c, t: d.min * 60 };
     if (sh.at !== 'H' || sh.trip || sh.load) return { code: 'BAD_STATE', why: 'away', to, c: d.c, t: d.min * 60 };
     if (sh.hp < BAL.ship[sh.tier].hp) return { code: 'BAD_STATE', why: 'hp', to, c: d.c, t: d.min * 60 };
-    if (sh.upg || (S.job && S.job.kind === 'shipyard')) return { code: 'QUEUE_BUSY', why: 'slip', to, c: d.c, t: d.min * 60 };
+    if (sh.upg || jobFor(S,'shipyard')) return { code: 'QUEUE_BUSY', why: 'slip', to, c: d.c, t: d.min * 60 };
     if (!canPay(S, d.c)) return { code: 'NOT_ENOUGH', why: 'res', to, c: d.c, t: d.min * 60 };
     return { to, c: d.c, t: d.min * 60 };
   }
@@ -589,5 +630,5 @@
   /* итог этапа М1 (стр. 5): rescued = 6, engine = installed, warehouse = 1, shipyard = 1, chapter = 4 */
   function m1(S) { return { rescued: S.run.rescued, engine: S.run.engine, warehouse: S.b.warehouse | 0, shipyard: S.b.shipyard | 0, chapter: S.chapter }; }
 
-  return { VERSION, RES, BAL, MAP, KIND, MAXLV, CHAPTERS, techCheck,techLevel,techGate,rankValue,techProgress,academyLevel,academyVisual,academyEfficiency,contractCheck, marketSlots, bonus, production, itemProduction, craftSeconds, STORY: ST, newState, ok, cap, cost, buildCheck, shipCheck, craftCheck, route, dist, speed, shipPos, holdSum, advance, cmd, objectives, m1, nodes, edges, isSlot, story, lines, tags, stepOn: (S, n, s) => !stSkip(S, s, tags(S, n)), GD, ITEM, CRAFTS: USED, recipeOpen, payOf, level };
+  return { VERSION, RES, BAL, MAP, KIND, MAXLV, cityLevel,jobFor,crews26,plots26,population26,used26,prestige26,upgrades26, CHAPTERS, techCheck,techLevel,techGate,rankValue,techProgress,academyLevel,academyVisual,academyEfficiency,contractCheck, marketSlots, bonus, production, itemProduction, craftSeconds, STORY: ST, newState, ok, cap, cost, buildCheck, shipCheck, craftCheck, route, dist, speed, shipPos, holdSum, advance, cmd, objectives, m1, nodes, edges, isSlot, story, lines, tags, stepOn: (S, n, s) => !stSkip(S, s, tags(S, n)), GD, ITEM, CRAFTS: USED, recipeOpen, payOf, level };
 });

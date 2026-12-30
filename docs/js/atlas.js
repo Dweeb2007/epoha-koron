@@ -1338,7 +1338,7 @@ const HarborUI=(()=>{
   const h=card('Энергокупол',shield?'Осталось '+timeLeft(z.dome):'На 2 часа раз в сутки. Все флоты должны быть дома. Атака городов, перехват и PvP под куполом закрыты.','tech_crystal');
   if(shield)button(h,'Снять купол досрочно',()=>{if(confirm('Снять защиту? Перезарядка сохранится.'))send('lower')},'',busy);
   else button(h,z.nextDome>now?'Через '+timeLeft(z.nextDome):'Включить купол',()=>send('dome'),'primary',busy||z.nextDome>now||z.grace>now||z.rookie);
-  const gun=card('Береговые пушки · '+z.guns+'/5','Сторожевая башня · '+z.tower+' ур. Базовый ответный урон '+z.counter+' до учёта эскорта.','stat_attack');
+  const gun=card('Береговые пушки · '+z.guns+'/5','Стена · '+(z.wall26||0)+'/5. Боевые башни · '+(z.turrets26||0)+'/3. Сторожевая башня · '+z.tower+' ур. Базовый ответный урон '+z.counter+' до учёта эскорта.','stat_attack');
   line(gun,'Башня даёт +12 урона и усиливает стены за уровень. Пушки дают +20 урона.');
   if(z.guns<5)button(gun,'Улучшить · '+150*(1+z.guns)+' дер. / '+100*(1+z.guns)+' мет.',()=>send('guns'),'primary',busy||burning);
   const allies=card('Подкрепления · '+z.aid.length,'Свои флоты в обороне · '+z.home+' · Союзники · '+(z.aid.join(', ')||'пока нет'),'action_alliance');

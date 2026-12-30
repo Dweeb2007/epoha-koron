@@ -14,6 +14,7 @@ const one = (a, key) => exact(a, [key]) && word(a[key]);
 // События от общего неба (run.assist*, run.delivered) намеренно отсутствуют:
 // их можно применять только от достоверного серверного рейса, не от клиента.
 const validators = {
+  'capital.manage': a=>exact(a,['op','key','value'])&&word(a.op)&&word(a.key)&&word(a.value),
   'letter.read': a => one(a, 'id'),
   'scene.seen': a => exact(a, ['ids']) && Array.isArray(a.ids) && a.ids.length > 0 && a.ids.length <= 128 && a.ids.every(word),
   'crew.assign': a => one(a, 'id') && a.id === 'nika',
