@@ -261,6 +261,12 @@ const HarborUI=(()=>{
     ctx.fillStyle='#102643';ctx.fillRect(x-size*.36,y-size*.76,size*.72,4);ctx.fillStyle=own?'#7be8ab':'#fd9986';ctx.fillRect(x-size*.36,y-size*.76,size*.72*Math.max(0,Math.min(1,f.hp/f.maxHp)),4);
     if(view.s>.1||own)label(x,y+size*.22,own?'Флот №'+(f.no||1):(f.alliance?'['+f.alliance+'] ':'')+f.name,own)
    }
+   if(view.s>.12)for(const o of live.market?.routes||[]){
+    if(o.done||o.eta<=srv())continue;
+    const [x,y]=screen(o.pos.x,o.pos.z);
+    ctx.save();ctx.beginPath();ctx.arc(x,y,24,0,2*Math.PI);ctx.strokeStyle=o.guard?'#63edff':'#ffb743';ctx.lineWidth=2;ctx.stroke();ctx.restore();
+    label(x,y-50,o.guard?'Караван · охрана':'Экспресс',o.own)
+   }
    fire18()
   }
  }
@@ -1114,6 +1120,97 @@ const HarborUI=(()=>{
   }
  }
 
+ let tab25=0,time25='10',tag25='',note25='',filter25='all',bids25={};
+ Object.assign(msgCodes,{OFFICER25:'Нужен ранг R4 или R5',BID25:'Проверьте текущую ставку. Свои лоты и ставки перебивать нельзя.',DENY25:'Нужна глава 6, свободный трюм и дистанция до 180. Проверьте купол, груз и союзы.'});
+ async function market25(op,ref,value='',more={}){
+  const j=await command('market',{op,ref,value,ask:'',qty:'',minutes:'',...more});
+  if(!j?.ok)return;
+  note25=j.loot?'В трюме добыча · '+j.loot:({post:'Лот выставлен',cancel:'Груз возвращён',bid:'Ставка принята',invite:'Предложение отправлено',accept:'Союз заключён',end:'Договор закрыт',fast:'Караван в пути'})[op];
+  if(op==='fast')tab25=2;
+  if(stageView==='trade')stagePanel(true)
+ }
+ function exchange25(root,f,d,busy,eligible,current){
+  const m=live.market,nav=document.createElement('div');nav.className='tech-nav';root.append(nav);
+  ['Обмен','Аукцион','Караваны','Торговые союзы'].forEach((name,i)=>button(nav,name,()=>{tab25=i;note25='';stagePanel(true);$('atlasStage4').scrollTop=0},i===tab25?'primary':'',busy));
+  if(note25)stageText(root,note25);
+  if(!m)return;
+  if(tab25===2){
+   stageText(root,'Экспресс-рейсы · ваши и в радиусе 600. Для перехвата нужен свободный флот в радиусе 180, глава 6 и снятый купол. Один налёт за рейс. После атаки флот занят на 30 с.');
+   if(!m.routes.length)stageText(root,'Рядом нет караванов. Откройте «Обмен» и выберите экспресс-рейс.');
+   for(const x of m.routes){
+    const c=stageCard(root,(x.own?'Ваш караван':'Караван рядом')+' · '+resName[x.give]+' ×'+x.qty,x.done?'Доставлено · '+(x.qty-x.loss):'Прибытие через '+timeLeft(x.eta)+' · '+(x.guard?'С охраной':'Без охраны'));
+    if(x.loss)line(c,'Похищено · '+x.loss);
+    if(!x.done){
+     line(c,'X '+Math.round(x.pos.x)+' · Z '+Math.round(x.pos.z)+' · расстояние '+x.distance);
+     button(c,'На карте',()=>{$('atlasStage4').hidden=true;view={x:x.pos.x,z:x.pos.z,s:Math.max(minScale(),.42)};clamp();drawSoon()});
+     if(!x.own&&!x.loss)button(c,'Перехватить',()=>market25('rob',x.id),'danger',busy||live.chapter<6||x.distance>180||f.status!=='idle'||!f.hp||!!stageMember(f))
+    }
+   }
+   return
+  }
+  if(tab25===3){
+   stageText(root,'Договор на 7 дней сокращает время обмена на 20% и запрещает грабить караваны партнёров. Бонус времени не суммируется с мирным пактом.');
+   if(!live.alliance)return stageText(root,'Сначала вступите в альянс.');
+   const officer=live.guild14?.grade>=4;
+   if(officer){
+    const c=stageCard(root,'Пригласить альянс','Ответить можно в течение суток. До 10 исходящих договоров.');
+    const l=document.createElement('label');l.className='stage4-field';const input=document.createElement('input');input.maxLength=5;input.placeholder='Тег альянса';input.value=tag25;input.oninput=()=>tag25=input.value.toUpperCase();l.append(input);c.append(l);
+    button(c,'Предложить союз',()=>market25('invite',tag25.trim()),'primary',busy)
+   }else stageText(root,'Договорами управляют R4 и R5.');
+   for(const p of m.partners){
+    const c=stageCard(root,p.tag+' · '+(p.active?'Союз':p.incoming?'Входящее':'Отправлено'),when(p.end));
+    if(officer){
+     if(p.incoming&&!p.active)button(c,'Заключить союз',()=>market25('accept',p.tag),'primary',busy);
+     button(c,p.active?'Расторгнуть':p.incoming?'Отклонить':'Отозвать',()=>{if(!p.active||confirm('Расторгнуть союз с '+p.tag+'?'))market25('end',p.tag)},'',busy)
+    }
+   }
+   return
+  }
+  const auction=tab25===1;
+  stageText(root,auction?'До пяти открытых лотов. Товар и лучшая ставка резервируются. Перебитая ставка возвращается. После окончания торгов ресурсы автоматически поступают на склад при синхронизации.':'Обычный обмен безопасен. Экспресс сокращает время рейса на 25%. Покупатель рискует потерять до 20% груза, с охраной до 5%. Продавец получает полную оплату.');
+  if(!d.marketLevel)stageText(root,'Постройте рынок для торговли.');
+  const form=stageCard(root,auction?'Новый лот':'Новое предложение'),fields=document.createElement('div');fields.className='stage4-fields';form.append(fields);
+  stageSelect(fields,'Отдаю',Object.entries(resName),tradeDraft.give,v=>tradeDraft.give=v);
+  stageInput(fields,'Количество',tradeDraft.giveQty,v=>tradeDraft.giveQty=v);
+  stageSelect(fields,'Получаю',Object.entries(resName),tradeDraft.ask,v=>tradeDraft.ask=v);
+  stageInput(fields,auction?'Стартовая цена':'Количество',tradeDraft.askQty,v=>tradeDraft.askQty=v);
+  if(auction)stageSelect(form,'Длительность',[['10','10 минут'],['60','1 час'],['360','6 часов']],time25,v=>time25=v);
+  else stageSelect(form,'Доступ',[['world','Весь мир'],['alliance','Только альянс']],tradeDraft.scope,v=>tradeDraft.scope=v);
+  const valid=v=>/^[1-9][0-9]{0,3}$/.test(v)&&+v<=5000;
+  button(form,auction?'Выставить лот':'Разместить обмен',()=>{
+   const {give,giveQty,ask,askQty}=tradeDraft;
+   if(give===ask||!valid(giveQty)||!valid(askQty))return tell('Нужны разные ресурсы и целые количества от 1 до 5000.');
+   if(auction)market25('post',give,askQty,{ask,qty:giveQty,minutes:time25});else command('trade_offer',{...tradeDraft})
+  },'primary',busy||!d.marketLevel);
+  if(Object.values(d.credits||{}).some(n=>n>0))stageText(root,'В резерве до освобождения склада · '+Object.entries(d.credits).map(([k,n])=>resName[k]+' '+n).join(' · '));
+  stageSelect(root,'Показать',[['all','Все'],['mine','Мои'],...Object.entries(resName)],filter25,v=>{filter25=v;stagePanel(true)});
+  const grid=stageGrid(root);
+  for(const o of (auction?m.lots:d.trades)||[]){
+   if(filter25==='mine'?!o.own&&!o.winning&&!o.buyer:filter25!=='all'&&o.give!==filter25)continue;
+   if(!auction&&['cancelled','complete'].includes(o.status)&&!o.own&&!o.buyer)continue;
+   const c=stageCard(grid,(o.own?'Мой лот':o.seller)+' · '+resName[o.give]+' ×'+(auction?o.qty:o.giveQty),resName[o.ask]+' ×'+(auction?o.price:o.askQty));
+   HarborUI.paint(c.querySelector('h3'),'resource_'+o.give);
+   if(auction){
+    if(o.status!=='open'){line(c,({sold:'Продано',expired:'Возврат без ставок',cancelled:'Отменено'})[o.status]);continue}
+    line(c,(o.winning?'Ваша ставка лидирует':o.bids?'Есть ставка':'Без ставок')+' · до '+when(o.closes));
+    if(o.own&&!o.bids)button(c,'Снять лот',()=>market25('cancel',o.id),'',busy);
+    if(!o.own&&!o.winning&&o.price+Number(o.bids)<=5000){
+     const min=o.price+Number(o.bids),bid=stageInput(c,'Ставка от '+min,bids25[o.id]||String(min),v=>bids25[o.id]=v);
+     button(c,'Сделать ставку',()=>valid(bid.value)&&+bid.value>=min?market25('bid',o.id,bid.value):tell('Ставка от '+min+' до 5000'),'primary',busy||!d.marketLevel)
+    }
+    continue
+   }
+   line(c,(o.scope==='alliance'?'Альянс':'Мир')+' · '+(o.status==='open'?'Открыто':o.status==='transit'?'В пути · '+timeLeft(o.eta):o.status==='complete'?'Доставлено':'Отменено'));
+   if(o.own&&o.status==='open')button(c,'Отменить и вернуть груз',()=>command('trade_cancel',{offer:o.id}),'',busy);
+   if(!o.own&&o.status==='open'){
+    const off=busy||!d.marketLevel||!eligible||f.hp<=0||totalCargo(f)>0||Math.max(o.giveQty,o.askQty)>f.capacity;
+    button(c,'Принять · отправить флот №'+current(),()=>command('trade_accept',{offer:o.id}),'primary',off);
+    const fast=n=>{if(confirm('Экспресс-рейс. При ограблении можно потерять до '+(n?5:20)+'% груза. Отправить?'))market25('fast',o.id,String(n))};
+    button(c,'Экспресс без охраны',()=>fast(0),'',off);
+    for(const e of live.fleets||[])if(e.no!==current()&&e.status==='idle'&&e.hp>0)button(c,'Экспресс · охрана №'+e.no,()=>fast(e.no),'',off)
+   }
+  }
+ }
  const tradeDraft={give:'wood',giveQty:'30',ask:'metal',askQty:'20',scope:'world'};
  const busyStage=()=>commandBusy||!!pending;
  const docked=f=>!!f&&f.node===f.home&&f.status==='idle'&&f.until<=srv();
@@ -1269,7 +1366,7 @@ const HarborUI=(()=>{
   const root=$('atlasStage4Content'),d=live?.stage4,f=live?.fleet,busy=busyStage();
   if(!force&&root.contains(document.activeElement)&&['INPUT','SELECT'].includes(document.activeElement.tagName))return;
   const is5=stage5Tabs.some(([v])=>v===stageView)&&stageView!=='front';
-  const part=['smith','captains'].includes(stageView)?[d?.captains,live?.bag?.relics24]:stageView==='raids'?[live?.raids,live?.fleet,Math.floor(srv()/3000)]:stageView==='festival'?live?.festival:stageView==='bag'?live.bag:stageView==='defense'?[live?.defense,d?.captains,Math.floor(srv()/5000)]:['season','cup','pacts'].includes(stageView)?live?.stage7:is5?live?.stage5:stageView==='fleet'?d?.slots:stageView==='captains'?d?.captains:stageView==='crew'?d?.tavernLevel:stageView==='rallies'?d?.rallies:stageView==='trade'?[d?.trades,d?.credits]:stageView==='contracts'?d?.contracts:d?.front;
+  const part=['smith','captains'].includes(stageView)?[d?.captains,live?.bag?.relics24]:stageView==='raids'?[live?.raids,live?.fleet,Math.floor(srv()/3000)]:stageView==='festival'?live?.festival:stageView==='bag'?live.bag:stageView==='defense'?[live?.defense,d?.captains,Math.floor(srv()/5000)]:['season','cup','pacts'].includes(stageView)?live?.stage7:is5?live?.stage5:stageView==='fleet'?d?.slots:stageView==='captains'?d?.captains:stageView==='crew'?d?.tavernLevel:stageView==='rallies'?d?.rallies:stageView==='trade'?[d?.trades,d?.credits,live?.market,live?.guild14?.grade]:stageView==='contracts'?d?.contracts:d?.front;
   const sig=JSON.stringify([stageView,stageView==='front'?live?.kvk:null,chosenFleet,live?.defense?.chief,live?.fleets,part,live?.wallet,live?.alliance?.tag,busy,contractTier,goalKind,achievementTier,frontPick,stageView==='front'?live?.stage5?.portWork:null,['arena','skills','missions','front','wars'].includes(stageView)?Math.floor(srv()/3000):0]);
   if(!force&&sig===stageSignature)return;stageSignature=sig;const scroll=panel.scrollTop;root.replaceChildren();$('atlasStageTitle').textContent=is5?'События и бои':stageView==='front'?'KvK · Война королевств':'Штаб флота';
   const nav=document.createElement('div');nav.className='tech-nav';nav.classList.add('harbor-nav');const newGroup=is5||stageView==='front';for(const [mode,name] of (newGroup?stage5Tabs.filter(([key])=>live?.stage7||!['cup','pacts'].includes(key)):stageTabs))button(nav,name,()=>openStage(mode),stageView===mode?'primary':'');if(newGroup)button(nav,'Рейды',()=>openStage('raids'),'');if(newGroup)button(nav,'Фестиваль',()=>openStage('festival'),'');button(nav,newGroup?'Штаб флота':'События и бои',()=>openStage(newGroup?'fleet':'goals'),'');root.append(nav);
@@ -1315,19 +1412,7 @@ const HarborUI=(()=>{
     if(!d.rallies?.length)stageText(root,'Активных эскадр пока нет.');
    }
   }else if(stageView==='trade'){
-   stageText(root,'Обмен с игроками в своём мире. Ресурсы продавца резервируются; покупатель отправляет настоящий рейс к порту продавца и обратно. Обе стороны получают груз после возвращения.');
-   if(!d.marketLevel)stageText(root,'Постройте рынок, чтобы размещать предложения и принимать сделки.');
-   const form=stageCard(root,'Новое предложение');const fields=document.createElement('div');fields.className='stage4-fields';form.append(fields);
-   stageSelect(fields,'Отдаю',Object.entries(resName),tradeDraft.give,v=>tradeDraft.give=v);stageInput(fields,'Количество',tradeDraft.giveQty,v=>tradeDraft.giveQty=v);
-   stageSelect(fields,'Получаю',Object.entries(resName),tradeDraft.ask,v=>tradeDraft.ask=v);stageInput(fields,'Количество',tradeDraft.askQty,v=>tradeDraft.askQty=v);
-   stageSelect(form,'Доступ', [['world','Весь мир'],['alliance','Только альянс']],tradeDraft.scope,v=>tradeDraft.scope=v);
-   button(form,'Разместить обмен',()=>{if(tradeDraft.give===tradeDraft.ask||!/^\d{1,4}$/.test(tradeDraft.giveQty)||!/^\d{1,4}$/.test(tradeDraft.askQty))return tell('Укажите разные ресурсы и целые количества.');command('trade_offer',{...tradeDraft})},'primary',busy||!d.marketLevel);
-   if(Object.values(d.credits||{}).some(n=>n>0))stageText(root,'В резерве до появления свободного места склада: '+Object.entries(d.credits).map(([k,n])=>resName[k]+' '+n).join(' · '));
-   for(const o of d.trades||[]){if(['cancelled','complete'].includes(o.status)&&!o.own&&!o.buyer)continue;let c=stageCard(root,(o.own?'Моё предложение':o.seller)+' · '+(o.scope==='alliance'?'Альянс':'Мир'),resName[o.give]+' '+o.giveQty+' ↔ '+resName[o.ask]+' '+o.askQty);
-    line(c,o.status==='open'?'Открыто':o.status==='transit'?'В пути · '+timeLeft(o.eta):o.status==='complete'?'Доставлено':'Отменено');
-    if(o.own&&o.status==='open')button(c,'Отменить и вернуть груз',()=>command('trade_cancel',{offer:o.id}),'',busy);
-    if(!o.own&&o.status==='open')button(c,'Принять · отправить флот №'+current(),()=>command('trade_accept',{offer:o.id}),'primary',busy||!d.marketLevel||!eligible||f.hp<=0||totalCargo(f)>0||Math.max(o.giveQty,o.askQty)>f.capacity);
-   }
+   exchange25(root,f,d,busy,eligible,current);
   }else if(stageView==='contracts'){
    stageText(root,'50 ежедневных заказов альянса. Один заказ — один участник, две точки доставки и возврат. Товары расходуются при отправлении, награда — после рейса.');
    const levels=document.createElement('div');levels.className='tech-nav';for(let i=1;i<=5;i++)button(levels,'Уровень '+i,()=>{contractTier=i;stagePanel(true)},contractTier===i?'primary':'');root.append(levels);
@@ -1652,7 +1737,7 @@ const HarborUI=(()=>{
   finally{if(active&&current===turn){loading=false;$('atlasReload').disabled=false;tick(true)}}
  }
  function open(fetchSnapshot,back,researchScope=null,uid=null){
-  smith24='';slot24=0;mode23='fort';focus23=news23='';draft23={};tab22=0;boards22=null;notice22='';pick21=notice21=dest21='';show21=false;cat21='Всё';preview19=0;tactical18=false;seen18.clear();region15=0;target14='';date14='';draft14='';mode14='';page14=0;request=fetchSnapshot;onReturn=back;active=true;accountId=uid;nextPoll=0;pollFailures=0;chosenFleet=1;stageSignature='';const stage=typeof researchScope==='string'&&researchScope.startsWith('stage-');allianceView=researchScope==='season'?'season':researchScope==='alliance'?'alliance':'members';$('atlasAlliance').hidden=!researchScope||stage;$('atlasStage4').hidden=!stage;if(stage)stageView=researchScope.slice(6);snapshot=null;live=null;pending=loadPending();if(pending?.args?.fleet)chosenFleet=Number(pending.args.fleet);nodes.clear();cities.clear();filter='all';allianceSignature='';$('atlasFilter').value='all';$('atlasFilter').syncChoice();$('atlasTitle').textContent='Глобальная карта';$('atlasInfo').hidden=true;$('atlasHome').disabled=true;$('atlasOverview').disabled=true;el.hidden=false;resize();canvas.focus({preventScroll:true});if(stage)stagePanel(true);else if(researchScope)alliancePanel(true);refresh(true);clearInterval(poll);clearInterval(anim);poll=setInterval(()=>tick(),1000);anim=setInterval(()=>{if(active&&live&&!document.hidden){updateBar();if(['travel','tow','rescued','trade','contract','mission'].includes(live.fleet?.status))drawSoon()}},180)
+  tab25=0;filter25='all';bids25={};note25=tag25='';smith24='';slot24=0;mode23='fort';focus23=news23='';draft23={};tab22=0;boards22=null;notice22='';pick21=notice21=dest21='';show21=false;cat21='Всё';preview19=0;tactical18=false;seen18.clear();region15=0;target14='';date14='';draft14='';mode14='';page14=0;request=fetchSnapshot;onReturn=back;active=true;accountId=uid;nextPoll=0;pollFailures=0;chosenFleet=1;stageSignature='';const stage=typeof researchScope==='string'&&researchScope.startsWith('stage-');allianceView=researchScope==='season'?'season':researchScope==='alliance'?'alliance':'members';$('atlasAlliance').hidden=!researchScope||stage;$('atlasStage4').hidden=!stage;if(stage)stageView=researchScope.slice(6);snapshot=null;live=null;pending=loadPending();if(pending?.args?.fleet)chosenFleet=Number(pending.args.fleet);nodes.clear();cities.clear();filter='all';allianceSignature='';$('atlasFilter').value='all';$('atlasFilter').syncChoice();$('atlasTitle').textContent='Глобальная карта';$('atlasInfo').hidden=true;$('atlasHome').disabled=true;$('atlasOverview').disabled=true;el.hidden=false;resize();canvas.focus({preventScroll:true});if(stage)stagePanel(true);else if(researchScope)alliancePanel(true);refresh(true);clearInterval(poll);clearInterval(anim);poll=setInterval(()=>tick(),1000);anim=setInterval(()=>{if(active&&live&&!document.hidden){updateBar();if(['travel','tow','rescued','trade','contract','mission'].includes(live.fleet?.status))drawSoon()}},180)
  }
  function nearest(kind){const p=fleetPos(live?.fleet)||nodes.get(snapshot.home);if(!p)return;let best=null,d=Infinity;for(const n of nodes.values()){if(n.kind!==kind)continue;const x=Math.hypot(n.x-p.x,n.z-p.z);if(x<d){best=n;d=x}}if(best){filter='all';$('atlasFilter').value='all';$('atlasFilter').syncChoice();view={x:best.x,z:best.z,s:Math.max(minScale(),Math.min(.6,Math.min(W,H)/800))};clamp();select(best.id);drawSoon()}}
  function focusFleet(){const f=live?.fleet,p=fleetPos(f);if(!p)return;view={x:p.x,z:p.z,s:Math.max(minScale(),Math.min(.65,Math.min(W,H)/950))};clamp();select(f.node);drawSoon()}
