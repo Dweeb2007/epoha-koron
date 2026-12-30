@@ -6,7 +6,7 @@
   if (typeof module === 'object' && module.exports) module.exports = factory(require('./story.js'), require('./gd.js')); else root.KVR = factory(root.KVS, root.KVG);
 })(typeof self !== 'undefined' ? self : this, function (ST, GD) {
   'use strict';
-  const VERSION = 'm1-3';   // m1-3: сюжет глав 4–21 (story.js) по таблицам баланса (gd.js): награды глав, сюжетные предметы, рецепты, узлы сбора
+  const VERSION = 'm3-city';   // m1-3: сюжет глав 4–21 (story.js) по таблицам баланса (gd.js): награды глав, сюжетные предметы, рецепты, узлы сбора
   const RES = ['wood', 'metal', 'crystal'];
 
   /* ---------- баланс (стр. 9, 11, 14, 15 ТЗ). Те же числа лежат в таблицах shared/balance; сверку ведёт tests/gamedata.test.js ---------- */
@@ -46,12 +46,12 @@
 
   /* ---------- 18 участков порта (стр. 7–8): у участка одна функция. Радиомачта стоит отдельно, на якоре Radio острова ---------- */
   const KIND = {
-    sawmill: { slot: 'P01', hall: 1, active: 1 }, farm: { slot: 'P02', hall: 2 }, windmill: { slot: 'P03', hall: 2 },
-    quarry: { slot: 'P04', hall: 1, active: 1 }, mast: { slot: 'Radio', hall: 1 }, tower: { slot: 'P05', hall: 2 }, warehouse: { slot: 'P06', hall: 1, active: 1 },
-    academy: { slot: 'P07', hall: 2 }, hall: { slot: 'P08', hall: 1, active: 1 }, generator: { slot: 'P09', hall: 3 },
-    mine: { slot: 'P10', hall: 2, active: 1 }, infirmary: { slot: 'P11', hall: 2 }, market: { slot: 'P12', hall: 2 },
-    alliance: { slot: 'P13', hall: 2 }, command: { slot: 'P14', hall: 2 }, workshop: { slot: 'P15', hall: 2, active: 1, max: 1 },   // у мастерской пока один уровень: следующие ничего бы не давали
-    tavern: { slot: 'P16', hall: 3 }, post: { slot: 'P17', hall: 1 }, shipyard: { slot: 'P18', hall: 1, active: 1 }
+    sawmill: { slot: 'P01', hall: 1, active: 1 }, farm: { slot: 'P02', hall: 2, active: 1, ch: 4 }, windmill: { slot: 'P03', hall: 2, active: 1, ch: 4 },
+    quarry: { slot: 'P04', hall: 1, active: 1 }, mast: { slot: 'Radio', hall: 1 }, tower: { slot: 'P05', hall: 2, active: 1, ch: 4 }, warehouse: { slot: 'P06', hall: 1, active: 1 },
+    academy: { slot: 'P07', hall: 2, active: 1, ch: 4 }, hall: { slot: 'P08', hall: 1, active: 1 }, generator: { slot: 'P09', hall: 3, active: 1, ch: 7 },
+    mine: { slot: 'P10', hall: 2, active: 1 }, infirmary: { slot: 'P11', hall: 2, active: 1, ch: 4 }, market: { slot: 'P12', hall: 2, active: 1, ch: 4 },
+    alliance: { slot: 'P13', hall: 2 }, command: { slot: 'P14', hall: 2 }, workshop: { slot: 'P15', hall: 2, active: 1 },   // дополнительные места очереди производства
+    tavern: { slot: 'P16', hall: 3 }, post: { slot: 'P17', hall: 1, active: 1, ch: 4 }, shipyard: { slot: 'P18', hall: 1, active: 1 }
   };
   const MAXLV = 5;
 
@@ -66,7 +66,7 @@
       run: { id: 'run-1', engine: 'aboard', aboard: 0, rescued: 0, carrier: null, docked: false },
       mine: { left: BAL.node.M.total, regen: null }, grove: { left: BAL.node.F.total, regen: null },
       st: { i: 0, cnt: 0, job: null, pick: {}, res: {} }, pe: [], ports: [], cj: null, cq: [],
-      xp: 0, owed: [0, 0, 0], gr: {},
+      xp: 0, owed: [0, 0, 0], gr: {}, tech: {}, techJob: null, marketJobs: [], marketDay: {}, itemFrac: {},
       crew: ['nika'], items: {}, fl: {}, seen: {}, log: [],
       mail: [{ id: 'bram', t: now, read: 0 }], rc: {}, rcq: []
     };
@@ -75,7 +75,35 @@
 
   /* ---------- склад и цены ---------- */
   const ri = r => RES.indexOf(r);
-  function cap(S, r) { const L = S.b.warehouse | 0; return L ? BAL.capWh[ri(r)] * L : BAL.cap0[ri(r)]; }
+  const bonus = (S,k) => Object.entries(GD.TECH).reduce((n,[id,x])=>n+((S.tech||{})[id]===1&&x.effect===k?x.value:0),0);
+  const reduced = (t,b) => Math.max(t===0?0:1,Math.ceil(t*Math.max(.25,1-b)));
+  const production = (S,k,lv=S.b[k]|0) => BAL.prod[k][1]*lv*(1+bonus(S,BAL.prod[k][0]+'_production_bonus'));
+  const itemProduction = (S,k,lv=S.b[k]|0) => k==='farm'?2*lv*(1+bonus(S,'food_production_bonus')):lv;
+  const itemRoom = (S,id) => Math.max(0,GD.ITEM[id].max-(S.items[id]|0)-(S.cj?.item===id?1:0)-(S.cq||[]).filter(x=>x===id).length);
+  function techCheck(S,id) {
+    const d=Object.hasOwn(GD.TECH,id)?GD.TECH[id]:null;if(!d)return {code:'BAD_STATE',why:'none'};
+    const x={c:d.c,t:reduced(d.sec,bonus(S,'research_time_reduction'))};
+    const no=(code,why,need)=>({...x,code,why,need});
+    if((S.tech||{})[id]===1)return no('BAD_STATE','done');
+    if(S.chapter<d.ch)return no('BAD_STATE','chapter',d.ch);
+    if((S.b.academy|0)<d.academy)return no('BAD_STATE','academy',d.academy);
+    if(d.pre&&(S.tech||{})[d.pre]!==1)return no('BAD_STATE','prerequisite',d.pre);
+    if(S.techJob)return no('QUEUE_BUSY','research_busy');
+    if(!canPay(S,d.c))return no('NOT_ENOUGH','res');return x;
+  }
+  const marketSlots=S=> (S.b.market|0) ? (S.b.market|0)+bonus(S,'market_slot_bonus') : 0;
+  function contractCheck(S,id,t) {
+    const d=Object.hasOwn(GD.CONTRACT,id)?GD.CONTRACT[id]:null;if(!d)return {code:'BAD_STATE',why:'none'};
+    const x={t:reduced(60*d.tier,GD.RECIPE[d.item]?.b==='post_office'?.05*Math.max(0,(S.b.post|0)-1):0)};
+    const no=(code,why)=>({...x,code,why});
+    if(S.chapter<d.ch||S.b.hall<d.hall||!marketSlots(S))return no('BAD_STATE','locked');
+    if((S.marketJobs||[]).some(j=>j.id===id))return no('QUEUE_BUSY','active');
+    if(Math.floor(t/86400000)===(S.marketDay||{})[id])return no('BAD_STATE','today');
+    if((S.marketJobs||[]).length>=marketSlots(S))return no('QUEUE_BUSY','slots');
+    if((S.items[d.item]|0)<d.qty)return no('NOT_ENOUGH','cargo');
+    return x;
+  }
+  function cap(S, r) { const L = S.b.warehouse | 0; return Math.floor((L ? BAL.capWh[ri(r)] * L : BAL.cap0[ri(r)])*(1+bonus(S,'capacity_bonus'))+1e-8); }
   function canPay(S, c) { return S.w.wood >= c[0] && S.w.metal >= c[1] && S.w.crystal >= c[2]; }
   function pay(S, c) { S.w.wood -= c[0]; S.w.metal -= c[1]; S.w.crystal -= c[2]; }
   function cost(S, kind, to) {
@@ -83,7 +111,7 @@
     if (kind === 'warehouse' && to === 1 && !S.fl.wh1) return BAL.tut.warehouse;
     if (kind === 'shipyard' && to === 1) return BAL.tut.shipyard;
     const b = BAL.build[kind === 'hall' ? 'hall' : kind === 'shipyard' ? 'shipyard' : 'normal'], m = Math.pow(2, to - 1);
-    return { c: b.c.map(x => x * m), t: b.t * m };
+    return { c: b.c.map(x => x * m), t: reduced(b.t * m,bonus(S,'build_time_reduction')) };
   }
   function holdSum(S) { const h = S.ship.hold; return h.wood + h.metal + h.crystal; }
   function unload(S) {   // груз из трюма в склад, сколько помещается
@@ -96,7 +124,7 @@
   function addCrew(S, id) { if (S.crew.indexOf(id) < 0) S.crew.push(id); }
 
   /* ---------- маршрут (стр. 14): минимум времени по открытым рёбрам, при равенстве — по порядку ID ---------- */
-  function speed(S) { return Math.max(1, BAL.ship[S.ship.tier].spd); }
+  function speed(S) { return Math.max(1, BAL.ship[S.ship.tier].spd*(1+bonus(S,'base_speed_bonus')+bonus(S,'peaceful_route_speed_bonus'))); }
   /* карта для этого игрока: постоянные узлы и места текущей главы (story.js, SLOTS) */
   function nodes(S) { const N = Object.assign({}, MAP.nodes), C = S && ST.CH[S.chapter]; if (C && C.nodes) for (const k in C.nodes) N[k] = { name: C.nodes[k].n, x: ST.SLOTS[k].x, y: ST.SLOTS[k].y, story: C.nodes[k] }; return N; }
   function edges(S) { const Ed = MAP.edges.slice(), C = S && ST.CH[S.chapter]; if (C && C.nodes) for (const k in C.nodes) for (const e of ST.SLOTS[k].e) Ed.push([k, e[0], Math.round(e[1] * (C.nodes[k].far || 1))]); return Ed; }
@@ -131,8 +159,14 @@
     for (const k in BAL.prod) {
       const L = S.b[k] | 0; if (!L) continue; const r = BAL.prod[k][0], c = cap(S, r);
       if (S.w[r] >= c) { S.frac[r] = 0; continue; }          // склад полон — излишек сгорает
-      const x = BAL.prod[k][1] * L * use / 3600e3 + S.frac[r], whole = Math.floor(x + 1e-9);
+      const x = production(S,k,L) * use / 3600e3 + S.frac[r], whole = Math.floor(x + 1e-9);
       S.frac[r] = x - whole; S.w[r] = Math.min(c, S.w[r] + whole); if (S.w[r] >= c) S.frac[r] = 0;
+    }
+    for (const [k,id] of [['farm','food_crate'],['generator','aether_cell']]) {
+      if(!(S.b[k]|0))continue; const room=itemRoom(S,id);
+      if(!room){S.itemFrac[id]=0;continue;}
+      const x=itemProduction(S,k)*use/3600e3+(S.itemFrac[id]||0), whole=Math.floor(x+1e-9);
+      S.items[id]=(S.items[id]|0)+Math.min(room,whole);S.itemFrac[id]=whole>=room?0:Math.max(0,x-whole);
     }
     return budget - use;
   }
@@ -142,6 +176,8 @@
     c(S.job && S.job.end, 'job'); c(S.mj && S.mj.end, 'mast'); c(sh.upg && sh.upg.end, 'upg');
     c(sh.trip && sh.trip.t[sh.trip.t.length - 1], 'trip'); c(sh.load && sh.load.next, 'load'); c(S.mine.regen, 'regen'); c(S.grove && S.grove.regen, 'regrow');
     c(S.st && S.st.job && S.st.job.end, 'sjob'); c(S.cj && S.cj.end, 'craft');
+    c(S.techJob?.end,'research');
+    for(const j of S.marketJobs||[])c(j.end,'contract');
     return { t, what };
   }
   function arrive(S, t, ev) {
@@ -185,7 +221,12 @@
       else if (d.what === 'sjob') stJobDone(S, d.t, ev);
       else if (d.what === 'craft') {   // готова одна деталь; следующая из очереди начинается в ту же секунду
         const j = S.cj, nx = S.cq.shift(); S.items[j.item] = (S.items[j.item] | 0) + 1; ev.push(E(S, d.t, 'craft.done', { item: j.item }));
-        S.cj = nx ? { item: nx, end: d.t + GD.RECIPE[nx].sec * 1000, t0: d.t } : null;
+        S.cj = nx ? { item: nx, end: d.t + craftSeconds(S,nx) * 1000, t0: d.t } : null;
+      } else if (d.what==='research') {
+        const j=S.techJob;S.techJob=null;S.tech[j.id]=1;ev.push(E(S,d.t,'research.done',{id:j.id}));
+      } else if (d.what==='contract') {
+        const i=S.marketJobs.findIndex(j=>j.end===d.t),j=S.marketJobs.splice(i,1)[0],def=GD.CONTRACT[j.id];
+        const got=gain(S,def.reward);S.xp+=def.xp;ev.push(E(S,d.t,'market.done',{id:j.id,got,xp:def.xp}));
       }
       stRun(S, d.t, ev);
     }
@@ -198,6 +239,7 @@
   function stEnsure(S) {   // сохранения прежних версий не знают этих полей
     if (!S.st) S.st = { i: 0, cnt: 0, job: null, pick: {}, res: {} }; if (!S.st.pick) S.st.pick = {}; if (!S.st.res) S.st.res = {};
     if (!S.ports) S.ports = []; if (!S.pe) S.pe = []; if (!S.grove) S.grove = { left: BAL.node.F.total, regen: null }; if (S.cj === undefined) S.cj = null; if (!S.cq) S.cq = []; if (!S.items) S.items = {};
+    if (!S.tech) S.tech={}; if (S.techJob===undefined) S.techJob=null; if(!S.marketJobs)S.marketJobs=[]; if(!S.marketDay)S.marketDay={}; if(!S.itemFrac)S.itemFrac={};
     if (S.xp == null) S.xp = 0; if (!S.owed) S.owed = [0, 0, 0]; if (!S.gr) S.gr = {};
     if (S.items.ticket) delete S.items.ticket;   // прежнее имя левой половины билета; сам предмет вернёт grants() под именем из таблицы
     if (isSlot(S.ship.at) && !S.ship.trip && !(ST.CH[S.chapter] && ST.CH[S.chapter].nodes[S.ship.at])) S.ship.at = 'H';   // места сюжета у этой главы нет (сохранение из другой версии) — корабль дома
@@ -209,7 +251,7 @@
   const mat = m => { const c = [0, 0, 0]; for (const k in m) GD.RECIPE[k].c.forEach((x, i) => { c[i] += x * m[k]; }); return c; };   // стоимость материалов набора деталей
   const payOf = s => s.c || mat(s.mat);
   /* что мастерская делает сейчас: только детали, которые нужны сюжету (кнопок без применения ТЗ не допускает) */
-  const USED = (() => { const u = { beacon_lens: 1, winch: 1 }; for (const n in ST.CH) for (const s of ST.CH[n].steps) { if (s.k === 'craft') u[s.item] = 1; for (const k in (s.use || {})) u[k] = 1; } return Object.keys(u).filter(k => GD.RECIPE[k]); })();
+  const USED = (() => { const u = { beacon_lens: 1, winch: 1 }; for(const d of Object.values(GD.CONTRACT))u[d.item]=1; for (const n in ST.CH) for (const s of ST.CH[n].steps) { if (s.k === 'craft') u[s.item] = 1; for (const k in (s.use || {})) u[k] = 1; } return Object.keys(u).filter(k => GD.RECIPE[k]); })();
   /* рецепт открыт: по главе из таблицы; линзу и лебёдку открывает условие главы 7 lens_recipe_unlocked */
   const recipeOpen = (S, item) => !!GD.RECIPE[item] && (ITEM[item].kind === 'story_component' ? !!S.fl.recipes : S.chapter >= GD.RECIPE[item].ch);
   function grants(S, now, ev) {   // сюжетные предметы (таблица story_grants): один раз на игрока; так же получают своё и прежние сохранения
@@ -370,6 +412,7 @@
   function buildCheck(S, kind) {   // можно ли начать стройку или улучшение; возвращает {code,why} или {to,c,t}
     const K = KIND[kind], lv = S.b[kind]; if (!K) return { code: 'BAD_STATE', why: 'none' };
     if (!K.active) return { code: 'BAD_STATE', why: 'later' };
+    if(K.ch&&S.chapter<K.ch)return {code:'BAD_STATE',why:'chapter',need:K.ch};
     if (kind === 'shipyard' && lv === 0) return { code: 'BAD_STATE', why: 'restore' };
     const to = (lv | 0) + 1; if (to > (K.max || MAXLV)) return { code: 'BAD_STATE', why: K.max ? 'cap' : 'max' };
     if (kind === 'warehouse' && to === 1) { if (S.run.rescued !== BAL.seats) return { code: 'BAD_STATE', why: 'story' }; }
@@ -406,7 +449,7 @@
   };
   function shipCheck(S) {
     const sh = S.ship, to = sh.tier + 1; if (to > 5) return { code: 'BAD_STATE', why: 'max' };
-    const d = BAL.ship[to];
+    const base = BAL.ship[to], d={...base,c:base.c.map((n,i)=>i===0?Math.ceil(n*(1-bonus(S,'ship_upgrade_cost_wood_reduction'))):n),min:reduced(base.min*60,bonus(S,'ship_upgrade_time_reduction'))/60};
     if (S.chapter < 4) return { code: 'BAD_STATE', why: 'story', to, c: d.c, t: d.min * 60 };
     if ((S.b.shipyard | 0) < to) return { code: 'BAD_STATE', why: 'yard', need: to, to, c: d.c, t: d.min * 60 };
     if (sh.at !== 'H' || sh.trip || sh.load) return { code: 'BAD_STATE', why: 'away', to, c: d.c, t: d.min * 60 };
@@ -450,13 +493,16 @@
   };
   /* мастерская: рецепты из таблицы recipes; одна работа идёт, до четырёх ждут в очереди. Цена списывается при заказе */
   const QMAX = 5;
+  const craftSeconds=(S,item)=>reduced(GD.RECIPE[item].sec,({food_crate:bonus(S,'food_recipe_time_reduction')+.05*(S.b.windmill|0),aether_cell:bonus(S,'aether_cell_recipe_time_reduction'),beacon_lens:bonus(S,'lens_recipe_time_reduction'),wind_fuel:bonus(S,'wind_fuel_recipe_time_reduction')})[item]||0);
+  H['research.start']=(S,a,now,ev)=>{const x=techCheck(S,a.id);if(x.code)return x.code;pay(S,x.c);S.techJob={id:a.id,t0:now,end:now+x.t*1000};ev.push(E(S,now,'research.started',{id:a.id}));return null;};
+  H['market.start']=(S,a,now,ev)=>{const x=contractCheck(S,a.id,now);if(x.code)return x.code;const d=GD.CONTRACT[a.id];S.items[d.item]-=d.qty;S.marketDay[a.id]=Math.floor(now/86400000);S.marketJobs.push({id:a.id,t0:now,end:now+x.t*1000});ev.push(E(S,now,'market.started',{id:a.id}));return null;};
   function craftCheck(S, item) {
     const r = GD.RECIPE[item]; if (!r || USED.indexOf(item) < 0) return { code: 'BAD_STATE', why: 'none' };
-    const q = (S.cj ? 1 : 0) + S.cq.length, mine = (S.cj && S.cj.item === item ? 1 : 0) + S.cq.filter(x => x === item).length, x = { c: r.c, t: r.sec, q };
+    const q = (S.cj ? 1 : 0) + S.cq.length, mine = (S.cj && S.cj.item === item ? 1 : 0) + S.cq.filter(x => x === item).length, x = { c: r.c, t: craftSeconds(S,item), q };
     if ((S.b[BLD[r.b]] | 0) < r.lv) return Object.assign(x, { code: 'BAD_STATE', why: 'workshop' });
     if (!recipeOpen(S, item)) return Object.assign(x, { code: 'BAD_STATE', why: 'story' });
     if ((S.items[item] | 0) + mine >= ITEM[item].max) return Object.assign(x, { code: 'CARGO_FULL', why: 'full' });
-    if (q >= QMAX) return Object.assign(x, { code: 'QUEUE_BUSY', why: 'busy' });
+    if (q >= QMAX + Math.max(0,(S.b.workshop|0)-1)) return Object.assign(x, { code: 'QUEUE_BUSY', why: 'busy' });
     if (!canPay(S, r.c)) return Object.assign(x, { code: 'NOT_ENOUGH', why: 'res' });
     return x;
   }
@@ -524,5 +570,5 @@
   /* итог этапа М1 (стр. 5): rescued = 6, engine = installed, warehouse = 1, shipyard = 1, chapter = 4 */
   function m1(S) { return { rescued: S.run.rescued, engine: S.run.engine, warehouse: S.b.warehouse | 0, shipyard: S.b.shipyard | 0, chapter: S.chapter }; }
 
-  return { VERSION, RES, BAL, MAP, KIND, MAXLV, CHAPTERS, STORY: ST, newState, ok, cap, cost, buildCheck, shipCheck, craftCheck, route, dist, speed, shipPos, holdSum, advance, cmd, objectives, m1, nodes, edges, isSlot, story, lines, tags, stepOn: (S, n, s) => !stSkip(S, s, tags(S, n)), GD, ITEM, CRAFTS: USED, recipeOpen, payOf, level };
+  return { VERSION, RES, BAL, MAP, KIND, MAXLV, CHAPTERS, techCheck, contractCheck, marketSlots, bonus, production, itemProduction, craftSeconds, STORY: ST, newState, ok, cap, cost, buildCheck, shipCheck, craftCheck, route, dist, speed, shipPos, holdSum, advance, cmd, objectives, m1, nodes, edges, isSlot, story, lines, tags, stepOn: (S, n, s) => !stSkip(S, s, tags(S, n)), GD, ITEM, CRAFTS: USED, recipeOpen, payOf, level };
 });

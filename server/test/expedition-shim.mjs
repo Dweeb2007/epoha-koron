@@ -8,7 +8,7 @@ import R from '../../supabase/functions/kv-game/rules.generated.mjs';
 const docs=fileURLToPath(new URL('../../docs',import.meta.url)),db=new PGlite();
 const ids=[1,2].map(n=>'00000000-0000-0000-0000-00000000000'+n);
 await db.exec('create schema auth;create table auth.users(id uuid primary key);create role anon;create role authenticated;create role service_role bypassrls;create table public.saves(user_id uuid primary key,data jsonb,updated_at timestamptz);');
-for(const n of ['karavan_2_authority.sql','karavan_3_world.sql','karavan_4_transfer.sql','karavan_5_map.sql','karavan_6_map_seed.sql','karavan_7_expeditions.sql','karavan_8_expedition_seed.sql'])await db.exec(readFileSync(new URL('../sql/'+n,import.meta.url),'utf8'));
+for(const n of ['karavan_2_authority.sql','karavan_3_world.sql','karavan_4_transfer.sql','karavan_5_map.sql','karavan_6_map_seed.sql','karavan_7_expeditions.sql','karavan_8_expedition_seed.sql','karavan_9_city.sql'])await db.exec(readFileSync(new URL('../sql/'+n,import.meta.url),'utf8'));
 for(const [i,u] of ids.entries()){await db.query('insert into auth.users values($1)',[u]);const s=R.newState(u,'Тест '+(i+1),'blue',Date.now());s.chapter=6;s.b.warehouse=1;s.ship.tier=2;s.w={wood:100,metal:100,crystal:10};await db.query('insert into kv.authority_states(user_id,revision,state) values($1,1,$2)',[u,JSON.stringify(s)])}
 let chain=Promise.resolve();
 const work=f=>chain=chain.then(f,f);

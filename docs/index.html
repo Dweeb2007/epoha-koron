@@ -412,6 +412,17 @@ button.chc:active{transform:scale(.96)}
 #atlasAllianceContent .arow strong{flex:1;font-size:1.15rem}#atlasAllianceContent .atlasBtn{font-size:1rem}
 @media(max-height:450px){#atlasTools{gap:.25rem}#atlasTools .atlasBtn{padding:.4rem .65rem}#atlasTools .atlasFilter{padding:.3rem .45rem}#atlasInfo{max-height:61%;bottom:calc(5.4rem + var(--sb))}#atlasFleetBar{bottom:calc(2rem + var(--sb))}}
 
+
+/* M3: city economy and technology, native gold/navy interface. */
+#sheet{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
+#sheet>.pan{min-height:0;max-height:100%;max-width:100%}
+#sheet>.pan>.body{min-height:0;flex:1 1 auto}
+
+.cityhead{margin:.7rem 0 .5rem}.cityhead h3{margin:.25rem 0;font-size:1.25rem}.cityhead p{font-size:.95rem;line-height:1.35;color:#c8dcf1}
+.citytabs{display:flex;gap:.35rem;flex-wrap:wrap;margin:.65rem 0}.citytabs .btn{flex:1;min-width:4rem;padding:.45rem .5rem;font-size:.95rem}
+.citycards{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:.55rem;margin-top:.5rem}
+.citycard{background:#183855;border:1px solid #3e6687;border-radius:.6rem;padding:.65rem;display:flex;flex-direction:column;gap:.3rem}
+.citycard-title,.city-active{display:flex;align-items:center;gap:.6rem}.citycard-title img,.city-active img{width:2.7rem;height:2.7rem;object-fit:contain;flex-shrink:0}.citycard-title small,.city-active small{display:block;color:#b9d7f0;font-size:.9rem;margin-top:.18rem}.citycard .btn{align-self:stretch}.citycard .cost{flex-wrap:wrap;margin:.2rem 0}.citysub{color:#cad8e6;font-size:.84rem}.citydone{border-color:#6bb587}.citydone-text{color:#a5e4a4;font-weight:bold}.city-active{background:#274f65;border:1px solid #7ec3cc;padding:.45rem;border-radius:.5rem;margin:.4rem 0}
 </style>
 </head>
 <body>
@@ -482,16 +493,16 @@ button.chc:active{transform:scale(.96)}
   <div class="pan" id="onb" hidden><h2>Новый капитан</h2><div class="body" id="onbB"></div></div>
 </div>
 <div id="fxui"></div>
-<script src="js/gd.js?v=15"></script>
-<script src="js/story.js?v=15"></script>
-<script src="js/rules.js?v=15"></script>
-<script src="js/sndl.js?v=15"></script>
-<script src="js/snd.js?v=15"></script>
-<script src="js/fxl.js?v=15"></script>
-<script src="js/fx.js?v=15"></script>
-<script src="js/g3d.js?v=15"></script>
-<script src="js/atlas.js?v=15"></script>
-<script src="js/app.js?v=15"></script>
+<script src="js/gd.js?v=16"></script>
+<script src="js/story.js?v=16"></script>
+<script src="js/rules.js?v=16"></script>
+<script src="js/sndl.js?v=16"></script>
+<script src="js/snd.js?v=16"></script>
+<script src="js/fxl.js?v=16"></script>
+<script src="js/fx.js?v=16"></script>
+<script src="js/g3d.js?v=16"></script>
+<script src="js/atlas.js?v=16"></script>
+<script src="js/app.js?v=16"></script>
 </body>
 </html>
 

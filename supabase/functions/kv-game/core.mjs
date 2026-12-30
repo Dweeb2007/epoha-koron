@@ -23,7 +23,7 @@ const validators = {
   'run.pickup': noArgs, 'dock.repair': noArgs, 'run.land': noArgs,
   'build.start': a => one(a, 'kind'), 'build.upgrade': a => one(a, 'kind'),
   'radio.install': noArgs, 'shipyard.restore': noArgs, 'radio.listen': noArgs,
-  'ship.upgrade': noArgs, 'craft.start': a => one(a, 'item'), 'mail.claim': noArgs,
+  'ship.upgrade': noArgs, 'research.start': a=>one(a,'id'), 'market.start': a=>one(a,'id'), 'craft.start': a => one(a, 'item'), 'mail.claim': noArgs,
   'story.do': a => noArgs(a) || one(a, 'opt') || one(a, 'port') || (exact(a, ['done']) && a.done === 1)
 };
 const worldValidators = {
@@ -84,6 +84,7 @@ export async function play({ rules, repo, uid, request }) {
       (()=>{const [n,i]=id.slice(1).split(':');const c=rules.STORY.CH[Number(n)];return !!c && (i==='in'||i==='out'||Number(i)<c.steps.length);})()
     );
     if (req.op==='command' && ((req.type==='scene.seen'&&!req.args.ids.every(knownScene)) || (req.type.startsWith('build.') && !own(rules.KIND, req.args.kind)) ||
+        (req.type==='research.start'&&!own(rules.GD.TECH,req.args.id)) || (req.type==='market.start'&&!own(rules.GD.CONTRACT,req.args.id)) ||
         (req.type==='craft.start' && !own(rules.GD.RECIPE,req.args.item)) ||
         (req.type==='trip.dispatch' && !own(rules.nodes(state),req.args.to)))) return respond(head,err('BAD_REQUEST'));
     const next=worldStep({rules,state,head,req,uid,now:t});

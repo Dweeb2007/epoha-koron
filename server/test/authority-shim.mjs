@@ -13,6 +13,13 @@ create role anon;create role authenticated;create role service_role bypassrls;
 create table public.saves(user_id uuid primary key,data jsonb);
 insert into auth.users values ${users.map(u=>"('"+u+"')").join(',')};`);
 for(const f of ['karavan_2_authority.sql','karavan_3_world.sql'])await db.exec(readFileSync(new URL('../sql/'+f,import.meta.url),'utf8'));
+// Local city acceptance fixture; never deployed.
+if(process.env.CITY_FIXTURE==='1'){
+ for (const u of users) {
+  const s=rules.newState(u,'Город теста','blue',Date.now());s.chapter=6;s.b={hall:2,warehouse:2,shipyard:2,academy:1,market:1,farm:1,workshop:1,post:1};s.w={wood:1000,metal:800,crystal:80};s.items.food_crate=3;s.run.rescued=6;s.run.engine='installed';s.fl.mira=1;s.fl.clocks=1;for(const k of ['intro','adrift','six','homefull','landed','wh','engine','mast','yard','clocks','mira'])s.seen[k]=1;for(let n=4;n<=6;n++){s.seen['c'+n+':in']=1;s.seen['c'+n+':out']=1;for(let j=0;j<rules.STORY.CH[n].steps.length;j++)s.seen['c'+n+':'+j]=1;}
+  await db.query('insert into kv.authority_states(user_id,revision,state) values($1,1,$2)',[u,JSON.stringify(s)]);
+ }
+}
 await db.exec('set role service_role');
 let clock=Date.now(), chain=Promise.resolve();
 const q=async(sql,p)=>(await db.query(sql,p)).rows[0].r;
