@@ -54,7 +54,7 @@ eq(validate({op:'command',revision:1,id:'city-12345678',type:'market.start',args
 const db=new PGlite();
 try{
  await db.exec('create schema auth;create table auth.users(id uuid primary key);create role anon;create role authenticated;create role service_role bypassrls;create table public.saves(user_id uuid primary key,data jsonb,updated_at timestamptz);');
- for(const n of ['karavan_2_authority.sql','karavan_3_world.sql','karavan_4_transfer.sql','karavan_5_map.sql','karavan_6_map_seed.sql','karavan_7_expeditions.sql','karavan_8_expedition_seed.sql','karavan_9_city.sql','karavan_10_research.sql','karavan_11_fleets.sql','karavan_12_liveops.sql']) await db.exec(fs.readFileSync(new URL('../sql/'+n,import.meta.url),'utf8'));
+ for(const n of ['karavan_2_authority.sql','karavan_3_world.sql','karavan_4_transfer.sql','karavan_5_map.sql','karavan_6_map_seed.sql','karavan_7_expeditions.sql','karavan_8_expedition_seed.sql','karavan_9_city.sql','karavan_10_research.sql','karavan_11_fleets.sql','karavan_12_liveops.sql','karavan_13_weekly_bands.sql']) await db.exec(fs.readFileSync(new URL('../sql/'+n,import.meta.url),'utf8'));
  const q=async(sql,args=[]) => (await db.query(sql,args)).rows[0].r;
  await db.query('insert into auth.users values($1)',[id]);s=fresh();s.b.academy=5;s.b.farm=0;s.b.generator=0;
  await db.query('insert into kv.authority_states(user_id,revision,state) values($1,1,$2)',[id,JSON.stringify(s)]);

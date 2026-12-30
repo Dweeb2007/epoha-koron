@@ -5,7 +5,7 @@ import R from '../../supabase/functions/kv-game/rules.generated.mjs';
 const db=new PGlite();let seq=0;const ids=Array.from({length:8},(_,i)=>'00000000-0000-0000-0000-00000000000'+(i+1)),[u,v,w,x]=ids;
 try{
  await db.exec('create schema auth;create table auth.users(id uuid primary key);create role anon;create role authenticated;create role service_role bypassrls;create table public.saves(user_id uuid primary key,data jsonb,updated_at timestamptz);');
- for(const n of ['karavan_2_authority.sql','karavan_3_world.sql','karavan_4_transfer.sql','karavan_5_map.sql','karavan_6_map_seed.sql','karavan_7_expeditions.sql','karavan_8_expedition_seed.sql','karavan_9_city.sql','karavan_10_research.sql','karavan_11_fleets.sql','karavan_12_liveops.sql']){await db.exec(fs.readFileSync(new URL('../sql/'+n,import.meta.url),'utf8'));console.log('migration',n)}
+ for(const n of ['karavan_2_authority.sql','karavan_3_world.sql','karavan_4_transfer.sql','karavan_5_map.sql','karavan_6_map_seed.sql','karavan_7_expeditions.sql','karavan_8_expedition_seed.sql','karavan_9_city.sql','karavan_10_research.sql','karavan_11_fleets.sql','karavan_12_liveops.sql','karavan_13_weekly_bands.sql']){await db.exec(fs.readFileSync(new URL('../sql/'+n,import.meta.url),'utf8'));console.log('migration',n)}
  const sql=async(q,args=[]) =>(await db.query(q,args)).rows;
  const val=async(q,args=[]) =>(await sql(q,args))[0].r;
  for(const [i,id] of ids.entries()){
@@ -23,6 +23,7 @@ try{
  const resource=await val("select n.id r from kv.map_nodes n join kv.map_targets t on t.node_id=n.id where t.kind='resource' and n.id like 'home_01:nw_p01%' and t.config->>'resource'='wood' order by n.id limit 1");
  let r=await view(u);assert.equal(await val("select count(*)::int r from kv.s5_catalog"),195);assert.equal(await val("select count(*)::int r from kv.s5_skill_catalog"),24);
  assert.equal(r.live.stage5.goals.filter(z=>z.id.startsWith('daily_')).length,10);assert.equal(r.live.stage5.goals.filter(z=>z.id.startsWith('weekly_')).length,10);
+ for(let hall=1;hall<=5;hall++){let s=await state(u);s.b.hall=hall;assert.equal(await val("select count(*)::int r from kv.s5_catalog c where c.kind='weekly' and kv.s5_catalog_visible(c,$1::jsonb,kv.map_ms())",[JSON.stringify(s)]),10)}
  assert.equal(r.live.stage5.goals.filter(z=>z.id.startsWith('achievement_')||z.id.startsWith('alliance_')).length,100);
  const before=(await state(u)).w.wood;
  await ok(u,'login_claim',{},'stage5-login-001');const after=(await state(u)).w.wood;assert(after>before);assert((await ok(u,'login_claim',{},'stage5-login-001')).repeat);assert.equal((await state(u)).w.wood,after);assert.equal((await action(u,'login_claim')).code,'REWARD_CLAIMED');

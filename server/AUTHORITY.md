@@ -264,3 +264,5 @@ node tools/authority-bundle.mjs. Тесты: server/test/research.test.mjs
 реальные матчи и войны, RLS); локальный браузер:
 `STAGE4_FIXTURE=1 PORT=8773 node expedition-shim.mjs`, затем
 `PORT=8773 python tests/browser/stage5.py`, 844×390.
+
+Миграция 13 восстанавливает точные исходные диапазоны еженедельных заданий: ратуша I–II, III–IV, V. Все пять уровней проверены в stage5.test.mjs.

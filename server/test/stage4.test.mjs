@@ -5,7 +5,7 @@ import R from '../../supabase/functions/kv-game/rules.generated.mjs';
 const db=new PGlite();let seq=0;const ids=Array.from({length:4},(_,i)=>'00000000-0000-0000-0000-00000000000'+(i+1)),[u,v,w,x]=ids;
 try{
  await db.exec('create schema auth;create table auth.users(id uuid primary key);create role anon;create role authenticated;create role service_role bypassrls;create table public.saves(user_id uuid primary key,data jsonb,updated_at timestamptz);');
- for(const n of ['karavan_2_authority.sql','karavan_3_world.sql','karavan_4_transfer.sql','karavan_5_map.sql','karavan_6_map_seed.sql','karavan_7_expeditions.sql','karavan_8_expedition_seed.sql','karavan_9_city.sql','karavan_10_research.sql','karavan_11_fleets.sql','karavan_12_liveops.sql']){console.log('migration',n);await db.exec(fs.readFileSync(new URL('../sql/'+n,import.meta.url),'utf8'));}
+ for(const n of ['karavan_2_authority.sql','karavan_3_world.sql','karavan_4_transfer.sql','karavan_5_map.sql','karavan_6_map_seed.sql','karavan_7_expeditions.sql','karavan_8_expedition_seed.sql','karavan_9_city.sql','karavan_10_research.sql','karavan_11_fleets.sql','karavan_12_liveops.sql','karavan_13_weekly_bands.sql']){console.log('migration',n);await db.exec(fs.readFileSync(new URL('../sql/'+n,import.meta.url),'utf8'));}
  const sql=async(q,args=[]) =>(await db.query(q,args)).rows;
  const val=async(q,args=[]) =>(await sql(q,args))[0].r;
  for(const [i,id] of ids.entries()){
