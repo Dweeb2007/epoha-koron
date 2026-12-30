@@ -5,7 +5,7 @@ import R from '../../supabase/functions/kv-game/rules.generated.mjs';
 const db=new PGlite();let seq=0;const ids=Array.from({length:8},(_,i)=>'00000000-0000-0000-0000-00000000000'+(i+1)),[u,v,w,x]=ids;
 try{
  await db.exec('create schema auth;create table auth.users(id uuid primary key);create role anon;create role authenticated;create role service_role bypassrls;create table public.saves(user_id uuid primary key,data jsonb,updated_at timestamptz);');
- for(const n of ['karavan_2_authority.sql','karavan_3_world.sql','karavan_4_transfer.sql','karavan_5_map.sql','karavan_6_map_seed.sql','karavan_7_expeditions.sql','karavan_8_expedition_seed.sql','karavan_9_city.sql','karavan_10_research.sql','karavan_11_fleets.sql','karavan_12_liveops.sql','karavan_13_weekly_bands.sql','karavan_14_beta.sql','karavan_15_season.sql','karavan_16_routes.sql','karavan_17_gateway.sql','karavan_18_wings.sql','karavan_19_battle.sql']){await db.exec(fs.readFileSync(new URL('../sql/'+n,import.meta.url),'utf8'));console.log('migration',n)}
+ for(const n of ['karavan_2_authority.sql','karavan_3_world.sql','karavan_4_transfer.sql','karavan_5_map.sql','karavan_6_map_seed.sql','karavan_7_expeditions.sql','karavan_8_expedition_seed.sql','karavan_9_city.sql','karavan_10_research.sql','karavan_11_fleets.sql','karavan_12_liveops.sql','karavan_13_weekly_bands.sql','karavan_14_beta.sql','karavan_15_season.sql','karavan_16_routes.sql','karavan_17_gateway.sql','karavan_18_wings.sql','karavan_19_battle.sql','karavan_20_tactics.sql']){await db.exec(fs.readFileSync(new URL('../sql/'+n,import.meta.url),'utf8'));console.log('migration',n)}
  const sql=async(q,args=[]) =>(await db.query(q,args)).rows;
  const val=async(q,args=[]) =>(await sql(q,args))[0].r;
  for(const [i,id] of ids.entries()){
@@ -24,6 +24,15 @@ try{
  assert((await ok(u,'wing_build',{},'wing-test-001')).repeat);
  for(const kind of ['jet','bomb','medic','guard','gun'])assert.equal((await ok(u,'wing_kind',{kind})).live.fleet.wing.kind,kind);
  for(const form of ['line','spread','arrow','shield','ring','wedge'])assert.equal((await ok(u,'wing_form',{form})).live.fleet.wing.form,form);
+ assert.equal((await ok(u,'wing_aux',{kind:'bomb'})).live.fleet.wing.aux,'bomb');
+ assert.equal((await ok(u,'maneuver',{x:'38',y:'35'})).live.fleet.wing.px,38);
+ const port=(await view(x)).live.fleet.home;
+ assert(!(await action(u,'move',{node:port})).ok);
+ await sql("insert into kv.s5_wars(a,b,created,begins,ends,status) select m.alliance_id,d.alliance_id,kv.map_ms(),kv.map_ms(),kv.map_ms()+86400000,'active' from kv.map_members m,kv.map_members d where m.user_id=$1 and d.user_id=$2",[u,x]);
+ await ok(u,'move',{node:port});await warp(u);
+ assert(!(await action(x,'siege')).ok);
+ const siege=await ok(u,'siege');assert(siege.live.fort.hp<3000);await warp(u);
+ console.log('PASS siege',siege.damage);
  const node='home_01:nw_fortress';
  for(const id of [u,v,x]){await ok(id,'move',{node});await warp(id);await ok(id,'capture')}
  const e=(await view(x)).live.fleet,friend=(await view(v)).live.fleet;

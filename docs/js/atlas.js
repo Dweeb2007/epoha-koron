@@ -69,7 +69,7 @@
  }
  function select(id){
   selected=id;const n=nodes.get(id),city=cities.get(id);if(!n)return;const own=id===snapshot.home,f=live?.fleet,at=f?.node===id&& !['travel','tow','rescued','trade','contract','mission'].includes(f.status),idle=f?.status==='idle'&&f.until<=srv(),busy=commandBusy||!!pending;
-  $('atlasInfo').hidden=false;$('atlasInfoTitle').textContent=city?city.name:n.name;$('atlasInfoKind').textContent=own?'Ваш город · защищённый участок':city?'Город игрока · защищённый участок':names[n.kind]||'Остров';
+  $('atlasInfo').hidden=false;$('atlasInfoTitle').textContent=city?city.name:n.name;$('atlasInfoKind').textContent=own?'Ваш город · осада только в войне':city?'Город игрока · осада только в войне':names[n.kind]||'Остров';
   let text=city?'Зал порта: '+city.hall+' · корабль: '+city.tier:n.kind==='city_slot'?'Участок защищён от нападений.':'Отправьте экспедиционный флот на этот остров.';
   const t=live?.targets?.find(i=>i.node===id),claim=live?.claims?.find(i=>i.node===id),beacon=live?.beacons?.find(i=>i.node===id),capture=live?.capture?.find(i=>i.node===id);
   if(t){if(t.kind==='resource')text=resName[t.config.resource]+' · уровень '+t.config.tier+' · остаток '+t.remaining+'/'+t.config.capacity;else text=t.config.name+' · HP '+t.remaining+'/'+t.config.hp; if(t.respawn>srv())text+=' · восстановление '+timeLeft(t.respawn)}
@@ -81,6 +81,7 @@
   const actions=$('atlasActions');actions.replaceChildren();
   if(at&&f.wing)button(actions,'Боевая эскадра',()=>wings.open(),'primary');
   if(f){
+   if(city&&!own&&!at&&idle&&live.alliance&&live.chapter>=6)button(actions,'Вылет к городу · война',()=>command('move',{node:id}),'primary',busy);
    if(!at&&idle&&f.hp>0&&(n.kind!=='city_slot'||own))button(actions,own?'Лететь в порт':'Лететь сюда',()=>command(own?'return':'move',own?{}:{node:id}),'primary',busy);
    if(at&&idle&&t?.kind==='resource')button(actions,'Собирать',()=>command('gather'),'primary',busy||t.remaining<=0||totalCargo(f)>=f.capacity);
    if(at&&idle&&['pirate','boss'].includes(t?.kind))button(actions,'Атаковать',()=>command('attack'),'danger',busy||t.remaining<=0||f.hp<=0);
