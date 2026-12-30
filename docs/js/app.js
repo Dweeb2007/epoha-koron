@@ -781,8 +781,9 @@ function people() {   // кто ходит по острову; точки — �
 }
 const CLOUDS = [[-23, -6, -6], [-19, -8, 19], [21, -7, -20], [23, -12, 15], [-5, -6, -23], [4, -13, 24]];
 function renderPort() {
+  const nation19=RealmArt.read(SESS?.id);
   const hint = hintKey(), sh = S.ship, j = S.job, home = sh.at === 'H' && !sh.trip, eng = S.run.engine;
-  const sig = JSON.stringify([S.b, j && [j.k, j.kind, j.end], S.mj && S.mj.end, sh.upg && sh.upg.end, S.pier, home, sh.tier, S.run, S.fl, S.crew.length, hint, G3]);
+  const sig = JSON.stringify([nation19,S.b, j && [j.k, j.kind, j.end], S.mj && S.mj.end, sh.upg && sh.upg.end, S.pier, home, sh.tier, S.run, S.fl, S.crew.length, hint, G3]);
   if (sig === portSig) return; portSig = sig;
   if (hint !== renderPort.hint) { renderPort.hint = hint; const hp = hint === 'pier' ? (G3 ? [1150, 880] : [1250, 800]) : hint.startsWith('b:') ? PLOT[R.KIND[hint.slice(2)].slot] : null; if (hp) camP.reveal(hp[0], hp[1]); }
   let h = ''; const L = [];
@@ -812,6 +813,13 @@ function renderPort() {
     else h += `<div class="sp bob" style="left:1362px;top:812px;width:270px;height:270px;z-index:900" data-tap="pier"><img src="kv/ship/frigate_${sh.tier}.webp" alt="Корабль" draggable="false"><i class="hit"></i>${tag}</div>`;
   }
   $('pobj').innerHTML = h;
+  if(nation19){
+   for(const [selector,kind] of [['b:hall','hall'],['b:shipyard','flag'],['b:academy','flag']]){
+    const anchor=$('pobj').querySelector('[data-tap="'+selector+'"]'),art=RealmArt.art(nation19,kind);
+    if(!anchor||!art)continue;
+    const badge=new Image();badge.src=art.toDataURL();badge.alt='';badge.style.cssText='position:absolute;pointer-events:none;z-index:2;object-fit:contain;left:-10%;top:-12%;width:'+(kind==='hall'?62:39)+'%;height:auto';anchor.append(badge)
+   }
+  }
   const pier = $('pier'); pier.className = hint === 'pier' ? 'hint' : '';
   pier.innerHTML = !S.pier ? (j && j.k === 'pier' ? `<span class="tag">${I('ui/item_hammer')}Ремонт <span data-cd="${j.end}"></span></span>` : `<span class="tag warn">${I('ui/item_hammer')}Причал разбит</span>`) : (S.run.aboard === 6 && home ? `<span class="tag warn">${I('ui/action_alliance')}Высадить людей</span>` : '');
   if (!G3) return;
