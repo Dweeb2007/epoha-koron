@@ -136,7 +136,7 @@ const HarborUI=(()=>{
     }
     ctx.restore()
    }
-   if(marked9.has(n.id)){
+   if(marked9.has(n.id)||live?.guild14?.posts?.some(o=>o.loc===n.id&&o.kind==='order')){
     ctx.fillStyle='#ffe074';ctx.beginPath();ctx.moveTo(x-7,y-33);ctx.lineTo(x+7,y-33);ctx.lineTo(x,y-19);ctx.fill();
    }
    shown.push({n,x,y,r:Math.max(5,size*.5),city});
@@ -256,6 +256,7 @@ const HarborUI=(()=>{
     if(live.social.intel?.port===id)line(actions,intel13(live.social.intel)+' · '+when(live.social.intel.time));
    }
    if(person(id))button(actions,'Профиль',()=>open9('people',id));
+   if(live.guild14?.grade>=3)button(actions,'Приказ / сбор',()=>{mode14='order';target14=id;$('atlasAllianceBtn').click();allianceView='board';alliancePanel(true);$('atlasAlliance').scrollTop=0});
    if(live.alliance)button(actions,'Метка альянса',()=>open9('pin','',id));
    if(city&&live.alliance&&live.chapter>=6&&person(id)?.tag){
     const call=person(id).tag===live.alliance.tag?'Нужны подкрепления':'Сбор на осаду';
@@ -333,16 +334,131 @@ const HarborUI=(()=>{
   }
   root.append(grid);
  }
+ const grades14=['','Новобранец','Капитан','Офицер','Адмирал','Верховный адмирал'];
+ const verbs14={rank:'Смена ранга',give:'Взнос',gift:'Личный подарок',grant:'Выдача со склада',salary:'Зарплата',shop:'Покупка',assist:'Помощь',expand:'Расширение',lab:'Мастерская',notice:'Объявление',order:'Приказ',event:'Сбор',poll:'Голосование',delete:'Удалено',league:'Коалиция',vassal:'Вассалитет',land:'Передача владения',subsidy:'Поставка 100 / 50',accept:'Принято',end:'Отозвано',peace:'Перемирие',alliance_promote:'Назначение',alliance_transfer:'Передача лидерства',alliance_research:'Исследование',war_invite:'Вызов',war_accept:'Начало войны',war_decline:'Отмена войны',war_truce:'Запрос мира',pact_offer:'Предложение договора',pact_accept:'Договор',pact_end:'Конец договора'};
+ Object.assign(msgCodes,{G14_OK:'Готово',HELP_DONE:'Этой очереди уже помогли',GUILD_FUNDS:'Проверьте запасы казны и личные знаки',PAY_WAIT:'Зарплата раз в сутки за два действия',DATE_INVALID:'Выберите будущее время в пределах 30 дней',LINK_BUSY:'Проверьте действующие связи и заявки',BOARD_FULL:'Сначала снимите старые публикации',VOTED:'Голос уже учтён',OFFICER_ONLY:'Для этого действия нужен более высокий ранг'});
+ let draft14='',date14='',mode14='',target14='',page14=0;
+ function guild14(root,a,z){
+  const busy=busyStage(),chief=z.grade===5,admin=z.grade>=4;
+  const run=(op,target='',value='',body='')=>command('guild',{op,target,value,body});
+  const ask=(msg,fn)=>{if(confirm(msg))return fn()};
+  const act=(c,title,fn,off=false,cls='')=>button(c,title,fn,cls,busy||off);
+  const card=(p,title,sub,key)=>{const c=stageCard(p,title,sub);if(key)HarborUI.paint(c.querySelector('h3'),key);return c};
+  const sel=(c,label,rows)=>{const e=document.createElement('select');e.className='chief13';e.setAttribute('aria-label',label);for(const [id,name] of rows)e.add(new Option(name,id));c.append(e);return e};
+  const open=key=>{$('atlasAlliance').hidden=true;openStage(key)};
+  const jump=id=>{$('atlasAlliance').hidden=true;jump9(id)};
+  const go=key=>{allianceView=key;page14=0;alliancePanel(true);$('atlasAlliance').scrollTop=0};
+  const bar=document.createElement('div');bar.className='g14bar';bar.textContent='['+a.tag+'] '+a.name+' · '+a.count+'/'+z.seats+' · R'+z.grade+' '+grades14[z.grade]+' · '+z.medals+' знаков';root.append(bar);
+  if(allianceView==='members'){
+   const top=card(root,'Команда','R1 · помощь и взносы. R2 · опросы. R3 · приказы. R4 · выдачи, исследования и совет. R5 · ранги, союз и территории.','action_alliance');
+   act(top,'Помощь · '+z.roster.filter(p=>!p.self&&(p.job||p.tech)).length,()=>go('help'));
+   act(top,'Приказы и совет · '+z.posts.length,()=>go('board'));
+   act(top,'Покинуть',()=>ask('Покинуть альянс? Знаки сгорят. Последний участник удалит альянс вместе с казной.',()=>command('alliance_leave')),false,'danger');
+   const call=z.posts.find(p=>p.kind==='order'||p.kind==='event');
+   if(call)act(top,verbs14[call.kind]+' · '+siteName(call.loc)+' · '+when(call.starts),()=>jump(call.loc),false,'primary');
+   const pages=Math.ceil(z.roster.length/10);page14=Math.max(0,Math.min(page14,pages-1));
+   if(pages>1){act(top,'‹ Назад',()=>{page14--;alliancePanel(true)},page14===0);act(top,(page14+1)+' / '+pages+' Вперёд ›',()=>{page14++;alliancePanel(true)},page14+1===pages)}
+   const grid=stageGrid(root);
+   for(const p of z.roster.slice(page14*10,page14*10+10)){
+    const c=card(grid,p.name+(p.self?' · Вы':''),'R'+p.grade+' · '+grades14[p.grade],'action_captain');
+    act(c,'На карте',()=>jump(p.home));if(p.self)continue;
+    act(c,'Подарок · 100 / 50',()=>ask('Подарить из личных запасов 100 дерева и 50 металла игроку '+p.name+'?',()=>run('gift',p.home)));
+    if(admin)act(c,'Со склада · 100 / 50',()=>ask('Выдать ресурсы альянса игроку '+p.name+'?',()=>run('grant',p.home)));
+    if(chief){
+     const r=sel(c,'Ранг '+p.name,[1,2,3,4].map(i=>[i,'R'+i+' · '+grades14[i]]));r.value=p.grade;
+     act(c,'Изменить ранг',()=>run('rank',p.home,r.value));
+     act(c,'Передать R5',()=>ask('Передать лидерство игроку '+p.name+'?',()=>command('alliance_transfer',{home:p.home})),false,'danger');
+    }
+   }
+  }else if(allianceView==='bank'){
+   const grid=stageGrid(root);
+   const c=card(grid,'Казна и общий склад',z.wood+' дерева · '+z.metal+' металла','item_chest');
+   line(c,'У вас '+live.wallet.wood+' дерева и '+live.wallet.metal+' металла.');
+   act(c,'Внести 100 / 50 · +5 знаков',()=>run('give'),false,'primary');
+   if(chief)act(c,'+20 мест · 500 / 250',()=>run('expand'),z.seats>=150);
+   const b=card(grid,'Зарплата · '+z.effort+' / 2','За взнос, помощь или вклад в исследование — 5 знаков. Два действия открывают выплату из казны до полуночи UTC.','action_quests');
+   act(b,z.paid?'Получено':'Получить 60 / 30',()=>run('salary'),z.paid||z.effort<2,'primary');
+   const shop=card(grid,'Магазин · '+z.medals+' знаков','Товары выдаются со склада альянса. Излишек придёт при освобождении места в порту.','resource_wood');
+   for(const [id,label,cost] of [['wood','70 дерева',10],['metal','35 металла',10],['supply','100 дерева и 50 металла',20]])act(shop,label+' · '+cost+' зн.',()=>run('shop','',id),z.medals<cost);
+   const lab=card(grid,'Мастерская · '+z.workshop+'/5','Каждый уровень увеличивает предел помощи на 6 секунд.','item_hammer');
+   if(admin&&z.workshop<5)act(lab,'Улучшить · '+300*(z.workshop+1)+' / '+150*(z.workshop+1),()=>run('lab'));
+   act(lab,'Технологии',()=>go('alliance'));
+  }else if(allianceView==='help'){
+   stageText(root,'Сократите оставшееся время на 10%, до '+(30+6*z.workshop)+' с. Каждой очереди могут помочь пять разных участников.');
+   const grid=stageGrid(root);
+   for(const p of z.roster.filter(p=>!p.self&&(p.job||p.tech))){
+    const c=card(grid,p.name,'Помощь · +5 знаков','item_speedup');
+    if(p.job)act(c,'Ускорить стройку',()=>run('assist',p.home,'job'));
+    if(p.tech)act(c,'Ускорить исследование',()=>run('assist',p.home,'techJob'));
+   }
+   if(!grid.childElementCount)stageText(root,'Сейчас нет доступных очередей.');
+  }else if(allianceView==='board'){
+   if(z.grade>=2){
+    const c=card(root,'Совет альянса и календарь','Приказ виден всей коалиции. Время сбора местное. Для другой цели выберите остров на карте.','action_map');
+    const kind=sel(c,'Вид публикации',(admin?['notice','poll','event','order']:z.grade===3?['order','poll']:['poll']).map(k=>[k,verbs14[k]]));
+    if([...kind.options].some(o=>o.value===mode14))kind.value=mode14;
+    const input=document.createElement('input');input.placeholder='Текст до 160 символов';input.maxLength=160;input.value=draft14;input.oninput=()=>draft14=input.value;c.append(input);
+    const date=document.createElement('input');date.type='datetime-local';date.value=date14;date.oninput=()=>date14=date.value;c.append(date);
+    const point=target14||selected||live.fleet.home;
+    const loc=document.createElement('div');loc.textContent='Цель · '+siteName(point);c.append(loc);
+    const sync=()=>{mode14=kind.value;date.hidden=mode14!=='event';loc.hidden=!['event','order'].includes(mode14)};kind.onchange=sync;sync();
+    act(c,'Опубликовать',async()=>{
+     if(input.value.trim().length<2)return tell('Добавьте текст');
+     if(kind.value==='event'&&!(Date.parse(date.value)>srv()))return tell('Укажите время будущего сбора');
+     const result=await run(kind.value,loc.hidden?'':point,date.hidden?'':String(Date.parse(date.value)),input.value.trim());
+     if(result?.ok){draft14='';date14='';target14='';alliancePanel(true)}
+    },false,'primary');
+   }
+   const grid=stageGrid(root);
+   for(const p of [...z.posts].sort((x,y)=>Number(y.kind==='event')-Number(x.kind==='event')||(x.kind==='event'?x.starts-y.starts:y.id-x.id))){
+    const c=card(grid,verbs14[p.kind]+' · '+p.tag+' · '+p.author,p.body,p.kind==='order'?'stat_attack':'action_mail');
+    line(c,when(p.starts)+(p.loc?' · '+siteName(p.loc):''));
+    if(p.loc)act(c,'К цели',()=>jump(p.loc));
+    if(p.kind==='poll')for(const k of ['yes','no'])act(c,(k==='yes'?'За':'Против')+' · '+p[k],()=>run('vote',String(p.id),k),p.voted!=null,p.voted===(k==='yes')?'primary':'');
+    if(admin&&p.tag===a.tag)act(c,'Снять',()=>run('delete',String(p.id)));
+   }
+   if(!z.posts.length)stageText(root,'Публикаций пока нет.');
+  }else if(allianceView==='diplomacy'){
+   const c=card(root,'Дипломатия · '+z.root,'Коалиция объединяет приказы и запрещает взаимные атаки. Вассалам и сюзерену доступны добровольные поставки. Взаимное перемирие действует 24 часа.','action_alliance');
+   act(c,'Войны и перемирие',()=>open('wars'));act(c,'Торговые договоры',()=>open('pacts'));
+   if(chief){
+    const others=live.alliances.filter(b=>b.tag!==a.tag);
+    if(others.length){
+     const dest=sel(c,'Альянс',others.map(b=>[b.tag,'['+b.tag+'] '+b.name]));
+     act(c,'В коалицию',()=>run('league',dest.value));act(c,'Предложить вассалитет',()=>run('vassal',dest.value));
+     const mine=live.claims.filter(x=>x.mine);
+     if(mine.length){
+      const land=sel(c,'Владение',mine.map(x=>[x.node,siteName(x.node)]));
+      act(c,'Предложить территорию',()=>ask('При согласии '+dest.value+' вы потеряете участок. Укрепления будут сняты.',()=>run('land',dest.value,'',land.value)));
+     }
+    }else line(c,'В этом мире пока нет других альянсов.');
+   }
+   const grid=stageGrid(root);
+   for(const l of z.links){
+    const b=card(grid,verbs14[l.kind]+' · '+l.src+' → '+l.dst,(l.active?'Действует':(l.kind==='peace'?'До ':'Заявка до ')+when(l.expires))+(l.loc?' · '+siteName(l.loc):''));
+    if(!chief||l.kind==='peace'||![l.src,l.dst].includes(a.tag))continue;
+    if(!l.active&&l.dst===a.tag)act(b,'Принять',()=>run('accept',String(l.id)),false,'primary');
+    if(l.kind==='vassal'&&l.active)act(b,'Отправить 100 / 50',()=>run('subsidy',l.src===a.tag?l.dst:l.src));
+    act(b,l.active?'Выйти из союза':'Отклонить / отозвать',()=>ask('Прекратить договорённость?',()=>run('end',String(l.id))));
+   }
+  }else if(allianceView==='journal'){
+   for(const e of z.events)stageText(root,when(e.tm)+' · '+e.actor+' · '+(verbs14[e.op]||e.op)+' '+e.detail);
+   if(!z.events.length)stageText(root,'Журнал пока пуст.');
+  }
+ }
  function alliancePanel(force=false){
   if($('atlasAlliance').hidden)return;
-  const a=live?.alliance,dir=live?.alliances||[],sig=JSON.stringify([a,dir,allianceView,live?.research,allianceView==='alliance'?live?.wallet:null,(allianceView!=='members'&&live?.research?.[allianceView]?.job?.end>0)?Math.floor(srv()/3000):0]);if(!force&&sig===allianceSignature)return;allianceSignature=sig;const root=$('atlasAllianceContent');root.replaceChildren();
-  const tabs=document.createElement('div');tabs.className='tech-nav';for(const [mode,label] of [['members','Альянс'],['alliance','Исследования альянса'],['season','Сезонные исследования']])button(tabs,label,()=>{allianceView=mode;alliancePanel(true)},allianceView===mode?'primary':'');root.append(tabs);
+  if(!force&&$('atlasAllianceContent').contains(document.activeElement)&&['INPUT','SELECT'].includes(document.activeElement.tagName))return;
+  if(!live?.alliance&&!['members','alliance','season'].includes(allianceView))allianceView='members';
+  const a=live?.alliance,dir=live?.alliances||[],sig=JSON.stringify([a,dir,live?.guild14,allianceView,live?.research,allianceView==='alliance'?live?.wallet:null,(allianceView!=='members'&&live?.research?.[allianceView]?.job?.end>0)?Math.floor(srv()/3000):0]);if(!force&&sig===allianceSignature)return;allianceSignature=sig;const root=$('atlasAllianceContent');root.replaceChildren();
+  const tabs=document.createElement('div');tabs.className='tech-nav';for(const [mode,label] of [['members','Альянс'],...(a?[['bank','Казна'],['help','Помощь'],['board','Совет'],['diplomacy','Дипломатия'],['journal','Журнал']]:[]),['alliance','Технологии'],['season','Сезон']])button(tabs,label,()=>{page14=0;allianceView=mode;alliancePanel(true);$('atlasAlliance').scrollTop=0},allianceView===mode?'primary':'');root.append(tabs);
+  if(a&&live.guild14&&!['alliance','season'].includes(allianceView)){guild14(root,a,live.guild14);return}
   if(allianceView!=='members'){groupResearch(root,allianceView);return;}
   const row=(v)=>{const r=document.createElement('div');r.className='arow';const strong=document.createElement('strong');strong.textContent=v;r.append(strong);root.append(r);return r};
-  if(a){row('['+a.tag+'] '+a.name+' · '+a.count+'/30');const roles={leader:'Лидер',officer:'Офицер',member:'Участник'};for(const m of a.members||[]){const r=row(m.name+' · '+roles[m.role]);if(a.role==='leader'&&m.role!=='leader'){button(r,'Офицер',()=>command('alliance_promote',{home:m.home}));button(r,'Передать лидерство',()=>{if(confirm('Передать лидерство этому игроку?'))command('alliance_transfer',{home:m.home})})}}button(root,'Покинуть альянс',()=>{if(confirm('Покинуть альянс?'))command('alliance_leave')},'danger')}
+  if(a){row('Синхронизируем альянс…')}
   else{row('Создать свой альянс');const r=document.createElement('div');r.className='arow';const tag=document.createElement('input');tag.placeholder='Тег SKY';tag.maxLength=5;const name=document.createElement('input');name.placeholder='Название';name.maxLength=24;r.append(tag,name);button(r,'Создать',()=>command('alliance_create',{tag:tag.value,name:name.value}),'primary');root.append(r);
    row('Вступить в альянс');const j=document.createElement('div');j.className='arow';const jt=document.createElement('input');jt.placeholder='Тег';jt.maxLength=5;j.append(jt);button(j,'Вступить',()=>command('alliance_join',{tag:jt.value}),'primary');root.append(j);
-   for(const a of dir){const r=row('['+a.tag+'] '+a.name+' · '+a.count+'/30');button(r,'Вступить',()=>command('alliance_join',{tag:a.tag}),'',a.count>=30)}
+   for(const a of dir){const r=row('['+a.tag+'] '+a.name+' · '+a.count+'/'+(a.seats||30));button(r,'Вступить',()=>command('alliance_join',{tag:a.tag}),'',a.count>=(a.seats||30))}
   }
  }
  let stageView='fleet',chosenFleet=1,stageSignature='',contractTier=1;
@@ -908,11 +1024,11 @@ const HarborUI=(()=>{
   finally{if(active&&current===turn){loading=false;$('atlasReload').disabled=false;tick(true)}}
  }
  function open(fetchSnapshot,back,researchScope=null,uid=null){
-  request=fetchSnapshot;onReturn=back;active=true;accountId=uid;nextPoll=0;pollFailures=0;chosenFleet=1;stageSignature='';const stage=typeof researchScope==='string'&&researchScope.startsWith('stage-');allianceView=researchScope==='season'?'season':researchScope==='alliance'?'alliance':'members';$('atlasAlliance').hidden=!researchScope||stage;$('atlasStage4').hidden=!stage;if(stage)stageView=researchScope.slice(6);snapshot=null;live=null;pending=loadPending();if(pending?.args?.fleet)chosenFleet=Number(pending.args.fleet);nodes.clear();cities.clear();filter='all';allianceSignature='';$('atlasFilter').value='all';$('atlasFilter').syncChoice();$('atlasTitle').textContent='Глобальная карта';$('atlasInfo').hidden=true;$('atlasHome').disabled=true;$('atlasOverview').disabled=true;el.hidden=false;resize();canvas.focus({preventScroll:true});if(stage)stagePanel(true);else if(researchScope)alliancePanel(true);refresh(true);clearInterval(poll);clearInterval(anim);poll=setInterval(()=>tick(),1000);anim=setInterval(()=>{if(active&&live&&!document.hidden){updateBar();if(['travel','tow','rescued','trade','contract','mission'].includes(live.fleet?.status))drawSoon()}},180)
+  target14='';date14='';draft14='';mode14='';page14=0;request=fetchSnapshot;onReturn=back;active=true;accountId=uid;nextPoll=0;pollFailures=0;chosenFleet=1;stageSignature='';const stage=typeof researchScope==='string'&&researchScope.startsWith('stage-');allianceView=researchScope==='season'?'season':researchScope==='alliance'?'alliance':'members';$('atlasAlliance').hidden=!researchScope||stage;$('atlasStage4').hidden=!stage;if(stage)stageView=researchScope.slice(6);snapshot=null;live=null;pending=loadPending();if(pending?.args?.fleet)chosenFleet=Number(pending.args.fleet);nodes.clear();cities.clear();filter='all';allianceSignature='';$('atlasFilter').value='all';$('atlasFilter').syncChoice();$('atlasTitle').textContent='Глобальная карта';$('atlasInfo').hidden=true;$('atlasHome').disabled=true;$('atlasOverview').disabled=true;el.hidden=false;resize();canvas.focus({preventScroll:true});if(stage)stagePanel(true);else if(researchScope)alliancePanel(true);refresh(true);clearInterval(poll);clearInterval(anim);poll=setInterval(()=>tick(),1000);anim=setInterval(()=>{if(active&&live&&!document.hidden){updateBar();if(['travel','tow','rescued','trade','contract','mission'].includes(live.fleet?.status))drawSoon()}},180)
  }
  function nearest(kind){const p=fleetPos(live?.fleet)||nodes.get(snapshot.home);if(!p)return;let best=null,d=Infinity;for(const n of nodes.values()){if(n.kind!==kind)continue;const x=Math.hypot(n.x-p.x,n.z-p.z);if(x<d){best=n;d=x}}if(best){filter='all';$('atlasFilter').value='all';$('atlasFilter').syncChoice();view={x:best.x,z:best.z,s:Math.max(minScale(),Math.min(.6,Math.min(W,H)/800))};clamp();select(best.id);drawSoon()}}
  function focusFleet(){const f=live?.fleet,p=fleetPos(f);if(!p)return;view={x:p.x,z:p.z,s:Math.max(minScale(),Math.min(.65,Math.min(W,H)/950))};clamp();select(f.node);drawSoon()}
- $('atlasClose').onclick=close;$('atlasHome').onclick=goHome;$('atlasFleet').onclick=focusFleet;$('atlasCommandBtn').onclick=()=>openStage('fleet');$('atlasEventsBtn').onclick=()=>openStage('goals');$('atlasStage4Close').onclick=()=>{$('atlasStage4').hidden=true};$('atlasAllianceBtn').onclick=()=>{$('atlasStage4').hidden=true;allianceView='members';$('atlasAlliance').hidden=false;alliancePanel(true)};$('atlasAllianceClose').onclick=()=>{$('atlasAlliance').hidden=true};$('atlasReturn').onclick=()=>command('return');$('atlasRetry').onclick=()=>{if(pending)command(pending.action,pending.args)};$('atlasOverview').onclick=overview;$('atlasReload').onclick=()=>refresh(!snapshot);$('atlasPlus').onclick=()=>zoom(1.4);$('atlasMinus').onclick=()=>zoom(1/1.4);$('atlasInfoClose').onclick=()=>{$('atlasInfo').hidden=true;selected=null;drawSoon()};$('atlasInfoHome').onclick=()=>{close();onReturn()};$('atlasFilter').onchange=e=>{filter=e.target.value;drawSoon()};window.addEventListener('resize',()=>{if(active)resize()});document.addEventListener('keydown',e=>{if(board10.open)return;if(active&&e.key==='Escape'){if(!radio.hidden)return hide9();if(!$('atlasStage4').hidden)$('atlasStage4').hidden=true;else if(!$('atlasAlliance').hidden)$('atlasAlliance').hidden=true;else close()}});
+ $('atlasClose').onclick=close;$('atlasHome').onclick=goHome;$('atlasFleet').onclick=focusFleet;$('atlasCommandBtn').onclick=()=>openStage('fleet');$('atlasEventsBtn').onclick=()=>openStage('goals');$('atlasStage4Close').onclick=()=>{$('atlasStage4').hidden=true};$('atlasAllianceBtn').onclick=()=>{$('atlasStage4').hidden=true;page14=0;allianceView='members';$('atlasAlliance').hidden=false;alliancePanel(true);$('atlasAlliance').scrollTop=0};$('atlasAllianceClose').onclick=()=>{$('atlasAlliance').hidden=true};$('atlasReturn').onclick=()=>command('return');$('atlasRetry').onclick=()=>{if(pending)command(pending.action,pending.args)};$('atlasOverview').onclick=overview;$('atlasReload').onclick=()=>refresh(!snapshot);$('atlasPlus').onclick=()=>zoom(1.4);$('atlasMinus').onclick=()=>zoom(1/1.4);$('atlasInfoClose').onclick=()=>{$('atlasInfo').hidden=true;selected=null;drawSoon()};$('atlasInfoHome').onclick=()=>{close();onReturn()};$('atlasFilter').onchange=e=>{filter=e.target.value;drawSoon()};window.addEventListener('resize',()=>{if(active)resize()});document.addEventListener('keydown',e=>{if(board10.open)return;if(active&&e.key==='Escape'){if(!radio.hidden)return hide9();if(!$('atlasStage4').hidden)$('atlasStage4').hidden=true;else if(!$('atlasAlliance').hidden)$('atlasAlliance').hidden=true;else close()}});
  document.addEventListener('visibilitychange',()=>{if(active&&!document.hidden){nextPoll=0;tick(true)}});window.addEventListener('online',()=>{if(active){nextPoll=0;pollFailures=0;tick(true)}});
  const wings=window.Wings?.setup({root:el,get:()=>live,send:command,srv,sprite:shipSprite,node:id=>nodes.get(id),busy:busyStage,tell});
  $('atlasWing').onclick=()=>wings?.open();
