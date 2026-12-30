@@ -147,14 +147,16 @@ function setup({root,get,send,srv,sprite,node,busy,tell}){
   build.disabled=!dock||busy()||!n||poor;fix.disabled=!dock||busy()||!r||j.wallet?.metal<cost;
   build.textContent=!n?'Мест нет':!dock?'Постройка в порту':(poor?'Не хватает ресурсов':'Построить '+n)+' · '+n+' дер. / '+Math.ceil(n/2)+' мет.';
   fix.textContent=!r?'Ремонт не нужен':!dock?'Ремонт в порту':(j.wallet?.metal<cost?'Мало металла':'Починить '+r)+' · '+cost+' мет.';
-  $('aside em').textContent=({nika:'Ника · манёвр каждую секунду',bram:'Брам · перезарядка 35 с',iva:'Ива · −10% входящего урона',klim:'Клим · +10% урона',tikhon:'Тихон · ремонт дешевле',mira:'Мира · +18% урона с фланга'})[w.pilot]||'Капитана можно назначить в порту';
+  const roster=j.stage4?.captains||[],lead=roster.find(r=>r.id===w.pilot),mate=roster.find(r=>r.assistant===f.no);
+  $('aside em').textContent=(({nika:'Ника · манёвр каждую секунду',bram:'Брам · перезарядка 35 с',iva:'Ива · −10% входящего урона',klim:'Клим · +10% урона',tikhon:'Тихон · ремонт дешевле',mira:'Мира · +18% урона с фланга'})[w.pilot]|| (lead?lead.name+' · ур. '+lead.level:'Капитана можно назначить в порту'))+(mate?' · Помощник '+mate.name:'');
  }
  const positions=new Map();
  let raf,aim='',auto=false,units=[],last=0,after=0,point=null,from='',page=0;
  function close(){positions.clear();box.hidden=true;cancelAnimationFrame(raf);auto=false;point=null;aim='';panel.hidden=true}
  function open(){if(!get()?.fleet?.wing)return tell('Эскадра загружается');close();box.hidden=false;from=get().fleet.node;page=0;last=0;raf=requestAnimationFrame(render)}
+ let flare=-10000;
  function fire(){const o=units.find(z=>z.id===aim&&z.red);if(!o||busy())return;
-  after=performance.now()+3000;send(o.f.wall?'siege':o.npc?'attack':'attack_player',o.npc?{}:{home:o.f.home,enemyFleet:String(o.f.no)})}
+  after=performance.now()+3000;flare=performance.now();send(o.f.wall?'siege':o.npc?'attack':'attack_player',o.npc?{}:{home:o.f.home,enemyFleet:String(o.f.no)})}
  $('[data-x]').onclick=close;$('[data-arm]').onclick=()=>{document.getElementById('atlasMessage').hidden=true;panel.hidden=false;auto=false;choose(get().fleet.home===get().fleet.node?"kind":"form")};$('[data-done]').onclick=()=>panel.hidden=true;
  $('[data-fire]').onclick=fire;$('[data-auto]').onclick=()=>auto=!auto;
  for(const b of box.querySelectorAll('[data-power]'))b.onclick=()=>send('wing_power',{power:b.dataset.power});
@@ -209,6 +211,12 @@ function setup({root,get,send,srv,sprite,node,busy,tell}){
   const loc=node(here)?.name||'Небесный путь';
   $('strong').textContent=!stationary?'Флот в пути':j.fort?(j.fort.hp?'Стены · '+j.fort.hp+'/3000':'Порт под защитой'):cap?loc+' · '+Math.ceil((cap.end-now)/1000)+' с':target&&!target.npc?'Откройте захват для PvP':target?loc:'Нет противников · '+loc;
   if(mass)$('strong').textContent=(1+allies.length)+' × '+foes.length+' · '+(target?.f.name||'')+(cap?' · '+Math.ceil((cap.end-now)/1000)+' с':'');
+  const face=$('.w8fleet img');
+  if(face.dataset.pilot!==(w.pilot||'-')){
+   face.dataset.pilot=w.pilot||'-';
+   face.src=/^(nika|bram|iva|tikhon|klim|mira|maren|yara)$/.test(w.pilot)?'kv/cap/'+w.pilot+'.webp':'kv/ui/action_captain.webp';
+   face.alt=j.stage4?.captains?.find(r=>r.id===w.pilot)?.name||'Флот';
+  }
   $('b').textContent='Флот '+f.no+' · '+f.hp+' / '+f.maxHp+' HP';$('progress').max=f.maxHp;$('progress').value=f.hp;
   $('.w8fleet small').textContent=(w.aux?types[w.kind].slice(0,3)+' + '+types[w.aux].slice(0,3):types[w.kind])+' T'+w.tier+' · '+w.count+'/'+w.cap;
   $('[data-fire]').textContent=target?.f.wall?'Осада':'Залп';$('[data-fire]').disabled=!can;$('[data-auto]').disabled=!auto&&!can;$('[data-auto]').textContent=auto?'Стоп':'Авто';
@@ -219,6 +227,17 @@ function setup({root,get,send,srv,sprite,node,busy,tell}){
    const {x,s,f:o,red,mine}=z,Y=z.y+Math.sin(t*.002+x)*2,img=sprite(o.tier);
    if(mine||aim===z.id||o.wing?.shield>now){
     c.strokeStyle=red?'#ff7056':'#83ffff';c.lineWidth=o.wing?.shield>now?5:2;c.beginPath();c.ellipse(x,Y,s*1.09,s*.63,0,0,7);c.stroke()
+   }
+   if(mine&&w.pilot&&t>=flare&&t-flare<850&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const captain=j.stage4?.captains?.find(r=>r.id===w.pilot);
+    if(captain?.growth?.stars>=2){
+     const seed=[...w.pilot].reduce((a,b)=>a*31+b.charCodeAt(0),0)%359,k=(t-flare)/850;
+     const rays=4+captain.branches[0],awakened=captain.level===60&&captain.growth.stars===6;
+     c.save();c.translate(x,Y);c.scale(s,s*.62);c.rotate(k*(1+seed/180));c.globalAlpha=Math.sin(k*Math.PI)*.85;
+     c.fillStyle=awakened?'#ffdb51':'hsl('+seed+',95%,72%)';
+     for(let i=0;i<rays;i++){c.rotate(2*Math.PI/rays);c.beginPath();c.moveTo(.52+k,0);c.lineTo(.7+k,.04);c.lineTo(1+k,0);c.lineTo(.7+k,-.04);c.fill()}
+     c.restore();
+    }
    }
    escort(c,sprite(Math.max(2,o.wing?.tier||1)),o,x,Y,s,red,t);
    if(o.wall){
