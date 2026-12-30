@@ -480,7 +480,19 @@ button.chc:active{transform:scale(.96)}
 .betaForm,.betaCard{border:1px solid #61758d;background:#10273d;border-radius:8px;padding:10px;margin:8px 0}
 .betaCard p{white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0}.betaCard small{color:#c3d7e1}.betaMetrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:5px}.betaMetrics div{border:1px solid #667d91;border-radius:8px;padding:8px;background:#183d55;text-align:center}.betaMetrics b,.betaMetrics small{display:block}.betaMetrics b{color:#ffde85;font-size:1.3em}
 
-.s7-alert{position:fixed;top:10%;left:50%;transform:translateX(-50%);z-index:5000;color:#fff4ca;background:#102d49;border:2px solid #eaba52;border-radius:12px;padding:10px 16px;pointer-events:none}</style>
+.s7-alert{position:fixed;top:10%;left:50%;transform:translateX(-50%);z-index:5000;color:#fff4ca;background:#102d49;border:2px solid #eaba52;border-radius:12px;padding:10px 16px;pointer-events:none}#wing8{position:absolute;inset:0;background:#3892ca url('atlas/sky8.webp') center/cover;z-index:12;color:white;font:600 clamp(12px,1.6vw,17px) system-ui}
+#wing8 canvas{width:100%;height:100%;touch-action:none}
+#wing8 header,#wing8 .w8nav,#wing8 .w8fleet{position:absolute;display:flex;align-items:center;gap:6px}
+#wing8 header{top:6px;left:3%;right:3%;justify-content:space-between;pointer-events:none}
+#wing8 button,#wing8 select,#wing8 strong,#wing8 aside,.w8fleet{border:2px solid #e9b556;background:linear-gradient(#215783,#061f3b);color:#fff3d0;border-radius:14px;padding:8px 12px;box-shadow:0 3px 7px #1239;font:inherit}
+#wing8 button,#wing8 select{pointer-events:auto;cursor:pointer;min-height:38px}
+#wing8 button:disabled{opacity:.6;cursor:default}
+#wing8 .w8nav{bottom:3%;right:3%}#wing8 .w8nav button{padding:6px;border-radius:50%;width:clamp(52px,7.5vw,84px);aspect-ratio:1;font-size:clamp(10px,1.5vw,15px);background:radial-gradient(#307ea1,#091932);border-width:3px}
+#wing8 [data-fire]{background:radial-gradient(#ec7e19,#861e0b)!important}
+#wing8 .w8fleet{bottom:3%;left:3%;padding:5px 10px}.w8fleet img{width:clamp(34px,6vw,75px);border-radius:50%}.w8fleet progress{display:block;width:100%;accent-color:#80e646}
+#wing8 aside{position:absolute;inset:5% 17%;overflow:auto;padding:16px;overscroll-behavior:contain}#wing8 [data-done]{float:right}#wing8 label{display:inline-grid;margin:4px;gap:4px}#wing8 option{background:#14334b}#wing8 aside small{display:block;margin:10px}#atlasMessage{z-index:19;pointer-events:none}
+@media(max-width:690px){.w8fleet img{display:none}#wing8 .w8nav{gap:2px}#wing8 aside{inset:2% 6%}#wing8 strong{max-width:45%;font-size:11px}}
+</style>
 </head>
 <body>
 <div id="game" hidden>
@@ -514,7 +526,7 @@ button.chc:active{transform:scale(.96)}
 <section id="atlas" hidden aria-label="Глобальная карта">
   <canvas id="atlasCanvas" tabindex="0" aria-label="Карта архипелагов. Перетаскивайте или увеличивайте, нажмите на остров."></canvas>
   <header id="atlasHeader"><div><h2 id="atlasTitle">Глобальная карта</h2><div id="atlasStatus" role="status"></div></div><button id="atlasClose" class="atlasBtn">Назад к игре</button></header>
-  <div id="atlasTools"><button id="atlasHome" class="atlasBtn">Мой город</button><button id="atlasOverview" class="atlasBtn">Весь мир</button><button id="atlasFleet" class="atlasBtn">Мой флот</button><button id="atlasCommandBtn" class="atlasBtn">Штаб флота</button><button id="atlasEventsBtn" class="atlasBtn">События</button><button id="atlasAllianceBtn" class="atlasBtn">Альянс</button><button id="atlasReload" class="atlasBtn">Обновить</button><label class="atlasFilter"><span>Показать</span><select id="atlasFilter"><option value="all">Все острова</option><option value="resource">Ресурсы</option><option value="pirate_base">Пираты</option><option value="beacons">Маяки и буи</option><option value="alliance_site">Места альянсов</option><option value="city_slot">Города</option></select></label></div>
+  <div id="atlasTools"><button id="atlasHome" class="atlasBtn">Мой город</button><button id="atlasOverview" class="atlasBtn">Весь мир</button><button id="atlasWing" class="atlasBtn primary">Эскадра</button><button id="atlasFleet" class="atlasBtn">Мой флот</button><button id="atlasCommandBtn" class="atlasBtn">Штаб флота</button><button id="atlasEventsBtn" class="atlasBtn">События</button><button id="atlasAllianceBtn" class="atlasBtn">Альянс</button><button id="atlasReload" class="atlasBtn">Обновить</button><label class="atlasFilter"><span>Показать</span><select id="atlasFilter"><option value="all">Все острова</option><option value="resource">Ресурсы</option><option value="pirate_base">Пираты</option><option value="beacons">Маяки и буи</option><option value="alliance_site">Места альянсов</option><option value="city_slot">Города</option></select></label></div>
   <div id="atlasZoom"><button id="atlasPlus" aria-label="Приблизить" class="atlasBtn">+</button><button id="atlasMinus" aria-label="Отдалить" class="atlasBtn">−</button></div>
   <div id="atlasLegend"><i style="background:#9fdbef"></i> Участки <i style="background:#85e8a8"></i> Ресурсы <i style="background:#ff9b91"></i> Пираты <i style="background:#ffe397"></i> Маяки <i style="background:#cfbaff"></i> Места альянсов</div>
   <aside id="atlasInfo" hidden><button class="atlasBtn" id="atlasInfoClose" aria-label="Закрыть карточку">×</button><small id="atlasInfoKind"></small><h3 id="atlasInfoTitle"></h3><p id="atlasInfoText"></p><small id="atlasInfoCoord"></small><div id="atlasActions"></div><button class="atlasBtn primary" id="atlasInfoHome" hidden>Открыть порт</button></aside>
@@ -563,18 +575,19 @@ button.chc:active{transform:scale(.96)}
   <div class="pan" id="onb" hidden><h2>Новый капитан</h2><div class="body" id="onbB"></div></div>
 </div>
 <div id="fxui"></div>
-<script src="js/gd.js?v=23"></script>
-<script src="js/story.js?v=23"></script>
-<script src="js/rules.js?v=23"></script>
-<script src="js/sndl.js?v=23"></script>
-<script src="js/snd.js?v=23"></script>
-<script src="js/fxl.js?v=23"></script>
-<script src="js/fx.js?v=23"></script>
-<script src="js/g3d.js?v=23"></script>
-<script src="js/stage5-data.js?v=23"></script>
-<script src="js/season.js?v=23"></script>
-<script src="js/atlas.js?v=23"></script>
-<script src="js/app.js?v=23"></script>
+<script src="js/gd.js?v=24"></script>
+<script src="js/story.js?v=24"></script>
+<script src="js/rules.js?v=24"></script>
+<script src="js/sndl.js?v=24"></script>
+<script src="js/snd.js?v=24"></script>
+<script src="js/fxl.js?v=24"></script>
+<script src="js/fx.js?v=24"></script>
+<script src="js/g3d.js?v=24"></script>
+<script src="js/stage5-data.js?v=24"></script>
+<script src="js/season.js?v=24"></script>
+<script src="js/wings.js?v=24"></script>
+<script src="js/atlas.js?v=24"></script>
+<script src="js/app.js?v=24"></script>
 </body>
 </html>
 

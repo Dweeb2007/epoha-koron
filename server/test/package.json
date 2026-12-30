@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Проверка серверного файла «Небесного каравана» в Postgres, собранном для Node (PGlite): настоящая база не нужна",
   "scripts": {
-    "test": "node sql.test.mjs && node authority.test.mjs && node world.test.mjs && node campaign.test.mjs && node map.test.mjs && node expedition.test.mjs && node city.test.mjs && node research.test.mjs && node stage4.test.mjs && node stage5.test.mjs && node stage6.test.mjs && node stage7.test.mjs",
+    "test": "node sql.test.mjs && node authority.test.mjs && node world.test.mjs && node campaign.test.mjs && node map.test.mjs && node expedition.test.mjs && node city.test.mjs && node research.test.mjs && node stage4.test.mjs && node stage5.test.mjs && node stage6.test.mjs && node stage7.test.mjs && node stage8.test.mjs",
     "shim": "node shim.mjs",
     "authority-shim": "node authority-shim.mjs",
     "expedition-shim": "node expedition-shim.mjs"
