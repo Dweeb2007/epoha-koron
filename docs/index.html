@@ -471,6 +471,15 @@ button.chc:active{transform:scale(.96)}
 .atlas-tech-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:.6rem}
 .atlas-tech-card,.tech-active{display:flex;flex-direction:column;gap:.35rem;border:1px solid #527fa2;background:#143b59;border-radius:.65rem;padding:.65rem;min-width:0}
 .atlas-tech-card strong{font-size:1.15rem;color:#ffe6a6}.tech-active{border-color:#8cd8be;background:#1c5363}
+
+#betaOverlay{position:fixed;inset:0;z-index:3000;display:grid;place-items:center;background:#031425b8;padding:8px}
+.betaPanel{width:min(690px,100%);max-height:94dvh;display:flex;flex-direction:column;overflow:hidden}
+.betaPanel>header{display:flex;align-items:center;justify-content:space-between;padding:0 12px}.betaPanel>header h2{margin:0;flex:1}.betaPanel #betaClose{min-width:44px;min-height:44px;font-size:1.5rem}.betaPanel .betaForm .btn{min-height:42px}
+.betaPanel>.body{overflow:auto;overscroll-behavior:contain;padding:12px}
+.betaPanel h3{margin:12px 0 5px;color:#ffe09a}.betaPanel textarea,.betaPanel select,.betaPanel input{font:inherit;color:#f6f1da;background:#102c42;border:1px solid #7595ad;border-radius:6px;width:100%;box-sizing:border-box;padding:8px}
+.betaForm,.betaCard{border:1px solid #61758d;background:#10273d;border-radius:8px;padding:10px;margin:8px 0}
+.betaCard p{white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0}.betaCard small{color:#c3d7e1}.betaMetrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:5px}.betaMetrics div{border:1px solid #667d91;border-radius:8px;padding:8px;background:#183d55;text-align:center}.betaMetrics b,.betaMetrics small{display:block}.betaMetrics b{color:#ffde85;font-size:1.3em}
+
 </style>
 </head>
 <body>
@@ -523,13 +532,24 @@ button.chc:active{transform:scale(.96)}
   <div id="ttl"><h1>НЕБЕСНЫЙ КАРАВАН</h1><p>Когда погаснут маяки</p></div>
   <div class="pan auth"><div class="body">
     <div id="loginBox">
-      <div class="tabs" id="aTabs" role="tablist"><button type="button" class="tab on" data-tab="in" role="tab">Вход</button><button type="button" class="tab" data-tab="up" role="tab">Регистрация</button></div>
+      <div class="tabs" id="aTabs" role="tablist"><button type="button" class="tab on" data-tab="in" role="tab">Вход</button><button type="button" class="tab" data-tab="up" role="tab">Приглашение</button></div>
       <form id="authF" novalidate>
         <label class="fld up-only" hidden><span>Имя капитана</span><input id="aName" autocomplete="nickname" maxlength="20" placeholder="Например, Александр"></label>
         <label class="fld"><span>Email</span><input id="aEmail" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com"></label>
         <label class="fld"><span>Пароль</span><input id="aPass" type="password" autocomplete="current-password" minlength="6" placeholder="не меньше 6 символов"></label>
         <button class="btn go" type="submit" id="authBtn">Войти</button>
         <p id="authMsg" class="amsg" role="status"></p>
+      </form>
+    </div>
+    <div id="inviteBox" hidden>
+      <h2>Приглашение в закрытый тест</h2>
+      <p class="note">Установите пароль для нового аккаунта.</p>
+      <form id="inviteF" novalidate>
+        <label class="fld"><span>Пароль (от 10 символов)</span><input id="invitePass" type="password" autocomplete="new-password" minlength="10" maxlength="72"></label>
+        <label class="fld"><span>Повторите пароль</span><input id="inviteConfirm" type="password" autocomplete="new-password" minlength="10" maxlength="72"></label>
+        <p id="inviteMsg" class="amsg" role="status"></p>
+        <button class="btn go" id="inviteAccept" type="submit">Принять приглашение</button>
+        <button class="btn lnk" id="inviteCancel" type="button">Отмена</button>
       </form>
     </div>
     <div id="signed" hidden>
@@ -543,17 +563,17 @@ button.chc:active{transform:scale(.96)}
   <div class="pan" id="onb" hidden><h2>Новый капитан</h2><div class="body" id="onbB"></div></div>
 </div>
 <div id="fxui"></div>
-<script src="js/gd.js?v=20"></script>
-<script src="js/story.js?v=20"></script>
-<script src="js/rules.js?v=20"></script>
-<script src="js/sndl.js?v=20"></script>
-<script src="js/snd.js?v=20"></script>
-<script src="js/fxl.js?v=20"></script>
-<script src="js/fx.js?v=20"></script>
-<script src="js/g3d.js?v=20"></script>
-<script src="js/stage5-data.js?v=20"></script>
-<script src="js/atlas.js?v=20"></script>
-<script src="js/app.js?v=20"></script>
+<script src="js/gd.js?v=21"></script>
+<script src="js/story.js?v=21"></script>
+<script src="js/rules.js?v=21"></script>
+<script src="js/sndl.js?v=21"></script>
+<script src="js/snd.js?v=21"></script>
+<script src="js/fxl.js?v=21"></script>
+<script src="js/fx.js?v=21"></script>
+<script src="js/g3d.js?v=21"></script>
+<script src="js/stage5-data.js?v=21"></script>
+<script src="js/atlas.js?v=21"></script>
+<script src="js/app.js?v=21"></script>
 </body>
 </html>
 

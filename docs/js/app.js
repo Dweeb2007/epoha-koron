@@ -5,7 +5,7 @@
 const R = KVR, $ = id => document.getElementById(id);
 // Защищённый сервер — основной. Прежний мир только по ?legacy=1, отдельно.
 const AUTHORITY = new URLSearchParams(location.search).get('legacy') !== '1';
-const VER = AUTHORITY ? '0.14 · арена и события' : '0.8 · прежний мир';
+const VER = AUTHORITY ? '0.15 · закрытый тест' : '0.8 · прежний мир';
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ROM = ['—', 'I', 'II', 'III', 'IV', 'V'];
 let OFF = 0, serverClock = 0, serverPerf = 0; const now = () => AUTHORITY && serverClock ? serverClock + Math.max(0,performance.now()-serverPerf) : Date.now() + OFF;
@@ -261,11 +261,11 @@ const DECO = [[0, 'tr1', 'live/tree_deciduous', [19, 0, -12.6], 0, 1.15, 'env_tr
 const SB_URL = 'https://qbmgppgibffqimfaqcrf.supabase.co', SB_KEY = 'sb_publishable_CmILbfYqJrjom8irS3nVSA_0fobAkh4', AKEY = 'epoha-auth', LKEY = 'kv-save';
 function sGet() { try { return JSON.parse(localStorage.getItem(AKEY) || 'null'); } catch (e) { return null; } }
 function sSet(x) { SESS = x; try { x ? localStorage.setItem(AKEY, JSON.stringify(x)) : localStorage.removeItem(AKEY); } catch (e) { } }
-async function sbAuth(path, body, tok) {
+async function sbAuth(path, body, tok, method = 'POST') {
   const h = { 'Content-Type': 'application/json', apikey: SB_KEY }; if (tok) h.Authorization = 'Bearer ' + tok;
-  const r = await fetch(SB_URL + '/auth/v1/' + path, { method: 'POST', headers: h, body: JSON.stringify(body || {}) }); let j = {}; try { j = await r.json(); } catch (e) { } return { ok: r.ok, status: r.status, j };
+  const r = await fetch(SB_URL + '/auth/v1/' + path, { method, headers: h, body: JSON.stringify(body || {}) }); let j = {}; try { j = await r.json(); } catch (e) { } return { ok: r.ok, status: r.status, j };
 }
-function keep(j) { if (!j || !j.access_token) return null; const x = { at: j.access_token, rt: j.refresh_token, exp: Date.now() / 1000 + (j.expires_in || 3600), id: j.user && j.user.id, email: j.user && j.user.email, name: (j.user && j.user.user_metadata && j.user.user_metadata.name) || (SESS && SESS.name) || '' }; sSet(x); return x; }
+function keep(j) { if (!j || !j.access_token) return null; const x = { at: j.access_token, rt: j.refresh_token, exp: Date.now() / 1000 + (j.expires_in || 3600), id: j.user && j.user.id, email: j.user && j.user.email, name: (j.user && j.user.user_metadata && j.user.user_metadata.name) || (SESS && SESS.id === j.user?.id && SESS.name) || '' }; sSet(x); return x; }
 function authErr(r) {
   const c = (r.j && (r.j.error_code || r.j.code)) || '', t = ((r.j && (r.j.msg || r.j.error_description || r.j.message)) || '') + '';
   if (c === 'invalid_credentials' || /invalid login/i.test(t)) return 'Неверный email или пароль.';
@@ -277,11 +277,12 @@ function authErr(r) {
   return 'Не получилось: ' + (t || 'ошибка ' + r.status);
 }
 let authMode = 'in';
-document.querySelectorAll('.tab').forEach(t => t.onclick = () => { authMode = t.dataset.tab; document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t)); document.querySelectorAll('.up-only').forEach(x => x.hidden = authMode !== 'up'); $('authBtn').textContent = authMode === 'up' ? 'Создать' : 'Войти'; $('aPass').autocomplete = authMode === 'up' ? 'new-password' : 'current-password'; $('authMsg').textContent = ''; });
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => { authMode = t.dataset.tab; document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t)); document.querySelectorAll('.up-only').forEach(x => x.hidden = authMode !== 'up'); $('authBtn').textContent = authMode === 'up' ? 'Создать' : 'Войти'; $('aPass').autocomplete = authMode === 'up' ? 'new-password' : 'current-password'; $('authMsg').textContent = ''; if(AUTHORITY){const blocked=authMode==='up';$('authF').querySelectorAll('label').forEach(l=>l.hidden=blocked||l.classList.contains('up-only'));$('authBtn').hidden=blocked;if(blocked)$('authMsg').textContent='Для входа в закрытый тест получите личную ссылку у администратора.';} });
 function showSigned() { $('loginBox').hidden = true; $('signed').hidden = false; $('sName').textContent = SESS.name || SESS.email || 'капитан'; }
 function showLogin() { $('loginBox').hidden = false; $('signed').hidden = true; }
 $('authF').addEventListener('submit', async e => {
   e.preventDefault(); const m = $('authMsg'), em = $('aEmail').value.trim(), pw = $('aPass').value, nm = $('aName').value.trim(); m.className = 'amsg bad';
+  if (authMode === 'up' && AUTHORITY) { m.textContent = 'Закрытый тест: попросите администратора выдать личное приглашение.'; return; }
   if (authMode === 'up' && nm.length < 2) { m.textContent = 'Введите имя капитана (от 2 символов).'; return; }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { m.textContent = 'Проверьте email.'; return; }
   if (pw.length < 6) { m.textContent = 'Пароль должен быть не короче 6 символов.'; return; }
@@ -304,10 +305,24 @@ const DEV = Math.random().toString(36).slice(2, 10);
 function locLoad() { try { const x = JSON.parse(localStorage.getItem(LKEY) || 'null'); if (x && R.ok(x.S)) return x; } catch (e) { } return null; }
 function locSave() { if (AUTHORITY) return; if (S) try { localStorage.setItem(LKEY, JSON.stringify({ S, syncTs })); } catch (e) { } }
 function cloudStat() { if (cloudErr) return cloudErr; if (!cloudAt) return 'ещё не сохранялось'; const d = new Date(cloudAt); return 'сохранено в ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+let refreshInFlight=null;
+async function refreshAuth() {
+ if(!SESS?.rt)return null;
+ if(refreshInFlight)return refreshInFlight;
+ const prior=SESS;
+ refreshInFlight=(async()=>{try{
+  const r=await sbAuth('token?grant_type=refresh_token',{refresh_token:prior.rt});
+  if(SESS!==prior)return SESS?.id===prior.id?SESS.at:null;
+  if(r.ok&&keep(r.j))return SESS.at;
+  if(r.status>=400&&r.status<500)cloudErr='войдите заново';
+  return null;
+ }finally{refreshInFlight=null}})();
+ return refreshInFlight;
+}
 async function token() {
-  if (!SESS) return null; if (SESS.exp - 60 > Date.now() / 1000) return SESS.at;
-  const r = await sbAuth('token?grant_type=refresh_token', { refresh_token: SESS.rt }); if (r.ok) { keep(r.j); return SESS.at; }
-  if (r.status >= 400 && r.status < 500) cloudErr = 'войдите заново'; return null;
+ if(!SESS)return null;
+ if(SESS.exp-60>Date.now()/1000)return SESS.at;
+ return refreshAuth();
 }
 async function sbRest(method, q, body, extra, keepalive) {
   const t = await token(); if (!t) throw new Error('no token');
@@ -369,16 +384,16 @@ function secureCache() {
   if(!S||S.uid!==SESS?.id)return;
   try{localStorage.setItem(secureKey(),JSON.stringify({state:S,revision:secureRevision,serverTime:serverClock}));}catch{}
 }
-async function secureFetch(payload) {
+async function secureFetch(payload, endpoint = 'kv-game') {
   let t=await token(); if(!t)throw Error('NET');
   for(let i=0;i<2;i++){
-    const r=await fetch(SB_URL+'/functions/v1/kv-game',{
+    const r=await fetch(SB_URL+'/functions/v1/'+endpoint,{
       method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'},
       body:JSON.stringify(payload),signal:window.AbortSignal?.timeout?AbortSignal.timeout(12000):undefined
     });
     if(r.status===401&&i===0){
-      const a=await sbAuth('token?grant_type=refresh_token',{refresh_token:SESS.rt});
-      if(!a.ok||!keep(a.j))throw Error('AUTH');t=SESS.at;continue;
+      const current=SESS?.at; t=current&&current!==t?current:await refreshAuth();
+      if(!t)throw Error('AUTH');continue;
     }
     if(!r.ok&&r.status!==400)throw Error(r.status===401?'AUTH':'NET');
     const j=await r.json(); if(!j||typeof j.ok!=='boolean')throw Error('NET');
@@ -720,7 +735,7 @@ function openWorld(researchScope=null) {
  if(!AUTHORITY||!S)return;
  if(S.chapter<4){toast('Глобальная карта откроется после третьей главы.',1);return;}
  if(!window.KVAtlas){toast('Обновите страницу, чтобы открыть карту.',1);return;}
- closeSheet();KVAtlas.open(payload=>secureFetch(payload),()=>{toPort();secureSync();},researchScope);
+ closeSheet();KVAtlas.open(payload=>secureFetch(payload),()=>{toPort();secureSync();},researchScope,SESS?.id);
 }
 $('worldButton').onclick=()=>openWorld();
 $('side').addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (!b) return; ({ sky: () => openSheet('Общее небо', shSky), journal: () => openSheet('Журнал', shJournal), mail: () => openSheet('Письма', shMail), crew: () => openSheet('Экипаж', shCrew), menu: () => openSheet('Меню', shMenu, 1) })[b.dataset.open](); });
@@ -1244,6 +1259,7 @@ async function doA(a, v) {
     case 'install-app': install(); break;
     case 'reset': if(AUTHORITY){toast('Защищённый порт нельзя сбросить с устройства.',1);break;} openSheet('Начать заново?', () => `<p>Порт, корабль и пройденные главы будут сброшены. Вернуть их будет нельзя.</p><div class="acts"><button class="btn" data-a="close">Отмена</button><button class="btn bad" data-a="reset2">Сбросить</button></div>`, 1); break;
     case 'reset2': if(AUTHORITY)break; closeSheet(); started = false; S = null; AS = null; if (SKY && SKY.run) scmd('run.close'); if (G3) G3D.show(null); portSig = mapSig = ''; renderMission.sig = ''; renderPort.hint = null; try { localStorage.removeItem(LKEY); } catch (e) { } showOnb(); sndScene(); break;
+    case 'beta': openBeta(); break;
     case 'sound': sndMenu = SND.get(); openSheet('Звук', shSound, 1); break;
     case 'snd-on': SND.set({ on: SND.get().on ? 0 : 1 }); sndMenu = SND.get(); sndScene(); if (sheetFn) sheetFn(); break;
     case 'logout': logout(); break;
@@ -1408,7 +1424,7 @@ function shCrew() {
 function shMenu() {
   const s = SCH[S.school] || SCH.blue;
   return `<div class="row"><img class="pic s" src="kv/${s.em}.webp" alt=""><div class="txt"><h3>Капитан ${esc(S.name)}</h3><p>${s.n}. ${s.p}: ${s.d}</p><p class="note">Облако: ${esc(cloudStat())}. Версия ${VER}.${SESS && SESS.email ? '<br>Аккаунт: ' + esc(SESS.email) : ''}</p></div></div>
-   <div class="acts">${SOK ? '<button class="btn lnk" data-a="sound">Звук</button>' : ''}${$('install').hidden ? '' : '<button class="btn lnk" data-a="install-app">Установить на телефон</button>'}${AUTHORITY?'':'<button class="btn lnk" data-a="reset">Начать заново</button><a class="btn lnk" href="./">Защищённый сервер</a>'}<button class="btn bad" data-a="logout">Выйти</button></div>`;
+   <div class="acts">${SOK ? '<button class="btn lnk" data-a="sound">Звук</button>' : ''}${$('install').hidden ? '' : '<button class="btn lnk" data-a="install-app">Установить на телефон</button>'}${AUTHORITY?'<button class="btn lnk" data-a="beta">Закрытый тест · помощь</button>':'<button class="btn lnk" data-a="reset">Начать заново</button><a class="btn lnk" href="./">Защищённый сервер</a>'}<button class="btn bad" data-a="logout">Выйти</button></div>`;
 }
 /* Громкость хранится на устройстве. Значения ползунков берём из снимка sndMenu: пока палец тянет ползунок, окно не перерисовывается. */
 function shSound() {
@@ -1447,13 +1463,97 @@ function sayDraw() {
 }
 $('story').onclick = async () => { if(AUTHORITY&&secureBusy)return; if (!story) return; sfx('ui_page', { vol: .7 }); if (++story.i < story.lines.length) return sayDraw(); const ids = story.ids; story = null; $('story').hidden = true; if (ids.length) await act('scene.seen', { ids }, 1); };
 
+
+/* ---------- Stage 6: private invite acceptance + tester feedback & operator console ---------- */
+function showInvite(){
+  const hash=new URLSearchParams(location.hash.slice(1)),t=hash.get('beta_invite');
+  if(!t)return;
+  // No bearer/verification token in the page URL, referrer or saved session before acceptance.
+  history.replaceState(null,'',location.pathname+location.search);
+  if(!/^[a-fA-F0-9]{64}$/.test(t)){if(SESS?.at){showSigned();$('playMsg').textContent='Неверная ссылка приглашения.'}else{showLogin();$('authMsg').textContent='Неверная ссылка приглашения.'}return;}
+  $('loginBox').hidden=true;$('signed').hidden=true;
+  const root=$('inviteBox');root.hidden=false;
+  const msg=$('inviteMsg'),btn=$('inviteAccept');
+  if(SESS?.at)msg.textContent='Вы уже вошли. Только после подтверждения будет открыт новый аккаунт.';
+  let invited=null;
+  $('inviteCancel').onclick=()=>{root.hidden=true;if(SESS?.at)showSigned();else showLogin()};
+  $('inviteF').onsubmit=async e=>{
+    e.preventDefault();const pw=$('invitePass').value,pw2=$('inviteConfirm').value;
+    if(pw.length<10||pw!==pw2){msg.textContent='Введите одинаковые пароли от 10 символов.';return;}
+    btn.disabled=true;$('inviteCancel').disabled=true;msg.textContent='Проверяем приглашение…';
+    try{
+      if(!invited){
+        const r=await sbAuth('verify',{token_hash:t,type:'invite'});
+        if(!r.ok||!r.j.access_token||!r.j.user?.id){msg.textContent='Ссылка недействительна или истекла. Обратитесь к администратору.';return;}
+        invited=r.j;
+      }
+      const r=await sbAuth('user',{password:pw},invited.access_token,'PUT');
+      if(!r.ok){msg.textContent=authErr(r);return;}
+      invited.user=r.j;keep(invited);invited=null;$('invitePass').value=$('inviteConfirm').value='';root.hidden=true;showSigned();startGame();
+    }catch{msg.textContent='Нет связи. Не закрывайте страницу и повторите.'}
+    finally{btn.disabled=false;$('inviteCancel').disabled=false;}
+  };
+}
+const betaKinds={bug:'Ошибка',balance:'Баланс',suggestion:'Предложение',connection:'Связь'};
+const betaStatuses={new:'Новое',review:'На проверке',closed:'Закрыто',issued:'Выдано',pending:'Обработка',failed:'Не выдано'};
+const betaErrors={FORBIDDEN:'Нет доступа',RATE_LIMIT:'Подождите минуту',DAILY_LIMIT:'Дневной лимит исчерпан',BAD_REQUEST:'Проверьте данные',BAD_EMAIL:'Проверьте email',INVITE_EXISTS:'Приглашение уже выдавалось. Для повторной выдачи используйте Supabase Auth.',INVITE_FAILED:'Auth не выдал ссылку. Проверьте адрес и существующий аккаунт в Supabase.',ID_REUSED:'Этот запрос уже обработан',NOT_FOUND:'Запись не найдена'};
+let betaOverlay=null,betaBusy=false,betaReport=null,betaInvite=null;
+const betaCall=(cmd,args={})=>secureFetch({cmd,args},'kv-beta');
+function betaClose(){if(betaBusy)return;betaOverlay?.remove();betaOverlay=null;betaReport=null;betaInvite=null;}
+function openBeta(){
+ if(!SESS||!AUTHORITY)return;
+ closeSheet();if(betaOverlay)return;
+ const o=document.createElement('div');o.id='betaOverlay';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Закрытый тест');
+ o.innerHTML='<section class="pan betaPanel"><header><h2>Закрытый тест</h2><button class="btn" id="betaClose" aria-label="Закрыть">×</button></header><div class="body"><p class="note" id="betaMsg" role="status">Загрузка…</p><div class="betaForm"><h3>Сообщить об ошибке</h3><label class="fld"><span>Тип обращения</span><select id="betaKind"><option value="bug">Ошибка</option><option value="balance">Баланс</option><option value="suggestion">Предложение</option><option value="connection">Связь</option></select></label><label class="fld"><span>Описание (10–800 символов, без паролей)</span><textarea id="betaBody" maxlength="800" rows="3" placeholder="Что произошло, где и когда?"></textarea></label><button class="btn go" id="betaSend">Отправить</button></div><div id="betaContent"></div></div></section>';
+ document.body.appendChild(o);betaOverlay=o;$('betaClose').onclick=betaClose;o.onclick=e=>{if(e.target===o)betaClose()};
+ $('betaSend').onclick=async()=>{
+  const body=$('betaBody').value.trim(),kind=$('betaKind').value;
+  if(body.length<10){$('betaMsg').textContent='Опишите проблему подробнее (от 10 символов).';return;}
+  if(!betaReport||betaReport.body!==body||betaReport.kind!==kind)betaReport={id:crypto.randomUUID(),body,kind};
+  await betaRun('feedback',betaReport,j=>{if(j.ok){betaReport=null;$('betaBody').value='';$('betaMsg').textContent='Обращение отправлено.';}});
+ };
+ betaRefresh();
+}
+async function betaRun(cmd,args,onResult){
+ if(betaBusy||!betaOverlay)return;betaBusy=true;
+ const msg=$('betaMsg');msg.textContent='Отправляем…';betaOverlay.querySelectorAll('button').forEach(b=>b.disabled=true);
+ try{const j=await betaCall(cmd,args);msg.textContent=j.ok?'Готово.':betaErrors[j.code]||'Запрос отклонён';onResult?.(j);
+  if(j.ok)await betaRefresh(true);
+ }catch{msg.textContent='Нет ответа. Повторите позже. При выдаче приглашения сначала проверьте историю.';}
+ finally{betaBusy=false;betaOverlay?.querySelectorAll('button').forEach(b=>b.disabled=false);}
+}
+function betaReportHtml(r,admin=false){
+ return '<article class="betaCard"><b>'+esc(betaKinds[r.kind]||r.kind)+'</b> · '+esc(betaStatuses[r.status]||r.status)+'<p>'+esc(r.body)+'</p><small>'+esc(new Date(r.created_at).toLocaleString('ru-RU'))+'</small>'+(admin?'<div class="acts"><button class="btn" data-report="'+esc(r.id)+'" data-status="review">На проверку</button><button class="btn" data-report="'+esc(r.id)+'" data-status="closed">Закрыть</button></div>':'')+'</article>';
+}
+async function betaRefresh(keepMessage=false){
+ if(!betaOverlay)return;const current=betaOverlay;
+ try{
+  const j=await betaCall('status');if(betaOverlay!==current)return;
+  if(!j.ok){$('betaMsg').textContent=betaErrors[j.code]||'Панель недоступна.';return;}
+  if(!keepMessage)$('betaMsg').textContent='Твои обращения доступны только тебе и администратору.';
+  const c=$('betaContent');
+  let html='<h3>Мои обращения</h3>'+(j.reports?.length?j.reports.map(r=>betaReportHtml(r)).join(''):'<p class="note">Нет обращений.</p>');
+  if(j.admin){
+   const m=j.metrics||{}, metrics=[['Игроков',m.players],['Активны 5 мин',m.active5],['Активны 24 ч',m.active24],['Альянсы',m.alliances],['Флоты',m.fleets],['Очередь арены',m.queue],['Матчи',m.matches],['Команды/24 ч',m.commands24],['Отклонены/24 ч',m.declines24]];
+   html='<h3>Управление закрытым тестом</h3><div class="betaMetrics">'+metrics.map(([n,v])=>'<div><b>'+esc(v??0)+'</b><small>'+esc(n)+'</small></div>').join('')+'</div><p class="note">Активность и команды — фактические данные сервера. Отклонённая команда не обязательно ошибка.</p><h3>Миры</h3>'+m.worlds.map(w=>'<p class="note">'+esc(w.world_id)+' · '+esc(w.occupied)+' / '+esc(w.capacity)+' участков</p>').join('')+'<div class="betaForm"><h3>Пригласить игрока</h3><p class="note">Создайте приватную одноразовую ссылку для доверенного друга. Передайте лично: ссылка позволяет создать пароль. Регистрация остаётся закрытой.</p><label class="fld"><span>Email друга</span><input id="betaEmail" type="email" autocomplete="off" maxlength="254" placeholder="friend@example.com"></label><button class="btn go" id="betaIssue">Создать ссылку</button><div id="betaLink" hidden><label class="fld"><span>Секретная ссылка</span><input id="betaLinkValue" readonly></label><button id="betaCopy" class="btn">Копировать</button></div></div><h3>История приглашений</h3>'+(j.invites?.length?j.invites.map(x=>'<p class="note">'+esc(x.email)+' · '+esc(betaStatuses[x.status]||x.status)+'</p>').join(''):'<p class="note">Пока нет.</p>')+'<h3>Обращения игроков</h3>'+(j.inbox?.length?j.inbox.map(r=>betaReportHtml(r,true)).join(''):'<p class="note">Нет открытых обращений.</p>')+html;
+  }
+  c.innerHTML=html;
+  if(j.admin){
+   const showLink=()=>{if(!betaInvite)return;$('betaLink').hidden=false;$('betaLinkValue').value=betaInvite;$('betaCopy').onclick=async()=>{try{await navigator.clipboard.writeText(betaInvite);$('betaMsg').textContent='Ссылка скопирована. Передайте лично.'}catch{$('betaLinkValue').select();$('betaMsg').textContent='Выделена ссылка. Скопируйте вручную.'}}};
+   showLink();
+   $('betaIssue').onclick=()=>{const email=$('betaEmail').value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){$('betaMsg').textContent='Проверьте email.';return;}if(!confirm('Выдать приватное приглашение для '+email+'?'))return;betaInvite=null;betaRun('invite',{id:crypto.randomUUID(),email},j=>{if(j.ok&&j.link){betaInvite=j.link;showLink();$('betaMsg').textContent='Ссылка создана. Передайте её лично.'}})};
+   c.querySelectorAll('[data-report]').forEach(b=>b.onclick=()=>betaRun('report',{id:b.dataset.report,status:b.dataset.status}));
+  }
+ }catch{if(betaOverlay===current)$('betaMsg').textContent='Не удалось получить данные. Закройте окно и попробуйте снова.'}
+}
+
 /* ---------- мелочи ---------- */
 document.addEventListener('gesturestart', e => e.preventDefault());   // iPhone: страница не должна увеличиваться щипком
 document.addEventListener('contextmenu', e => { if (!e.target.closest('input,.letter')) e.preventDefault(); });
 function preload() { ['bg/storm', 'cap/nika', 'cap/bram', 'cap/tikhon', 'cap/mira', 'cap/lea', 'x/item/spare_engine', 'x/face/lea', 'x/face/passenger_m', 'x/face/passenger_f', 'x/face/dockworker', 'b/warehouse', 'ui/f_btn_gold', 'ui/f_btn_red'].concat(S ? [S.chapter, S.chapter + 1].filter(n => n <= CHPIC).map(chImg) : []).concat(G3 ? [] : ['map/city_blue', 'map/relay_beacon', 'map/lighthouse', 'map/stone_node', 'map/island_rocky', 'ship/repair_tug', 'b/construction_site']).forEach(n => { const i = new Image(); i.src = 'kv/' + n + '.webp'; }); }
 
 /* ---------- старт страницы ---------- */
-SESS = sGet(); if (SESS && SESS.at) showSigned(); else showLogin(); updInst(); sndScene();
+SESS = sGet(); if (SESS && SESS.at) showSigned(); else showLogin(); if(AUTHORITY)showInvite(); updInst(); sndScene();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
 if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.__kv = { get S() { return S; }, R, act, snd: () => SOK ? SND.stat() : null, fx: () => FOK ? FX.stat() : null, story: () => R.story(S), sky: () => SKY, sync: skySync, g3: () => G3 ? G3D.stat() : null, skip: ms => { if(!AUTHORITY){OFF += ms;tick();} }, view: () => view };
 })();

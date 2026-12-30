@@ -99,7 +99,7 @@ wait(S, 60);
 eq('карьер 100/60/0', send(S, 'build.start', { kind: 'quarry' }).ok, true);
 wait(S, 60); eq('лесопилка и карьер стоят', [S.b.sawmill, S.b.quarry], [1, 1]);
 eq('шахта кристаллов ждёт зал II', R.buildCheck(S, 'mine').why, 'hall');
-eq('ферма — в следующих этапах', R.buildCheck(S, 'farm').why, 'later');
+eq('ферма ждёт зал II', R.buildCheck(S, 'farm').why, 'hall');
 eq('лесопилка II выше зала нельзя', R.buildCheck(S, 'sawmill').why, 'hall');
 const w0 = S.w.wood; wait(S, 3600);
 eq('час лесопилки I: +120 дерева, карьера: +90 металла', [S.w.wood - w0, S.w.metal], [120, 240]);
@@ -125,3 +125,4 @@ eq('залу II нужны склад I и верфь I — есть, не хв�
 
 console.log('\n' + pass + ' проверок пройдено, ' + fail + ' не пройдено');
 process.exit(fail ? 1 : 0);
+
