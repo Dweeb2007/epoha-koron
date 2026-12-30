@@ -124,6 +124,10 @@ img{-webkit-user-drag:none;user-drag:none}
 @keyframes glow{0%,100%{filter:drop-shadow(0 .25rem .3rem rgba(0,0,0,.4))}50%{filter:drop-shadow(0 0 .9rem #ffe07a) brightness(1.18)}}
 .nb img{width:3.15rem;height:3.15rem;object-fit:contain;pointer-events:none}
 .nb .dot{position:absolute;right:-.3rem;top:-.3rem;min-width:2rem;height:2rem;padding:0 .4rem;border-radius:1rem;background:#e23b2e;border:.15rem solid #fff;color:#fff;font:400 1.1rem/1.7rem 'Russo One',sans-serif;text-align:center}
+#portZoom{position:absolute;right:calc(.8rem + var(--sr));bottom:calc(9rem + var(--sb));display:flex;flex-direction:column;gap:.5rem}
+#portZoom button{width:clamp(42px,4.6rem,64px);height:clamp(42px,4.6rem,64px);padding:0;display:grid;place-items:center;border:.17rem solid var(--gold);border-radius:1rem;background:linear-gradient(#1f4f97,#0e2a5a);color:var(--ink);box-shadow:0 .2rem .45rem rgba(0,0,0,.35);font:400 2.7rem/1 'Rubik',sans-serif;touch-action:manipulation}
+#portZoom button:disabled{opacity:.48;cursor:default}
+#portZoom button:not(:disabled):active{transform:scale(.94)}
 #swap{position:absolute;left:calc(.8rem + var(--sl));bottom:calc(.7rem + var(--sb));width:7.4rem;height:7.5rem}
 #swap img{width:4.4rem;height:4.4rem;margin-top:-.9rem}
 #swap span{position:absolute;left:0;right:0;bottom:.95rem;font:400 1.05rem 'Russo One',sans-serif;text-align:center;color:var(--ink);text-shadow:0 .12rem 0 #06132c}
@@ -457,6 +461,7 @@ button.chc:active{transform:scale(.96)}
     <button id="obj"></button>
     <div class="pan" id="ncard" hidden><h2 id="ncT"></h2><button class="x" id="ncX" aria-label="Закрыть">×</button><div class="body" id="ncB"></div></div>
     <button class="nb" id="swap"><img alt=""><span></span></button>
+    <div id="portZoom" role="group" aria-label="Масштаб города" hidden><button id="portZoomIn" type="button" aria-label="Приблизить город" title="Приблизить город">+</button><button id="portZoomOut" type="button" aria-label="Отдалить город" title="Отдалить город">−</button></div>
     <button class="nb" id="worldButton" aria-label="Глобальная карта" hidden><img src="kv/ui/action_map.webp" alt=""><span>Мир</span></button>
   </div>
 </div>
@@ -500,16 +505,16 @@ button.chc:active{transform:scale(.96)}
   <div class="pan" id="onb" hidden><h2>Новый капитан</h2><div class="body" id="onbB"></div></div>
 </div>
 <div id="fxui"></div>
-<script src="js/gd.js?v=17"></script>
-<script src="js/story.js?v=17"></script>
-<script src="js/rules.js?v=17"></script>
-<script src="js/sndl.js?v=17"></script>
-<script src="js/snd.js?v=17"></script>
-<script src="js/fxl.js?v=17"></script>
-<script src="js/fx.js?v=17"></script>
-<script src="js/g3d.js?v=17"></script>
-<script src="js/atlas.js?v=17"></script>
-<script src="js/app.js?v=17"></script>
+<script src="js/gd.js?v=18"></script>
+<script src="js/story.js?v=18"></script>
+<script src="js/rules.js?v=18"></script>
+<script src="js/sndl.js?v=18"></script>
+<script src="js/snd.js?v=18"></script>
+<script src="js/fxl.js?v=18"></script>
+<script src="js/fx.js?v=18"></script>
+<script src="js/g3d.js?v=18"></script>
+<script src="js/atlas.js?v=18"></script>
+<script src="js/app.js?v=18"></script>
 </body>
 </html>
 

@@ -5,7 +5,7 @@
 const R = KVR, $ = id => document.getElementById(id);
 // Защищённый сервер — основной. Прежний мир только по ?legacy=1, отдельно.
 const AUTHORITY = new URLSearchParams(location.search).get('legacy') !== '1';
-const VER = AUTHORITY ? '0.12 · академия 25' : '0.8 · прежний мир';
+const VER = AUTHORITY ? '0.12.1 · академия 25' : '0.8 · прежний мир';
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ROM = ['—', 'I', 'II', 'III', 'IV', 'V'];
 let OFF = 0, serverClock = 0, serverPerf = 0; const now = () => AUTHORITY && serverClock ? serverClock + Math.max(0,performance.now()-serverPerf) : Date.now() + OFF;
@@ -517,7 +517,7 @@ function enter(claim) {
   $('splash').hidden = true; $('splash').classList.remove('ob', 'kb'); $('onb').hidden = true; $('game').hidden = false; document.body.classList.add('ingame');
   started = true; view = 'port'; sel = null; S.uid = SESS && SESS.id || S.uid; closeSheet(); objWas = '';
   init3d();
-  const ev = AUTHORITY?[]:R.advance(S, now()); locSave(); camP.c.s = 0; camP.fit(); camP.center(768, 470); render(); onEvents(ev, true);
+  const ev = AUTHORITY?[]:R.advance(S, now()); locSave(); camP.c.s = 0; camP.fit(); portCenter(); render(); onEvents(ev, true);
   if (SESS && !AUTHORITY) { cloudDirty = 1; cloudPush(true, false, claim); } if(AUTHORITY&&SKY)onSky();
   setTimeout(preload, 600); unreadWas = S.mail.filter(m => !m.read).length; if (SOK) setTimeout(() => SND.preload(['ui_click', 'ui_open', 'ui_close', 'ui_page', 'ui_confirm', 'ui_error', 'ui_quest', 'ui_reward']), 1500);
   if (G3) setTimeout(() => { const C = KS.CH[S.chapter]; if (C) G3D.preload(Object.keys(C.nodes).map(k => C.nodes[k].m)); }, 2500);
@@ -593,7 +593,21 @@ function Cam(viewEl, world, mxF, myF, minMul, cb) {
     c.y = vh() - h - my > my ? (vh() - h) / 2 : Math.min(my, Math.max(vh() - h - my, c.y));
   };
   const apply = () => { world.style.transform = `translate3d(${c.x.toFixed(1)}px,${c.y.toFixed(1)}px,0) scale(${c.s.toFixed(4)})`; world.style.setProperty('--k', (1 / c.s).toFixed(3)); if (cb) cb(c, vw(), vh()); };
-  const fit = () => { const cover = Math.max(vw() / 1536, vh() / 1024); c.min = (minMul || 1) * Math.min(cover, Math.max(vh() / 1024, vw() / 1900)); c.def = Math.min(cover, Math.max(vh() / 786, vw() / 1700)); c.max = Math.max(cover * 2.2, 1.15); if (!c.s) c.s = c.def; clamp(); apply(); };
+  const fit = () => {
+    const cover = Math.max(vw() / 1536, vh() / 1024);
+    if (viewEl.id === 'port') {
+      // Width-limited default: the city no longer fills a narrow viewport by height.
+      // Leave room to see both coastlines, the pier, cliffs and surrounding sky.
+      c.min = Math.min(vw() / 2150, vh() / 1400);
+      c.def = Math.min(vw() / 1680, vh() / 900);
+    } else {
+      c.min = (minMul || 1) * Math.min(cover, Math.max(vh() / 1024, vw() / 1900));
+      c.def = Math.min(cover, Math.max(vh() / 786, vw() / 1700));
+    }
+    c.max = Math.max(cover * 2.2, 1.15);
+    if (!c.s) c.s = c.def;
+    clamp(); apply();
+  };
   /* точка мира (wx, wy) встаёт в долю экрана (sx, sy); anim — плавно */
   const center = (wx, wy, sx, sy, anim) => { if (anim) { world.style.transition = 'transform .35s ease'; clearTimeout(tm); tm = setTimeout(() => { world.style.transition = ''; }, 400); } c.x = vw() * (sx == null ? .5 : sx) - wx * c.s; c.y = vh() * (sy == null ? .5 : sy) - wy * c.s; clamp(); apply(); };
   const zoomAt = (px, py, k) => { const s0 = c.s; c.s = Math.min(c.max, Math.max(c.min, c.s * k)); c.x = px - (px - c.x) * c.s / s0; c.y = py - (py - c.y) * c.s / s0; clamp(); apply(); };
@@ -608,11 +622,26 @@ function Cam(viewEl, world, mxF, myF, minMul, cb) {
   viewEl.addEventListener('pointerup', up); viewEl.addEventListener('pointercancel', up); viewEl.addEventListener('pointerleave', up);
   viewEl.addEventListener('wheel', e => { e.preventDefault(); const r = viewEl.getBoundingClientRect(); zoomAt(e.clientX - r.left, e.clientY - r.top, e.deltaY < 0 ? 1.12 : 1 / 1.12); }, { passive: false });
   viewEl.addEventListener('click', e => { if (moved > 8) { e.stopPropagation(); e.preventDefault(); } }, true);
-  const reveal = (wx, wy) => { const sy = c.y + wy * c.s, lo = vh() * .44, hi = vh() * .8; if (sy >= lo && sy <= hi) return; world.style.transition = 'transform .35s ease'; clearTimeout(tm); tm = setTimeout(() => { world.style.transition = ''; }, 400); c.y += sy < lo ? lo - sy : hi - sy; clamp(); apply(); };
+  const reveal = (wx, wy) => { const sy = c.y + wy * c.s, lo = vh() * (viewEl.id === 'port' ? .16 : .44), hi = vh() * .8; if (sy >= lo && sy <= hi) return; world.style.transition = 'transform .35s ease'; clearTimeout(tm); tm = setTimeout(() => { world.style.transition = ''; }, 400); c.y += sy < lo ? lo - sy : hi - sy; clamp(); apply(); };
   return { c, fit, center, zoomAt, reveal };
 }
-const camP = Cam($('port'), $('pw'), .04, .08, 1, (c, w, h) => { if (G3) G3D.view('port', c.x, c.y, c.s, w, h); }), camM = Cam($('map'), $('mw'), .42, .28, .93, (c, w, h) => { if (G3) G3D.view('map', c.x, c.y, c.s, w, h); });
-addEventListener('resize', () => { if (!started) return; if (G3) G3D.resize(); if (view === 'port') { camP.c.s = 0; camP.fit(); camP.center(768, 470); } else { camM.c.s = 0; camM.fit(); mapHome(); } });
+const camP = Cam($('port'), $('pw'), .04, .08, 1, (c, w, h) => {
+  if (G3) G3D.view('port', c.x, c.y, c.s, w, h);
+  $('portZoomOut').disabled = c.s <= c.min + .001;
+  $('portZoomIn').disabled = c.s >= c.max - .001;
+}), camM = Cam($('map'), $('mw'), .42, .28, .93, (c, w, h) => { if (G3) G3D.view('map', c.x, c.y, c.s, w, h); });
+const portCenter = () => camP.center(G3 ? 720 : 768, G3 ? 550 : 512);
+const portZoom = k => {
+  if (view !== 'port' || !$('mission').hidden) return;
+  camP.zoomAt($('port').clientWidth / 2, $('port').clientHeight / 2, k);
+};
+$('portZoomOut').onclick = () => portZoom(1 / 1.2);
+$('portZoomIn').onclick = () => portZoom(1.2);
+addEventListener('resize', () => { if (!started) return; if (G3) G3D.resize(); if (view === 'port') {
+  const ratio = camP.c.s / camP.c.def || 1;
+  camP.c.s = 0; camP.fit();
+  camP.c.s = camP.c.def * ratio; portCenter();
+} else { camM.c.s = 0; camM.fit(); mapHome(); } });
 
 /* ---------- куда ведёт текущее задание ---------- */
 function hintKey() {
@@ -647,7 +676,7 @@ function render() {
   $('game').classList.toggle('inm', inM); $('mission').hidden = !inM; $('mission').classList.toggle('calm', !!calm);
   if (G3) { G3D.show(inM ? 'mission' : view); $('sky').className = inM && !calm ? 'storm' : ''; }
   const pv = $('port').hidden, mv = $('map').hidden; $('port').hidden = view !== 'port' || (G3 && inM); $('map').hidden = view !== 'map' || (G3 && inM);
-  if (view === 'port' && pv) camP.fit(); if (view === 'map' && mv) { camM.fit(); if (!camM.inited) { camM.inited = 1; mapHome(); } }
+  if (view === 'port' && pv) { const oldDef = camP.c.def; camP.fit(); if (oldDef !== camP.c.def) { camP.c.s *= camP.c.def / oldDef; portCenter(); } } if (view === 'map' && mv) { camM.fit(); if (!camM.inited) { camM.inited = 1; mapHome(); } }
   if (inM) renderMission();
   renderHud(); if (view === 'port') renderPort(); else renderMap();
   if (sheetFn) sheetFn();
@@ -658,6 +687,7 @@ function renderRes() {
 }
 function renderHud() {
   $('worldButton').hidden=!AUTHORITY||!$('mission').hidden;
+  $('portZoom').hidden = view !== 'port' || !$('mission').hidden;
   renderRes(); lastW = S.w.wood + '/' + S.w.metal + '/' + S.w.crystal;
   const inM = !$('mission').hidden, fetch = S.run.rescued === 6, NN = R.nodes(S);
   const mt = AS ? 'Помощь капитану ' + (AS.owner_name || '') : inM && atSite() ? NN[S.ship.at].name : inM ? (fetch ? 'Трос в тумане' : 'Спасательная миссия') : '';
