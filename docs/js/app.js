@@ -5,7 +5,7 @@
 const R = KVR, $ = id => document.getElementById(id);
 // Защищённый сервер — основной. Прежний мир только по ?legacy=1, отдельно.
 const AUTHORITY = new URLSearchParams(location.search).get('legacy') !== '1';
-const VER = AUTHORITY ? '0.18 · воздушные эскадры' : '0.8 · прежний мир';
+const VER = AUTHORITY ? '0.28 · небо над гаванью' : '0.8 · прежний мир';
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ROM = ['—', 'I', 'II', 'III', 'IV', 'V',...Array.from({length:20},(_,i)=>String(i+6))];
 let OFF = 0, serverClock = 0, serverPerf = 0; const now = () => AUTHORITY && serverClock ? serverClock + Math.max(0,performance.now()-serverPerf) : Date.now() + OFF;
@@ -558,7 +558,7 @@ async function act(type, args, quiet) {
 const resLine = c => R.RES.map((r, i) => c[i] ? RN[r].toLowerCase() + ' +' + nf(c[i]) : '').filter(Boolean).join(', ') || 'ничего';
 function onEvents(ev, boot) {
   for (const e of ev) {
-    const p = e.p || {}; if (!boot) { evSnd(e); evFx(e); evAnim(e); }
+    const p = e.p || {}; if (!boot) { evSnd(e); evFx(e); evAnim(e); window.Sky28?.event(e); }
     if (e.type === 'trip.arrived') { siteMap = false; if (p.at === 'H' && view === 'map' && !boot) { view = 'port'; sel = null; } if (p.at !== 'K') MS = { found: false, hook: false, until: 0 }; }
     else if (e.type === 'trip.started') { siteMap = false; MS = { found: false, hook: false, until: 0 }; }
     else if (boot) continue;
@@ -601,7 +601,10 @@ function live() {
   document.querySelectorAll('.pb[data-end]').forEach(e => { const t0 = +e.dataset.t0, en = +e.dataset.end, k = Math.min(1, Math.max(0, (t - t0) / Math.max(1, en - t0))); e.firstElementChild.style.width = (k * 100) + '%'; e.lastElementChild.textContent = fmt((en - t) / 1000); });
 }
 const pbar = (t0, end) => `<span class="pb" data-t0="${t0}" data-end="${end}"><i></i><b></b></span>`;
-function frame() { if (started && S) { if (view === 'map') { placeShip(); fxWake(); } if (!$('mission').hidden) gangMove(); } requestAnimationFrame(frame); }
+function frame(t) { if (started && S) {
+    if(window.Sky28)try { Sky28.frame(t,S,view,G3,camP.c,PLOT,R,now(),CLOUDS,SESS?.id,p2w,ship3); }
+    catch(err){ console.warn('Atmosphere disabled',err); Sky28.stop(); window.Sky28=null; }
+     if (view === 'map') { placeShip(); fxWake(); } if (!$('mission').hidden) gangMove(); } requestAnimationFrame(frame); }
 requestAnimationFrame(frame);
 
 /* ---------- камера сцены: тянуть пальцем, щипок или колесо — масштаб ---------- */
@@ -772,6 +775,7 @@ function box3(id, px, py, s) {   // рамка модели в точках ка
 }
 function people() {   // кто ходит по острову; точки — середины улиц между рядами участков
   const L = [], P = (k, id, pts, s) => L.push({ k: 'c:' + k, id: 'characters/' + id, p: [pts[0][0], 0, pts[0][1]], s: s || PS, walk: pts });
+  if(S.b.market && window.Sky28?.busy()) P('trader28','passenger_f',[[-12,-7.5],[-5,-7.5],[-5,.2],[-10,.2]]);
   P('nika', 'nika', [[3.4, .2], [-2.6, .1], [8.6, .4]]);
   if (S.run.rescued === 6) {
     P('lea', 'lea', [[9.2, 7.7], [4.2, 7.5], [12.4, 10.6]], 1.05); L[L.length - 1].idle = 'crew_lookout'; P('p1', 'passenger_m', [[12.6, 9.4], [9.6, 14.2]]); P('p2', 'passenger_f', [[-1.6, 7.6], [3, 7.9]]);
@@ -862,6 +866,7 @@ function renderPort() {
   if (eng === 'port' || eng === 'installed') L.push({ k: 'meng', id: 'props/spare_engine', p: [14.2, 0, 7.1], r: 28, s: .62 });
   if (eng === 'installed') L.push({ k: 'mlight', id: '#glow', p: [15.68, 4.64 * BS, 6.1], col: 0x8ff2ff, size: .24, pulse: .3 });
   if ((S.b.shipyard | 0) >= 1) L.push({ k: 'paths', id: 'port/garden_paths' });
+  if(S.b.market && S.b.shipyard && window.Sky28?.busy()) L.push({k:'merchant28',id:'ships/cargo_transport',p:[19,3,9],s:1.08,r:-75,clip:'Cruise_spin'});
   G3D.sync('port', L.concat(people()));
 }
 $('pw').addEventListener('click', e => { const t = e.target.closest('[data-tap]'); if (!t) return; const k = t.dataset.tap; if (k === 'pier') openPier(); else if (k.startsWith('b:')) openB(k.slice(2)); });
@@ -1304,6 +1309,8 @@ async function doA(a, v) {
     case 'reset': if(AUTHORITY){toast('Защищённый порт нельзя сбросить с устройства.',1);break;} openSheet('Начать заново?', () => `<p>Порт, корабль и пройденные главы будут сброшены. Вернуть их будет нельзя.</p><div class="acts"><button class="btn" data-a="close">Отмена</button><button class="btn bad" data-a="reset2">Сбросить</button></div>`, 1); break;
     case 'reset2': if(AUTHORITY)break; closeSheet(); started = false; S = null; AS = null; if (SKY && SKY.run) scmd('run.close'); if (G3) G3D.show(null); portSig = mapSig = ''; renderMission.sig = ''; renderPort.hint = null; try { localStorage.removeItem(LKEY); } catch (e) { } showOnb(); sndScene(); break;
     case 'beta': openBeta(); break;
+    case 'weather28': openSheet('Графика и атмосфера',Sky28.menu); break;
+    case 'pref28': Sky28.set(v); portSig=''; render(); break;
     case 'sound': sndMenu = SND.get(); openSheet('Звук', shSound, 1); break;
     case 'snd-on': SND.set({ on: SND.get().on ? 0 : 1 }); sndMenu = SND.get(); sndScene(); if (sheetFn) sheetFn(); break;
     case 'logout': logout(); break;
@@ -1511,7 +1518,7 @@ function shCrew() {
 function shMenu() {
   const s = SCH[S.school] || SCH.blue;
   return `<div class="row"><img class="pic s" src="kv/${s.em}.webp" alt=""><div class="txt"><h3>Капитан ${esc(S.name)}</h3><p>${s.n}. ${s.p}: ${s.d}</p><p class="note">Облако: ${esc(cloudStat())}. Версия ${VER}.${SESS && SESS.email ? '<br>Аккаунт: ' + esc(SESS.email) : ''}</p></div></div>
-   <div class="acts">${SOK ? '<button class="btn lnk" data-a="sound">Звук</button>' : ''}${$('install').hidden ? '' : '<button class="btn lnk" data-a="install-app">Установить на телефон</button>'}${AUTHORITY?'<button class="btn lnk" data-a="beta">Закрытый тест · помощь</button>':'<button class="btn lnk" data-a="reset">Начать заново</button><a class="btn lnk" href="./">Защищённый сервер</a>'}<button class="btn bad" data-a="logout">Выйти</button></div>`;
+   <div class="acts">${window.Sky28?'<button class="btn lnk" data-a="weather28">Графика и атмосфера</button>':''}${SOK ? '<button class="btn lnk" data-a="sound">Звук</button>' : ''}${$('install').hidden ? '' : '<button class="btn lnk" data-a="install-app">Установить на телефон</button>'}${AUTHORITY?'<button class="btn lnk" data-a="beta">Закрытый тест · помощь</button>':'<button class="btn lnk" data-a="reset">Начать заново</button><a class="btn lnk" href="./">Защищённый сервер</a>'}<button class="btn bad" data-a="logout">Выйти</button></div>`;
 }
 /* Громкость хранится на устройстве. Значения ползунков берём из снимка sndMenu: пока палец тянет ползунок, окно не перерисовывается. */
 function shSound() {

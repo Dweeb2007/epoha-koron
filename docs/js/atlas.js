@@ -241,7 +241,7 @@ const HarborUI=(()=>{
     ctx.save();ctx.translate(x,y);ctx.scale(size,size);ctx.lineWidth=.03;ctx.strokeStyle='#82fcff';ctx.fillStyle='#48dbff40';
     ctx.beginPath();ctx.arc(0,0,.69,Math.PI,2*Math.PI);ctx.ellipse(0,0,.69,.22,0,0,Math.PI);ctx.stroke();ctx.fill();
     if(ward.fire>srv())for(let i=-1;i<=1;i++){
-     ctx.fillStyle='#ff6530';ctx.beginPath();ctx.moveTo(i*.26-.12,-.22);ctx.lineTo(i*.26,-.86+Math.abs(i)*.18);ctx.lineTo(i*.26+.13,-.18);ctx.fill();
+     ctx.fillStyle='#ff6530';ctx.beginPath();ctx.moveTo(i*.26-.12,-.22);ctx.lineTo(i*.26,-.86+Math.abs(i)*.18+(window.Sky28?.flicker(i)||0));ctx.lineTo(i*.26+.13,-.18);ctx.fill();
      ctx.fillStyle='#ffe373';ctx.beginPath();ctx.arc(i*.26,-.27,.08,0,Math.PI*2);ctx.fill()
     }
     ctx.restore()
@@ -256,6 +256,7 @@ const HarborUI=(()=>{
    for(const {f,pos,own} of others){if(!pos)continue;let [x,y]=screen(pos.x,pos.z);if(own&&f.no>1){x+=(f.no-1)*12;y-=(f.no-1)*9;}if(x<-60||x>W+60||y<-60||y>H+60)continue;const size=own?Math.max(35,Math.min(65,view.s*130)):36;const img=shipSprite(f.tier);
     window.Wings?.escort(ctx,img,f,x,y-size*.2,size*.83,!own&&f.hostile,0,true);
     ctx.beginPath();ctx.ellipse(x,y+size*.15,size*.55,size*.22,0,0,Math.PI*2);ctx.strokeStyle=own?'#ffdf7e':f.hostile?'#ff7b83':'#7ae4f0';ctx.lineWidth=2.5;ctx.stroke();
+    window.Sky28?.tier(ctx,x,y-size*.2,size,f.tier,srv()/1000);
     const hull19=Realm3D.icon(own?live.realm?.id:f.realm19,"ship",f.tier);
     if(hull19)ctx.drawImage(hull19,x-size*.6,y-size*.8,size*1.2,size*1.2);else if(img.complete&&img.naturalWidth)ctx.drawImage(img,x-size*.5,y-size*.70,size,size);else{ctx.fillStyle=own?'#ffe08b':'#92faff';ctx.beginPath();ctx.moveTo(x,y-10);ctx.lineTo(x-9,y+9);ctx.lineTo(x+9,y+9);ctx.closePath();ctx.fill()}
     ctx.fillStyle='#102643';ctx.fillRect(x-size*.36,y-size*.76,size*.72,4);ctx.fillStyle=own?'#7be8ab':'#fd9986';ctx.fillRect(x-size*.36,y-size*.76,size*.72*Math.max(0,Math.min(1,f.hp/f.maxHp)),4);
@@ -1798,7 +1799,7 @@ const HarborUI=(()=>{
   }
   list.scrollTop=chat&&(first||follow)?list.scrollHeight:first?0:old
  }
- function applyLive(j){if(!j?.fleet||live&&j.serverTime<live.serverTime)return;live=j;RealmArt.save(accountId,j.realm?.id);sync10(j);update9();window.KVSeason?.update(j);chosenFleet=j.fleet.no||1;clock0=j.serverTime;clockLocal=performance.now();$('atlasStatus').textContent=(j.sky?weather15[j.sky.weather]:'Экспедиции')+' · '+(j.alliance?'['+j.alliance.tag+'] '+j.alliance.name:'Без альянса')+' · дерево '+j.wallet.wood+' / металл '+j.wallet.metal+' / кристаллы '+j.wallet.crystal;updateBar();if(selected&&nodes.has(selected))select(selected);alliancePanel();stagePanel();drawSoon()}
+ function applyLive(j){if(!j?.fleet||live&&j.serverTime<live.serverTime)return;live=j;window.Sky28?.ward(accountId,j.defense);RealmArt.save(accountId,j.realm?.id);sync10(j);update9();window.KVSeason?.update(j);chosenFleet=j.fleet.no||1;clock0=j.serverTime;clockLocal=performance.now();$('atlasStatus').textContent=(j.sky?weather15[j.sky.weather]:'Экспедиции')+' · '+(j.alliance?'['+j.alliance.tag+'] '+j.alliance.name:'Без альянса')+' · дерево '+j.wallet.wood+' / металл '+j.wallet.metal+' / кристаллы '+j.wallet.crystal;updateBar();if(selected&&nodes.has(selected))select(selected);alliancePanel();stagePanel();drawSoon()}
  function pendingMapKey(){return accountId?'kv-map-pending:'+accountId:null}
  function savePending(p){const key=pendingMapKey();if(!key)return;try{p?sessionStorage.setItem(key,JSON.stringify(p)):sessionStorage.removeItem(key)}catch{}}
  function loadPending(){const key=pendingMapKey();if(!key)return null;try{const p=JSON.parse(sessionStorage.getItem(key)||'null');return p?.op==='map_action'&&typeof p.id==='string'&&typeof p.action==='string'&&p.args&&typeof p.args==='object'?p:null}catch{return null}}
