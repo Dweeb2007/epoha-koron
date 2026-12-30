@@ -253,14 +253,52 @@ const HarborUI=(()=>{
   const p=fleetPos(live.fleet);
   return live.others.filter(o=>belt15(p)!==1&&belt15(o.position)!==1&&o.hostile&&o.status==='travel'&&Math.hypot(o.position.x-p.x,o.position.z-p.z)<=60)
  }
+ function throne16(){
+  const r=live.throne,id='home_01:sky_citadel',fight=live.capture?.find(c=>c.node===id);
+  if(!r)return info10('Трон','Обновите карту');
+  board10.dataset.realm=JSON.stringify([r,fight]);
+  const titles={admiral:'Адмирал · +40 металла',builder:'Зодчий · +60 дерева',sage:'Мудрец · +1 кристалл'};
+  const laws={forest:'Леса · +100 дерева',forge:'Кузни · +75 металла',star:'Звёзды · +2 кристалла'};
+  const send=async(op,value='',home='')=>{
+   const j=await command('throne',{op,value,home});
+   if(!board10.open||frontMode!=='throne'||!j)return;
+   openFront();
+   const note=info10(j.ok?op==='crown'?'Коронация состоялась':'Готово':'Действие отклонено',j.ok?op==='daily'?'Получено '+j.wood16+' дерева, '+j.iron16+' металла, '+j.gem16+' крист.':'Состояние державы обновлено':'Проверьте права, казну и занятые титулы');
+   board10.querySelector('nav').after(note);board10.scrollTop=0
+  };
+  const head=info10('👑 Небесный трон · '+(r.tag?'['+r.tag+']':'свободен'),r.king?'Император '+r.king+' · с '+new Date(r.since).toLocaleString('ru'):'Лидер победившего альянса R5 может принять корону после боя.');
+  head.className='royal16';
+  if(r.eligible)button(head,'Короноваться',()=>send('crown'),'primary',!!fight);
+  const war=info10(fight?'Бой за трон · '+timeLeft(fight.end):'Цитадель · глава 12',fight?Object.entries(fight.scores).map(([a,b])=>a+' '+Math.floor(b/1000)+' с').join(' · ')||'Сбор флотов':'Прилетите с альянсом и начните захват. Бой длится 3 минуты. При смене владельца казна остаётся, титулы и указы сбрасываются.');
+  button(war,'На карте',()=>{board10.close();jump9(id)},'primary',live.chapter<12);
+  const daily=info10('Казна · '+r.bank+' дерева   |   Налог '+r.tax+'%','Всем игрокам ежедневно с 00:00 UTC после коронации · '+(200-2*r.tax)+' дерева и 100 металла. В казну уходит '+2*r.tax+' дерева. '+(r.edict?laws[r.edict]+' до '+new Date(r.until).toLocaleString('ru'):'Действующих указов нет.'));
+  button(daily,r.taken?'Получено':'Забрать',()=>send('daily'),'primary',!r.king||r.taken);
+  if(r.mine){
+   const tax=info10('Ставка','Только с базовых 200 дерева');
+   for(const n of [0,5,10])button(tax,n+'%',()=>send('tax',String(n)),n===r.tax?'primary':'',n===r.tax);
+   info10('Указ на 24 часа · 20 дерева','Бонус добавляется к ежедневной награде всех игроков мира.');
+   for(const [k,label] of Object.entries(laws))button(info10(label,''),'Издать',()=>send('edict',k),'',!!r.edict||r.bank<20);
+  }
+  for(const [k,label] of Object.entries(titles)){
+   const holder=r.court[k],card=info10(label,holder?(holder.me?'Ваш титул · ':'')+holder.name:'Свободно · бонус к награде');
+   if(!r.mine)continue;
+   if(holder)button(card,'Снять',()=>send('remove',k));
+   else{
+    const sel=document.createElement('select');sel.setAttribute('aria-label',label);
+    for(const p of live.guild14?.roster||[])if(!p.self)sel.add(new Option(p.name+' · R'+p.grade,p.home));
+    if(sel.length){card.firstChild.append(sel);button(card,'Назначить',()=>send('title',k,sel.value))}
+   }
+  }
+ }
  function openFront(){
   if(choosing){choosing=false;frontBtn.textContent='Территории';return}
   if(!live?.vision)return tell('Получаем границы территорий');
   start10();
   const f=live.fleet,p=fleetPos(f),nav=document.createElement('nav');board10.append(nav);
-  for(const [k,name,icon] of [['lands','Владения','map_beacon_icon'],['sky','7 зон','action_map'],['fly','Полёт','action_fleet'],['air','Перехват','stat_attack'],['city','Перенос','action_home']]){
+  for(const [k,name,icon] of [['throne','Трон','map_beacon_icon'],['lands','Владения','map_beacon_icon'],['sky','7 зон','action_map'],['fly','Полёт','action_fleet'],['air','Перехват','stat_attack'],['city','Перенос','action_home']]){
    const b=button(nav,name,()=>{frontMode=k;openFront()},k===frontMode?'primary':'');HarborUI.paint(b,icon)
   }
+  if(frontMode==='throne'){throne16();return}
   if(frontMode==='sky'){if(!region15)region15=belt15(p);forecast15();return}
   if(frontMode==='fly'){
    const c=info10('Свободный курс','Коснитесь точки в открытом регионе. Для посадки выберите остров на карте. Светлые зоны показывают обзор флота, города и альянса.');
@@ -288,6 +326,7 @@ const HarborUI=(()=>{
   if(!j.vision||!snapshot)return;
   snapshot.home=j.fleet.home;cities.clear();
   for(const q of j.social.players)if(nodes.has(q.port))cities.set(q.port,{name:q.nick,hall:q.hall,school:q.school,tier:q.tier,node:q.port,own:q.port===snapshot.home});
+  if(board10.open&&frontMode==='throne'&&board10.dataset.realm!==JSON.stringify([j.throne,j.capture?.find(c=>c.node==='home_01:sky_citadel')]))openFront()
   if(board10.open&&frontMode==='sky'&&j.sky&&board10.dataset.sky!==JSON.stringify(j.sky)){board10.dataset.sky=JSON.stringify(j.sky);openFront()}
   if(!choosing){const n=enemies10().length;frontBtn.textContent=n?'Перехват · '+n:'Территории';if(!board10.open&&n)frontMode='air';else if(!n&&frontMode==='air'&&!board10.open)frontMode='lands'}
  }
