@@ -94,7 +94,7 @@ const HarborUI=(()=>{
  const citySprite={blue:'city_blue',green:'city_green',red:'city_red',amber:'capital_gold'};
  const isBeacon=n=>n.kind==='beacon_stop'||n.kind==='story_buoy'||n.sprite==='lighthouse'||n.sprite==='relay_beacon';
  const matches=n=>filter==='all'||cities.has(n.id)||filter==='beacons'&&isBeacon(n)||n.kind===filter;
- const minScale=()=>Math.min(W,H)/9700, maxScale=()=>Math.max(.95,minScale()*15);
+ const minScale=()=>Math.min(W,H)/9700, maxScale=()=>Math.max(tactical18?3:.95,minScale()*15);
  const clamp=()=>{view.s=Math.max(minScale(),Math.min(maxScale(),view.s));view.x=Math.max(-4800,Math.min(4800,view.x));view.z=Math.max(-4800,Math.min(4800,view.z));};
  const screen=(x,z)=>[(x-view.x)*view.s+W/2,(z-view.z)*view.s+H/2];
  const world=(x,y)=>[(x-W/2)/view.s+view.x,(y-H/2)/view.s+view.z];
@@ -152,6 +152,63 @@ const HarborUI=(()=>{
   }
   board10.scrollTop=0
  }
+ let tactical18=false;
+ const seen18=new Map();
+ function fire18(){
+  const now=performance.now();
+  ctx.save();
+  if(tactical18){
+   const p=fleetPos(live.fleet),[x,y]=screen(p.x,p.z);
+   ctx.beginPath();ctx.arc(x,y,60*view.s,0,Math.PI*2);ctx.strokeStyle='#84ffdf';ctx.lineWidth=1.5;ctx.setLineDash([5,5]);ctx.stroke();ctx.setLineDash([]);
+  }
+  for(const shot of live.shots18||[]){
+   if(!seen18.has(shot.id))seen18.set(shot.id,now);
+   const t=(now-seen18.get(shot.id))/1250;if(t>=1)continue;
+   const [x,y]=screen(shot.a.x,shot.a.z),[u,v]=screen(shot.b.x,shot.b.z);
+   if(![x,y,u,v].every(Number.isFinite))continue;
+   const color=shot.flank?'#66fbff':'#ffb041';
+   ctx.shadowColor=color;ctx.shadowBlur=9;
+   for(let i=-1;i<=1;i++){
+    const q=Math.min(1,Math.max(0,(t-.07*(i+1))*2.3));
+    if(q<=0||q>=1)continue;
+    const path=a=>[x+(u-x)*a+Math.sin(a*Math.PI)*i*21,y+(v-y)*a-Math.sin(a*Math.PI)*32];
+    ctx.beginPath();ctx.moveTo(...path(Math.max(0,q-.23)));ctx.lineTo(...path(q));ctx.lineWidth=3;ctx.strokeStyle=color;ctx.stroke();
+    ctx.fillStyle='#fffbd4';ctx.beginPath();ctx.arc(...path(q),3,0,Math.PI*2);ctx.fill()
+   }
+   if(t>.44){
+    const q=(t-.44)/.56;ctx.globalAlpha=1-q;ctx.strokeStyle=color;ctx.lineWidth=3;
+    ctx.beginPath();ctx.arc(u,v,4+q*28,0,Math.PI*2);ctx.stroke();
+    ctx.font='bold 17px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.strokeStyle='#351a21';
+    const msg=(shot.flank?'Охват ':'')+'−'+shot.hit;ctx.strokeText(msg,u,v-22-30*q);ctx.fillText(msg,u,v-22-30*q);ctx.globalAlpha=1
+   }
+   drawSoon()
+  }
+  for(const [id,start] of seen18)if(now-start>30000)seen18.delete(id);
+  ctx.restore()
+ }
+ function air18(targets){
+  const f=live.fleet,ready=live.reload18||0;
+  const c=info10('Воздушный бой · '+targets.length,'Зелёный круг — дальность 60. Коснитесь карты в боевом режиме для смены курса. Два игрока одного альянса с разных сторон (от 120°) получают +25% урона при охвате с дистанции 5–60.');
+  button(c,tactical18?'Завершить манёвры':'Боевой режим',()=>{
+   tactical18=!tactical18;board10.close();focusFleet();selected=null;$('atlasInfo').hidden=true;sync10(live);
+   if(tactical18){view.s=Math.min(3,Math.min(W,H)/155);clamp();tell('Касание карты меняет курс · меню боя сверху')}
+   drawSoon()
+  },'primary');
+  info10('Построение','Клин и линия усиливают огонь, щит и кольцо — защиту. Веер снижает потери эскорта. Стрела ускоряет следующий курс на 20%.');
+  const formBar=document.createElement('nav');board10.append(formBar);
+  for(const [form,label] of Object.entries({wedge:'Клин',line:'Линия',shield:'Щит',ring:'Кольцо',arrow:'Стрела',spread:'Веер'})){
+   button(formBar,label,async()=>{await command('wing_form',{form});if(board10.open)openFront()},f.wing?.form===form?'primary':'')
+  }
+  const note=info10('Перехват · '+(ready>srv()?timeLeft(ready):'готов'),'Только во время войны. Залп по группе — до 3 целей в радиусе 35 от первой, 65% урона каждой. Каждая отвечает. Перезарядка 6 с.');
+  if(ready>srv())setTimeout(()=>{if(note.isConnected&&board10.open&&frontMode==='air')openFront()},Math.max(50,ready-srv()+50));
+  button(note,'Обновить',async()=>{await tick(true);if(board10.open)openFront()});
+  for(const o of targets){
+   const row=info10(o.name+' · №'+o.no,'HP '+o.hp+' / '+o.maxHp);
+   const args={node:o.home,enemyFleet:String(o.no)};
+   button(row,'Перехватить',()=>run10('intercept',args),'danger');
+   button(row,'По группе',()=>run10('broadside',args),'danger')
+  }
+ }
  function draw(){
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);shown=[];
   if(!snapshot)return;
@@ -202,6 +259,7 @@ const HarborUI=(()=>{
     ctx.fillStyle='#102643';ctx.fillRect(x-size*.36,y-size*.76,size*.72,4);ctx.fillStyle=own?'#7be8ab':'#fd9986';ctx.fillRect(x-size*.36,y-size*.76,size*.72*Math.max(0,Math.min(1,f.hp/f.maxHp)),4);
     if(view.s>.1||own)label(x,y+size*.22,own?'Флот №'+(f.no||1):(f.alliance?'['+f.alliance+'] ':'')+f.name,own)
    }
+   fire18()
   }
  }
  const frontBtn=button($('atlasTools'),'Территории',openFront,'primary');
@@ -235,7 +293,7 @@ const HarborUI=(()=>{
  async function run10(action,args){
   board10.close();choosing=false;frontBtn.textContent='Территории';
   const reply=await command(action,args);
-  if(reply?.ok){$('atlasInfo').hidden=true;selected=null;if(action==='relocate')goHome();else if(action==='course')focusFleet()}
+  if(reply?.ok){$('atlasInfo').hidden=true;selected=null;if(action==='relocate')goHome();else if(action==='course'&&!tactical18)focusFleet()}
  }
  function course10(x,z,id=''){return run10('course',{x:String(Math.round(x)),z:String(Math.round(z)),node:id})}
  function free10(x,y){
@@ -307,8 +365,7 @@ const HarborUI=(()=>{
    if(f.status==='travel'){button(info10('Флот в полёте','Можно сменить курс или вернуться домой.'),'В порт',()=>course10(0,0,f.home))}
   }else if(frontMode==='air'){
    const targets=enemies10();
-   button(info10('Перехват · '+targets.length,'Только во время войны. Дистанция до 60 единиц. Ответный огонь автоматический. Перезарядка 6 секунд.'),'Обновить',async()=>{await tick(true);if(board10.open)openFront()});
-   for(const o of targets)button(info10(o.name+' · №'+o.no,'HP '+o.hp+' / '+o.maxHp),'Перехватить',()=>run10('intercept',{node:o.home,enemyFleet:String(o.no)}),'danger')
+   air18(targets)
   }else if(frontMode==='city'){
    const left=live.vision.moved+86400000-srv();
    info10('Свободные участки вашей школы',left>0?'До переноса '+timeLeft(live.vision.moved+86400000):'Нажмите на участок, чтобы осмотреть его перед переносом. С главы 6.');
@@ -329,7 +386,7 @@ const HarborUI=(()=>{
   for(const q of j.social.players)if(nodes.has(q.port))cities.set(q.port,{name:q.nick,hall:q.hall,school:q.school,tier:q.tier,node:q.port,own:q.port===snapshot.home});
   if(board10.open&&frontMode==='throne'&&board10.dataset.realm!==JSON.stringify([j.throne,j.capture?.find(c=>c.node==='home_01:sky_citadel')]))openFront()
   if(board10.open&&frontMode==='sky'&&j.sky&&board10.dataset.sky!==JSON.stringify(j.sky)){board10.dataset.sky=JSON.stringify(j.sky);openFront()}
-  if(!choosing){const n=enemies10().length;frontBtn.textContent=n?'Перехват · '+n:'Территории';if(!board10.open&&n)frontMode='air';else if(!n&&frontMode==='air'&&!board10.open)frontMode='lands'}
+  if(!choosing){const n=enemies10().length;frontBtn.textContent=tactical18?'Бой · '+n:n?'Перехват · '+n:'Территории';if(!board10.open&&(n||tactical18))frontMode='air';else if(!n&&frontMode==='air'&&!board10.open)frontMode='lands'}
  }
  function select(id){
   if(nodes.has(id)&&hidden15(nodes.get(id)))return tell('Сначала пройдите лабиринт');
@@ -398,7 +455,7 @@ const HarborUI=(()=>{
  function goHome(){if(!snapshot)return;const n=nodes.get(snapshot.home);if(n){view={x:n.x,z:n.z,s:Math.max(minScale(),Math.min(.4,Math.min(W,H)/1500))};clamp();select(n.id);drawSoon()}}
  function overview(){view={x:0,z:0,s:minScale()};$('atlasInfo').hidden=true;selected=null;drawSoon()}
  function zoom(f,x=W/2,y=H/2){const before=world(x,y);view.s*=f;clamp();const after=world(x,y);view.x+=before[0]-after[0];view.z+=before[1]-after[1];clamp();drawSoon()}
- function hit(x,y){if(choosing)return free10(x,y);let best=null,score=Infinity;for(const item of shown){const d=Math.hypot(x-item.x,y-item.y);if(d<=item.r+8&&d+(item.city?-3:0)<score){score=d+(item.city?-3:0);best=item.n}}if(best)select(best.id);else{$('atlasInfo').hidden=true;selected=null;drawSoon()}}
+ function hit(x,y){if(choosing)return free10(x,y);if(tactical18){const [a,b]=world(x,y);return course10(a,b)}let best=null,score=Infinity;for(const item of shown){const d=Math.hypot(x-item.x,y-item.y);if(d<=item.r+8&&d+(item.city?-3:0)<score){score=d+(item.city?-3:0);best=item.n}}if(best)select(best.id);else{$('atlasInfo').hidden=true;selected=null;drawSoon()}}
  function local(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
  canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,local(e));drag=local(e);if(pointers.size===1)gesture=false;else gesture=true});
  canvas.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;const p=local(e),old=pointers.get(e.pointerId);if(pointers.size===2){const other=[...pointers.entries()].find(([id])=>id!==e.pointerId)[1];const a=Math.hypot(old.x-other.x,old.y-other.y),b=Math.hypot(p.x-other.x,p.y-other.y);if(a>5)zoom(b/a,(p.x+other.x)/2,(p.y+other.y)/2);gesture=true}else if(drag&&Math.hypot(p.x-drag.x,p.y-drag.y)>5||gesture){view.x-=(p.x-old.x)/view.s;view.z-=(p.y-old.y)/view.s;clamp();gesture=true;drawSoon()}pointers.set(e.pointerId,p)});
@@ -1141,7 +1198,7 @@ const HarborUI=(()=>{
   if(!active||commandBusy||!live)return;
   if(!pending){pending={op:'map_action',id:'map-'+crypto.randomUUID(),action,args:chosenFleet===1?args:{...args,fleet:String(chosenFleet)}};savePending(pending)}else if(action!==pending.action)return tell('Сначала повторите запрос');
   commandBusy=true;const gen=turn;updateBar();if(selected)select(selected);stagePanel(true);
-  try{const j=await request(pending);if(!active||gen!==turn)return;if(j.code==='RATE_LIMIT'){tell('Слишком частые запросы. Повторите через 10 секунд.');return;}pending=null;savePending(null);nextPoll=Date.now()+pollDelay();applyLive(j.live);tell((msgCodes[j.code]|| (j.ok?'Готово':'Команда отклонена'))+(Number.isFinite(j.damage)?' · урон '+j.damage+' · потери HP '+j.lost:'')+(j.duration?' · '+Math.ceil(j.duration/1000)+' с':''));alliancePanel(true);stagePanel(true);return j}
+  try{const j=await request(pending);if(!active||gen!==turn)return;if(j.code==='RATE_LIMIT'){tell('Слишком частые запросы. Повторите через 10 секунд.');return;}pending=null;savePending(null);nextPoll=Date.now()+pollDelay();applyLive(j.live);tell((msgCodes[j.code]|| (j.ok?'Готово':'Команда отклонена'))+(j.targets18?' · целей '+j.targets18:'')+(j.flank18?' · охват +25%':'')+(Number.isFinite(j.damage)?' · урон '+j.damage+' · потери HP '+j.lost:'')+(j.duration?' · '+Math.ceil(j.duration/1000)+' с':''));alliancePanel(true);stagePanel(true);return j}
   catch(e){if(active&&gen===turn)tell('Ответ потерян. Повторите тот же запрос без двойного действия.')}
   finally{if(active&&gen===turn){commandBusy=false;updateBar();if(selected)select(selected);alliancePanel(true);stagePanel(true);drawSoon()}}
  }
@@ -1158,7 +1215,7 @@ const HarborUI=(()=>{
   finally{if(active&&current===turn){loading=false;$('atlasReload').disabled=false;tick(true)}}
  }
  function open(fetchSnapshot,back,researchScope=null,uid=null){
-  region15=0;target14='';date14='';draft14='';mode14='';page14=0;request=fetchSnapshot;onReturn=back;active=true;accountId=uid;nextPoll=0;pollFailures=0;chosenFleet=1;stageSignature='';const stage=typeof researchScope==='string'&&researchScope.startsWith('stage-');allianceView=researchScope==='season'?'season':researchScope==='alliance'?'alliance':'members';$('atlasAlliance').hidden=!researchScope||stage;$('atlasStage4').hidden=!stage;if(stage)stageView=researchScope.slice(6);snapshot=null;live=null;pending=loadPending();if(pending?.args?.fleet)chosenFleet=Number(pending.args.fleet);nodes.clear();cities.clear();filter='all';allianceSignature='';$('atlasFilter').value='all';$('atlasFilter').syncChoice();$('atlasTitle').textContent='Глобальная карта';$('atlasInfo').hidden=true;$('atlasHome').disabled=true;$('atlasOverview').disabled=true;el.hidden=false;resize();canvas.focus({preventScroll:true});if(stage)stagePanel(true);else if(researchScope)alliancePanel(true);refresh(true);clearInterval(poll);clearInterval(anim);poll=setInterval(()=>tick(),1000);anim=setInterval(()=>{if(active&&live&&!document.hidden){updateBar();if(['travel','tow','rescued','trade','contract','mission'].includes(live.fleet?.status))drawSoon()}},180)
+  tactical18=false;seen18.clear();region15=0;target14='';date14='';draft14='';mode14='';page14=0;request=fetchSnapshot;onReturn=back;active=true;accountId=uid;nextPoll=0;pollFailures=0;chosenFleet=1;stageSignature='';const stage=typeof researchScope==='string'&&researchScope.startsWith('stage-');allianceView=researchScope==='season'?'season':researchScope==='alliance'?'alliance':'members';$('atlasAlliance').hidden=!researchScope||stage;$('atlasStage4').hidden=!stage;if(stage)stageView=researchScope.slice(6);snapshot=null;live=null;pending=loadPending();if(pending?.args?.fleet)chosenFleet=Number(pending.args.fleet);nodes.clear();cities.clear();filter='all';allianceSignature='';$('atlasFilter').value='all';$('atlasFilter').syncChoice();$('atlasTitle').textContent='Глобальная карта';$('atlasInfo').hidden=true;$('atlasHome').disabled=true;$('atlasOverview').disabled=true;el.hidden=false;resize();canvas.focus({preventScroll:true});if(stage)stagePanel(true);else if(researchScope)alliancePanel(true);refresh(true);clearInterval(poll);clearInterval(anim);poll=setInterval(()=>tick(),1000);anim=setInterval(()=>{if(active&&live&&!document.hidden){updateBar();if(['travel','tow','rescued','trade','contract','mission'].includes(live.fleet?.status))drawSoon()}},180)
  }
  function nearest(kind){const p=fleetPos(live?.fleet)||nodes.get(snapshot.home);if(!p)return;let best=null,d=Infinity;for(const n of nodes.values()){if(n.kind!==kind)continue;const x=Math.hypot(n.x-p.x,n.z-p.z);if(x<d){best=n;d=x}}if(best){filter='all';$('atlasFilter').value='all';$('atlasFilter').syncChoice();view={x:best.x,z:best.z,s:Math.max(minScale(),Math.min(.6,Math.min(W,H)/800))};clamp();select(best.id);drawSoon()}}
  function focusFleet(){const f=live?.fleet,p=fleetPos(f);if(!p)return;view={x:p.x,z:p.z,s:Math.max(minScale(),Math.min(.65,Math.min(W,H)/950))};clamp();select(f.node);drawSoon()}
