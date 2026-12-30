@@ -229,9 +229,9 @@ const HarborUI=(()=>{
    let size=own?Math.max(29,Math.min(94,n.r*view.s*2.4)):city?Math.max(23,Math.min(80,n.r*view.s*2.3)):empty?Math.max(2,Math.min(44,n.r*view.s*2)):Math.max(4,Math.min(86,n.r*view.s*2.1));
    if(own||selected===n.id){ctx.beginPath();ctx.ellipse(x,y+size*.12,Math.max(14,size*.62),Math.max(8,size*.31),0,0,Math.PI*2);ctx.strokeStyle=own?'#ffe39a':'#b2fcff';ctx.lineWidth=2.5;ctx.shadowBlur=12;ctx.shadowColor=ctx.strokeStyle;ctx.stroke();ctx.shadowBlur=0}
    if(close||city||own||(!empty&&size>=13)){
-    const hall19=RealmArt.art(own?live?.realm?.id:city?.realm19,"hall");
+    const hall19=Realm3D.icon(own?live?.realm?.id:city?.realm19,"hall",Math.min(5,city?.hall||1));
     const img=sprite(city?citySprite[city.school]:n.sprite);
-    if(hall19)ctx.drawImage(hall19,x-size*.6,y-size*.65,size*1.2,size);else if(img.complete&&img.naturalWidth){ctx.drawImage(img,x-size*.5,y-size*.65,size,size)}else{ctx.fillStyle=colors[n.kind]||'#eaf5ff';ctx.beginPath();ctx.arc(x,y,Math.max(2,size*.21),0,Math.PI*2);ctx.fill()}
+    if(hall19)ctx.drawImage(hall19,x-size*.6,y-size*.75,size*1.2,size*1.2);else if(img.complete&&img.naturalWidth){ctx.drawImage(img,x-size*.5,y-size*.65,size,size)}else{ctx.fillStyle=colors[n.kind]||'#eaf5ff';ctx.beginPath();ctx.arc(x,y,Math.max(2,size*.21),0,Math.PI*2);ctx.fill()}
    }else{ctx.fillStyle=empty?'rgba(166,225,235,.55)':colors[n.kind]||'#eee7c5';ctx.beginPath();ctx.arc(x,y,Math.max(1.2,size*.3),0,Math.PI*2);ctx.fill()}
    if(n.sky){
     ctx.save();ctx.strokeStyle=palette15[n.belt];ctx.lineWidth=n.sky==='citadel'?3:1.6;ctx.beginPath();ctx.ellipse(x,y,Math.max(6,size*.61),Math.max(4,size*.38),0,0,Math.PI*2);ctx.stroke();ctx.restore();
@@ -256,8 +256,8 @@ const HarborUI=(()=>{
    for(const {f,pos,own} of others){if(!pos)continue;let [x,y]=screen(pos.x,pos.z);if(own&&f.no>1){x+=(f.no-1)*12;y-=(f.no-1)*9;}if(x<-60||x>W+60||y<-60||y>H+60)continue;const size=own?Math.max(35,Math.min(65,view.s*130)):36;const img=shipSprite(f.tier);
     window.Wings?.escort(ctx,img,f,x,y-size*.2,size*.83,!own&&f.hostile,0,true);
     ctx.beginPath();ctx.ellipse(x,y+size*.15,size*.55,size*.22,0,0,Math.PI*2);ctx.strokeStyle=own?'#ffdf7e':f.hostile?'#ff7b83':'#7ae4f0';ctx.lineWidth=2.5;ctx.stroke();
-    const hull19=RealmArt.art(own?live.realm?.id:f.realm19,"ship",f.tier);
-    if(hull19)ctx.drawImage(hull19,x-size*.6,y-size*.70,size*1.2,size);else if(img.complete&&img.naturalWidth)ctx.drawImage(img,x-size*.5,y-size*.70,size,size);else{ctx.fillStyle=own?'#ffe08b':'#92faff';ctx.beginPath();ctx.moveTo(x,y-10);ctx.lineTo(x-9,y+9);ctx.lineTo(x+9,y+9);ctx.closePath();ctx.fill()}
+    const hull19=Realm3D.icon(own?live.realm?.id:f.realm19,"ship",f.tier);
+    if(hull19)ctx.drawImage(hull19,x-size*.6,y-size*.8,size*1.2,size*1.2);else if(img.complete&&img.naturalWidth)ctx.drawImage(img,x-size*.5,y-size*.70,size,size);else{ctx.fillStyle=own?'#ffe08b':'#92faff';ctx.beginPath();ctx.moveTo(x,y-10);ctx.lineTo(x-9,y+9);ctx.lineTo(x+9,y+9);ctx.closePath();ctx.fill()}
     ctx.fillStyle='#102643';ctx.fillRect(x-size*.36,y-size*.76,size*.72,4);ctx.fillStyle=own?'#7be8ab':'#fd9986';ctx.fillRect(x-size*.36,y-size*.76,size*.72*Math.max(0,Math.min(1,f.hp/f.maxHp)),4);
     if(view.s>.1||own)label(x,y+size*.22,own?'Флот №'+(f.no||1):(f.alliance?'['+f.alliance+'] ':'')+f.name,own)
    }
@@ -371,7 +371,7 @@ const HarborUI=(()=>{
    const title=document.createElement('strong');title.textContent=r.name;a.append(title);
    const art=document.createElement('div');art.className='r19art';a.append(art);
    for(const kind of ['hall','ship','flag']){
-    const img=new Image();img.src=RealmArt.art(r.id,kind,live.fleet.tier).toDataURL();img.alt=kind==='hall'?r.city:kind==='ship'?r.ship:'Флаг';art.append(img)
+    const img=new Image();img.src=(kind==='flag'?RealmArt.art(r.id,kind):Realm3D.icon(r.id,kind,live.fleet.tier)).toDataURL();img.alt=kind==='hall'?r.city:kind==='ship'?r.ship:'Флаг';art.append(img)
    }
    const w=d.war||0,e=d.eco||0;
    for(const text of [r.city+' · «'+r.ship+'»','Капитан · '+r.hero,'Атака +'+(r.atk+2*w)+'% · броня +'+(r.def+2*w)+'%','Скорость +'+(r.spd+e)+'% · трюм +'+(r.hold+3*e)+'%',(r.wood*(1+e))+' дерева и '+(r.iron*(1+e))+' металла ежедневно']){

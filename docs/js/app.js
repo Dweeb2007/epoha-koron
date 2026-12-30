@@ -423,7 +423,14 @@ async function secureStart() {
   try {
     if(pendingRead())await secureRecover();
     const j=await secureFetch({op:'sync'});if(!j.ok)throw Error('NET');
-    secureApply(j,true);return S;
+    secureApply(j,true);
+    const uid=SESS?.id;
+    if(uid&&S?.chapter>=4&&!RealmArt.read(uid)){
+      secureFetch({op:'map_tick'},'kv-wing').then(r=>{
+        if(SESS?.id===uid&&r.live?.realm?.id){RealmArt.save(uid,r.live.realm.id);if(started&&view==='port')renderPort()}
+      }).catch(()=>{});
+    }
+    return S;
   }catch{
     secureReady=false;cloudErr='нет связи · только просмотр';
     try {const x=JSON.parse(localStorage.getItem(secureKey())||'null');if(x?.state?.uid===SESS.id&&R.ok(x.state)){secureRevision=x.revision;serverClock=x.serverTime;serverPerf=performance.now();return x.state;}}catch{}
@@ -750,10 +757,15 @@ function b3id(kind, lv) {   // модель здания нужного уров
 }
 /* картинки для окон: в 3D — снимки моделей из набора, иначе рисованные */
 const bsrc = (kind, lv) => { const id = b3id(kind, lv).split('/')[1]; return /_t[1-5]$/.test(id) ? 'kv/x/b/' + id + '.webp' : 'kv3d/pv/' + id + '.webp'; };
-const bpic = (kind, lv) => G3 ? `<img class="pic ${/\/x\//.test(bsrc(kind, lv)) ? 'rv' : 'pv'}" src="${bsrc(kind, lv)}" alt="">` : `<img class="pic" src="kv/${B[kind].img(Math.max(1, lv))}.webp" alt="">`;
-const bnext = (kind, lv) => G3 && lv >= 1 && lv <= 5 && /\/x\//.test(bsrc(kind, lv)) ? `<img class="nx rv" src="${bsrc(kind, lv)}" alt="">` : '';
-const spic = (tier, cls) => M3D ? `<img class="${cls} pv" src="kv3d/pv/frigate_t${tier}${tier === 5 ? '_gold' : ''}.webp" alt="">` : `<img class="${cls}" src="kv/ship/frigate_${tier}.webp" alt="">`;
-const shipId = () => 'ships/frigate_t' + S.ship.tier + (S.ship.tier === 5 ? '_gold' : '');
+const realmPic=(kind,tier,cls='pic')=>{
+ const nation=RealmArt.read(SESS?.id);
+ if(!nation||kind==='mast'||(kind==='shipyard'&&!tier))return '';
+ return '<img class="'+cls+' pv" src="'+Realm3D.icon(nation,B3[kind]||kind,tier||1).toDataURL()+'" alt="">'
+};
+const bpic = (kind, lv) => RealmArt.read(SESS?.id)&&kind!=='mast'&&(kind!=='shipyard'||lv) ? realmPic(kind,lv) : G3 ? `<img class="pic ${/\/x\//.test(bsrc(kind, lv)) ? 'rv' : 'pv'}" src="${bsrc(kind, lv)}" alt="">` : `<img class="pic" src="kv/${B[kind].img(Math.max(1, lv))}.webp" alt="">`;
+const bnext = (kind, lv) => RealmArt.read(SESS?.id) ? realmPic(kind,lv,'nx') : G3 && lv >= 1 && lv <= 5 && /\/x\//.test(bsrc(kind, lv)) ? `<img class="nx rv" src="${bsrc(kind, lv)}" alt="">` : '';
+const spic = (tier, cls) => RealmArt.read(SESS?.id) ? realmPic('ship',tier,cls) : M3D ? `<img class="${cls} pv" src="kv3d/pv/frigate_t${tier}${tier === 5 ? '_gold' : ''}.webp" alt="">` : `<img class="${cls}" src="kv/ship/frigate_${tier}.webp" alt="">`;
+const shipId = () => Realm3D.model(M3D, RealmArt.read(SESS?.id), 'ships/frigate_t' + S.ship.tier + (S.ship.tier === 5 ? '_gold' : ''));
 function box3(id, px, py, s) {   // рамка модели в точках кадра: низ по центру (x, y), ширина, высота
   const d = G3D.dim(id) || [-2, 0, -2, 2, 3, 2]; s = s || BS; const front = d[5] * s * ZPX;
   return { x: px, y: py + front, w: Math.max(d[3] - d[0], d[5] - d[2]) * s * 35, h: d[4] * s * YPX + front - d[2] * s * ZPX * .6 };
@@ -796,7 +808,7 @@ function renderPort() {
       if (kind === 'shipyard' && sh.upg) ex += pbar(sh.upg.t0, sh.upg.end);
       if (kind === 'mast') { if (S.mj) ex += pbar(S.mj.t0, S.mj.end); else if (eng === 'port' && (S.b.warehouse | 0) >= 1) ex += `<span class="tag warn">${I('x/item/spare_engine')}Поставить двигатель</span>`; else if (S.fl.clocks && !S.fl.mira) ex += `<span class="tag warn">${I('ui/map_beacon_icon')}Включить приёмник</span>`; if (eng !== 'installed') off = ' off'; }
       if (job) ex += pbar(job.t0, job.end);
-      if (G3) { const id = b3id(kind, lv), b = box3(id, pos[0], pos[1]); L.push({ k: 'b:' + kind, id, p: wp, r: yaw, s: BS, clip: lv >= 1 ? BCL[kind] : null }); h += `<div class="sp g3${hn}" style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;z-index:${pos[1]}" data-tap="b:${kind}">${ex}</div>`; }
+      if (G3) { const id = Realm3D.model(M3D,nation19,b3id(kind, lv)), b = box3(id, pos[0], pos[1]); L.push({ k: 'b:' + kind, id, p: wp, r: yaw, s: BS, clip: lv >= 1 ? BCL[kind] : null }); h += `<div class="sp g3${hn}" style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;z-index:${pos[1]}" data-tap="b:${kind}">${ex}</div>`; }
       else { const w = kind === 'hall' || kind === 'shipyard' ? 200 : 180; h += `<div class="sp${off}${hn}" style="${st};width:${w}px;height:${w}px" data-tap="b:${kind}"><img src="kv/${B[kind].img(lv)}.webp" alt="${B[kind].n}" draggable="false">${ex}</div>`; }
     } else if (job) {
       if (G3) { const b = box3('buildings/construction_site', pos[0], pos[1]); L.push({ k: 'b:' + kind, id: 'buildings/construction_site', p: wp, r: yaw, s: BS }); h += `<div class="sp g3" style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;z-index:${pos[1]}" data-tap="b:${kind}"><i class="hit"></i>${pbar(job.t0, job.end)}</div>`; }
@@ -813,7 +825,7 @@ function renderPort() {
     else h += `<div class="sp bob" style="left:1362px;top:812px;width:270px;height:270px;z-index:900" data-tap="pier"><img src="kv/ship/frigate_${sh.tier}.webp" alt="Корабль" draggable="false"><i class="hit"></i>${tag}</div>`;
   }
   $('pobj').innerHTML = h;
-  if(nation19){
+  if(nation19 && !G3){
    for(const [selector,kind] of [['b:hall','hall'],['b:shipyard','flag'],['b:academy','flag']]){
     const anchor=$('pobj').querySelector('[data-tap="'+selector+'"]'),art=RealmArt.art(nation19,kind);
     if(!anchor||!art)continue;

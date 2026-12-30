@@ -47,7 +47,11 @@ function get(id) {
   let p = lib.get(id);
   if (!p) {
     pending++;
-    p = new Promise((ok, no) => loader.load(opt.base + id + '.glb', g => { prep(g); ok(g); }, undefined, no)).finally(() => { pending--; });
+    p = new Promise((ok, no) => {
+      const accept = g => { prep(g); ok(g); };
+      if (id.startsWith('nation/')) loader.parse(Realm3D.binary(id,opt.models[id].d), '', accept, no);
+      else loader.load(opt.base + id + '.glb', accept, undefined, no);
+    }).finally(() => { pending--; });
     p.catch(() => { lib.delete(id); }); lib.set(id, p);
   }
   return p;
@@ -313,3 +317,4 @@ const api = {
   stat() { return { frames, cur, lost, q, anim: AN ? Object.keys(AN).length : 0, tris: R ? R.info.render.triangles : 0, calls: R ? R.info.render.calls : 0, objs: cur ? SC[cur].objs.size : 0 }; }
 };
 export default api;
+

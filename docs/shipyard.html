@@ -1,0 +1,37 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Верфь держав · Небесный караван</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#081c32;color:#fff5d6;font:16px system-ui}main{max-width:1080px;margin:auto;padding:12px}header,footer,nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{justify-content:space-between}a{color:#ffdc86}h1{font-size:clamp(19px,4vw,30px);margin:4px 0 12px}select,button{border:1px solid #6da5c4;border-radius:12px;color:white;background:#163858;font:600 15px system-ui;min-height:44px;padding:7px 12px;cursor:pointer}select{flex:1;min-width:130px}canvas{width:100%;height:clamp(215px,56dvh,650px);display:block;touch-action:none;cursor:grab}section{overflow:hidden;border-radius:18px;border:1px solid #e5bb65;margin:12px 0;background:radial-gradient(ellipse at 50% 43%,#a3edfa,#3987b3 52%,#112847);position:relative}output{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#071e35cc;padding:6px 12px;border-radius:12px;font-size:14px}button[aria-pressed=true]{background:#08766e;border-color:#ffda77}p{font-size:14px;color:#bcd4e8}#save{margin-left:auto;color:#ffde91}
+</style><main><header><h1>Верфь небесных держав</h1><a href="./?server=1&v=39">В игру</a></header>
+<nav><select id="realm" aria-label="Держава"></select><select id="asset" aria-label="Модель"></select></nav>
+<section><canvas id="model"></canvas><output id="caption">Загрузка…</output></section>
+<footer id="levels">Уровень <button id="save">Скачать GLB</button></footer>
+<p>Проведи пальцем по модели, чтобы повернуть её. Просмотр не меняет державу в игре.</p></main>
+<script src="js/realm3d.js?v=39"></script><script src="js/g3d.js?v=39"></script>
+<script>
+(async()=>{
+const $=id=>document.getElementById(id),canvas=$('model'),realm=$('realm'),asset=$('asset'),out=$('caption');
+const names=['Гелиос','Ледокол','Изумрудный змей','Альбатрос','Бастион','Сильфида','Самум','Орион'];
+['Солнечная Лига','Северные фьорды','Нефритовый двор','Лазурные острова','Медная кузня','Сады Эфира','Багряный султанат','Звёздная Арка'].forEach((name,j)=>realm.add(new Option(name,j+1)));
+const kinds={ship:'Флагман',town_hall:'Ратуша',academy:'Академия',shipyard:'Верфь',watchtower:'Дозорная башня',alliance_hall:'Зал альянса',fleet_command:'Штаб флота',captain_tavern:'Таверна',market:'Рынок',farm:'Ферма',windmill:'Мельница',sawmill:'Лесопилка',warehouse:'Склад',infirmary:'Лазарет',crystal_mine:'Шахта',stone_quarry:'Каменоломня',post_office:'Почта',aether_generator:'Генератор',repair_workshop:'Мастерская'};
+for(const k in kinds)asset.add(new Option(kinds[k],k));
+const meta=await (await fetch('kv3d/models.json')).json();
+let id,tier=3,angle=62;
+if(!G3D.init(canvas,{models:meta,onerror:()=>out.textContent='Ошибка загрузки модели'}))throw Error();
+G3D.show('port');
+function draw(){
+ const k=asset.value,ship=k==='ship',base=(ship?'ships/frigate':'buildings/'+k)+'_t'+tier+(ship&&tier===5?'_gold':'');
+ id=Realm3D.model(meta,+realm.value,base);
+ const d=meta[id].d,span=Math.max(d[3]-d[0],d[4]-d[1],d[5]-d[2]);
+ G3D.fit('port',{at:[0,(d[1]+d[4])/2,0],w:span*1.48,h:span*1.42});
+ G3D.sync('port',[{id,k:'show',p:[0,0,0],r:angle,clip:ship?'Cruise_spin':k==='windmill'?'Spin_Sails':k==='sawmill'?'Spin_Blade':null}]);
+ out.textContent=(ship?names[realm.selectedIndex]:kinds[k])+' · '+tier+' ур.';
+ for(const el of document.querySelectorAll('[data-level]'))el.setAttribute('aria-pressed',Number(el.dataset.level)===tier)
+}
+for(let j=1;j<=5;j++){const b=document.createElement('button');b.dataset.level=j;b.textContent=j;b.onclick=()=>{tier=j;draw()};$('levels').insertBefore(b,$('save'))}
+realm.onchange=draw;asset.onchange=()=>{angle=asset.value==='ship'?62:-23;draw()};
+canvas.onpointerdown=e=>canvas.setPointerCapture(e.pointerId);
+canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId)){angle+=e.movementX*.7;draw()}};
+$('save').onclick=()=>{const a=document.createElement('a');a.download=id.replaceAll('/','_')+'.glb';a.href=URL.createObjectURL(new Blob([Realm3D.binary(id,meta[id].d)],{type:'model/gltf-binary'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)};
+window.onresize=()=>{G3D.resize();draw()};draw()
+})().catch(()=>document.querySelector('output').textContent='Проверьте сеть и поддержку WebGL')
+</script></html>
