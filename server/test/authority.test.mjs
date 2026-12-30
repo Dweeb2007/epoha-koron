@@ -74,7 +74,7 @@ try {
   check('Старая версия не выполняется',(await call(a,{op:'command',id:'stale-0001',revision:staleRev,type:'dock.repair',args:{}})).code,'STALE_REV');
   await go('trip.dispatch',{to:'K'});
   check('Без ожидания рейс не завершён',(await send('run.tether')).code,'BAD_STATE');
-  await wait(20); await go('run.tether'); await go('run.board',{n:6}); await go('trip.return'); await wait(20);
+  await wait(20); await go('run.tether'); for(let i=0;i<6;i++){ await go('run.board',{n:1}); clock+=500; } await go('trip.return'); await wait(20);
   const repair = {op:'command',id:'repair-0001',revision:S.revision,type:'dock.repair',args:{}};
   S = await call(a,repair);
   check('Сервер списал цену ремонта',S.state.w,{wood:540,metal:380,crystal:60});

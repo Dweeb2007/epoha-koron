@@ -2,10 +2,13 @@
    Правила и числа живут в rules.js (KVR); здесь только показ и нажатия. Любое действие игрока — команда act(type, args). */
 (() => {
 'use strict';
-const R = KVR, $ = id => document.getElementById(id), VER = '0.8 · сюжет глав 1–21, звук, эффекты и движения, 3D, общее небо';
+const R = KVR, $ = id => document.getElementById(id);
+// Пока идёт приёмка, защищённый режим включается по ?server=1. Старый мир отдельно.
+const AUTHORITY = new URLSearchParams(location.search).get('server') === '1';
+const VER = AUTHORITY ? '0.9 · защищённый сервер (приёмка)' : '0.8 · прежний мир';
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ROM = ['—', 'I', 'II', 'III', 'IV', 'V'];
-let OFF = 0; const now = () => Date.now() + OFF;
+let OFF = 0, serverClock = 0, serverPerf = 0; const now = () => AUTHORITY && serverClock ? serverClock + Math.max(0,performance.now()-serverPerf) : Date.now() + OFF;
 const fmt = s => { s = Math.max(0, Math.ceil(s)); return s >= 3600 ? Math.floor(s / 3600) + ' ч ' + Math.floor(s % 3600 / 60) + ' мин' : Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const dur = s => s >= 3600 ? +(s / 3600).toFixed(1) + ' ч' : s >= 60 ? (s % 60 ? fmt(s) + ' мин' : s / 60 + ' мин') : Math.round(s) + ' с';
 const nf = n => String(Math.floor(n)).replace(/\B(?=(\d{3})+$)/g, '\u202f');
@@ -292,14 +295,14 @@ $('authF').addEventListener('submit', async e => {
   } catch (err) { m.className = 'amsg bad'; m.textContent = 'Нет связи с сервером. Проверьте интернет.'; }
   finally { btn.disabled = false; }
 });
-async function logout() { try { await cloudPush(true); } catch (e) { } const t = SESS && SESS.at; sSet(null); try { localStorage.removeItem(LKEY); } catch (e) { } if (t) try { await sbAuth('logout', {}, t); } catch (e) { } location.reload(); }
+async function logout() { if (!AUTHORITY) try { await cloudPush(true); } catch (e) { } const t=SESS&&SESS.at, cache=AUTHORITY?secureKey():LKEY; sSet(null); try { localStorage.removeItem(cache); } catch (e) { } if (t) try { await sbAuth('logout', {}, t); } catch (e) { } location.reload(); }
 $('logout').onclick = logout;
 
 /* ---------- сохранение: на устройстве и в облаке (таблица saves — одна строка на игрока) ---------- */
 let cloudDirty = 0, cloudBusy = 0, cloudErr = '', cloudAt = 0, pulled = false, syncTs = 0, KICKED = 0, pushT = 0;
 const DEV = Math.random().toString(36).slice(2, 10);
 function locLoad() { try { const x = JSON.parse(localStorage.getItem(LKEY) || 'null'); if (x && R.ok(x.S)) return x; } catch (e) { } return null; }
-function locSave() { if (S) try { localStorage.setItem(LKEY, JSON.stringify({ S, syncTs })); } catch (e) { } }
+function locSave() { if (AUTHORITY) return; if (S) try { localStorage.setItem(LKEY, JSON.stringify({ S, syncTs })); } catch (e) { } }
 function cloudStat() { if (cloudErr) return cloudErr; if (!cloudAt) return 'ещё не сохранялось'; const d = new Date(cloudAt); return 'сохранено в ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
 async function token() {
   if (!SESS) return null; if (SESS.exp - 60 > Date.now() / 1000) return SESS.at;
@@ -321,7 +324,7 @@ function kick() {
   document.body.appendChild(o); $('kickBtn').onclick = () => { try { localStorage.removeItem(LKEY); } catch (e) { } location.reload(); };
 }
 async function cloudPush(force, keepalive, claim) {
-  if (!S || !SESS || !SESS.id || KICKED || !pulled) return; if (!force && !cloudDirty) return; if (cloudBusy && !keepalive) return;
+  if (AUTHORITY || !S || !SESS || !SESS.id || KICKED || !pulled) return; if (!force && !cloudDirty) return; if (cloudBusy && !keepalive) return;
   cloudBusy = 1;
   if (!claim && !keepalive && await otherDev()) { cloudBusy = 0; return kick(); }
   cloudDirty = 0; const ts = S.ts, data = Object.assign({}, S, { dev: DEV }); if (EPO) data.epoha = EPO;   // прежнее сохранение «Короны» остаётся в той же строке как запасная копия
@@ -329,9 +332,10 @@ async function cloudPush(force, keepalive, claim) {
   catch (e) { cloudDirty = 1; cloudErr = navigator.onLine === false ? 'нет связи' : 'не удалось, повторим'; }
   finally { cloudBusy = 0; }
 }
-function dirty() { locSave(); cloudDirty = 1; clearTimeout(pushT); pushT = setTimeout(() => cloudPush(), 1500); }
+function dirty() { if (AUTHORITY) return; locSave(); cloudDirty = 1; clearTimeout(pushT); pushT = setTimeout(() => cloudPush(), 1500); }
 function takeCloud(raw) { if (!raw) return null; if (R.ok(raw)) { EPO = raw.epoha || null; const c = Object.assign({}, raw); delete c.epoha; delete c.dev; return c; } if (raw.v === 1 && Array.isArray(raw.b)) EPO = raw; return null; }
 async function pickState() {
+  if (AUTHORITY) return secureStart();
   let loc = locLoad(); if (loc && SESS && loc.S.uid && loc.S.uid !== SESS.id) loc = null;
   let cl = null; try { cl = takeCloud(await cloudPull()); pulled = true; } catch (e) { cloudErr = 'нет связи'; }
   if (cl && loc) { if ((loc.S.ts || 0) > (loc.syncTs || 0) && (cl.ts || 0) <= (loc.syncTs || 0)) { cloudDirty = 1; syncTs = loc.syncTs || 0; return loc.S; } syncTs = cl.ts || 0; return cl; }
@@ -341,6 +345,7 @@ async function pickState() {
 }
 /* раз в 20 секунд и при возврате связи: если при входе облако не ответило — сначала читаем его, потом занимаем игру за этим устройством */
 async function syncNow() {
+  if (AUTHORITY) return secureSync();
   if (!started || KICKED || !S) return;
   if (!pulled) {
     let cl; try { cl = takeCloud(await cloudPull()); } catch (e) { return; }
@@ -351,7 +356,94 @@ async function syncNow() {
 }
 setInterval(syncNow, 20000); addEventListener('online', () => setTimeout(syncNow, 1500));
 addEventListener('pagehide', () => { if (started && SESS && !KICKED) { locSave(); cloudPush(true, true); } });
-document.addEventListener('visibilitychange', () => { if (!started || !SESS || KICKED) return; if (document.hidden) { locSave(); cloudPush(true, true); } else otherDev().then(o => o && kick()); });
+document.addEventListener('visibilitychange', () => { if (AUTHORITY) { if (!document.hidden) secureSync(); return; } if (!started || !SESS || KICKED) return; if (document.hidden) { locSave(); cloudPush(true, true); } else otherDev().then(o => o && kick()); });
+
+/* ---------- защищённый режим: только серверные снимки, без отправки состояния ---------- */
+let secureRevision=0, secureBusy=false, secureReady=false, secureLegacy=false, secureAt=0;
+const secureKey = () => 'kv-authority-snapshot:'+(SESS?.id||'none');
+const pendingKey = () => 'kv-authority-pending:'+(SESS?.id||'none');
+const secureId = () => 'cmd-'+crypto.randomUUID();
+function pendingRead() { try { return JSON.parse(sessionStorage.getItem(pendingKey())||'null'); } catch { return null; } }
+function pendingSet(p) { try { p ? sessionStorage.setItem(pendingKey(),JSON.stringify(p)) : sessionStorage.removeItem(pendingKey()); } catch {} }
+function secureCache() {
+  if(!S||S.uid!==SESS?.id)return;
+  try{localStorage.setItem(secureKey(),JSON.stringify({state:S,revision:secureRevision,serverTime:serverClock}));}catch{}
+}
+async function secureFetch(payload) {
+  let t=await token(); if(!t)throw Error('NET');
+  for(let i=0;i<2;i++){
+    const r=await fetch(SB_URL+'/functions/v1/kv-game',{
+      method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'},
+      body:JSON.stringify(payload),signal:window.AbortSignal?.timeout?AbortSignal.timeout(12000):undefined
+    });
+    if(r.status===401&&i===0){
+      const a=await sbAuth('token?grant_type=refresh_token',{refresh_token:SESS.rt});
+      if(!a.ok||!keep(a.j))throw Error('AUTH');t=SESS.at;continue;
+    }
+    if(!r.ok&&r.status!==400)throw Error(r.status===401?'AUTH':'NET');
+    const j=await r.json(); if(!j||typeof j.ok!=='boolean')throw Error('NET');
+    return j;
+  }
+  throw Error('AUTH');
+}
+function secureApply(j,boot=false) {
+  if(!Number.isSafeInteger(j.revision)||!Number.isSafeInteger(j.serverTime))return;
+  if(j.revision<secureRevision)return;
+  if(j.state&&(!R.ok(j.state)||j.state.uid!==SESS?.id))throw Error('BAD_SNAPSHOT');
+  secureRevision=j.revision;serverClock=j.serverTime;serverPerf=performance.now();secureLegacy=!!j.legacy;
+  secureReady=true;pulled=true;secureAt=Date.now();cloudAt=secureAt;cloudErr='';
+  S=j.state||null;if(S)secureCache();
+  if(j.sky){skyOK=true;skyOff=Date.now()-j.sky.now;stamp(j.sky.run);stamp(j.sky.assist);SKY=j.sky;}
+  if(started&&S&&!boot){onEvents(j.events||[]);if(SKY)onSky();else render();}
+}
+async function secureRecover() {
+  const pending=pendingRead(); if(!pending)return true;
+  const r=await secureFetch(pending);
+  pendingSet(null);secureApply(r);
+  if(!r.ok)toast(ERR[r.code]||'Команда не выполнена. Повторите действие.',1);
+  return r.ok;
+}
+async function secureStart() {
+  secureBusy=true;
+  try {
+    if(pendingRead())await secureRecover();
+    const j=await secureFetch({op:'sync'});if(!j.ok)throw Error('NET');
+    secureApply(j,true);return S;
+  }catch{
+    secureReady=false;cloudErr='нет связи · только просмотр';
+    try {const x=JSON.parse(localStorage.getItem(secureKey())||'null');if(x?.state?.uid===SESS.id&&R.ok(x.state)){secureRevision=x.revision;serverClock=x.serverTime;serverPerf=performance.now();return x.state;}}catch{}
+    return null;
+  }finally{secureBusy=false;}
+}
+async function secureSync(){
+  if(!started||!S||!SESS||secureBusy||document.hidden)return;
+  secureBusy=true;
+  try{
+    await secureRecover();
+    const j=await secureFetch({op:'sync'});if(!j.ok)throw Error('NET');secureApply(j);
+  }catch{secureReady=false;cloudErr='нет связи · только просмотр';}
+  finally{secureBusy=false;}
+}
+async function secureAction(payload){
+  if(!SESS||secureBusy)return {ok:false,code:'QUEUE_BUSY'};
+  secureBusy=true;
+  try{
+    if(pendingRead()){await secureRecover();return {ok:false,code:'STALE_REV'};}
+    if(!secureReady&&payload.op!=='create'){
+      const j=await secureFetch({op:'sync'});secureApply(j);return {ok:false,code:'STALE_REV'};
+    }
+    if(payload.op!=='create')payload.revision=secureRevision;
+    payload.id=secureId();pendingSet(payload);
+    let r;for(let attempt=0;attempt<2;attempt++){
+      try{r=await secureFetch(payload);break;}catch(e){if(attempt===1)throw e;}
+    }
+    pendingSet(null);secureApply(r);return r;
+  }catch(e){
+    secureReady=false;cloudErr='нет связи · команда ожидает подтверждения';
+    return {ok:false,code:'NET'};
+  }finally{secureBusy=false;}
+}
+const secureText = code => ({NET:'Нет связи с сервером. Действие не повторится дважды.',STALE_REV:'Порт обновлён. Нажмите ещё раз.',QUEUE_BUSY:'Подождите завершения предыдущей команды.',RATE_LIMIT:'Слишком много действий. Подождите немного.',LEGACY_CONFIRM:'Подтвердите создание нового защищённого порта.'})[code]||ERR[code]||ERR.BAD_STATE;
 
 /* ---------- установка на главный экран ---------- */
 let instEv = null;
@@ -394,11 +486,18 @@ function showOnb() {
       <div class="shipc">${spic(1, 'sh1')}<div><b>Почтовик</b><small>Ваш первый корабль: прочность 600, скорость 14, трюм 100, шесть мест.</small></div></div>
       <p class="note">Порт у всех школ общий — Тихая Гавань. Школа даёт свой приём в спасательном рейсе.</p></div>
       <div><div class="sch">${Object.keys(SCH).map(k => `<button type="button" class="sc${k === school ? ' on' : ''}" data-sc="${k}">${I(SCH[k].em)}<span><b>${SCH[k].n}</b><small><u>${SCH[k].p}</u>: ${SCH[k].d}</small></span></button>`).join('')}</div>
-      <div class="acts"><button class="btn go" id="oGo">В порт!</button></div></div></div>`;
+      <div class="acts"><button class="btn go" id="oGo">В порт!</button></div>${AUTHORITY && secureLegacy ? '<p class="note warn">Ваш старый порт сохранён отдельно. Создание защищённого порта начнёт новый прогресс; старое сохранение не удалится.</p><label class="fld"><span><input type="checkbox" id="legacyConfirm"> Начать новый защищённый порт</span></label><a class="btn lnk" href="?legacy=1">Открыть прежнюю версию</a>' : ''}</div></div>`;
     $('oName').value = nm;
     $('onbB').querySelectorAll('[data-sc]').forEach(b => b.onclick = () => { school = b.dataset.sc; draw(); });
-    $('oGo').onclick = () => {
+    $('oGo').onclick = async () => {
       const n = $('oName').value.trim(); if (n.length < 2) { toast('Введите имя капитана (от 2 символов).', 1); $('oName').focus(); return; }
+      if(AUTHORITY){
+        if(secureLegacy&&!$('legacyConfirm')?.checked){toast('Подтвердите создание нового защищённого порта.',1);return;}
+        const btn=$('oGo');btn.disabled=true;
+        try{const r=await secureAction({op:'create',name:n.slice(0,20),school,confirmLegacy:!!$('legacyConfirm')?.checked});
+          if(!r.ok&&!S){toast(secureText(r.code),1);return;}if(S)enter(true);
+        }finally{btn.disabled=false;}return;
+      }
       S = R.newState(SESS && SESS.id, n.slice(0, 20), school, now()); syncTs = 0; enter(true);
     };
   };
@@ -418,16 +517,17 @@ function enter(claim) {
   $('splash').hidden = true; $('splash').classList.remove('ob', 'kb'); $('onb').hidden = true; $('game').hidden = false; document.body.classList.add('ingame');
   started = true; view = 'port'; sel = null; S.uid = SESS && SESS.id || S.uid; closeSheet(); objWas = '';
   init3d();
-  const ev = R.advance(S, now()); locSave(); camP.c.s = 0; camP.fit(); camP.center(768, 470); render(); onEvents(ev, true);
-  if (SESS) { cloudDirty = 1; cloudPush(true, false, claim); }
+  const ev = AUTHORITY?[]:R.advance(S, now()); locSave(); camP.c.s = 0; camP.fit(); camP.center(768, 470); render(); onEvents(ev, true);
+  if (SESS && !AUTHORITY) { cloudDirty = 1; cloudPush(true, false, claim); } if(AUTHORITY&&SKY)onSky();
   setTimeout(preload, 600); unreadWas = S.mail.filter(m => !m.read).length; if (SOK) setTimeout(() => SND.preload(['ui_click', 'ui_open', 'ui_close', 'ui_page', 'ui_confirm', 'ui_error', 'ui_quest', 'ui_reward']), 1500);
   if (G3) setTimeout(() => { const C = KS.CH[S.chapter]; if (C) G3D.preload(Object.keys(C.nodes).map(k => C.nodes[k].m)); }, 2500);
 }
 
 /* ---------- команды и время ---------- */
 let cseq = 0;
-function act(type, args, quiet) {
+async function act(type, args, quiet) {
   if (!S || KICKED) return { ok: false };
+  if(AUTHORITY){const r=await secureAction({op:'command',type,args:args||{}});if(!r.ok&&!quiet)toast(secureText(r.code),1);return r;}
   const r = R.cmd(S, { id: (S.uid || 'p').slice(0, 8) + '-' + Date.now().toString(36) + '-' + (cseq++), type, args: args || {} }, now());
   if (r.ok || (r.events && r.events.length)) dirty(); if (!r.ok && !quiet) toast(ERR[r.code] || ERR.BAD_STATE, 1);
   if (r.ok) skyAfter(type);
@@ -460,6 +560,7 @@ function onEvents(ev, boot) {
 let lastW = '', lastProdPush = 0;
 function tick() {
   if (!S || !started || KICKED) return;
+  if(AUTHORITY){if(MS.until&&now()>=MS.until){MS.until=0;MS.found=true;render();}live();return;}
   const ev = R.advance(S, now());
   if (ev.length) { onEvents(ev); dirty(); render(); }
   else {
@@ -951,12 +1052,13 @@ function renderAssist() {
 let gPos = .5;
 function gangMove() { const m = $('gMark'); if (!m) return; gPos = S.school === 'red' ? .5 : .5 + .44 * Math.sin(performance.now() / 520) * Math.cos(performance.now() / 1730); m.style.left = (gPos * 100) + '%'; }
 async function ownPickup() {   // свой двигатель: если рейс объявлен в общем небе, сначала спрашиваем сервер — вдруг его уже везёт помощник
+  if(AUTHORITY){if((await act('run.pickup')).ok)sfx('ship_winch');return;}
   const run = SKY && SKY.run;
   if (run && run.engine !== 'port') {
     const r = await scmd('run.pickup', { run: run.id });
     if (!r.ok) { toast(r.code === 'NET' ? 'Нет связи с сервером. Повторите.' : r.run && r.run.carrier_name ? 'Двигатель уже забрал капитан ' + r.run.carrier_name + '.' : ERR[r.code] || ERR.BAD_STATE, 1); return; }
   }
-  if (act('run.pickup').ok) sfx('ship_winch');
+  if ((await act('run.pickup')).ok) sfx('ship_winch');
 }
 $('mB').addEventListener('click', async e => {
   const b = e.target.closest('[data-m]'); if (!b) return; const m = b.dataset.m;
@@ -987,7 +1089,7 @@ $('mB').addEventListener('click', async e => {
     const r = await scmd(m === 'as-pick' ? 'run.pickup' : 'trip.return', { run: AS.id });
     if (!r.ok) toast(r.code === 'NET' ? 'Нет связи с сервером. Повторите.' : r.run && r.run.carrier_name && r.run.carrier !== SKY.me ? 'Двигатель уже забрал капитан ' + r.run.carrier_name + '.' : ERR[r.code] || ERR.BAD_STATE, 1);
     else if (r.run) skyTake(r.run);
-  } else if (m === 'as-home') { const id = AS.id; asGone = id; AS = null; renderMission.sig = ''; render(); scmd('party.leave', { run: id }); }
+  } else if (m === 'as-home' && AS) { const id = AS.id; const r=await scmd('party.leave',{run:id});if(r.ok){asGone=id;AS=null;renderMission.sig='';render();}else toast(secureText(r.code),1); }
 });
 
 /* ---------- общее небо: много игроков (серверная часть — server/sql/karavan_1.sql) ---------- */
@@ -998,6 +1100,7 @@ function myCard() { const tr = S.ship.trip, e = tr && tr.t[tr.t.length - 1]; ret
 function stamp(run) { if (run) { const t = now(); run.homeAt = run.home_ms == null ? null : t + run.home_ms; run.members.forEach(m => { m.at = t + m.eta_ms; }); } return run; }   // сроки сервера → наши часы
 function skyTake(run) { if (SKY && run && SKY.assist && SKY.assist.id === run.id) { SKY.assist = AS = stamp(run); renderMission.sig = ''; render(); } }
 async function skySync() {
+  if(AUTHORITY){if(Date.now()-secureAt<2500)return;return secureSync();}
   if (!started || !S || KICKED || !SESS || skyBusy || (skyOK === false && Date.now() - skyAt < 60000)) return;
   skyBusy = true; skyAt = Date.now();
   try { const r = await rpc('kv_sync', { p: myCard() }); if (r && r.ok) { skyOK = true; skyOff = Date.now() - r.now; stamp(r.run); stamp(r.assist); SKY = r; onSky(); } }
@@ -1006,14 +1109,15 @@ async function skySync() {
 }
 async function scmd(type, args) {   // команда серверу: у каждой свой номер, повтор не выполняется дважды
   if (!SESS) return { ok: false, code: 'NET' };
+  if(AUTHORITY){const a=type==='party.create'?{open:args?.open!==false}:args||{};return secureAction({op:'world',type,args:a});}
   let r; try { r = await rpc('kv_cmd', { p_id: (SESS.id || 'player').slice(0, 8) + '-' + Date.now().toString(36) + '-' + (cseq++), p_type: type, p_args: args || {} }); } catch (e) { return { ok: false, code: 'NET' }; }
   setTimeout(skySync, 60); return r || { ok: false, code: 'BAD_STATE' };
 }
-function onSky() {   // сервер сообщил новости: применяем к своему рейсу
+async function onSky() {   // сервер сообщил новости: применяем к своему рейсу
   const Rn = S.run, sr = SKY.run, me = SKY.me, other = Rn.engine === 'carried' && Rn.carrier && Rn.carrier !== S.uid;
-  if (sr) {
-    if (sr.engine === 'carried' && sr.carrier !== me && Rn.engine === 'tethered') { if (act('run.assist', { by: sr.carrier, name: sr.carrier_name }, 1).ok) toast('Капитан ' + (sr.carrier_name || '') + ' подобрал двигатель и везёт в ваш порт.'); }
-    else if (sr.engine === 'tethered' && other) { if (act('run.assist.back', {}, 1).ok) toast('Помощник пропал — двигатель снова на тросе.', 1); }
+  if (sr && !AUTHORITY) {
+    if (sr.engine === 'carried' && sr.carrier !== me && Rn.engine === 'tethered') { if ((await act('run.assist', { by: sr.carrier, name: sr.carrier_name }, 1)).ok) toast('Капитан ' + (sr.carrier_name || '') + ' подобрал двигатель и везёт в ваш порт.'); }
+    else if (sr.engine === 'tethered' && other) { if ((await act('run.assist.back', {}, 1)).ok) toast('Помощник пропал — двигатель снова на тросе.', 1); }
     else if (sr.engine === 'port' && sr.delivered_by !== me && (Rn.engine === 'tethered' || other)) act('run.delivered', { by: sr.delivered_by, name: sr.delivered_name }, 1);
     if ((S.run.engine === 'port' || S.run.engine === 'installed') && !onSky.closing) { onSky.closing = 1; scmd('run.close').then(() => { onSky.closing = 0; }); }
   }
@@ -1021,7 +1125,7 @@ function onSky() {   // сервер сообщил новости: примен
   const d = $('skyDot'), n = SKY.calls.length; d.hidden = !n; d.textContent = n; d.parentNode.classList.toggle('pulse', n > 0 && !AS);
   render();
 }
-function skyAfter(type) {   // владелец сообщает серверу о своём рейсе, если позвал на помощь
+function skyAfter(type) { if(AUTHORITY)return;   // владелец сообщает серверу о своём рейсе, если позвал на помощь
   const run = SKY && SKY.run, Rn = S.run; if (!run || skyOK !== true) return;
   if (type === 'run.tether' || type === 'run.board') scmd('run.report', { engine: Rn.engine === 'aboard' ? 'aboard' : 'tethered', aboard: Rn.aboard, station: Rn.aboard < 6 });
   else if (type === 'trip.return' && Rn.engine === 'carried' && Rn.carrier === S.uid) scmd('trip.return', { run: run.id });
@@ -1050,7 +1154,7 @@ async function skyDo(a, v) {
   else if (a === 'sky-close') await scmd('run.close');
   else {
     const code = (($('skyCode') || {}).value || '').trim(); if (a === 'sky-code' && code.length < 6) return toast('В коде шесть знаков.', 1);
-    const r = await scmd('party.join', a === 'sky-code' ? { code } : { run: +v });
+    const r = await scmd('party.join', a === 'sky-code' ? { code:AUTHORITY?code.toUpperCase():code } : { run: AUTHORITY?v:+v });
     if (!r.ok) return toast(JERR[r.code] || (r.code === 'BAD_STATE' ? 'Это ваш собственный рейс.' : ERR.BAD_STATE), 1);
     skyCodeV = ''; asGone = 0; closeSheet(); if (!SKY.assist) { SKY.assist = AS = stamp(r.run); renderMission.sig = ''; render(); }
   }
@@ -1066,10 +1170,10 @@ $('shX').onclick = closeSheet;
 $('sheet').addEventListener('input', e => { if (e.target.id === 'skyCode') skyCodeV = e.target.value.toUpperCase(); const k = e.target.dataset.snd; if (k && SOK) { SND.set({ [k]: +e.target.value / 100 }); e.target.nextElementSibling.textContent = e.target.value + '%'; } });
 $('sheet').addEventListener('change', e => { const k = e.target.dataset.snd; if (k && SOK) { sndMenu = SND.get(); sndScene(); if (k === 'sfx') sfx('ui_confirm'); } });
 $('sheet').addEventListener('click', e => { if (e.target === $('sheet')) return closeSheet(); const m = e.target.closest('[data-m]'); if (m) return void (m.dataset.m === 's-pick' ? act('story.do', { opt: m.dataset.v }) : m.dataset.m === 's-do' ? act('story.do') : 0); const a = e.target.closest('[data-a]'); if (a) doA(a.dataset.a, a.dataset.v); });
-function doA(a, v) {
+async function doA(a, v) {
   switch (a) {
-    case 'build': { const r = act(S.b[v] ? 'build.upgrade' : 'build.start', { kind: v }); if (r.ok && !S.b[v]) closeSheet(); break; }
-    case 'assign': if (act('crew.assign', { id: v }).ok) toast(CAP[v].n + ' ведёт корабль.'); break;
+    case 'build': { const r = await act(S.b[v] ? 'build.upgrade' : 'build.start', { kind: v }); if (r.ok && !S.b[v]) closeSheet(); break; }
+    case 'assign': if ((await act('crew.assign', { id: v })).ok) toast(CAP[v].n + ' ведёт корабль.'); break;
     case 'crew': openSheet('Экипаж', shCrew); break;
     case 'sky': openSheet('Общее небо', shSky); break;
     case 'sky-call': case 'sky-close': case 'sky-join': case 'sky-code': skyDo(a, v); break;
@@ -1079,10 +1183,10 @@ function doA(a, v) {
     case 'listen': act('radio.listen'); break;
     case 'restore': act('shipyard.restore'); break;
     case 'shipup': act('ship.upgrade'); break;
-    case 'fly': { const r = act('trip.dispatch', { to: v }); if (r.ok) { sel = null; render(); mapHome(true); } break; }
+    case 'fly': { const r = await act('trip.dispatch', { to: v }); if (r.ok) { sel = null; render(); mapHome(true); } break; }
     case 'mail': openMail(v); break;
     case 'mails': openSheet('Письма', shMail); break;
-    case 'claim': { const r = act('mail.claim', {}, 1); if (!r.ok) toast(r.code === 'CARGO_FULL' ? 'На складе нет места.' : ERR.BAD_STATE, 1); openMail('owed'); break; }
+    case 'claim': { const r = await act('mail.claim', {}, 1); if (!r.ok) toast(r.code === 'CARGO_FULL' ? 'На складе нет места.' : ERR.BAD_STATE, 1); openMail('owed'); break; }
     case 'chap': if (!story && +v <= Math.min(S.chapter, CHPIC)) { story = { ids: [], lines: [['#', 'Глава ' + v + '\n' + CHT[+v]]], i: 0 }; sayDraw(); } break;
     case 'craft': act('craft.start', { item: v }); break;
     case 'site': siteMap = false; sel = null; render(); break;
@@ -1091,8 +1195,8 @@ function doA(a, v) {
     case 'port': closeSheet(); toPort(); break;
     case 'close': closeSheet(); break;
     case 'install-app': install(); break;
-    case 'reset': openSheet('Начать заново?', () => `<p>Порт, корабль и пройденные главы будут сброшены. Вернуть их будет нельзя.</p><div class="acts"><button class="btn" data-a="close">Отмена</button><button class="btn bad" data-a="reset2">Сбросить</button></div>`, 1); break;
-    case 'reset2': closeSheet(); started = false; S = null; AS = null; if (SKY && SKY.run) scmd('run.close'); if (G3) G3D.show(null); portSig = mapSig = ''; renderMission.sig = ''; renderPort.hint = null; try { localStorage.removeItem(LKEY); } catch (e) { } showOnb(); sndScene(); break;
+    case 'reset': if(AUTHORITY){toast('Защищённый порт нельзя сбросить с устройства.',1);break;} openSheet('Начать заново?', () => `<p>Порт, корабль и пройденные главы будут сброшены. Вернуть их будет нельзя.</p><div class="acts"><button class="btn" data-a="close">Отмена</button><button class="btn bad" data-a="reset2">Сбросить</button></div>`, 1); break;
+    case 'reset2': if(AUTHORITY)break; closeSheet(); started = false; S = null; AS = null; if (SKY && SKY.run) scmd('run.close'); if (G3) G3D.show(null); portSig = mapSig = ''; renderMission.sig = ''; renderPort.hint = null; try { localStorage.removeItem(LKEY); } catch (e) { } showOnb(); sndScene(); break;
     case 'sound': sndMenu = SND.get(); openSheet('Звук', shSound, 1); break;
     case 'snd-on': SND.set({ on: SND.get().on ? 0 : 1 }); sndMenu = SND.get(); sndScene(); if (sheetFn) sheetFn(); break;
     case 'logout': logout(); break;
@@ -1194,7 +1298,7 @@ function shCrew() {
 function shMenu() {
   const s = SCH[S.school] || SCH.blue;
   return `<div class="row"><img class="pic s" src="kv/${s.em}.webp" alt=""><div class="txt"><h3>Капитан ${esc(S.name)}</h3><p>${s.n}. ${s.p}: ${s.d}</p><p class="note">Облако: ${esc(cloudStat())}. Версия ${VER}.${SESS && SESS.email ? '<br>Аккаунт: ' + esc(SESS.email) : ''}</p></div></div>
-   <div class="acts">${SOK ? '<button class="btn lnk" data-a="sound">Звук</button>' : ''}${$('install').hidden ? '' : '<button class="btn lnk" data-a="install-app">Установить на телефон</button>'}<button class="btn lnk" data-a="reset">Начать заново</button><button class="btn bad" data-a="logout">Выйти</button></div>`;
+   <div class="acts">${SOK ? '<button class="btn lnk" data-a="sound">Звук</button>' : ''}${$('install').hidden ? '' : '<button class="btn lnk" data-a="install-app">Установить на телефон</button>'}${AUTHORITY?'':'<button class="btn lnk" data-a="reset">Начать заново</button><a class="btn lnk" href="?server=1">Защищённый тест</a>'}<button class="btn bad" data-a="logout">Выйти</button></div>`;
 }
 /* Громкость хранится на устройстве. Значения ползунков берём из снимка sndMenu: пока палец тянет ползунок, окно не перерисовывается. */
 function shSound() {
@@ -1231,7 +1335,7 @@ function sayDraw() {
   box.innerHTML = ch ? `${cn && cn <= CHPIC ? I(chImg(cn)) : ''}<small>${esc(ch[0])}</small><p>${esc(ch[1] || '')}</p><i>дальше ›</i>` : `${c && c.img ? I(c.img) : ''}${c ? `<b>${c.n}${c.r ? ' · ' + c.r.charAt(0).toLowerCase() + c.r.slice(1) : ''}</b>` : ''}<p>${esc(txt)}</p><i>дальше ›</i>`;
   $('story').classList.toggle('chap', !!ch); $('story').hidden = false;
 }
-$('story').onclick = () => { if (!story) return; sfx('ui_page', { vol: .7 }); if (++story.i < story.lines.length) return sayDraw(); const ids = story.ids; story = null; $('story').hidden = true; if (ids.length) act('scene.seen', { ids }, 1); };
+$('story').onclick = async () => { if(AUTHORITY&&secureBusy)return; if (!story) return; sfx('ui_page', { vol: .7 }); if (++story.i < story.lines.length) return sayDraw(); const ids = story.ids; story = null; $('story').hidden = true; if (ids.length) await act('scene.seen', { ids }, 1); };
 
 /* ---------- мелочи ---------- */
 document.addEventListener('gesturestart', e => e.preventDefault());   // iPhone: страница не должна увеличиваться щипком
@@ -1241,5 +1345,5 @@ function preload() { ['bg/storm', 'cap/nika', 'cap/bram', 'cap/tikhon', 'cap/mir
 /* ---------- старт страницы ---------- */
 SESS = sGet(); if (SESS && SESS.at) showSigned(); else showLogin(); updInst(); sndScene();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
-if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.__kv = { get S() { return S; }, R, act, snd: () => SOK ? SND.stat() : null, fx: () => FOK ? FX.stat() : null, story: () => R.story(S), sky: () => SKY, sync: skySync, g3: () => G3 ? G3D.stat() : null, skip: ms => { OFF += ms; tick(); }, view: () => view };
+if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.__kv = { get S() { return S; }, R, act, snd: () => SOK ? SND.stat() : null, fx: () => FOK ? FX.stat() : null, story: () => R.story(S), sky: () => SKY, sync: skySync, g3: () => G3 ? G3D.stat() : null, skip: ms => { if(!AUTHORITY){OFF += ms;tick();} }, view: () => view };
 })();

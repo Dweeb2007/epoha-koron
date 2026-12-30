@@ -52,9 +52,9 @@ Deno.serve(async req => {
     try { payload = await readBody(req); }
     catch { return reply({ok:false,code:"BAD_REQUEST"},400); }
     const repo = {
-      load: (uid: string, commandId: string | null) => rpc("kv_authority_load",{p_user:uid,p_id:commandId}),
-      commit: (x: {uid:string;expected:number;id:string|null;request:unknown;state:unknown;result:unknown}) =>
-        rpc("kv_authority_commit",{p_user:x.uid,p_expected:x.expected,p_id:x.id,p_request:x.request,p_state:x.state,p_result:x.result})
+      load: (uid: string, commandId: string | null, req: {op:string; type?:string; args?:{run?:string;code?:string}}) => rpc("kv_world_load",{p_user:uid,p_id:commandId,p_target:req.op==="world" && req.type==="party.join" ? req.args?.run ?? null : null,p_code:req.op==="world" && req.type==="party.join" ? req.args?.code ?? null : null}),
+      commit: (x: {uid:string;expected:number;id:string|null;request:unknown;state:unknown;result:unknown;run:unknown;membership:string|null}) =>
+        rpc("kv_world_commit",{p_user:x.uid,p_expected:x.expected,p_id:x.id,p_request:x.request,p_state:x.state,p_result:x.result,p_run:x.run,p_membership:x.membership})
     };
     const result = await play({rules, repo, uid:id, request:payload});
     return reply(result, result.code === "BAD_REQUEST" ? 400 : 200);
