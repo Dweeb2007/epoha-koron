@@ -6,7 +6,7 @@
   if (typeof module === 'object' && module.exports) module.exports = factory(require('./story.js'), require('./gd.js')); else root.KVR = factory(root.KVS, root.KVG);
 })(typeof self !== 'undefined' ? self : this, function (ST, GD) {
   'use strict';
-  const VERSION = 'm3-research';   // m1-3: сюжет глав 4–21 (story.js) по таблицам баланса (gd.js): награды глав, сюжетные предметы, рецепты, узлы сбора
+  const VERSION = 'm4-fleets';   // m1-3: сюжет глав 4–21 (story.js) по таблицам баланса (gd.js): награды глав, сюжетные предметы, рецепты, узлы сбора
   const RES = ['wood', 'metal', 'crystal'];
 
   /* ---------- баланс (стр. 9, 11, 14, 15 ТЗ). Те же числа лежат в таблицах shared/balance; сверку ведёт tests/gamedata.test.js ---------- */
@@ -50,8 +50,8 @@
     quarry: { slot: 'P04', hall: 1, active: 1 }, mast: { slot: 'Radio', hall: 1 }, tower: { slot: 'P05', hall: 2, active: 1, ch: 4 }, warehouse: { slot: 'P06', hall: 1, active: 1 },
     academy: { slot: 'P07', hall: 2, active: 1, ch: 4 }, hall: { slot: 'P08', hall: 1, active: 1 }, generator: { slot: 'P09', hall: 3, active: 1, ch: 7 },
     mine: { slot: 'P10', hall: 2, active: 1 }, infirmary: { slot: 'P11', hall: 2, active: 1, ch: 4 }, market: { slot: 'P12', hall: 2, active: 1, ch: 4 },
-    alliance: { slot: 'P13', hall: 2 }, command: { slot: 'P14', hall: 2 }, workshop: { slot: 'P15', hall: 2, active: 1 },   // дополнительные места очереди производства
-    tavern: { slot: 'P16', hall: 3 }, post: { slot: 'P17', hall: 1, active: 1, ch: 4 }, shipyard: { slot: 'P18', hall: 1, active: 1 }
+    alliance: { slot: 'P13', hall: 2, active: 1, ch: 6 }, command: { slot: 'P14', hall: 2, active: 1, ch: 6 }, workshop: { slot: 'P15', hall: 2, active: 1 },   // дополнительные места очереди производства
+    tavern: { slot: 'P16', hall: 3, active: 1, ch: 6 }, post: { slot: 'P17', hall: 1, active: 1, ch: 4 }, shipyard: { slot: 'P18', hall: 1, active: 1 }
   };
   const MAXLV = 5;
 

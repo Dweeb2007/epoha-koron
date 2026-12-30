@@ -56,8 +56,9 @@ Deno.serve(async req => {
       return reply(await rpc("kv_map_snapshot",{p_user:id}));
     }
     if (payload && typeof payload === "object" && ["map_tick","map_action"].includes(payload.op)) {
-      if (payload.op === "map_tick" && Object.keys(payload).length === 1)
-        return reply(await rpc("kv_map_play",{p_user:id,p_action:null,p_id:null,p_args:{}}));
+      if (payload.op === "map_tick" && Object.keys(payload).every(k=>["op","fleet"].includes(k)) &&
+          (payload.fleet===undefined || typeof payload.fleet==="string" && /^[1-3]$/.test(payload.fleet)))
+        return reply(await rpc("kv_map_play",{p_user:id,p_action:null,p_id:null,p_args:payload.fleet?{fleet:payload.fleet}:{}}));
       if (payload.op !== "map_action" || Object.keys(payload).some(k=>!["op","action","id","args"].includes(k)) ||
           typeof payload.action!=="string" || !/^[a-z_]{2,30}$/.test(payload.action) ||
           typeof payload.id!=="string" || !/^[A-Za-z0-9_-]{8,80}$/.test(payload.id) ||

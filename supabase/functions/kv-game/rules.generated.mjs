@@ -410,10 +410,10 @@ const ST = (function () {
   return { SLOTS, PORTX, CH, FIRST, LAST, TITLES };
 })();
 
-// rules.js SHA256 025a64a62461eccc9f410d432e9287a0a3a18df065b135c4591b80861a029f4f
+// rules.js SHA256 8849885282cfb55c3ee72e02c0366c34181f3cd69729d60437510e28af1416aa
 const R = (function (ST, GD) {
   'use strict';
-  const VERSION = 'm3-research';   // m1-3: сюжет глав 4–21 (story.js) по таблицам баланса (gd.js): награды глав, сюжетные предметы, рецепты, узлы сбора
+  const VERSION = 'm4-fleets';   // m1-3: сюжет глав 4–21 (story.js) по таблицам баланса (gd.js): награды глав, сюжетные предметы, рецепты, узлы сбора
   const RES = ['wood', 'metal', 'crystal'];
 
   /* ---------- баланс (стр. 9, 11, 14, 15 ТЗ). Те же числа лежат в таблицах shared/balance; сверку ведёт tests/gamedata.test.js ---------- */
@@ -457,8 +457,8 @@ const R = (function (ST, GD) {
     quarry: { slot: 'P04', hall: 1, active: 1 }, mast: { slot: 'Radio', hall: 1 }, tower: { slot: 'P05', hall: 2, active: 1, ch: 4 }, warehouse: { slot: 'P06', hall: 1, active: 1 },
     academy: { slot: 'P07', hall: 2, active: 1, ch: 4 }, hall: { slot: 'P08', hall: 1, active: 1 }, generator: { slot: 'P09', hall: 3, active: 1, ch: 7 },
     mine: { slot: 'P10', hall: 2, active: 1 }, infirmary: { slot: 'P11', hall: 2, active: 1, ch: 4 }, market: { slot: 'P12', hall: 2, active: 1, ch: 4 },
-    alliance: { slot: 'P13', hall: 2 }, command: { slot: 'P14', hall: 2 }, workshop: { slot: 'P15', hall: 2, active: 1 },   // дополнительные места очереди производства
-    tavern: { slot: 'P16', hall: 3 }, post: { slot: 'P17', hall: 1, active: 1, ch: 4 }, shipyard: { slot: 'P18', hall: 1, active: 1 }
+    alliance: { slot: 'P13', hall: 2, active: 1, ch: 6 }, command: { slot: 'P14', hall: 2, active: 1, ch: 6 }, workshop: { slot: 'P15', hall: 2, active: 1 },   // дополнительные места очереди производства
+    tavern: { slot: 'P16', hall: 3, active: 1, ch: 6 }, post: { slot: 'P17', hall: 1, active: 1, ch: 4 }, shipyard: { slot: 'P18', hall: 1, active: 1 }
   };
   const MAXLV = 5;
 

@@ -5,7 +5,7 @@
 const R = KVR, $ = id => document.getElementById(id);
 // Защищённый сервер — основной. Прежний мир только по ?legacy=1, отдельно.
 const AUTHORITY = new URLSearchParams(location.search).get('legacy') !== '1';
-const VER = AUTHORITY ? '0.12.1 · академия 25' : '0.8 · прежний мир';
+const VER = AUTHORITY ? '0.13 · штаб флота' : '0.8 · прежний мир';
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ROM = ['—', 'I', 'II', 'III', 'IV', 'V'];
 let OFF = 0, serverClock = 0, serverPerf = 0; const now = () => AUTHORITY && serverClock ? serverClock + Math.max(0,performance.now()-serverPerf) : Date.now() + OFF;
@@ -1232,6 +1232,7 @@ async function doA(a, v) {
     case 'city-building': openB(v);break;
     case 'research-tab': techTab=v;if(sheetFn)sheetFn();break;
     case 'shared-research': openWorld(v);break;
+    case 'stage4': if(AUTHORITY)openWorld('stage-'+v);break;
     case 'research': await act('research.start',{id:v});break;
     case 'market-tier': marketTier=+v;if(sheetFn)sheetFn();break;
     case 'market-start': await act('market.start',{id:v});break;
@@ -1326,6 +1327,9 @@ function marketBlock(){
 }
 function cityInfo(kind,L){
  switch(kind){
+  case 'command':return 'Штаб открывает эскадры и межмировой фронт. Второй флот: штаб I и ратуша III, третий: штаб III и ратуша V.';
+  case 'tavern':return 'Найм шести капитанов (30 уровней) и обучение экипажей до уровня '+L+'.';
+  case 'alliance':return 'Эскадра: до '+Math.min(8,3+L)+' флотов. Альянсовые доставки и исследования.';
   case 'academy':return '25 уровней развития. Личные исследования: 120 технологий, 720 ступеней.';
   case 'farm':return 'Провизия: '+R.itemProduction(S,kind,L).toFixed(1)+' ед./ч. В запасе: '+(S.items.food_crate|0)+'/99.';
   case 'generator':return 'Эфирные ячейки: '+R.itemProduction(S,kind,L)+' ед./ч. В запасе: '+(S.items.aether_cell|0)+'/99.';
@@ -1357,6 +1361,10 @@ function openB(kind) {
     if (kind === 'shipyard') {
       if (lv === 0) sp = j && j.k === 'restore' ? `<p class="cost"><span>${I('ui/item_hammer')}Запускаем верфь: <span data-cd="${j.end}"></span></span></p>` : `<p class="note">Верфь повреждена бурей. Корабль летает, но улучшать его негде.</p>` + (Rn.engine === 'installed' ? `<div class="buy">${costRow(R.BAL.tut.shipyard.c, R.BAL.tut.shipyard.t)}<button class="btn go" data-a="restore"${j ? ' disabled' : ''}>Запустить</button></div>` : `<p class="note warn">Сначала поставьте двигатель на радиомачту.</p>`);
       else sp = shipBlock();
+    }
+    if(AUTHORITY && lv>=1){
+      const stageLinks={command:[['fleet','Управлять флотами'],['rallies','Эскадры'],['front','Межмировой фронт']],tavern:[['captains','Капитаны'],['crew','Экипажи']],alliance:[['rallies','Эскадры'],['contracts','Альянсовые контракты']],market:[['trade','Торговля с игроками']],shipyard:[['fleet','Экспедиционные флоты']]};
+      if(stageLinks[kind])sp+='<div class="acts">'+stageLinks[kind].map(([v,n])=>'<button class="btn go" data-a="stage4" data-v="'+v+'">'+n+'</button>').join('')+'</div>';
     }
     const wide = (kind === 'shipyard' && lv > 0) || (['workshop','post','academy','market'].includes(kind) && lv >= 1);   // длинный блок идёт под картинкой во всю ширину
     return `<div class="row">${bpic(kind, has ? lv : 1)}<div class="txt">${info ? `<p>${info}</p>` : ''}${wide ? '' : sp}${R.KIND[kind].active && !(kind === 'shipyard' && lv === 0) || !has ? upBlock(kind) : ''}</div></div>${wide ? sp : ''}`;
