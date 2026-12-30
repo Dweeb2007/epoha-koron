@@ -395,6 +395,23 @@ button.chc:active{transform:scale(.96)}
 #atlasInfo{position:absolute;right:calc(.8rem + var(--sr));bottom:calc(3.5rem + var(--sb));width:min(29rem,40vw);max-height:55%;overflow:auto;padding:1.1rem;background:linear-gradient(#19476e,#0d2847);border:.18rem solid #edc774;border-radius:1rem;box-shadow:0 .35rem 1rem #08284988}
 #atlasInfo h3{font:400 1.45rem 'Russo One',sans-serif;color:#ffe6a6;margin:.3rem 2.5rem .55rem 0}#atlasInfo p{font:500 1.1rem/1.35 Rubik,sans-serif;margin:.4rem 0;color:#fff}#atlasInfo small{font:500 1rem Rubik,sans-serif;color:#b8dceb}#atlasInfoClose{position:absolute;right:.45rem;top:.45rem;font-size:1.6rem;padding:.1rem .5rem}#atlasInfoHome{display:block;margin-top:.65rem;background:linear-gradient(#e3bd6a,#a6792c);color:#182f44}
 
+
+#atlasFleetBar{position:absolute;left:50%;bottom:calc(2.5rem + var(--sb));transform:translateX(-50%);display:flex;align-items:center;gap:.5rem;max-width:90vw;padding:.45rem .8rem;background:#0f3452ed;border:.15rem solid #dbba74;border-radius:.7rem;color:#fff;font:600 1rem Rubik,sans-serif;box-shadow:0 .2rem .8rem #072b4c70}
+#atlasFleetBar span{white-space:nowrap}#atlasFleetBar button{font-size:1rem;padding:.35rem .6rem}
+#atlasMessage{position:absolute;left:50%;top:calc(5.8rem + var(--st));transform:translateX(-50%);padding:.65rem 1rem;max-width:60vw;z-index:2;border:.14rem solid #f1d493;background:#102e4ded;color:#fff6d9;border-radius:.8rem;box-shadow:0 .2rem .9rem #09243e88;font:600 1.1rem Rubik,sans-serif;pointer-events:none}
+#atlasActions{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.7rem}#atlasActions button{font-size:1rem;padding:.45rem .6rem}
+#atlasActions .primary{background:linear-gradient(#f6d98b,#bc8e37);color:#17324d}
+#atlasActions .danger{background:linear-gradient(#a43a3d,#75242c)}
+#atlasActions .details{display:block;width:100%;color:#bde5ed;font:500 1rem/1.3 Rubik,sans-serif}
+#atlasAlliance{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);width:min(54rem,83vw);max-height:87%;overflow:auto;padding:1.2rem;background:linear-gradient(#1f527e,#0d2949);border:.24rem solid #efd18b;border-radius:1.2rem;box-shadow:0 1rem 3rem #001a35b0;color:#fff}
+#atlasAlliance h2{font:400 1.65rem 'Russo One',sans-serif;color:#ffe6a6;margin:.2rem 2rem 1rem 0}
+#atlasAllianceClose{position:absolute;top:.6rem;right:.6rem;font-size:1.6rem;padding:.1rem .5rem}
+#atlasAllianceContent{display:grid;gap:.7rem}#atlasAllianceContent p{margin:.25rem 0;font:500 1.2rem/1.4 Rubik,sans-serif}
+#atlasAllianceContent input{min-width:0;flex:1;padding:.6rem;background:#0b2b49;color:#fff;border:.12rem solid #b99e68;border-radius:.5rem;font:500 1.1rem Rubik,sans-serif}
+#atlasAllianceContent .arow{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;padding:.45rem 0;border-bottom:1px solid #ffffff22}
+#atlasAllianceContent .arow strong{flex:1;font-size:1.15rem}#atlasAllianceContent .atlasBtn{font-size:1rem}
+@media(max-height:450px){#atlasTools{gap:.25rem}#atlasTools .atlasBtn{padding:.4rem .65rem}#atlasTools .atlasFilter{padding:.3rem .45rem}#atlasInfo{max-height:61%;bottom:calc(5.4rem + var(--sb))}#atlasFleetBar{bottom:calc(2rem + var(--sb))}}
+
 </style>
 </head>
 <body>
@@ -428,10 +445,13 @@ button.chc:active{transform:scale(.96)}
 <section id="atlas" hidden aria-label="Глобальная карта">
   <canvas id="atlasCanvas" tabindex="0" aria-label="Карта архипелагов. Перетаскивайте или увеличивайте, нажмите на остров."></canvas>
   <header id="atlasHeader"><div><h2 id="atlasTitle">Глобальная карта</h2><div id="atlasStatus" role="status"></div></div><button id="atlasClose" class="atlasBtn">Назад к игре</button></header>
-  <div id="atlasTools"><button id="atlasHome" class="atlasBtn">Мой город</button><button id="atlasOverview" class="atlasBtn">Весь мир</button><button id="atlasReload" class="atlasBtn">Обновить</button><label class="atlasFilter"><span>Показать</span><select id="atlasFilter"><option value="all">Все острова</option><option value="resource">Ресурсы</option><option value="pirate_base">Пираты</option><option value="beacons">Маяки и буи</option><option value="alliance_site">Места альянсов</option><option value="city_slot">Города</option></select></label></div>
+  <div id="atlasTools"><button id="atlasHome" class="atlasBtn">Мой город</button><button id="atlasOverview" class="atlasBtn">Весь мир</button><button id="atlasFleet" class="atlasBtn">Мой флот</button><button id="atlasAllianceBtn" class="atlasBtn">Альянс</button><button id="atlasReload" class="atlasBtn">Обновить</button><label class="atlasFilter"><span>Показать</span><select id="atlasFilter"><option value="all">Все острова</option><option value="resource">Ресурсы</option><option value="pirate_base">Пираты</option><option value="beacons">Маяки и буи</option><option value="alliance_site">Места альянсов</option><option value="city_slot">Города</option></select></label></div>
   <div id="atlasZoom"><button id="atlasPlus" aria-label="Приблизить" class="atlasBtn">+</button><button id="atlasMinus" aria-label="Отдалить" class="atlasBtn">−</button></div>
   <div id="atlasLegend"><i style="background:#9fdbef"></i> Участки <i style="background:#85e8a8"></i> Ресурсы <i style="background:#ff9b91"></i> Пираты <i style="background:#ffe397"></i> Маяки <i style="background:#cfbaff"></i> Места альянсов</div>
-  <aside id="atlasInfo" hidden><button class="atlasBtn" id="atlasInfoClose" aria-label="Закрыть карточку">×</button><small id="atlasInfoKind"></small><h3 id="atlasInfoTitle"></h3><p id="atlasInfoText"></p><small id="atlasInfoCoord"></small><button class="atlasBtn primary" id="atlasInfoHome" hidden>Открыть порт</button></aside>
+  <aside id="atlasInfo" hidden><button class="atlasBtn" id="atlasInfoClose" aria-label="Закрыть карточку">×</button><small id="atlasInfoKind"></small><h3 id="atlasInfoTitle"></h3><p id="atlasInfoText"></p><small id="atlasInfoCoord"></small><div id="atlasActions"></div><button class="atlasBtn primary" id="atlasInfoHome" hidden>Открыть порт</button></aside>
+  <div id="atlasFleetBar" hidden><span id="atlasFleetReadout"></span><button id="atlasReturn" class="atlasBtn" hidden>В порт</button><button id="atlasRetry" class="atlasBtn" hidden>Повторить связь</button></div>
+  <div id="atlasMessage" role="status" hidden></div>
+  <section id="atlasAlliance" hidden aria-label="Альянс"><button id="atlasAllianceClose" class="atlasBtn" aria-label="Закрыть альянс">×</button><h2>Альянс</h2><div id="atlasAllianceContent"></div></section>
 </section>
 <div id="sheet" hidden><div class="pan" id="shP"><h2 id="shT"></h2><button class="x" id="shX" aria-label="Закрыть">×</button><div class="body" id="shB"></div></div></div>
 <div id="story" hidden><div class="pan say" id="say"></div></div>
@@ -462,16 +482,16 @@ button.chc:active{transform:scale(.96)}
   <div class="pan" id="onb" hidden><h2>Новый капитан</h2><div class="body" id="onbB"></div></div>
 </div>
 <div id="fxui"></div>
-<script src="js/gd.js?v=14"></script>
-<script src="js/story.js?v=14"></script>
-<script src="js/rules.js?v=14"></script>
-<script src="js/sndl.js?v=14"></script>
-<script src="js/snd.js?v=14"></script>
-<script src="js/fxl.js?v=14"></script>
-<script src="js/fx.js?v=14"></script>
-<script src="js/g3d.js?v=14"></script>
-<script src="js/atlas.js?v=14"></script>
-<script src="js/app.js?v=14"></script>
+<script src="js/gd.js?v=15"></script>
+<script src="js/story.js?v=15"></script>
+<script src="js/rules.js?v=15"></script>
+<script src="js/sndl.js?v=15"></script>
+<script src="js/snd.js?v=15"></script>
+<script src="js/fxl.js?v=15"></script>
+<script src="js/fx.js?v=15"></script>
+<script src="js/g3d.js?v=15"></script>
+<script src="js/atlas.js?v=15"></script>
+<script src="js/app.js?v=15"></script>
 </body>
 </html>
 

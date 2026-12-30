@@ -55,6 +55,16 @@ Deno.serve(async req => {
       if (Object.keys(payload).length !== 1) return reply({ok:false,code:"BAD_REQUEST"},400);
       return reply(await rpc("kv_map_snapshot",{p_user:id}));
     }
+    if (payload && typeof payload === "object" && ["map_tick","map_action"].includes(payload.op)) {
+      if (payload.op === "map_tick" && Object.keys(payload).length === 1)
+        return reply(await rpc("kv_map_play",{p_user:id,p_action:null,p_id:null,p_args:{}}));
+      if (payload.op !== "map_action" || Object.keys(payload).some(k=>!["op","action","id","args"].includes(k)) ||
+          typeof payload.action!=="string" || !/^[a-z_]{2,30}$/.test(payload.action) ||
+          typeof payload.id!=="string" || !/^[A-Za-z0-9_-]{8,80}$/.test(payload.id) ||
+          !payload.args || typeof payload.args!=="object" || Array.isArray(payload.args))
+        return reply({ok:false,code:"BAD_REQUEST"},400);
+      return reply(await rpc("kv_map_play",{p_user:id,p_action:payload.action,p_id:payload.id,p_args:payload.args}));
+    }
     const repo = {
       load: (uid: string, commandId: string | null, req: {op:string; type?:string; args?:{run?:string;code?:string}}) => rpc("kv_world_load",{p_user:uid,p_id:commandId,p_target:req.op==="world" && req.type==="party.join" ? req.args?.run ?? null : null,p_code:req.op==="world" && req.type==="party.join" ? req.args?.code ?? null : null}),
       commit: (x: {uid:string;expected:number;id:string|null;request:unknown;state:unknown;result:unknown;run:unknown;membership:string|null}) =>

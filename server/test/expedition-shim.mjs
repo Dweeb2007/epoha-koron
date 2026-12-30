@@ -1,0 +1,32 @@
+// LOCAL TEST ONLY: deterministic accounts and warp endpoint. Never deploy.
+import {createServer} from 'node:http';
+import {readFileSync,createReadStream,statSync} from 'node:fs';
+import {resolve,extname} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {PGlite} from '@electric-sql/pglite';
+import R from '../../supabase/functions/kv-game/rules.generated.mjs';
+const docs=fileURLToPath(new URL('../../docs',import.meta.url)),db=new PGlite();
+const ids=[1,2].map(n=>'00000000-0000-0000-0000-00000000000'+n);
+await db.exec('create schema auth;create table auth.users(id uuid primary key);create role anon;create role authenticated;create role service_role bypassrls;create table public.saves(user_id uuid primary key,data jsonb,updated_at timestamptz);');
+for(const n of ['karavan_2_authority.sql','karavan_3_world.sql','karavan_4_transfer.sql','karavan_5_map.sql','karavan_6_map_seed.sql','karavan_7_expeditions.sql','karavan_8_expedition_seed.sql'])await db.exec(readFileSync(new URL('../sql/'+n,import.meta.url),'utf8'));
+for(const [i,u] of ids.entries()){await db.query('insert into auth.users values($1)',[u]);const s=R.newState(u,'Тест '+(i+1),'blue',Date.now());s.chapter=6;s.b.warehouse=1;s.ship.tier=2;s.w={wood:100,metal:100,crystal:10};await db.query('insert into kv.authority_states(user_id,revision,state) values($1,1,$2)',[u,JSON.stringify(s)])}
+let chain=Promise.resolve();
+const work=f=>chain=chain.then(f,f);
+const q=async(sql,params)=>(await db.query(sql,params)).rows[0].r;
+const doc=readFileSync(resolve(docs,'index.html'),'utf8'),style=doc.slice(doc.indexOf('<style>'),doc.indexOf('</style>')+8),markup=doc.slice(doc.indexOf('<section id="atlas"'),doc.indexOf('<div id="sheet"'));
+const fixture='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+style+'</head><body>'+markup+'<script src="/js/atlas.js"></script><script>const u=Number(new URLSearchParams(location.search).get("u"))||1;KVAtlas.open(payload=>fetch("/test/map",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({u,payload})}).then(r=>r.json()),()=>window.portReturned=true);</script></body></html>';
+async function body(req){let s='';for await(const p of req)s+=p;return JSON.parse(s||'{}')}
+function send(res,status,data){res.writeHead(status,{'Content-Type':'application/json'});res.end(JSON.stringify(data))}
+const server=createServer(async(req,res)=>{try{
+ const path=new URL(req.url,'http://localhost').pathname;
+ if(path==='/'){res.writeHead(200,{'Content-Type':'text/html'});return res.end(fixture)}
+ if(path==='/test/map'&&req.method==='POST'){
+  const {u,payload}=await body(req),uid=ids[u-1];if(!uid)return send(res,401,{ok:false});
+  const j=await work(()=>payload.op==='map'?q('select public.kv_map_snapshot($1) r',[uid]):q('select public.kv_map_play($1,$2,$3,$4) r',[uid,payload.action||null,payload.id||null,JSON.stringify(payload.args||{})]));return send(res,200,j);
+ }
+ if(path==='/test/advance'&&req.method==='POST'){const {u}=await body(req),uid=ids[u-1];if(!uid)return send(res,401,{ok:false});await work(()=>db.query("update kv.map_fleets set started=1,until_ms=2 where user_id=$1 and status not in ('idle','capture')",[uid]));return send(res,200,{ok:true})}
+ const f=resolve(docs,'.'+path);if(!f.startsWith(docs+'/'))return send(res,403,{});
+ let file=f;try{if(!statSync(file).isFile())throw Error('file')}catch{const fallback=process.env.ATLAS_ART_FIXTURE;if(!fallback||!path.startsWith('/kv/'))return send(res,404,{});file=resolve(fallback,'.'+path);if(!file.startsWith(resolve(fallback)+'/'))return send(res,403,{});try{if(!statSync(file).isFile())return send(res,404,{})}catch{return send(res,404,{})}}
+ res.writeHead(200,{'Content-Type':{'.js':'text/javascript','.webp':'image/webp','.png':'image/png'}[extname(file)]||'application/octet-stream'});createReadStream(file).pipe(res);
+ }catch(e){console.error(e.message,e.where);send(res,500,{ok:false,code:'SERVER_UNAVAILABLE'})}});
+server.listen(Number(process.env.PORT||8771),'127.0.0.1',()=>console.log('READY'));
