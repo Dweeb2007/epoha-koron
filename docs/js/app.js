@@ -3,9 +3,9 @@
 (() => {
 'use strict';
 const R = KVR, $ = id => document.getElementById(id);
-// Пока идёт приёмка, защищённый режим включается по ?server=1. Старый мир отдельно.
-const AUTHORITY = new URLSearchParams(location.search).get('server') === '1';
-const VER = AUTHORITY ? '0.9 · защищённый сервер (приёмка)' : '0.8 · прежний мир';
+// Защищённый сервер — основной. Прежний мир только по ?legacy=1, отдельно.
+const AUTHORITY = new URLSearchParams(location.search).get('legacy') !== '1';
+const VER = AUTHORITY ? '0.9 · защищённый сервер' : '0.8 · прежний мир';
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ROM = ['—', 'I', 'II', 'III', 'IV', 'V'];
 let OFF = 0, serverClock = 0, serverPerf = 0; const now = () => AUTHORITY && serverClock ? serverClock + Math.max(0,performance.now()-serverPerf) : Date.now() + OFF;
@@ -1298,7 +1298,7 @@ function shCrew() {
 function shMenu() {
   const s = SCH[S.school] || SCH.blue;
   return `<div class="row"><img class="pic s" src="kv/${s.em}.webp" alt=""><div class="txt"><h3>Капитан ${esc(S.name)}</h3><p>${s.n}. ${s.p}: ${s.d}</p><p class="note">Облако: ${esc(cloudStat())}. Версия ${VER}.${SESS && SESS.email ? '<br>Аккаунт: ' + esc(SESS.email) : ''}</p></div></div>
-   <div class="acts">${SOK ? '<button class="btn lnk" data-a="sound">Звук</button>' : ''}${$('install').hidden ? '' : '<button class="btn lnk" data-a="install-app">Установить на телефон</button>'}${AUTHORITY?'':'<button class="btn lnk" data-a="reset">Начать заново</button><a class="btn lnk" href="?server=1">Защищённый тест</a>'}<button class="btn bad" data-a="logout">Выйти</button></div>`;
+   <div class="acts">${SOK ? '<button class="btn lnk" data-a="sound">Звук</button>' : ''}${$('install').hidden ? '' : '<button class="btn lnk" data-a="install-app">Установить на телефон</button>'}${AUTHORITY?'':'<button class="btn lnk" data-a="reset">Начать заново</button><a class="btn lnk" href="./">Защищённый сервер</a>'}<button class="btn bad" data-a="logout">Выйти</button></div>`;
 }
 /* Громкость хранится на устройстве. Значения ползунков берём из снимка sndMenu: пока палец тянет ползунок, окно не перерисовывается. */
 function shSound() {
