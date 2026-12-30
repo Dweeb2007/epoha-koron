@@ -165,7 +165,7 @@
  };
  Object.assign(msgCodes,stageMessages);
  const stageTabs=[['fleet','Флоты'],['captains','Капитаны'],['crew','Экипажи'],['rallies','Эскадры'],['trade','Торговля'],['contracts','Контракты'],['front','Межмировой фронт']];
- const stage5Tabs=[['arena','Арена 4×4'],['goals','Задания'],['achievements','Достижения'],['events','События'],['missions','Рейсы'],['skills','Навыки'],['wars','Войны'],['front','Фронт']];
+ const stage5Tabs=[['season','Сезон'],['cup','Плей-офф'],['pacts','Договоры'],['arena','Арена 4×4'],['goals','Задания'],['achievements','Достижения'],['events','События'],['missions','Рейсы'],['skills','Навыки'],['wars','Войны'],['front','Фронт']];
  let goalKind='daily',achievementTier=1,skillTarget='',warTarget='',frontPick='north';
  const goalCatalog=window.KVStage5Data?.catalog||[],skillCatalog=window.KVStage5Data?.skills||[];
  const s5Names={rescue:'Спасение пассажиров',scout:'Разведка пиратов',storm:'Штормовая экспедиция',auria:'Почта к Аурии',help:'Помощь союзнику'};
@@ -201,6 +201,7 @@
     const img=document.createElement('img');img.src='kv/ship/frigate_3.webp';img.alt='';ship.append(img);
     const label=document.createElement('span');label.textContent=selected?'Вы':p.name;ship.append(label);const hp=document.createElement('progress');hp.value=p.hp;hp.max=1200;hp.title=p.hp+' HP';ship.append(hp);board.append(ship);
    }
+   window.KVSeason?.arena(board);
  }
  function frontBoard(parent,front,dep,busy,eligible){
   const board=document.createElement('div');board.className='s5-front-board';parent.append(board);
@@ -218,7 +219,34 @@
    for(const enemy of site.enemies||[]){line(c,enemy.name+' · мир '+enemy.world.split('_').pop()+' · '+enemy.hp+'/'+enemy.maxHp+' HP');button(c,'Атаковать '+enemy.name,()=>command('front_attack',{enemy:enemy.id}),'danger',busy||dep.cooldown>srv()||enemy.cooldown>srv()||dep.arrival>srv()||dep.hp<=0);}
   }
  }
+ msgCodes.PACT_WAR='Сначала завершите войну или договор';
  function stage5Content(root,mode,busy){
+  if(['season','cup','pacts'].includes(mode)){
+   const z=live.stage7;if(!z){const c=stageCard(root,'Сервер сезона пока не подключён','Арена и межмировой фронт доступны.');button(c,'На фронт',()=>openStage('front'),'primary');const b=button(c,window.KVSeason.label(),()=>window.KVSeason.alerts(b));return}
+   if(mode==='season'){
+    const c=stageCard(root,'Война четырёх миров','До конца сезона '+timeLeft(z.end)+' · контроль шести портов');
+    z.worlds.forEach((x,i)=>line(c,(i+1)+'. Мир '+x.world.slice(-2)+' · '+Math.floor(x.points/1000)+' очков'));
+    line(c,z.delay?'Диспетчерский вылет через '+Math.ceil(z.delay/1000)+' с':'Вылет на фронт доступен сейчас');
+    line(c,'Голосование прошлого сезона определяет отправление сразу или в начале каждой минуты.');
+    button(c,'На фронт',()=>openStage('front'),'primary');
+    const n=stageCard(root,'Уведомления','Бои, договоры и прибытие флота при открытой карте. Фоновое напоминание зависит от браузера.');
+    const b=button(n,window.KVSeason?.label()||'Уведомления',()=>window.KVSeason?.alerts(b));return
+   }
+   if(mode==='cup'){
+    const c=stageCard(root,['Отбор','Полуфиналы','Финал'][z.day<5?0:z.day-4],'Пн–Пт отбор · Сб полуфиналы · Вс финал (UTC). Рейтинговая победа +3, ничья +1. При равенстве в отборе решает урон, затем посев даёт преимущество.');
+    const pair=(a,b,k)=>[a,b].map(x=>x?x.player+' ('+x[k]+')':'Свободно').join('  —  ');
+    for(const [a,b] of [[0,3],[1,2]])line(c,pair(z.cup[a],z.cup[b],z.day<5?'pts':'sf'));
+    if(z.day===6){const f=z.cup.filter(x=>x.r===1);line(c,'Финал · '+pair(f[0],f[1],'final'))}
+    const winner=z.previous.find(x=>x.place===1);if(winner)line(c,'Чемпион прошлой недели · '+winner.player);
+    button(c,'На арену',()=>openStage('arena'),'primary');return
+   }
+   stageCard(root,'Торговля и ненападение','Лидеры заключают договор на 7 дней. Рейсы между партнёрами на 20% короче. Предложение действует сутки.');
+   if(!z.partners.length)stageText(root,live.alliance?'Других альянсов в этом мире пока нет.':'Вступите в альянс.');
+   for(const x of z.partners){const c=stageCard(root,x.name,x.expires?(x.active?'Действует':x.incoming?'Входящее':'Отправлено')+' · '+timeLeft(x.expires):'Нет договора');
+    if(z.leader){const act=(id,title)=>button(c,title,()=>command(id,{alliance:x.id}),'primary',busy);
+     if(!x.expires)act('pact_offer','Предложить');else{if(x.incoming&&!x.active)act('pact_accept','Принять');act('pact_end',x.active?'Расторгнуть':'Отклонить / отозвать')}}
+   }return
+  }
   const d=live?.stage5,f=live?.fleet;if(!d||!f){stageText(root,'Подключаем сервер событий…');return}
   const eligible=docked(f)&&!stageMember(f),byId=new Map(d.goals.map(g=>[g.id,g]));
   if(mode==='arena'){
@@ -296,10 +324,10 @@
   const root=$('atlasStage4Content'),d=live?.stage4,f=live?.fleet,busy=busyStage();
   if(!force&&root.contains(document.activeElement)&&['INPUT','SELECT'].includes(document.activeElement.tagName))return;
   const is5=stage5Tabs.some(([v])=>v===stageView)&&stageView!=='front';
-  const part=is5?live?.stage5:stageView==='fleet'?d?.slots:stageView==='captains'?d?.captains:stageView==='crew'?d?.tavernLevel:stageView==='rallies'?d?.rallies:stageView==='trade'?[d?.trades,d?.credits]:stageView==='contracts'?d?.contracts:d?.front;
+  const part=['season','cup','pacts'].includes(stageView)?live?.stage7:is5?live?.stage5:stageView==='fleet'?d?.slots:stageView==='captains'?d?.captains:stageView==='crew'?d?.tavernLevel:stageView==='rallies'?d?.rallies:stageView==='trade'?[d?.trades,d?.credits]:stageView==='contracts'?d?.contracts:d?.front;
   const sig=JSON.stringify([stageView,chosenFleet,live?.fleets,part,live?.wallet,live?.alliance?.tag,busy,contractTier,goalKind,achievementTier,frontPick,stageView==='front'?live?.stage5?.portWork:null,['arena','skills','missions','front','wars'].includes(stageView)?Math.floor(srv()/3000):0]);
   if(!force&&sig===stageSignature)return;stageSignature=sig;const scroll=panel.scrollTop;root.replaceChildren();$('atlasStageTitle').textContent=is5?'События и бои':stageView==='front'?'Межмировой фронт':'Штаб флота';
-  const nav=document.createElement('div');nav.className='tech-nav';const newGroup=is5||stageView==='front';for(const [mode,name] of (newGroup?stage5Tabs:stageTabs))button(nav,name,()=>openStage(mode),stageView===mode?'primary':'');button(nav,newGroup?'Штаб флота':'События и бои',()=>openStage(newGroup?'fleet':'goals'),'');root.append(nav);
+  const nav=document.createElement('div');nav.className='tech-nav';const newGroup=is5||stageView==='front';for(const [mode,name] of (newGroup?stage5Tabs.filter(([key])=>live?.stage7||!['cup','pacts'].includes(key)):stageTabs))button(nav,name,()=>openStage(mode),stageView===mode?'primary':'');button(nav,newGroup?'Штаб флота':'События и бои',()=>openStage(newGroup?'fleet':'goals'),'');root.append(nav);
   if(!d||!f){stageText(root,'Синхронизируем данные флота…');return;}
   const current=()=>f.no||1;
   const eligible=docked(f)&&!stageMember(f);
@@ -382,7 +410,7 @@
   }
   panel.scrollTop=scroll;
  }
- function applyLive(j){if(!j?.fleet||live&&j.serverTime<live.serverTime)return;live=j;chosenFleet=j.fleet.no||1;clock0=j.serverTime;clockLocal=performance.now();$('atlasStatus').textContent='Экспедиции · '+(j.alliance?'['+j.alliance.tag+'] '+j.alliance.name:'Без альянса')+' · дерево '+j.wallet.wood+' / металл '+j.wallet.metal+' / кристаллы '+j.wallet.crystal;updateBar();if(selected&&nodes.has(selected))select(selected);alliancePanel();stagePanel();drawSoon()}
+ function applyLive(j){if(!j?.fleet||live&&j.serverTime<live.serverTime)return;live=j;window.KVSeason?.update(j);chosenFleet=j.fleet.no||1;clock0=j.serverTime;clockLocal=performance.now();$('atlasStatus').textContent='Экспедиции · '+(j.alliance?'['+j.alliance.tag+'] '+j.alliance.name:'Без альянса')+' · дерево '+j.wallet.wood+' / металл '+j.wallet.metal+' / кристаллы '+j.wallet.crystal;updateBar();if(selected&&nodes.has(selected))select(selected);alliancePanel();stagePanel();drawSoon()}
  function pendingMapKey(){return accountId?'kv-map-pending:'+accountId:null}
  function savePending(p){const key=pendingMapKey();if(!key)return;try{p?sessionStorage.setItem(key,JSON.stringify(p)):sessionStorage.removeItem(key)}catch{}}
  function loadPending(){const key=pendingMapKey();if(!key)return null;try{const p=JSON.parse(sessionStorage.getItem(key)||'null');return p?.op==='map_action'&&typeof p.id==='string'&&typeof p.action==='string'&&p.args&&typeof p.args==='object'?p:null}catch{return null}}

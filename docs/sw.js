@@ -1,6 +1,6 @@
 // Офлайн-кэш «Небесного каравана»: игра открывается без интернета, а при наличии сети берёт свежую версию.
-const CACHE='karavan-v21';
-const FILES=['./','index.html','js/gd.js','js/story.js','js/rules.js','js/sndl.js','js/snd.js','js/fxl.js','js/fx.js','js/g3d.js','js/app.js','js/atlas.js','js/stage5-data.js','kv3d/models.json','kv3d/anim.json','manifest.webmanifest','icons/icon-180.png','icons/icon-192.png','icons/icon-512.png','kv/bg/title.webp'];
+const CACHE='karavan-v22';
+const FILES=['./','index.html','js/gd.js','js/story.js','js/rules.js','js/sndl.js','js/snd.js','js/fxl.js','js/fx.js','js/g3d.js','js/app.js','js/season.js','js/atlas.js','js/stage5-data.js','kv3d/models.json','kv3d/anim.json','manifest.webmanifest','icons/icon-180.png','icons/icon-192.png','icons/icon-512.png','kv/bg/title.webp'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
