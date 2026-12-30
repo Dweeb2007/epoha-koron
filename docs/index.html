@@ -492,6 +492,38 @@ button.chc:active{transform:scale(.96)}
 #wing8 .w8fleet{bottom:3%;left:3%;padding:5px 10px}.w8fleet img{width:clamp(34px,6vw,75px);border-radius:50%}.w8fleet progress{display:block;width:100%;accent-color:#80e646}
 #wing8 aside{position:absolute;inset:5% 17%;overflow:auto;padding:16px;overscroll-behavior:contain}#wing8 [data-done]{float:right}#wing8 label{display:inline-grid;margin:4px;gap:4px}#wing8 option{background:#14334b}#wing8 aside small{display:block;margin:10px}#atlasMessage{z-index:19;pointer-events:none}
 @media(max-width:690px){.w8fleet img{display:none}#wing8 .w8nav{gap:2px}#wing8 aside{inset:2% 6%}#wing8 strong{max-width:45%;font-size:11px}}
+#atlas:has(#wing8 aside:not([hidden])) #atlasMessage{top:auto;bottom:1%;max-width:90%;width:max-content}
+#wing8 aside:not([hidden]){display:flex;flex-direction:column;inset:0;margin:auto;width:min(94%,850px);height:min(95%,530px);box-sizing:border-box;padding:0;overflow:hidden;box-shadow:0 0 0 100vmax #031829aa,0 12px 40px #001633;background:linear-gradient(160deg,#184f76,#072343 72%);font:600 clamp(12px,1.55vw,16px) system-ui}
+#wing8 aside [hidden]{display:none!important}
+#wing8 .wdHead,#wing8 .wdTabs,#wing8 .wdDock{display:flex;gap:7px;align-items:center;padding:6px 12px}
+#wing8 .wdHead{background:#051d36aa;justify-content:space-between;color:#ffdb8c;font-weight:850;font-size:1.16em}
+#wing8 .wdHead output{color:white;font-size:.83em}
+#wing8 aside button{padding:5px;line-height:1.15;min-height:40px;border-radius:10px;border:1px solid #6396bb;background:linear-gradient(#265578,#0c2c4b);font-size:inherit}
+#wing8 aside [data-done]{background:linear-gradient(#21a995,#076568);padding-inline:16px;border-color:#8ef9d6;color:white;font-size:.9em}
+#wing8 .wdTabs button,#wing8 .wdDock button{flex:1}
+#wing8 .wdBody{overflow:auto;touch-action:pan-y;padding:4px 12px 14px;scrollbar-width:thin}
+#wing8 .wdGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+#wing8 .wdGrid.mixed,#wing8 #wingForm{grid-template-columns:repeat(6,1fr)}
+#wing8 .wdGrid button{display:flex;align-items:center;justify-content:center;flex-direction:column;position:relative;gap:4px;min-width:0;background:radial-gradient(ellipse at 50% 35%,#307daa,#102f53 80%);padding:9px 2px;color:white;font-weight:800;font-size:clamp(11px,1.5vw,15px)}
+#wing8 .wdGrid svg{width:96%;height:clamp(48px,15vh,92px);filter:drop-shadow(0 3px 3px #031c39)}
+#wing8 aside button[aria-pressed=true]{background:linear-gradient(#1a8598,#104565);border-color:#ffde87;box-shadow:inset 0 0 0 1px #ffc24c,0 1px 7px #0006;color:#ffe094}
+#wing8 .wdGrid [aria-pressed=true]:after{content:'✓';position:absolute;right:3px;top:3px;background:#ffda77;color:#0c3656;border-radius:50%;width:19px;line-height:19px;font-size:14px}
+#wing8 aside button:disabled{opacity:.83}
+#wing8 aside small{font-size:clamp(11px,1.29vw,13px);color:#c4ebff;margin:0;font-weight:500;min-height:2.35em}
+#wing8 aside p{margin:9px 0;color:#ffdf99;text-align:center}
+#wing8 .wdDock{padding:0}
+#wing8 .wdDock button:enabled{background:linear-gradient(#168a87,#085360);border-color:#ffd873}
+#wing8 .wdDock button:disabled{background:#091e35;color:#bccee4}
+#wing8 aside em,#wing8 aside details{display:block;text-align:center;font-style:normal;color:#b5d7ef;margin-top:8px}
+#wing8 aside summary{cursor:pointer;color:#ffda8b;padding:4px}
+@media(max-width:710px){
+#wing8 .wdGrid,#wing8 .wdGrid.mixed,#wing8 #wingForm{grid-template-columns:repeat(3,1fr);gap:4px}
+#wing8 .wdHead{flex-wrap:wrap;gap:3px}
+#wing8 .wdHead output{order:3;width:100%;text-align:center}
+#wing8 .wdTabs,#wing8 .wdBody{padding-inline:6px}
+#wing8 .wdGrid svg{height:51px}
+#wing8 .wdGrid button{font-size:11px;padding:5px 0}
+}
 </style>
 </head>
 <body>
@@ -575,19 +607,19 @@ button.chc:active{transform:scale(.96)}
   <div class="pan" id="onb" hidden><h2>Новый капитан</h2><div class="body" id="onbB"></div></div>
 </div>
 <div id="fxui"></div>
-<script src="js/gd.js?v=25"></script>
-<script src="js/story.js?v=25"></script>
-<script src="js/rules.js?v=25"></script>
-<script src="js/sndl.js?v=25"></script>
-<script src="js/snd.js?v=25"></script>
-<script src="js/fxl.js?v=25"></script>
-<script src="js/fx.js?v=25"></script>
-<script src="js/g3d.js?v=25"></script>
-<script src="js/stage5-data.js?v=25"></script>
-<script src="js/season.js?v=25"></script>
-<script src="js/wings.js?v=25"></script>
-<script src="js/atlas.js?v=25"></script>
-<script src="js/app.js?v=25"></script>
+<script src="js/gd.js?v=26"></script>
+<script src="js/story.js?v=26"></script>
+<script src="js/rules.js?v=26"></script>
+<script src="js/sndl.js?v=26"></script>
+<script src="js/snd.js?v=26"></script>
+<script src="js/fxl.js?v=26"></script>
+<script src="js/fx.js?v=26"></script>
+<script src="js/g3d.js?v=26"></script>
+<script src="js/stage5-data.js?v=26"></script>
+<script src="js/season.js?v=26"></script>
+<script src="js/wings.js?v=26"></script>
+<script src="js/atlas.js?v=26"></script>
+<script src="js/app.js?v=26"></script>
 </body>
 </html>
 

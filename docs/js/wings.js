@@ -84,21 +84,81 @@ function escort(c,img,f,x,y,size,enemy,t=0,map=false){
 }
 function setup({root,get,send,srv,sprite,node,busy,tell}){
  const box=document.createElement('div');box.id='wing8';box.hidden=true;root.append(box);
- box.innerHTML=`<canvas aria-label="Поле боя эскадр"></canvas><header><button data-x>‹ Карта</button><strong></strong><button data-arm>Верфь и строй</button></header><div class="w8fleet"><img src="kv/cap/nika.webp" alt=""><div><b></b><progress></progress><small></small></div></div><div class="w8nav"><button data-auto>Авто</button><button data-fire>Залп</button><button data-power="shield">Щит</button><button data-power="boost">Форсаж</button><button data-back>Отход</button></div><aside hidden><button data-done>Готово</button><h3>Эскорт флагмана</h3><p></p><label>Класс в порту<select id="wingKind"></select></label><label>Вторая половина<select id="wingAux"></select></label><label>Построение<select id="wingForm"></select></label><div><button data-build></button><button data-fix></button></div><em></em><small>Коснитесь свободного места на своей половине для манёвра. Ближе к центру залп сильнее. Второй класс занимает половину эскорта. Смена основного класса сбрасывает второй. Броненосцы сдерживают перехватчиков, перехватчики бьют артиллерию, артиллерия пробивает броню. Бомбардировщики сильны против боссов. Ремонтные спасают больше кораблей. Щит и форсаж действуют 15 с, общая перезарядка 45 с.</small></aside>`;
+ box.innerHTML=`<canvas aria-label="Поле боя эскадр"></canvas><header><button data-x>‹ Карта</button><strong></strong><button data-arm>Верфь и строй</button></header><div class="w8fleet"><img src="kv/cap/nika.webp" alt=""><div><b></b><progress></progress><small></small></div></div><div class="w8nav"><button data-auto>Авто</button><button data-fire>Залп</button><button data-power="shield">Щит</button><button data-power="boost">Форсаж</button><button data-back>Отход</button></div><aside hidden role="dialog" aria-label="Верфь и строй"></aside>`;
  const $=q=>box.querySelector(q),canvas=$('canvas'),c=canvas.getContext('2d'),panel=$('aside');
- for(const [id,items] of [['#wingKind',types],['#wingAux',{none:'Один класс',...types}],['#wingForm',forms]])for(const [k,v] of Object.entries(items))$(id).add(new Option(v,k));
+ const ships=['guard','jet','gun','bomb','medic'];
+ const roles=['Против перехватчиков','Против артиллерии','Против броненосцев','Против стен и боссов','Спасают эскорт'];
+ const names=['Броненосец','Перехватчик','Артиллерия','Бомбардир','Ремонтник'];
+ function illustration(i){
+  const tint=['#387df4','#16c9ce','#ac79ff','#f46332','#34cb84'][i];
+  const fit=[
+   '<path fill="#265bbe" d="M47 29L65 24L82 29Q82 51 65 58Q47 51 47 29Z"/><path fill="#55efff" d="M65 30L73 39L65 51L57 39Z"/>',
+   '<path fill="#28afcf" d="M81 29L15 59L33 35L8 20Z"/><path d="M29 51L68 33" stroke="#fff"/>',
+   '<path stroke="#122439" stroke-width="10" d="M59 40L108 26M68 48L116 39"/><path stroke="#a2c7df" stroke-width="4" d="M59 38L108 24M68 46L116 37"/>',
+   '<g fill="#26324e"><circle cx="41" cy="50" r="10"/><circle cx="67" cy="50" r="10"/></g><path d="M36 45H46M62 45H72" stroke="#fc9658"/>',
+   '<circle cx="64" cy="39" r="16" fill="#08766e"/><path stroke="#fff8ca" stroke-width="6" d="M64 29V49M54 39H74"/>'][i];
+  return `<svg viewBox="0 0 120 68" aria-hidden="true"><defs><linearGradient id="skin${i}" x2="0" y2="1"><stop stop-color="#fffbcb"/><stop offset=".28" stop-color="${tint}"/><stop offset="1" stop-color="#102658"/></linearGradient></defs><g transform="rotate(-8 60 34)" stroke="#ffcb65" stroke-width="2" stroke-linejoin="round"><path fill="#773712" d="M18 32L105 31L84 50Q51 59 29 48Z"/><path fill="#ffec98" d="M19 35Q0 7 11 12L18 32Q23 58 10 53Z"/><path fill="url(#skin${i})" d="M17 27Q25 2 68 7Q97 8 110 27Q86 42 23 36Z"/><path fill="none" d="M42 9Q31 22 41 37M81 10Q93 22 84 35M25 27Q65 17 106 27"/><path stroke="#fff4bc" stroke-width="4" d="M37 43H42M51 44H56M67 44H72"/>${fit}</g></svg>`
+ }
+ function diagram(k){
+  const dots=Array.from({length:8},(_,i)=>{
+   const a=i*Math.PI/4,h=i%2?1:-1,j=Math.floor(i/2);
+   let x=Math.cos(a)*34,y=Math.sin(a)*20;
+   if(k==='shield'){x=23+18*Math.cos((i-3.5)*.4);y=(i-3.5)*7}
+   if(k==='line'){x=h*25;y=j*14-21}
+   if(k==='spread'){x=[-46,-12,14,46][j];y=h*(j===0||j===3?14:26)}
+   if(k==='wedge'||k==='arrow'){x=39-j*26;y=h*(6+j*7);if(k==='arrow'&&j>1){x=32-j*24;y=h*6}}
+   return `<path transform="translate(${60+x} ${34+y})" d="M-5 -4L6 0L-5 4L-3 0Z" fill="#82fafa" stroke="#ebffff"/>`
+  }).join('');
+  return `<svg viewBox="0 0 120 68" aria-hidden="true"><ellipse cx="60" cy="34" rx="51" ry="28" fill="#062c51" stroke="#4886ae" stroke-dasharray="3 4"/>${dots}<path d="M50 26L72 34L50 42L54 34Z" fill="#ffae34" stroke="#fff2ac" stroke-width="2"/></svg>`
+ }
+ panel.innerHTML=`<div class="wdHead"><span>Верфь и строй</span><output></output><button data-done>Готово</button></div>
+ <div class="wdTabs"><button data-tab="kind">Основной класс</button><button data-tab="aux">Второй класс</button><button data-tab="form">Построение</button></div>
+ <div class="wdBody"><div id="wingKind" class="wdGrid">${ships.map((k,i)=>`<button data-ship="${k}">${illustration(i)}<span>${names[i]}</span><small>${roles[i]}</small></button>`).join('')}<button data-ship="none"><span>Один класс</span><small>Убрать второй</small></button></div>
+ <div id="wingForm" class="wdGrid">${Object.entries(forms).map(([k,v])=>`<button data-form="${k}">${diagram(k)}<span>${v.split(' · ')[0]}</span><small>${v.split(' · ')[1]}</small></button>`).join('')}</div>
+ <p></p><div class="wdDock"><button data-build></button><button data-fix></button></div><em></em>
+ <details><summary>Как управлять флотом</summary>Коснитесь своей половины поля, чтобы сменить позицию. Ближе к центру залп сильнее. Щит и форсаж действуют 15 секунд и перезаряжаются вместе. Золотая стрелка на схеме — флагман.</details></div>`;
+ let tab='form',stamp='';
+ function choose(next){tab=next;stamp='';$('.wdBody').scrollTop=0;drawDock()}
+ panel.onclick=e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;
+  const {ship,form,tab:next}=b.dataset;
+  if(next)choose(next);
+  if(b.getAttribute('aria-pressed')==='true')return;
+  if(ship)send(tab==='aux'?'wing_aux':'wing_kind',{kind:ship});
+  if(form)send('wing_form',{form})
+ };
+ function drawDock(){
+  const j=get(),f=j.fleet,w=f.wing,wait=f.until>srv(),dock=f.home===f.node&&f.status==='idle'&&!wait,ready=['idle','capture'].includes(f.status)&&!wait;
+  const sig=JSON.stringify([tab,w,f.status,dock,ready,busy(),j.wallet]);
+  if(sig===stamp)return;stamp=sig;
+  const aux=tab==='aux',formation=tab==='form',n=Math.max(0,Math.min(100,w.cap-w.count-w.damaged)),r=Math.min(100,w.damaged),cost=Math.ceil((w.pilot==='tikhon'?.1:.15)*r);
+  $('aside output').textContent='В строю '+w.count+' / '+w.cap+'  ·  Повреждено '+w.damaged;
+  for(const b of panel.querySelectorAll('[data-tab]'))b.setAttribute('aria-pressed',b.dataset.tab===tab);
+  $('#wingForm').hidden=!formation;$('#wingKind').hidden=formation;$('#wingKind').classList.toggle('mixed',aux);
+  for(const b of panel.querySelectorAll('[data-ship],[data-form]')){
+   const k=b.dataset.ship||b.dataset.form;
+   b.hidden=k==='none'&&!aux;
+   b.disabled=busy()||(b.dataset.form?!ready:!dock||aux&&k===w.kind);
+   b.setAttribute('aria-pressed',k===(b.dataset.form?w.form:aux?w.aux||'none':w.kind))
+  }
+  $('aside p').textContent=busy()?'Сохраняем…':formation?(!ready?'Сменить строй можно после остановки и перезарядки.':'Выберите строй. Золотая стрелка — ваш флагман.') : !dock?'Сменить класс можно в родном порту после остановки.':aux?'Второй класс получает половину эскорта.':'Смена основного класса уберёт второй. Выбор сохраняется сразу.';
+  const build=$('[data-build]'),fix=$('[data-fix]');
+  const poor=j.wallet?.wood<n||j.wallet?.metal<Math.ceil(n/2);
+  build.disabled=!dock||busy()||!n||poor;fix.disabled=!dock||busy()||!r||j.wallet?.metal<cost;
+  build.textContent=!n?'Мест нет':!dock?'Постройка в порту':(poor?'Не хватает ресурсов':'Построить '+n)+' · '+n+' дер. / '+Math.ceil(n/2)+' мет.';
+  fix.textContent=!r?'Ремонт не нужен':!dock?'Ремонт в порту':(j.wallet?.metal<cost?'Мало металла':'Починить '+r)+' · '+cost+' мет.';
+  $('aside em').textContent=({nika:'Ника · манёвр каждую секунду',bram:'Брам · перезарядка 35 с',iva:'Ива · −10% входящего урона',klim:'Клим · +10% урона',tikhon:'Тихон · ремонт дешевле',mira:'Мира · +18% урона с фланга'})[w.pilot]||'Капитана можно назначить в порту';
+ }
  const positions=new Map();
  let raf,aim='',auto=false,units=[],last=0,after=0,point=null,from='',page=0;
  function close(){positions.clear();box.hidden=true;cancelAnimationFrame(raf);auto=false;point=null;aim='';panel.hidden=true}
  function open(){if(!get()?.fleet?.wing)return tell('Эскадра загружается');close();box.hidden=false;from=get().fleet.node;page=0;last=0;raf=requestAnimationFrame(render)}
  function fire(){const o=units.find(z=>z.id===aim&&z.red);if(!o||busy())return;
   after=performance.now()+3000;send(o.f.wall?'siege':o.npc?'attack':'attack_player',o.npc?{}:{home:o.f.home,enemyFleet:String(o.f.no)})}
- $('[data-x]').onclick=close;$('[data-arm]').onclick=()=>{panel.hidden=false;auto=false};$('[data-done]').onclick=()=>panel.hidden=true;
+ $('[data-x]').onclick=close;$('[data-arm]').onclick=()=>{document.getElementById('atlasMessage').hidden=true;panel.hidden=false;auto=false;choose(get().fleet.home===get().fleet.node?"kind":"form")};$('[data-done]').onclick=()=>panel.hidden=true;
  $('[data-fire]').onclick=fire;$('[data-auto]').onclick=()=>auto=!auto;
  for(const b of box.querySelectorAll('[data-power]'))b.onclick=()=>send('wing_power',{power:b.dataset.power});
  $('[data-back]').onclick=()=>{auto=false;const f=get().fleet;if(f.status==='capture'){send('capture_leave');tell('После выхода из захвата нажмите «Отход» ещё раз')}else send('return')};
- $('#wingAux').onchange=e=>send('wing_aux',{kind:e.target.value});
- $('#wingKind').onchange=e=>send('wing_kind',{kind:e.target.value});$('#wingForm').onchange=e=>send('wing_form',{form:e.target.value});
  $('[data-build]').onclick=()=>send('wing_build');$('[data-fix]').onclick=()=>send('wing_fix');
  function xy(e){const b=canvas.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]}
  canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);point=xy(e)};
@@ -147,18 +207,7 @@ function setup({root,get,send,srv,sprite,node,busy,tell}){
   $('[data-fire]').textContent=target?.f.wall?'Осада':'Залп';$('[data-fire]').disabled=!can;$('[data-auto]').disabled=!auto&&!can;$('[data-auto]').textContent=auto?'Стоп':'Авто';
   $('[data-back]').disabled=busy()||here===f.home||!['capture','idle'].includes(f.status);
   for(const b of box.querySelectorAll('[data-power]')){b.disabled=busy()||w.ready>now||!stationary;b.textContent=(b.dataset.power==='shield'?'Щит':'Форсаж')+(w.ready>now?' '+Math.ceil((w.ready-now)/1000):'')}
-  if(!panel.hidden){
-   const dock=f.home===here&&f.status==='idle'&&!busy(),n=Math.min(100,w.cap-w.count-w.damaged),r=Math.min(100,w.damaged);
-   $('aside p').textContent='В строю '+w.count+' · на ремонте '+w.damaged+' · вместимость '+w.cap+(dock?'':' · Пополнение в порту');
-   $('#wingAux').disabled=$('#wingKind').disabled=!dock;
-   for(const opt of $('#wingAux').options)opt.disabled=opt.value===w.kind;
-   if(!busy()&&document.activeElement!==$('#wingAux'))$('#wingAux').value=w.aux||'none';
-   $('aside em').textContent=({nika:'Ника · манёвр каждую секунду',bram:'Брам · перезарядка 35 с',iva:'Ива · −10% входящего урона',klim:'Клим · +10% урона',tikhon:'Тихон · ремонт дешевле',mira:'Мира · +18% урона с фланга'})[w.pilot]||'Назначьте капитана в порту';
-   $('#wingForm').disabled=busy()||!['capture','idle'].includes(f.status);
-   if(!busy()){if(document.activeElement!==$('#wingKind'))$('#wingKind').value=w.kind;if(document.activeElement!==$('#wingForm'))$('#wingForm').value=w.form}
-   $('[data-build]').disabled=!dock||n<=0;$('[data-build]').textContent='Построить '+n+' · '+n+' дер. '+Math.ceil(n/2)+' мет.';
-   $('[data-fix]').disabled=!dock||!r;$('[data-fix]').textContent='Ремонт '+r+' · '+Math.ceil((w.pilot==='tikhon'?.1:.15)*r)+' мет.'
-  }
+  if(!panel.hidden)drawDock();
   for(const z of units){
    const {x,s,f:o,red,mine}=z,Y=z.y+Math.sin(t*.002+x)*2,img=sprite(o.tier);
    if(mine||aim===z.id||o.wing?.shield>now){

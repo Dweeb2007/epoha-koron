@@ -24,5 +24,22 @@ with sync_playwright() as p:
  q.wait_for_timeout(650)
  q.locator('[data-fire]:enabled').click();q.wait_for_function("document.querySelector('.w8fleet small').innerText.indexOf('100/500')<0")
  q.wait_for_timeout(600);q.screenshot(path='/tmp/fight8.png');assert not errors,errors
- q.locator('[data-arm]').click();q.locator('#wingForm').wait_for();q.locator('[data-done]').click();q.locator('[data-x]').click();assert q.locator('#wing8').is_hidden()
+ q.locator('[data-arm]').click();q.locator('#wingForm').wait_for()
+ q.screenshot(path='/tmp/form26.png')
+ q.locator('#wing8 [data-tab=aux]').click()
+ assert q.locator('[data-ship=jet]').is_disabled()
+ for width,height in [(844,390),(390,740)]:
+  q.set_viewport_size({'width':width,'height':height})
+  q.wait_for_timeout(220)
+  q.screenshot(path=f'/tmp/wing{width}.png')
+  assert q.locator('.wdBody').evaluate('e=>e.scrollWidth<=e.clientWidth+1')
+ assert not errors,errors
+ q.locator('[data-done]').click();q.locator('[data-x]').click();assert q.locator('#wing8').is_hidden()
+ q.set_viewport_size({'width':844,'height':390})
+ cmd(2,'capture_leave');cmd(2,'return');post('/test/advance',dict(u=2))
+ q.goto(base+'/?u=2');q.locator('#atlasFleetBar').wait_for();q.locator('#atlasWing').click();q.locator('[data-arm]').click()
+ q.locator('[data-ship=gun]').click();q.locator('[data-ship=gun][aria-pressed=true]').wait_for()
+ q.locator('[data-tab=aux]').click();q.locator('[data-ship=medic]').click();q.locator('[data-ship=medic][aria-pressed=true]').wait_for()
+ q.locator('[data-tab=form]').click();q.locator('[data-form=wedge]').click();q.locator('[data-form=wedge][aria-pressed=true]').wait_for()
+ assert not errors,errors
  print('PASS Six players, capture, attack, HUD, formation menu, close')
