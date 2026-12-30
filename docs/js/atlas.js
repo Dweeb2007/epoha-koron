@@ -77,7 +77,7 @@ const HarborUI=(()=>{
  let snapshot=null, request=null, turn=0, loading=false, active=false,live=null,clock0=0,clockLocal=0,poll=null,anim=null,messageTimer=null,tickBusy=false,commandBusy=false,pending=null,allianceSignature='',nextPoll=0,pollFailures=0,accountId=null;
  const statusNames={idle:'На стоянке',travel:'В рейсе',gather:'Добыча',combat:'Бой',repair:'Ремонт',rescued:'Спасательная буксировка',capture:'Контроль участка',tow:'Буксировка маяка',building:'Строится',upgrading:'Модернизация',trade:'Торговый рейс',contract:'Доставка альянса',season:'Межмировой фронт',mission:'Экспедиция'};
  const resName={wood:'Дерево',metal:'Металл',crystal:'Кристаллы'};
- const msgCodes={YARD_LIMIT:'Проверьте очередь, вместимость и уровень академии.',PAIR_BUSY:'Капитан уже назначен. Сначала снимите его с должности.',CAP_LIMIT:'Проверьте уровень и материалы.',CAP_UPDATED:'Капитан обновлён',DEPARTED:'Корабль отправлен',GATHERING:'Добыча началась',VICTORY:'Победа! Награда доступна в порту',SALVO:'Залп завершён',DEFEAT:'Флот выведен из строя. Возврат в порт',PVP_SALVO:'Сражение флотов',REPAIRING:'Ремонт начат',ALLIANCE_CREATED:'Альянс создан',ALLIANCE_JOINED:'Вы вступили в альянс',ALLIANCE_LEFT:'Вы вышли из альянса',CAPTURING:'Удерживайте участок до конца окна',CAPTURE_LEFT:'Флот покинул зону контроля',VOTED:'Голос принят',ALREADY_OWNED:'Этот участок уже ваш',FLEET_BUSY:'Флот занят. Дождитесь завершения',REPAIR_REQUIRED:'Сначала отремонтируйте корабль',CARGO_FULL:'Трюм полон. Вернитесь домой',DEPLETED:'Ресурс исчерпан',RESPAWNING:'Враг восстанавливается',MAP_LOCKED:'Доступ откроется в следующей главе',BAD_TARGET:'Недоступная цель',NO_ROUTE:'Нет открытого маршрута',NOT_ENOUGH_METAL:'Недостаточно металла для ремонта',AT_HOME_REQUIRED:'Нужно вернуться в порт',FULL_HP:'Корабль уже исправен',BAD_NAME:'Тег: 3–5 латинских букв/цифр. Название: 2–24 символа',TAG_TAKEN:'Тег уже занят',NO_ALLIANCE:'Альянс не найден',ALLIANCE_FULL:'В альянсе нет мест',ALREADY_MEMBER:'Вы уже в альянсе',JOIN_ALLIANCE:'Сначала вступите в альянс',TRANSFER_LEADERSHIP:'Сначала передайте лидерство',LEADER_ONLY:'Доступно лидеру',PVP_LOCKED:'С главы 6 нужен активный захват или война альянсов',SAFE_ZONE:'Здесь бой с игроком запрещён',FRIENDLY:'Союзников атаковать нельзя',INACTIVE_BEACON:'Маяк сейчас на другой стоянке',BEACON_BUSY:'Идёт голосование или доставка маяка',NO_VOTE:'Голосование закрыто',NO_TOW:'Буксировка недоступна',TOW_TOO_LATE:'Не успеть доставить маяк в срок',RATE_LIMIT:'Подождите несколько секунд',ID_REUSED:'Команда уже использована'};
+ const msgCodes={PORT_SAFE:'Порт защищён. Проверьте купол и разведданные.',BREACH:'Стены разрушены. Итоги в почте.',DEF_OK:'Оборона обновлена',CHIEF_BUSY:'Сначала освободите коменданта в разделе «Оборона».',DOME_ACTIVE:'Сначала снимите купол',DEF_WAIT:'Действие пока недоступно',PORT_BUSY:'Порт синхронизируется. Повторите залп.',DOME_HOME:'Верните все флоты домой и дождитесь остановки.',YARD_LIMIT:'Проверьте очередь, вместимость и уровень академии.',PAIR_BUSY:'Капитан уже назначен. Сначала снимите его с должности.',CAP_LIMIT:'Проверьте уровень и материалы.',CAP_UPDATED:'Капитан обновлён',DEPARTED:'Корабль отправлен',GATHERING:'Добыча началась',VICTORY:'Победа! Награда доступна в порту',SALVO:'Залп завершён',DEFEAT:'Флот выведен из строя. Возврат в порт',PVP_SALVO:'Сражение флотов',REPAIRING:'Ремонт начат',ALLIANCE_CREATED:'Альянс создан',ALLIANCE_JOINED:'Вы вступили в альянс',ALLIANCE_LEFT:'Вы вышли из альянса',CAPTURING:'Удерживайте участок до конца окна',CAPTURE_LEFT:'Флот покинул зону контроля',VOTED:'Голос принят',ALREADY_OWNED:'Этот участок уже ваш',FLEET_BUSY:'Флот занят. Дождитесь завершения',REPAIR_REQUIRED:'Сначала отремонтируйте корабль',CARGO_FULL:'Трюм полон. Вернитесь домой',DEPLETED:'Ресурс исчерпан',RESPAWNING:'Враг восстанавливается',MAP_LOCKED:'Доступ откроется в следующей главе',BAD_TARGET:'Недоступная цель',NO_ROUTE:'Нет открытого маршрута',NOT_ENOUGH_METAL:'Недостаточно металла для ремонта',AT_HOME_REQUIRED:'Нужно вернуться в порт',FULL_HP:'Корабль уже исправен',BAD_NAME:'Тег: 3–5 латинских букв/цифр. Название: 2–24 символа',TAG_TAKEN:'Тег уже занят',NO_ALLIANCE:'Альянс не найден',ALLIANCE_FULL:'В альянсе нет мест',ALREADY_MEMBER:'Вы уже в альянсе',JOIN_ALLIANCE:'Сначала вступите в альянс',TRANSFER_LEADERSHIP:'Сначала передайте лидерство',LEADER_ONLY:'Доступно лидеру',PVP_LOCKED:'С главы 6 нужен активный захват или война альянсов',SAFE_ZONE:'Здесь бой с игроком запрещён',FRIENDLY:'Союзников атаковать нельзя',INACTIVE_BEACON:'Маяк сейчас на другой стоянке',BEACON_BUSY:'Идёт голосование или доставка маяка',NO_VOTE:'Голосование закрыто',NO_TOW:'Буксировка недоступна',TOW_TOO_LATE:'Не успеть доставить маяк в срок',RATE_LIMIT:'Подождите несколько секунд',ID_REUSED:'Команда уже использована'};
  const srv=()=>clock0+Math.max(0,performance.now()-clockLocal);
  const totalCargo=f=>Object.values(f?.cargo||{}).reduce((a,b)=>a+(Number(b)||0),0);
  const timeLeft=t=>{let sec=Math.max(0,Math.ceil((t-srv())/1000));return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')};
@@ -126,6 +126,16 @@ const HarborUI=(()=>{
     const img=sprite(city?citySprite[city.school]:n.sprite);
     if(img.complete&&img.naturalWidth){ctx.drawImage(img,x-size*.5,y-size*.65,size,size)}else{ctx.fillStyle=colors[n.kind]||'#eaf5ff';ctx.beginPath();ctx.arc(x,y,Math.max(2,size*.21),0,Math.PI*2);ctx.fill()}
    }else{ctx.fillStyle=empty?'rgba(166,225,235,.55)':colors[n.kind]||'#eee7c5';ctx.beginPath();ctx.arc(x,y,Math.max(1.2,size*.3),0,Math.PI*2);ctx.fill()}
+   const ward=own?live?.defense:live?.fleet?.node===n.id?live?.fort:null;
+   if(ward?.blocked){
+    ctx.save();ctx.translate(x,y);ctx.scale(size,size);ctx.lineWidth=.03;ctx.strokeStyle='#82fcff';ctx.fillStyle='#48dbff40';
+    ctx.beginPath();ctx.arc(0,0,.69,Math.PI,2*Math.PI);ctx.ellipse(0,0,.69,.22,0,0,Math.PI);ctx.stroke();ctx.fill();
+    if(ward.fire>srv())for(let i=-1;i<=1;i++){
+     ctx.fillStyle='#ff6530';ctx.beginPath();ctx.moveTo(i*.26-.12,-.22);ctx.lineTo(i*.26,-.86+Math.abs(i)*.18);ctx.lineTo(i*.26+.13,-.18);ctx.fill();
+     ctx.fillStyle='#ffe373';ctx.beginPath();ctx.arc(i*.26,-.27,.08,0,Math.PI*2);ctx.fill()
+    }
+    ctx.restore()
+   }
    if(marked9.has(n.id)){
     ctx.fillStyle='#ffe074';ctx.beginPath();ctx.moveTo(x-7,y-33);ctx.lineTo(x+7,y-33);ctx.lineTo(x,y-19);ctx.fill();
    }
@@ -240,20 +250,26 @@ const HarborUI=(()=>{
   $('atlasInfoText').textContent=text;$('atlasInfoCoord').textContent='X '+n.x+' · Z '+n.z;$('atlasInfoHome').hidden=!own;
   const actions=$('atlasActions');actions.replaceChildren();
   if(live?.social){
+   if(own)button(actions,'Оборона города',()=>openStage('defense'),'primary');
+   if(city&&!own&&live.alliance&&person(id)?.tag&&person(id).tag!==live.alliance.tag&&live.chapter>=6){
+    button(actions,'Разведать гарнизон',()=>send9('scout',id),'',busy);
+    if(live.social.intel?.port===id)line(actions,intel13(live.social.intel)+' · '+when(live.social.intel.time));
+   }
    if(person(id))button(actions,'Профиль',()=>open9('people',id));
    if(live.alliance)button(actions,'Метка альянса',()=>open9('pin','',id));
    if(city&&live.alliance&&live.chapter>=6&&person(id)?.tag){
     const call=person(id).tag===live.alliance.tag?'Нужны подкрепления':'Сбор на осаду';
     button(actions,call,async()=>{if((await send9('pin',id,call))?.ok)open9('pin')});
    }
-   if(at&&live.fort)line(actions,'До трёх союзников у города усиливают залп на 15% или защиту на 20% каждый.');
+   if(at&&live.fort?.blocked)line(actions,'Город защищён. Атаки временно закрыты.');
+   else if(at&&live.fort)line(actions,'До трёх союзников у города усиливают залп на 15% или защиту на 20% каждый.');
   }
   if(live?.vision){
    if(at&&claim?.mine&&!capture&&claim.base<2)button(actions,claim.base?'Крепость · 400 дер. / 200 мет.':'Аванпост · 200 дер. / 100 мет.',()=>command('fortify'),'primary',busy||!idle);
    if(!city&&live.vision.slots?.includes(id))button(actions,'Перенести город',()=>relocate10(id),'primary',live.chapter<6||busy);
    if(f.status==='travel'&&(own||n.kind!=='city_slot'))button(actions,'Изменить курс',()=>course10(n.x,n.z,id),'primary',busy);
   }
-  if(at&&f.wing)button(actions,'Боевая эскадра',()=>wings.open(),'primary');
+  if(at&&f.wing)button(actions,live.fort&&!live.fort.own&&!live.fort.blocked?'Начать осаду':'Боевая эскадра',()=>wings.open(),'primary');
   if(f){
    if(city&&!own&&!at&&idle&&live.alliance&&live.chapter>=6)button(actions,person(id)?.tag===live.alliance.tag?'Подкрепление · война':'К осаде · война',()=>command('move',{node:id}),'primary',busy);
    if(!at&&idle&&f.hp>0&&(n.kind!=='city_slot'||own))button(actions,own?'Лететь в порт':'Лететь сюда',()=>command(own?'return':'move',own?{}:{node:id}),'primary',busy);
@@ -341,7 +357,7 @@ const HarborUI=(()=>{
   FRONT_LOCKED:'Постройте штаб и откройте главу 6',FRONT_DEPLOYED:'Флот отправлен на межмировой фронт',FRONT_RETURNING:'Флот возвращается',FRONT_NOT_DEPLOYED:'Флот не находится на фронте',FRONT_SALVO:'Межмировой залп',FRONT_REWARD:'Награда уже получена или вклад ещё мал',FRONT_REWARDED:'Сезонная награда получена'
  };
  Object.assign(msgCodes,stageMessages);
- const stageTabs=[['fleet','Флоты'],['captains','Капитаны'],['crew','Экипажи'],['rallies','Эскадры'],['trade','Торговля'],['contracts','Контракты'],['front','Межмировой фронт']];
+ const stageTabs=[['fleet','Флоты'],['defense','Оборона'],['captains','Капитаны'],['crew','Экипажи'],['rallies','Эскадры'],['trade','Торговля'],['contracts','Контракты'],['front','Межмировой фронт']];
  const stage5Tabs=[['season','Сезон'],['cup','Плей-офф'],['pacts','Договоры'],['arena','Арена 4×4'],['goals','Задания'],['achievements','Достижения'],['events','События'],['missions','Рейсы'],['skills','Навыки'],['wars','Войны'],['front','Фронт']];
  let goalKind='daily',achievementTier=1,skillTarget='',warTarget='',frontPick='north';
  const goalCatalog=window.KVStage5Data?.catalog||[],skillCatalog=window.KVStage5Data?.skills||[];
@@ -549,7 +565,8 @@ const HarborUI=(()=>{
   }
   button(bar,'‹ Все капитаны',()=>go());
   const c=stageCard(box,x.name,x.role+' · '+ranks[x.rarity]);portrait(c,x);
-  const a=x.growth,slot=x.fleet||x.assistant,lock=busy||!eligible||!!slot&&slot!==f.no;
+  if(x.id===live.defense?.chief){line(c,'Комендант города');button(c,'Управление обороной',()=>openStage('defense'),'primary')}
+  const a=x.growth,slot=x.fleet||x.assistant,lock=busy||x.id===live.defense?.chief||!eligible||!!slot&&slot!==f.no;
   if(!a){
    line(c,'Таверна · глава '+x.chapter+' · '+x.price+' дерева / '+Math.floor(x.price/2)+' металла / 10 кристаллов');
    line(c,x.branches.map(i=>paths11[i]).join(' · '));
@@ -603,14 +620,53 @@ const HarborUI=(()=>{
    });
   }
  }
+ let chiefChoice;
+ function defensePanel(root,d,busy){
+  const z=live.defense,now=srv();
+  if(!z){stageText(root,'Синхронизация гарнизона…');return}
+  const send=(op,value='')=>command('defense',{op,value});
+  const g=stageGrid(root),card=(name,txt,art)=>{
+   const c=stageCard(g,name,txt);HarborUI.paint(c.querySelector('h3'),art);return c
+  };
+  const burning=z.fire>now,shield=z.dome>now;
+  const c=card('Бастион · '+z.hp+' / 3000',z.rookie?'Защита новичка до главы 6':burning?'Пожар · '+timeLeft(z.fire):z.grace>now?'После прорыва · '+timeLeft(z.grace):'Обстрел возможен только при активной войне','stat_armor');
+  const bar=document.createElement('progress');bar.max=3000;bar.value=z.hp;bar.setAttribute('aria-label','Прочность стен');c.append(bar);
+  if(burning)button(c,'Потушить бесплатно',()=>send('water'),'primary',busy);
+  else if(z.hp<3000)button(c,z.repair>now?'Ремонт через '+timeLeft(z.repair):'Восстановить 750 · 100 дер. / 60 мет.',()=>send('repair'),'primary',busy||z.repair>now);
+  line(c,'Стены восстановятся через 10 минут без залпов, после прорыва — через час. Огонь блокирует ремонт до 10 минут.');
+  const h=card('Энергокупол',shield?'Осталось '+timeLeft(z.dome):'На 2 часа раз в сутки. Все флоты должны быть дома. Атака городов, перехват и PvP под куполом закрыты.','tech_crystal');
+  if(shield)button(h,'Снять купол досрочно',()=>{if(confirm('Снять защиту? Перезарядка сохранится.'))send('lower')},'',busy);
+  else button(h,z.nextDome>now?'Через '+timeLeft(z.nextDome):'Включить купол',()=>send('dome'),'primary',busy||z.nextDome>now||z.grace>now||z.rookie);
+  const gun=card('Береговые пушки · '+z.guns+'/5','Сторожевая башня · '+z.tower+' ур. Базовый ответный урон '+z.counter+' до учёта эскорта.','stat_attack');
+  line(gun,'Башня даёт +12 урона и усиливает стены за уровень. Пушки дают +20 урона.');
+  if(z.guns<5)button(gun,'Улучшить · '+150*(1+z.guns)+' дер. / '+100*(1+z.guns)+' мет.',()=>send('guns'),'primary',busy||burning);
+  const allies=card('Подкрепления · '+z.aid.length,'Свои флоты в обороне · '+z.home+' · Союзники · '+(z.aid.join(', ')||'пока нет'),'action_alliance');
+  line(allies,'До трёх союзников усиливают оборону на 20% каждый. Для помощи прилетите к порту союзника во время войны.');
+  if(live.alliance)button(allies,'Позвать союзников',()=>send9('pin',live.fleet.home,'Нужны подкрепления'),'primary',busy);
+  const store=card('Защищённый склад','Под защитой по '+z.safe+' дерева и металла. Кристаллы и здания сохраняются.','item_chest');
+  line(store,z.lootAfter>now?'Повторный грабёж через '+timeLeft(z.lootAfter):'При прорыве можно потерять 10% излишка, до 2 000 дерева и 1 000 металла за сутки.');
+  const chief=card('Комендант',z.name?z.name+' · ур. '+z.level:'Выберите свободного капитана.','action_captain');
+  line(chief,'Каждый уровень даёт +1 к ответному урону и +0,5% к коэффициенту защиты стен.');
+  if(z.chief)button(chief,'Вернуть в резерв',()=>send('chief'),'',busy);
+  const pick=document.createElement('select');pick.setAttribute('aria-label','Свободные капитаны');pick.className='chief13';
+  for(const k of d.captains.filter(k=>k.owned&&!k.fleet&&!k.assistant&&k.id!==z.chief))pick.add(new Option(k.name+' · ур. '+k.level,k.id));
+  pick.onchange=()=>{chiefChoice=pick.value};
+  if([...pick.options].some(o=>o.value===chiefChoice))pick.value=chiefChoice;
+  if(pick.length){chief.append(pick);button(chief,z.chief?'Сменить коменданта':'Назначить коменданта',()=>send('chief',pick.value),'primary',busy)}
+  else line(chief,'Нет свободных капитанов.');
+ }
+ function intel13(i){
+  const z=i.defense;if(!z)return 'Флотов в обороне · '+i.ships;
+  return 'Стены '+z.hp+'/3000 · башня '+z.tower+' · пушки '+z.guns+' · комендант '+(z.name||'нет')+' · флоты '+i.ships+' · союзники '+z.aid.length+' · ответный урон '+z.counter+(z.blocked?' · защита активна':'')
+ }
  function openStage(mode='fleet'){stageView=[...stageTabs,...stage5Tabs].some(([v])=>v===mode)?mode:'fleet';stageSignature='';$('atlasAlliance').hidden=true;$('atlasStage4').hidden=false;$('atlasStage4').scrollTop=0;stagePanel(true)}
  function stagePanel(force=false){
   const panel=$('atlasStage4');if(panel.hidden)return;
   const root=$('atlasStage4Content'),d=live?.stage4,f=live?.fleet,busy=busyStage();
   if(!force&&root.contains(document.activeElement)&&['INPUT','SELECT'].includes(document.activeElement.tagName))return;
   const is5=stage5Tabs.some(([v])=>v===stageView)&&stageView!=='front';
-  const part=['season','cup','pacts'].includes(stageView)?live?.stage7:is5?live?.stage5:stageView==='fleet'?d?.slots:stageView==='captains'?d?.captains:stageView==='crew'?d?.tavernLevel:stageView==='rallies'?d?.rallies:stageView==='trade'?[d?.trades,d?.credits]:stageView==='contracts'?d?.contracts:d?.front;
-  const sig=JSON.stringify([stageView,chosenFleet,live?.fleets,part,live?.wallet,live?.alliance?.tag,busy,contractTier,goalKind,achievementTier,frontPick,stageView==='front'?live?.stage5?.portWork:null,['arena','skills','missions','front','wars'].includes(stageView)?Math.floor(srv()/3000):0]);
+  const part=stageView==='defense'?[live?.defense,d?.captains,Math.floor(srv()/5000)]:['season','cup','pacts'].includes(stageView)?live?.stage7:is5?live?.stage5:stageView==='fleet'?d?.slots:stageView==='captains'?d?.captains:stageView==='crew'?d?.tavernLevel:stageView==='rallies'?d?.rallies:stageView==='trade'?[d?.trades,d?.credits]:stageView==='contracts'?d?.contracts:d?.front;
+  const sig=JSON.stringify([stageView,chosenFleet,live?.defense?.chief,live?.fleets,part,live?.wallet,live?.alliance?.tag,busy,contractTier,goalKind,achievementTier,frontPick,stageView==='front'?live?.stage5?.portWork:null,['arena','skills','missions','front','wars'].includes(stageView)?Math.floor(srv()/3000):0]);
   if(!force&&sig===stageSignature)return;stageSignature=sig;const scroll=panel.scrollTop;root.replaceChildren();$('atlasStageTitle').textContent=is5?'События и бои':stageView==='front'?'Межмировой фронт':'Штаб флота';
   const nav=document.createElement('div');nav.className='tech-nav';nav.classList.add('harbor-nav');const newGroup=is5||stageView==='front';for(const [mode,name] of (newGroup?stage5Tabs.filter(([key])=>live?.stage7||!['cup','pacts'].includes(key)):stageTabs))button(nav,name,()=>openStage(mode),stageView===mode?'primary':'');button(nav,newGroup?'Штаб флота':'События и бои',()=>openStage(newGroup?'fleet':'goals'),'');root.append(nav);
   if(!d||!f){stageText(root,'Синхронизируем данные флота…');return;}
@@ -618,7 +674,7 @@ const HarborUI=(()=>{
   const eligible=docked(f)&&!stageMember(f);
   const selector=document.createElement('div');selector.className='tech-nav stage4-select';for(const ship of live.fleets||[f])button(selector,'Флот №'+ship.no+' · T'+ship.tier,()=>selectFleet(ship.no),ship.no===current()?'primary':'',busy);root.append(selector);
   if(is5){stage5Content(root,stageView,busy);panel.scrollTop=scroll;return;}
-  if(stageView==='fleet'){
+  if(stageView==='defense'){selector.hidden=true;defensePanel(root,d,busy)}else if(stageView==='fleet'){
    stageText(root,'Места флота: '+(live.fleets?.length||1)+' / '+d.slots+' · штаб '+d.commandLevel+' · ратуша '+d.hall+'. Построенные корабли действуют независимо.');
    const g=stageGrid(root);for(const ship of live.fleets||[f]){
     let c=stageCard(g,(ship.no===1?'Флагман':'Флот №'+ship.no)+' · T'+ship.tier,(statusNames[ship.status]||ship.status)+(ship.until>srv()?' · '+timeLeft(ship.until):''));
@@ -758,7 +814,7 @@ const HarborUI=(()=>{
    if(p.rel==='invite')button(c,'Принять',()=>send9('accept',p.port),'primary');
    if(p.rel)button(c,({sent:'Отозвать',invite:'Отклонить',friend:'Убрать из друзей'})[p.rel],()=>send9('remove',p.port));
    if(guild&&p.tag&&guild!==p.tag&&live.chapter>=6)button(c,'Разведка',()=>send9('scout',p.port));
-   if(s.intel?.port===p.port)row('Разведка · '+when(s.intel.time),'Флотов в обороне — '+s.intel.ships+' · стены — '+(s.intel.walls??'нет активной войны'),'action_scout')
+   if(s.intel?.port===p.port)row('Разведка · '+when(s.intel.time),intel13(s.intel),'action_scout')
   }
   form9.hidden=true;
   if(tab9==='people'||tab9==='friends'||tab9==='dm'&&!peer9){
@@ -803,8 +859,11 @@ const HarborUI=(()=>{
    if(!s.mail.length)row('Донесений пока нет');
    if(s.mail.some(x=>x.dst===s.me&&x.id>s.seen))button(list,'Прочитать все',()=>send9('read'));
    for(const x of s.mail){
-    const d=x.detail,kind=({aid:'Подкрепление',incoming:'Вылет к городу',siege:'Осада',intercept:'Перехват',attack_player:'Бой флотов',attack:'Бой на острове',scout:'Разведка'})[x.kind];
+    const d=x.detail,kind=({spoils:'Доля добычи',aid:'Подкрепление',incoming:'Вылет к городу',siege:'Осада',intercept:'Перехват',attack_player:'Бой флотов',attack:'Бой на острове',scout:'Разведка'})[x.kind];
     const c=row((x.dst===s.me&&x.id>s.seen?'● ':'')+kind+' · '+nick(x.src)+(x.dst?' → '+nick(x.dst):''),when(x.time)+' · '+where9(x.loc)+(d.arrival?' · прибытие '+when(d.arrival):'')+(d.damage!=null?' · флот №'+d.fleet+' · залпов '+d.rounds+' · нанесено '+d.damage+' · потеряно HP '+d.lost+' · осталось HP '+d.left+' / '+d.enemyLeft+(d.guards!=null?' · союзники атаки '+d.support+' / обороны '+d.guards:''):''),'action_mail');
+    if(x.kind==='spoils')line(c,'Начислено '+d.wood+' дерева и '+d.metal+' металла. Излишек выдаётся при освобождении склада.');
+    if(x.kind==='siege')line(c,'Пушки '+(d.guns||0)+' · башня '+(d.tower||0)+' · комендант '+(d.chief||'нет'));
+    if(d.loot)line(c,'Прорыв · общая добыча '+d.loot.wood+' дерева и '+d.loot.metal+' металла · участников '+d.loot.shares+' · защита на час');
     button(c,'К месту',()=>jump9(x.loc))
    }
   }

@@ -253,7 +253,7 @@ function setup({root,get,send,srv,sprite,node,busy,tell}){
   const local=stationary?j.others.filter(o=>o.node===here&&['idle','capture','combat'].includes(o.status)&&o.hp>0):[];
   const allies=local.filter(o=>!o.hostile&&o.alliance&&o.alliance===j.alliance?.tag),foes=local.filter(o=>o.hostile);
   const npc=j.targets.find(o=>o.node===here&&['pirate','boss'].includes(o.kind)&&o.remaining>0);
-  if(j.fort&&!j.fort.own&&j.fort.hp>0&&stationary)foes.unshift({wall:true,npc:true,name:'Бастион '+j.fort.hp,hp:j.fort.hp,maxHp:3000,tier:1,home:here,no:0});
+  if(j.fort&&!j.fort.blocked&&!j.fort.own&&j.fort.hp>0&&stationary)foes.unshift({wall:true,npc:true,name:'Бастион '+j.fort.hp,hp:j.fort.hp,maxHp:3000,tier:1,home:here,no:0});
   if(npc&&stationary)foes.push({npc:true,name:npc.config.name||'Пираты',hp:npc.remaining,maxHp:npc.config.hp,tier:3,home:here,no:0});
   const mass=allies.length>=6||foes.length>6;units=[];const sz=Math.min(W*.185,H*.30),y=H*.49;
   function add(o,x,y,s,red,mine){
@@ -273,10 +273,10 @@ function setup({root,get,send,srv,sprite,node,busy,tell}){
   function pack(list,red){const rows=Math.min(3,list.length);list.slice(0,6).forEach((o,i)=>add(o,W*(red?.74+(i>=3?.16:0):.105+(i>=3?.24:0)),H*(.51+((i%3)-(rows-1)/2)*.24),Math.min(sz*(list.length===1&&red?1:.60),W*.13),red,false))}
   if(!mass){pack(allies,false);pack(foes,true)}
   let target=units.find(x=>x.red&&x.id===aim);if(!target){if(aim)auto=false;target=units.find(x=>x.red);aim=target?.id||''}
-  const can=stationary&&!!target&&(target.npc?f.status==='idle':(!!cap||!!j.fort)&&j.chapter>=6)&&f.status!=='combat'&&target.f.status!=='combat'&&f.until<=now&&f.hp>0&&!busy();
+  const can=stationary&&!j.fort?.blocked&&!!target&&(target.npc?f.status==='idle':(!!cap||!!j.fort)&&j.chapter>=6)&&f.status!=='combat'&&target.f.status!=='combat'&&f.until<=now&&f.hp>0&&!busy();
   if(auto&&can&&t>after&&!document.hidden&&panel.hidden)fire();
   const loc=node(here)?.name||'Небесный путь';
-  $('strong').textContent=!stationary?'Флот в пути':j.fort?(j.fort.hp?'Стены · '+j.fort.hp+'/3000':'Порт под защитой'):cap?loc+' · '+Math.ceil((cap.end-now)/1000)+' с':target&&!target.npc?'Откройте захват для PvP':target?loc:'Нет противников · '+loc;
+  $('strong').textContent=!stationary?'Флот в пути':j.fort?(j.fort.blocked?(j.fort.fire>now?'Пожар · порт защищён':'Порт под защитой'):j.fort.hp?'Стены · '+j.fort.hp+'/3000':'Порт под защитой'):cap?loc+' · '+Math.ceil((cap.end-now)/1000)+' с':target&&!target.npc?'Откройте захват для PvP':target?loc:'Нет противников · '+loc;
   if(mass)$('strong').textContent=(1+allies.length)+' × '+foes.length+' · '+(target?.f.name||'')+(cap?' · '+Math.ceil((cap.end-now)/1000)+' с':'');
   const face=$('.w8fleet img');
   if(face.dataset.pilot!==(w.pilot||'-')){
