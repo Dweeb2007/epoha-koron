@@ -29,21 +29,39 @@ function craft(kind,tier,red,angle){
  mesh(0,9,0,32,tank?14:9,11,tier===5?gold:wood);
  for(const d of [-1,1]){
   mesh(6,3,d*15,jet?12:7,3,jet?22:10,tier>=3?gold:team,true);
-  if(kind==='gun')mesh(-19,3,d*13,23,4,4,steel);
-  if(kind==='bomb')mesh(0,10,d*17,15,9,8,steel);
-  if(tank)mesh(0,4,d*12,26,7,5,team,true);
+  if(kind==='gun')mesh(-20,6,d*19,23,5,5,steel);
+  if(kind==='bomb')mesh(0,13,d*20,15,10,9,[60,70,94]);
+  if(kind==='scout'){mesh(-16,-13,d*14,19,3,3,gold);mesh(-33,-13,d*14,4,6,6,gem)}
+  if(kind==='haul'){mesh(2,10,d*13,23,11,8,wood,true);mesh(2,10,d*13,3,12,9,gold,true)}
+  if(kind==='board'){mesh(-16,6,d*19,24,3,3,steel);mesh(-34,4,d*19,4,8,4,gold,true)}
+  if(tank)mesh(0,6,d*17,26,9,5,team,true);
   if(med)mesh(0,-4,d*16,20,8,7,gem);
   if(tier>=4)mesh(18,1,d*19,13,6,6,gold);
  }
- mesh(0,-10,0,jet?39:34,jet?9:16,14,tier===5?gold:team);
+ mesh(0,-10,0,jet?39:34,jet?9:16,14,tier===5?gold:red?team:[null,wood,[32,184,120],team,[149,80,228]][tier]);
  for(let j=0;j<tier;j++)mesh((j-(tier-1)/2)*10,-10,0,2,jet?10:17,15,med?gem:j%2?silk:gold);
  mesh(34,-8,0,3,17,3,gold,true);
  mesh(-27,-11,0,8,9,10,med?gem:silk);
  faces.sort((a,b)=>a[0]-b[0]);
  for(const [,p,col] of faces){ctx.beginPath();for(const q of p)ctx.lineTo(q[0],q[1]);ctx.closePath();ctx.fillStyle=ctx.strokeStyle=col;ctx.fill();ctx.stroke()}
+ // Painted insignia on the near side of the hull.
+ const marks={
+  guard:'M-9 -9L0 -12L9 -9V0Q9 6 0 11Q-9 6 -9 0Z',
+  jet:'M-12 0L10 -10L4 0L10 10Z',
+  gun:'M-10 -7H10V-2H-10ZM-8 3H12V8H-8Z',
+  bomb:'M0 -11L9 -2L6 7L0 11L-6 7L-9 -2Z',
+  medic:'M-3 -10H3V-3H10V3H3V10H-3V3H-10V-3H-3Z',
+  scout:'M-13 0Q0 -16 13 0Q0 16 -13 0Z M-4 0A4 4 0 1 0 4 0A4 4 0 1 0 -4 0',
+  haul:'M-10 -8H10V8H-10Z M-6 -4V4H6V-4Z',
+  board:'M-10 -7L-7 -10L0 -3L7 -10L10 -7L3 0L10 7L7 10L0 3L-7 10L-10 7L-3 0Z'
+ };
+ ctx.save();ctx.translate(49,44);ctx.rotate(-.25-angle*.065);ctx.scale(.81,.72);
+ ctx.fillStyle=red?'#8c1e28':'#0c3960';ctx.strokeStyle='#ffd675';ctx.lineWidth=2;
+ ctx.beginPath();ctx.arc(0,0,14,0,Math.PI*2);ctx.fill();ctx.stroke();
+ ctx.fillStyle=med?'#65ffbf':'#ffefb3';ctx.fill(new Path2D(marks[kind]||marks.guard),'evenodd');ctx.restore();
  frames.set(id,pic);return pic
 }
-const types={guard:'Броненосцы',jet:'Перехватчики',gun:'Артиллерия',bomb:'Бомбардировщики',medic:'Ремонтные'};
+const types={guard:'Броненосцы',jet:'Перехватчики',gun:'Артиллерия',bomb:'Бомбардировщики',medic:'Ремонтные',scout:'Разведчики',haul:'Транспортники',board:'Абордажные'};
 const forms={ring:'Кольцо · защита',shield:'Щит · броня',arrow:'Стрела · скорость',line:'Линия · огонь',wedge:'Клин · атака',spread:'Рассеивание · меньше потерь'};
 const key=f=>f.home+'#'+f.no;
 const skins=new WeakMap();
@@ -86,19 +104,9 @@ function setup({root,get,send,srv,sprite,node,busy,tell}){
  const box=document.createElement('div');box.id='wing8';box.hidden=true;root.append(box);
  box.innerHTML=`<canvas aria-label="Поле боя эскадр"></canvas><header><button data-x>‹ Карта</button><strong></strong><button data-arm>Верфь и строй</button></header><div class="w8fleet"><img src="kv/cap/nika.webp" alt=""><div><b></b><progress></progress><small></small></div></div><div class="w8nav"><button data-auto>Авто</button><button data-fire>Залп</button><button data-power="shield">Щит</button><button data-power="boost">Форсаж</button><button data-back>Отход</button></div><aside hidden role="dialog" aria-label="Верфь и строй"></aside>`;
  const $=q=>box.querySelector(q),canvas=$('canvas'),c=canvas.getContext('2d'),panel=$('aside');
- const ships=['guard','jet','gun','bomb','medic'];
- const roles=['Против перехватчиков','Против артиллерии','Против броненосцев','Против стен и боссов','Спасают эскорт'];
- const names=['Броненосец','Перехватчик','Артиллерия','Бомбардир','Ремонтник'];
- function illustration(i){
-  const tint=['#387df4','#16c9ce','#ac79ff','#f46332','#34cb84'][i];
-  const fit=[
-   '<path fill="#265bbe" d="M47 29L65 24L82 29Q82 51 65 58Q47 51 47 29Z"/><path fill="#55efff" d="M65 30L73 39L65 51L57 39Z"/>',
-   '<path fill="#28afcf" d="M81 29L15 59L33 35L8 20Z"/><path d="M29 51L68 33" stroke="#fff"/>',
-   '<path stroke="#122439" stroke-width="10" d="M59 40L108 26M68 48L116 39"/><path stroke="#a2c7df" stroke-width="4" d="M59 38L108 24M68 46L116 37"/>',
-   '<g fill="#26324e"><circle cx="41" cy="50" r="10"/><circle cx="67" cy="50" r="10"/></g><path d="M36 45H46M62 45H72" stroke="#fc9658"/>',
-   '<circle cx="64" cy="39" r="16" fill="#08766e"/><path stroke="#fff8ca" stroke-width="6" d="M64 29V49M54 39H74"/>'][i];
-  return `<svg viewBox="0 0 120 68" aria-hidden="true"><defs><linearGradient id="skin${i}" x2="0" y2="1"><stop stop-color="#fffbcb"/><stop offset=".28" stop-color="${tint}"/><stop offset="1" stop-color="#102658"/></linearGradient></defs><g transform="rotate(-8 60 34)" stroke="#ffcb65" stroke-width="2" stroke-linejoin="round"><path fill="#773712" d="M18 32L105 31L84 50Q51 59 29 48Z"/><path fill="#ffec98" d="M19 35Q0 7 11 12L18 32Q23 58 10 53Z"/><path fill="url(#skin${i})" d="M17 27Q25 2 68 7Q97 8 110 27Q86 42 23 36Z"/><path fill="none" d="M42 9Q31 22 41 37M81 10Q93 22 84 35M25 27Q65 17 106 27"/><path stroke="#fff4bc" stroke-width="4" d="M37 43H42M51 44H56M67 44H72"/>${fit}</g></svg>`
- }
+ const ships=Object.keys(types);
+ const roles=['Против перехватчиков','Скорость и охота на пушки','Против броненосцев','Против стен и боссов','Спасают эскорт','Больше обзор','Больше трюм','Против транспорта и пушек'];
+ const names=['Броненосец','Перехватчик','Артиллерия','Бомбардир','Ремонтник','Разведчик','Транспорт','Абордажник'];
  function diagram(k){
   const dots=Array.from({length:8},(_,i)=>{
    const a=i*Math.PI/4,h=i%2?1:-1,j=Math.floor(i/2);
@@ -112,13 +120,75 @@ function setup({root,get,send,srv,sprite,node,busy,tell}){
   return `<svg viewBox="0 0 120 68" aria-hidden="true"><ellipse cx="60" cy="34" rx="51" ry="28" fill="#062c51" stroke="#4886ae" stroke-dasharray="3 4"/>${dots}<path d="M50 26L72 34L50 42L54 34Z" fill="#ffae34" stroke="#fff2ac" stroke-width="2"/></svg>`
  }
  panel.innerHTML=`<div class="wdHead"><span>Верфь и строй</span><output></output><button data-done>Готово</button></div>
- <div class="wdTabs"><button data-tab="kind">Основной класс</button><button data-tab="aux">Второй класс</button><button data-tab="form">Построение</button></div>
- <div class="wdBody"><div id="wingKind" class="wdGrid">${ships.map((k,i)=>`<button data-ship="${k}">${illustration(i)}<span>${names[i]}</span><small>${roles[i]}</small></button>`).join('')}<button data-ship="none"><span>Один класс</span><small>Убрать второй</small></button></div>
+ <div class="wdTabs"><button data-tab="kind">Класс</button><button data-tab="aux">Второй</button><button data-tab="form">Строй</button><button data-tab="dock">Док</button><button data-tab="sets">Составы</button><button data-tab="log">Отчёты</button></div>
+ <div class="wdBody"><div id="grade12"></div><div id="dock12"></div><div id="wingKind" class="wdGrid">${ships.map((k,i)=>`<button data-ship="${k}"><img alt=""><span>${names[i]}</span><small>${roles[i]}</small></button>`).join('')}<button data-ship="none"><span>Один класс</span><small>Убрать второй</small></button></div>
  <div id="wingForm" class="wdGrid">${Object.entries(forms).map(([k,v])=>`<button data-form="${k}">${diagram(k)}<span>${v.split(' · ')[0]}</span><small>${v.split(' · ')[1]}</small></button>`).join('')}</div>
- <p></p><div class="wdDock"><button data-build></button><button data-fix></button></div><em></em>
+ <p></p><em></em>
  <details><summary>Как управлять флотом</summary>Коснитесь своей половины поля, чтобы сменить позицию. Ближе к центру залп сильнее. Щит и форсаж действуют 15 секунд и перезаряжаются вместе. Золотая стрелка на схеме — флагман.</details></div>`;
  let tab='form',stamp='';
- function choose(next){tab=next;stamp='';$('.wdBody').scrollTop=0;drawDock()}
+ let batch=100,preview=0;
+ const grades=['','Учебный','Патрульный','Военный','Имперский','Небесный'];
+ function yard(op,value=0){send('yard',{op,value:String(value)})}
+ function draw12(j,w,dock){
+  const y=j.yard,area=$('#dock12'),extra=['dock','sets','log'].includes(tab);
+  area.hidden=!extra;$('#grade12').hidden=extra||tab==='form';
+  if(!y){area.hidden=false;area.textContent='Синхронизация верфи…';$('#wingKind').hidden=true;return}
+  const lock=!dock||busy(),rank=preview||w.tier;
+  const make=(parent,tag,label)=>{const z=document.createElement(tag);z.textContent=label;parent.append(z);return z};
+  const btn=(p,label,fn,disabled=lock,active=false)=>{const b=make(p,'button',label);b.disabled=disabled;b.onclick=fn;b.setAttribute('aria-pressed',active);return b};
+  const row=p=>{const r=make(p,'div','');r.className='row12';return r};
+  const grade=$('#grade12');grade.replaceChildren();area.replaceChildren();
+  if(!extra){
+   if(tab==='form')return;
+   const r=row(grade);
+   for(let i=1;i<=5;i++)btn(r,'T'+i+(i>y.max?' 🔒':''),()=>{preview=i;stamp='';drawDock()},false,rank===i);
+   const req=[0,0,5,10,18,25][rank];
+   make(grade,'div',grades[rank]+' · '+(rank>y.max?'Нужны академия '+req+' и флагман Т'+rank:rank===w.tier?'В строю':'Предпросмотр')+' · Академия '+y.academy+' · Флагман T'+j.fleet.tier);
+   if(rank!==w.tier){
+    if(rank<=y.max)btn(grade,'Оснастить весь эскорт Т'+rank,()=>{preview=0;yard('grade',rank)});
+    btn(grade,'К текущему Т'+w.tier,()=>{preview=0;stamp='';drawDock()},false);
+   }
+   panel.querySelectorAll('[data-ship] img').forEach((img,i)=>{
+    const frame=craft(ships[i],rank,false,1);
+    img.src=frame.thumb||(frame.thumb=frame.toDataURL());
+    img.closest('button').disabled=lock||rank!==w.tier||tab==='aux'&&ships[i]===w.kind;
+   });
+   return;
+  }
+  if(tab==='dock'){
+   make(area,'div','Резерв '+y.reserve+' · Лёгкие '+y.light+' · Тяжёлые '+w.damaged+' · Очередь '+y.jobs.length+'/3');
+   const r=row(area);
+   btn(r,'Пополнить из резерва',()=>yard('load'),lock||!y.reserve||w.count+w.damaged>=w.cap);
+   btn(r,'Автопополнение '+(y.auto?'вкл.':'выкл.'),()=>yard('auto',y.auto?'off':'on'),lock,y.auto);
+   const sizes=row(area);
+   for(const n of [100,500,1000,5000,10000])btn(sizes,String(n),()=>{batch=n;stamp='';drawDock()},false,n===batch);
+   const actions=row(area);
+   for(const op of ['build','repair']){
+    const build=op==='build',queued=y.jobs.filter(o=>o.op===op).reduce((a,b)=>a+b.qty,0);
+    const q=Math.max(0,Math.min(batch,(build?2*w.cap-w.count-w.damaged-y.reserve:w.damaged)-queued));
+    const metal=Math.ceil(q*(build?.5:w.pilot==='tikhon'?.10:.15)),wood=build?q:0;
+    const poor=j.wallet.wood<wood||j.wallet.metal<metal;
+    btn(actions,!q?(build?'Резерв заполнен':'Нет тяжёлых повреждений'):(build?'Построить ':'Ремонт ')+q+' · '+wood+' дер. / '+metal+' мет. · '+Math.ceil(5+q*(build?.1:.05))+' с'+(poor?' · Мало ресурсов':''),()=>yard(op,batch),lock||!q||poor||y.jobs.length>=3);
+   }
+   for(const job of y.jobs)make(area,'div',(job.op==='build'?'Постройка':'Ремонт')+' × '+job.qty+' · '+Math.max(0,Math.ceil((job.end-srv())/1000))+' с до готовности');
+   make(area,'small','Верфь и ремонтный док отправляют корабли в резерв. Пополнение в порту. Лёгкие повреждения устраняются там бесплатно. В PvP, перехватах и осадах часть кораблей теряется навсегда. Зал 5 и академия 25 дают 200 000 мест.');
+  }else if(tab==='sets'){
+   make(area,'div','Сохраняются оба класса, поколение и построение текущего флота.');
+   for(let i=1;i<=3;i++){
+    const s=y.sets[i],r=row(area);
+    make(r,'div',i+' · '+(s?types[s.kind]+(s.aux?' + '+types[s.aux]:'')+' T'+s.tier+' · '+forms[s.form].split(' · ')[0]:'Свободно'));
+    btn(r,s?'Перезаписать':'Сохранить',()=>yard('save',i));btn(r,'Применить',()=>yard('use',i),lock||!s);
+   }
+  }else{
+   make(area,'div',y.log.length?'Последние боевые обмены · '+y.log.length+'/20':'У этого флота ещё нет боевых отчётов.');
+   for(const e of y.log){
+    const d=make(area,'details','');
+    make(d,'summary',new Date(e.ts).toLocaleString('ru-RU')+' · '+({intercept:'Перехват',siege:'Осада',pvp:'Бой флотов',boss:'Босс',pirate:'Пираты'}[e.mode]||'Бой')+' · Урон '+e.out+' / −'+e.hp+' HP');
+    make(d,'div',e.enemy+' · '+types[e.kind]+(e.aux?' + '+types[e.aux]:'')+' · '+forms[e.form]+' · В строю '+e.before+' → '+e.after+' · Лёгкие '+e.light+' · Тяжёлые '+e.heavy+' · Потеряно '+e.lost);
+   }
+  }
+ }
+ function choose(next){preview=0;tab=next;stamp='';$('.wdBody').scrollTop=0;drawDock()}
  panel.onclick=e=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;
   const {ship,form,tab:next}=b.dataset;
@@ -129,24 +199,21 @@ function setup({root,get,send,srv,sprite,node,busy,tell}){
  };
  function drawDock(){
   const j=get(),f=j.fleet,w=f.wing,wait=f.until>srv(),dock=f.home===f.node&&f.status==='idle'&&!wait,ready=['idle','capture'].includes(f.status)&&!wait;
-  const sig=JSON.stringify([tab,w,f.status,dock,ready,busy(),j.wallet]);
+  const sig=JSON.stringify([tab,w,f.status,dock,ready,busy(),j.wallet,j.yard,tab==="dock"&&j.yard?.jobs.length?Math.floor(srv()/1000):0]);
   if(sig===stamp)return;stamp=sig;
-  const aux=tab==='aux',formation=tab==='form',n=Math.max(0,Math.min(100,w.cap-w.count-w.damaged)),r=Math.min(100,w.damaged),cost=Math.ceil((w.pilot==='tikhon'?.1:.15)*r);
-  $('aside output').textContent='В строю '+w.count+' / '+w.cap+'  ·  Повреждено '+w.damaged;
+  const aux=tab==='aux',formation=tab==='form';
+  $('aside output').textContent='В строю '+w.count+' / '+w.cap+'  ·  Повреждено '+(w.damaged+(j.yard?.light||0));
   for(const b of panel.querySelectorAll('[data-tab]'))b.setAttribute('aria-pressed',b.dataset.tab===tab);
-  $('#wingForm').hidden=!formation;$('#wingKind').hidden=formation;$('#wingKind').classList.toggle('mixed',aux);
+  $('#wingForm').hidden=!formation;$('#wingKind').hidden=!['kind','aux'].includes(tab);$('#wingKind').classList.toggle('mixed',aux);
   for(const b of panel.querySelectorAll('[data-ship],[data-form]')){
    const k=b.dataset.ship||b.dataset.form;
    b.hidden=k==='none'&&!aux;
    b.disabled=busy()||(b.dataset.form?!ready:!dock||aux&&k===w.kind);
    b.setAttribute('aria-pressed',k===(b.dataset.form?w.form:aux?w.aux||'none':w.kind))
   }
-  $('aside p').textContent=busy()?'Сохраняем…':formation?(!ready?'Сменить строй можно после остановки и перезарядки.':'Выберите строй. Золотая стрелка — ваш флагман.') : !dock?'Сменить класс можно в родном порту после остановки.':aux?'Второй класс получает половину эскорта.':'Смена основного класса уберёт второй. Выбор сохраняется сразу.';
-  const build=$('[data-build]'),fix=$('[data-fix]');
-  const poor=j.wallet?.wood<n||j.wallet?.metal<Math.ceil(n/2);
-  build.disabled=!dock||busy()||!n||poor;fix.disabled=!dock||busy()||!r||j.wallet?.metal<cost;
-  build.textContent=!n?'Мест нет':!dock?'Постройка в порту':(poor?'Не хватает ресурсов':'Построить '+n)+' · '+n+' дер. / '+Math.ceil(n/2)+' мет.';
-  fix.textContent=!r?'Ремонт не нужен':!dock?'Ремонт в порту':(j.wallet?.metal<cost?'Мало металла':'Починить '+r)+' · '+cost+' мет.';
+  $('aside p').textContent=busy()?'Сохраняем…':formation?(!ready?'Сменить строй можно после остановки и перезарядки.':'Выберите строй. Золотая стрелка — ваш флагман.') : !dock?'Сменить класс можно в родном порту после остановки.':aux?'Второй получает половину эскорта.':'Смена основного класса уберёт второй. Выбор сохраняется сразу.';
+  draw12(j,w,dock);
+  if(['log','sets','dock'].includes(tab))$('aside p').textContent=!dock&&tab!=='log'?'Для изменений вернитесь в порт.':'';
   const roster=j.stage4?.captains||[],lead=roster.find(r=>r.id===w.pilot),mate=roster.find(r=>r.assistant===f.no);
   $('aside em').textContent=(({nika:'Ника · манёвр каждую секунду',bram:'Брам · перезарядка 35 с',iva:'Ива · −10% входящего урона',klim:'Клим · +10% урона',tikhon:'Тихон · ремонт дешевле',mira:'Мира · +18% урона с фланга'})[w.pilot]|| (lead?lead.name+' · ур. '+lead.level:'Капитана можно назначить в порту'))+(mate?' · Помощник '+mate.name:'');
  }
@@ -161,7 +228,7 @@ function setup({root,get,send,srv,sprite,node,busy,tell}){
  $('[data-fire]').onclick=fire;$('[data-auto]').onclick=()=>auto=!auto;
  for(const b of box.querySelectorAll('[data-power]'))b.onclick=()=>send('wing_power',{power:b.dataset.power});
  $('[data-back]').onclick=()=>{auto=false;const f=get().fleet;if(f.status==='capture'){send('capture_leave');tell('После выхода из захвата нажмите «Отход» ещё раз')}else send('return')};
- $('[data-build]').onclick=()=>send('wing_build');$('[data-fix]').onclick=()=>send('wing_fix');
+
  function xy(e){const b=canvas.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]}
  canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);point=xy(e)};
  canvas.onpointermove=e=>{if(point)point=xy(e)};
