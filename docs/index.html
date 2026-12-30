@@ -524,6 +524,83 @@ button.chc:active{transform:scale(.96)}
 #wing8 .wdGrid svg{height:51px}
 #wing8 .wdGrid button{font-size:11px;padding:5px 0}
 }
+/* Illustrated menus */
+.harbor-art::before{content:"";display:inline-block;vertical-align:middle;width:25px;height:25px;flex:none;background:var(--harbor-art) center/contain no-repeat;filter:drop-shadow(0 2px 1px #03142e88);margin-inline-end:5px;pointer-events:none}
+#shP,#onb,#ncard,#mP,.auth.pan,.betaPanel,#atlasStage4,#atlasAlliance,#atlasInfo{background:linear-gradient(155deg,#194e76,#0a294a 65%,#061e38);border:2px solid #efbd61;border-radius:16px;box-shadow:0 6px 24px #03173299,inset 0 1px #ffefb680;color:#fff6df}
+#atlasStage4,#atlasAlliance{width:min(94vw,1000px);padding:10px;scroll-padding-top:52px;scrollbar-width:thin;overscroll-behavior:contain;box-shadow:0 0 0 100vmax #04172b91}
+#atlasStage4Head{top:-10px;background:#0b2745;padding:5px 8px;color:#ffdb8c}
+#atlasStage4Content,#atlasAllianceContent,#atlasInfo{font-size:clamp(13px,1.45vw,16px);line-height:1.35}
+#atlasStage4Content{grid-template-columns:minmax(0,1fr)}
+#atlasStage4Content .stage4-grid,#atlasAllianceContent .atlas-tech-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:8px}
+#atlasStage4 .stage4-card,#atlasAlliance .atlas-tech-card,#atlasAlliance .arow,#shP .li,#shP .citycard,#shP .row,#shP .buy,#shP .snd label{border:1px solid #46779c;border-radius:12px;background:linear-gradient(140deg,#18476a,#0a2645);padding:10px;min-width:0;overflow-wrap:anywhere}
+#atlasStage4 .stage4-card h3,#atlasAlliance .atlas-tech-card strong,#shP h3{font-size:clamp(14px,1.6vw,18px);color:#ffe1a0;line-height:1.24}
+.stage4-card h3.harbor-art,.atlas-tech-card strong.harbor-art{display:flex;align-items:center;gap:4px}
+.stage4-card h3.harbor-art:before,.atlas-tech-card strong.harbor-art:before{width:42px;height:42px}
+.stage4-card h3[style*="cap/"]:before,.stage4-card h3[style*="ship/"]:before{width:62px;height:62px;border-radius:12px;background-color:#092847;box-shadow:0 0 0 1px #dcaf5a}
+#atlasStage4 .stage4-card :is(small,.details),#atlasAlliance .details,#shP .note:not(.warn),#shP .citycard small{font-size:clamp(12px,1.35vw,15px);color:#c4e2f7;line-height:1.35}
+#atlasStage4 .stage4-card progress{height:12px;accent-color:#31e1b9}
+#atlasStage4 .stage4-card>.atlasBtn:first-of-type{margin-top:auto}
+#atlas :is(#atlasStage4,#atlasAlliance,#atlasTools,#atlasInfo,#atlasFleetBar,#atlasHeader) .atlasBtn,#shP .btn,#onb .btn,#ncard .btn,#mP .btn,.betaPanel .btn,.auth .btn{
+ background:linear-gradient(#255c83,#0c2b4c);border:1px solid #6096be;border-radius:10px;box-shadow:0 2px 4px #00183177,inset 0 1px #ffffff21;min-height:42px;height:auto;color:#fff5d8;white-space:normal;overflow-wrap:anywhere;line-height:1.15;font:700 clamp(12px,1.48vw,16px)/1.18 Rubik,system-ui;padding:7px 10px;text-decoration:none;text-shadow:0 1px 2px #061f36;max-width:100%;min-width:0;filter:none;touch-action:manipulation}
+#atlas .atlasBtn.primary,#atlas .atlasBtn[aria-pressed=true],#shP .btn.go,#onb .btn.go,#mP .btn.go,.auth .btn.go,#ncard .btn.go{background:linear-gradient(#158f91,#086065)!important;border-color:#8eeacc!important;color:white!important}
+#atlas .tech-nav .atlasBtn.primary,#atlas .harbor-options [aria-pressed=true],#shP .citytabs .btn.go,#shP .citydone{border-color:#ffda7d!important;box-shadow:inset 0 0 0 1px #ffd263,0 1px 6px #091733;color:#fff0b2!important}
+#atlas .atlasBtn.danger,#shP .btn.bad,.betaPanel .btn.bad{background:linear-gradient(#ae4544,#782334)!important;border-color:#ffa68a!important}
+#atlas .atlasBtn:disabled,#shP .btn:disabled{opacity:.66;cursor:default}
+#atlasStage4Content .harbor-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+#atlasStage4Content .harbor-nav:has(:nth-child(8):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}
+#atlas #atlasStage4 .harbor-nav .atlasBtn{padding:4px;display:flex;justify-content:center;align-items:center;gap:4px;font-size:clamp(12px,1.35vw,15px)}
+#atlas .harbor-nav .harbor-art:before{width:30px;height:30px;margin:0}
+#atlas .harbor-options{display:block;min-width:0;grid-column:1/-1}
+.harbor-options>div{display:flex;gap:6px;flex-wrap:wrap;max-height:165px;overflow:auto;padding:3px}
+.harbor-options button{flex:1 1 105px}
+#atlas .stage4-fields{grid-template-columns:minmax(0,1fr)}
+#atlas input:not([type=checkbox]),#shP input:not([type=range]){min-height:42px;font-size:16px;max-width:100%;min-width:0}
+#atlas #atlasTools .atlasBtn{text-align:left;padding:5px 8px;min-height:38px}
+#atlasTools{scrollbar-width:thin}
+#shP .acts{gap:6px;flex-wrap:wrap}
+#shP .acts>.btn{flex:1 1 118px}
+#shP .citytabs{gap:5px}
+#shP .citytabs .btn{flex:1 1 110px}
+#shP .citytabs .btn[data-a=market-tier]{flex:1 1 42px}
+#shP .list,#shP .citycards{gap:8px}
+#shP .body,#onb .body{font-size:clamp(13px,1.55vw,16px)}
+#shP .body{padding-top:max(39px,3.5rem)}
+#shP .li .btn{flex-shrink:1}
+#shP .li .txt,#shP .row .txt{min-width:0}
+#shP .pic{flex-shrink:0}
+#shP .x,#atlasStage4Close,#atlasAllianceClose{min-width:42px;min-height:42px}
+@media(max-width:760px){
+ #atlasStage4Content .harbor-nav,#atlasStage4Content .harbor-nav:has(:nth-child(8):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}
+ #atlas #atlasStage4 .harbor-nav .atlasBtn{flex-direction:column}
+ #atlas .harbor-nav .harbor-art:before{width:23px;height:23px}
+ #shP .li,#shP .buy{flex-wrap:wrap}
+ #shP .li .txt{flex:1 1 115px}
+}
+@media(max-width:500px){
+ #atlasStage4Content .harbor-nav{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #atlas #atlasStage4 .harbor-nav .atlasBtn{font-size:11px}
+ #atlasTools .harbor-art:before{width:18px;height:18px}
+ #atlas #atlasTools .atlasBtn{font-size:11px;padding:4px}
+}
+#sheet #shP>#shT{position:static;transform:none;flex:none;display:flex;align-items:center;justify-content:center;margin:0;width:100%;height:auto;min-height:46px;white-space:normal;text-align:center;line-height:1.2;padding:5px 44px;background:#092845;border-radius:14px 14px 0 0;font-size:clamp(14px,1.8vw,19px);color:#ffe4a0}
+#sheet #shP>#shB{padding:10px 12px;scroll-padding:8px}
+#sheet #shP{width:min(94vw,930px)}
+#sheet #shP.sm{width:min(92vw,660px)}
+#sheet #shP .citycards{grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr))}
+#sheet #shP .citycard-title>img{width:38px;height:38px;object-fit:contain}
+#sheet #shP .citycard-title{align-items:center}
+#sheet #shP .citycard-title b{font-size:14px}
+#sheet #shP .snd label{gap:8px}
+#sheet #shP .snd input{min-width:0}
+#islandChoices{width:min(460px,94vw);border:2px solid #eaba61;border-radius:16px;background:linear-gradient(#184b72,#092544);padding:14px;color:#ffe4ae;font:700 16px system-ui}
+#islandChoices::backdrop{background:#031b35aa}
+#islandChoices>button{float:right;min-width:42px}
+#islandChoices h3{margin:6px 0 19px;font-size:18px}
+#islandChoices>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#islandChoices button{display:flex;align-items:center;justify-content:center;flex-direction:column;border:1px solid #6998be;border-radius:10px;background:linear-gradient(#24577f,#112f51);color:white;font:700 13px system-ui;min-height:42px;padding:7px}
+#islandChoices button[aria-pressed=true]{border:2px solid #ffd469;background:#12747d}
+#islandChoices button:before{width:40px;height:40px;margin:0 0 5px}
+#atlasTools .atlasFilter[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -607,19 +684,19 @@ button.chc:active{transform:scale(.96)}
   <div class="pan" id="onb" hidden><h2>Новый капитан</h2><div class="body" id="onbB"></div></div>
 </div>
 <div id="fxui"></div>
-<script src="js/gd.js?v=26"></script>
-<script src="js/story.js?v=26"></script>
-<script src="js/rules.js?v=26"></script>
-<script src="js/sndl.js?v=26"></script>
-<script src="js/snd.js?v=26"></script>
-<script src="js/fxl.js?v=26"></script>
-<script src="js/fx.js?v=26"></script>
-<script src="js/g3d.js?v=26"></script>
-<script src="js/stage5-data.js?v=26"></script>
-<script src="js/season.js?v=26"></script>
-<script src="js/wings.js?v=26"></script>
-<script src="js/atlas.js?v=26"></script>
-<script src="js/app.js?v=26"></script>
+<script src="js/gd.js?v=27"></script>
+<script src="js/story.js?v=27"></script>
+<script src="js/rules.js?v=27"></script>
+<script src="js/sndl.js?v=27"></script>
+<script src="js/snd.js?v=27"></script>
+<script src="js/fxl.js?v=27"></script>
+<script src="js/fx.js?v=27"></script>
+<script src="js/g3d.js?v=27"></script>
+<script src="js/stage5-data.js?v=27"></script>
+<script src="js/season.js?v=27"></script>
+<script src="js/wings.js?v=27"></script>
+<script src="js/atlas.js?v=27"></script>
+<script src="js/app.js?v=27"></script>
 </body>
 </html>
 

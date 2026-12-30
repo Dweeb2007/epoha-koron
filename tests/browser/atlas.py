@@ -14,7 +14,9 @@ with sync_playwright() as p:
         assert 'Ваш город' in page.locator('#atlasInfoKind').inner_text()
         page.locator('#atlasOverview').click()
         page.locator('#atlasPlus').click()
-        page.locator('#atlasFilter').select_option('resource')
+        page.locator('#atlasTools button[aria-haspopup]').click()
+        page.locator('#islandChoices button[value=resource]').click()
+        assert page.locator('#atlasFilter').input_value()=='resource'
         page.locator('#atlasHome').click()
         assert page.locator('#atlasInfo').is_visible()
         page.locator('#atlasReload').click()
