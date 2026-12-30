@@ -5,7 +5,7 @@
 const R = KVR, $ = id => document.getElementById(id);
 // Защищённый сервер — основной. Прежний мир только по ?legacy=1, отдельно.
 const AUTHORITY = new URLSearchParams(location.search).get('legacy') !== '1';
-const VER = AUTHORITY ? '0.9 · защищённый сервер' : '0.8 · прежний мир';
+const VER = AUTHORITY ? '0.9.1 · глобальная карта' : '0.8 · прежний мир';
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ROM = ['—', 'I', 'II', 'III', 'IV', 'V'];
 let OFF = 0, serverClock = 0, serverPerf = 0; const now = () => AUTHORITY && serverClock ? serverClock + Math.max(0,performance.now()-serverPerf) : Date.now() + OFF;
@@ -655,6 +655,7 @@ function renderRes() {
   $('res').innerHTML = R.RES.map(r => `<span${S.w[r] >= R.cap(S, r) ? ' class="full"' : ''}>${I(RI[r])}${nf(S.w[r])}</span>`).join('');
 }
 function renderHud() {
+  $('worldButton').hidden=!AUTHORITY||!$('mission').hidden;
   renderRes(); lastW = S.w.wood + '/' + S.w.metal + '/' + S.w.crystal;
   const inM = !$('mission').hidden, fetch = S.run.rescued === 6, NN = R.nodes(S);
   const mt = AS ? 'Помощь капитану ' + (AS.owner_name || '') : inM && atSite() ? NN[S.ship.at].name : inM ? (fetch ? 'Трос в тумане' : 'Спасательная миссия') : '';
@@ -683,6 +684,12 @@ function renderHud() {
 $('obj').onclick = () => { const g = $('obj').dataset.go, nx = R.objectives(S).next; if (nx && nx.step) goStep(nx.step); else if (g && GO[g]) GO[g](); else openSheet('Журнал', shJournal); };
 $('swap').onclick = () => { if (view === 'port') toMap(null); else toPort(); };
 $('res').onclick = () => openSheet('Склад', shStore, 1);
+$('worldButton').onclick = () => {
+ if(!AUTHORITY||!S)return;
+ if(S.chapter<4){toast('Глобальная карта откроется после третьей главы.',1);return;}
+ if(!window.KVAtlas){toast('Обновите страницу, чтобы открыть карту.',1);return;}
+ closeSheet();KVAtlas.open(()=>secureFetch({op:'map'}),()=>toPort());
+};
 $('side').addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (!b) return; ({ sky: () => openSheet('Общее небо', shSky), journal: () => openSheet('Журнал', shJournal), mail: () => openSheet('Письма', shMail), crew: () => openSheet('Экипаж', shCrew), menu: () => openSheet('Меню', shMenu, 1) })[b.dataset.open](); });
 
 /* ---------- порт ---------- */

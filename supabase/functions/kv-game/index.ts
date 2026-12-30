@@ -1,4 +1,4 @@
-// Тестовый авторитетный API. Не подключён к текущему клиенту (см. server/AUTHORITY.md).
+// Авторитетный API. Вход через Supabase Auth, серверные состояния и приватный атлас.
 import rules from "./rules.generated.mjs";
 import { play } from "./core.mjs";
 const url = Deno.env.get("SUPABASE_URL");
@@ -51,6 +51,10 @@ Deno.serve(async req => {
     let payload;
     try { payload = await readBody(req); }
     catch { return reply({ok:false,code:"BAD_REQUEST"},400); }
+    if (payload && typeof payload === "object" && payload.op === "map") {
+      if (Object.keys(payload).length !== 1) return reply({ok:false,code:"BAD_REQUEST"},400);
+      return reply(await rpc("kv_map_snapshot",{p_user:id}));
+    }
     const repo = {
       load: (uid: string, commandId: string | null, req: {op:string; type?:string; args?:{run?:string;code?:string}}) => rpc("kv_world_load",{p_user:uid,p_id:commandId,p_target:req.op==="world" && req.type==="party.join" ? req.args?.run ?? null : null,p_code:req.op==="world" && req.type==="party.join" ? req.args?.code ?? null : null}),
       commit: (x: {uid:string;expected:number;id:string|null;request:unknown;state:unknown;result:unknown;run:unknown;membership:string|null}) =>
