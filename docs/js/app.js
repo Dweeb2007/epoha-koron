@@ -5,7 +5,7 @@
 const R = KVR, $ = id => document.getElementById(id);
 // Защищённый сервер — основной. Прежний мир только по ?legacy=1, отдельно.
 const AUTHORITY = new URLSearchParams(location.search).get('legacy') !== '1';
-const VER = AUTHORITY ? '0.32 · управление миром' : '0.8 · прежний мир';
+const VER = AUTHORITY ? '0.33 · первый рейс' : '0.8 · прежний мир';
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ROM = ['—', 'I', 'II', 'III', 'IV', 'V',...Array.from({length:20},(_,i)=>String(i+6))];
 let OFF = 0, serverClock = 0, serverPerf = 0; const now = () => AUTHORITY && serverClock ? serverClock + Math.max(0,performance.now()-serverPerf) : Date.now() + OFF;
@@ -326,21 +326,52 @@ function authErr(r) {
   return 'Не получилось: ' + (t || 'ошибка ' + r.status);
 }
 let authMode = 'in';
-document.querySelectorAll('.tab').forEach(t => t.onclick = () => { authMode = t.dataset.tab; document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t)); document.querySelectorAll('.up-only').forEach(x => x.hidden = authMode !== 'up'); $('authBtn').textContent = authMode === 'up' ? 'Создать' : 'Войти'; $('aPass').autocomplete = authMode === 'up' ? 'new-password' : 'current-password'; $('authMsg').textContent = ''; if(AUTHORITY){const blocked=authMode==='up';$('authF').querySelectorAll('label').forEach(l=>l.hidden=blocked||l.classList.contains('up-only'));$('authBtn').hidden=blocked;if(blocked)$('authMsg').textContent='Для входа в закрытый тест получите личную ссылку у администратора.';} });
+let direct33=false;
+function authForm33(mode){
+ if($('authBtn').disabled)return;
+ authMode=mode;
+ const up=mode==='up',ask=up&&AUTHORITY&&!direct33;
+ document.querySelectorAll('#aTabs .tab').forEach(t=>{t.classList.toggle('on',t.dataset.tab===mode);t.setAttribute('aria-selected',String(t.dataset.tab===mode))});
+ $('aName').closest('label').hidden=!up||ask;
+ $('aPass').closest('label').hidden=ask;
+ $('repeat33').hidden=!up||ask;$('join33').hidden=!ask;
+ $('aPass').value=$('pass33').value='';
+ $('aPass').autocomplete=up?'new-password':'current-password';
+ $('aPass').placeholder=up?'10–72 символа':'Ваш пароль';
+ $('authBtn').textContent=ask?'Подать заявку':up?'Создать аккаунт':'Войти';
+ $('authMsg').textContent='';
+}
+document.querySelectorAll('#aTabs .tab').forEach(t=>t.onclick=()=>authForm33(t.dataset.tab));
+if(AUTHORITY)fetch(SB_URL+'/auth/v1/settings',{headers:{apikey:SB_KEY}}).then(r=>r.ok?r.json():null).then(j=>{
+ if(j?.external?.email&&j.disable_signup===false&&j.mailer_autoconfirm===false){
+ direct33=true;if(authMode==='up'&&!$('authBtn').disabled)authForm33('up')
+ }
+}).catch(()=>{});
+async function request33(email){
+ const m=$('authMsg'),btn=$('authBtn');btn.disabled=true;
+ try{
+ const r=await fetch(SB_URL+'/rest/v1/rpc/join33',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({mail:email}),signal:window.AbortSignal?.timeout?.(10000)});
+ if(!r.ok||await r.json()!==true)throw Error();
+ m.className='amsg';m.textContent='Заявка принята. Для входа нужна личная ссылка от администратора. Пароль пока не нужен.';
+ }catch{m.textContent='Не удалось отправить заявку. Проверьте адрес и повторите позже.'}
+ finally{btn.disabled=false}
+}
 function showSigned() { $('loginBox').hidden = true; $('signed').hidden = false; $('sName').textContent = SESS.name || SESS.email || 'капитан'; }
 function showLogin() { $('loginBox').hidden = false; $('signed').hidden = true; }
 $('authF').addEventListener('submit', async e => {
   e.preventDefault(); const m = $('authMsg'), em = $('aEmail').value.trim(), pw = $('aPass').value, nm = $('aName').value.trim(); m.className = 'amsg bad';
-  if (authMode === 'up' && AUTHORITY) { m.textContent = 'Закрытый тест: попросите администратора выдать личное приглашение.'; return; }
-  if (authMode === 'up' && nm.length < 2) { m.textContent = 'Введите имя капитана (от 2 символов).'; return; }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { m.textContent = 'Проверьте email.'; return; }
+  if ($('authBtn').disabled)return;
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { m.textContent='Проверьте email.';return }
+  if(authMode==='up'&&AUTHORITY&&!direct33)return request33(em);
+  if(authMode==='up'&&nm.length<2){m.textContent='Введите имя капитана от двух символов.';return}
+  if(authMode==='up'&&(pw.length<10||new TextEncoder().encode(pw).length>72||pw!==$('pass33').value)){m.textContent='Пароли должны совпадать. Нужно от 10 символов, до 72 байт.';return}
   if (pw.length < 6) { m.textContent = 'Пароль должен быть не короче 6 символов.'; return; }
   const btn = $('authBtn'); btn.disabled = true; m.className = 'amsg'; m.textContent = authMode === 'up' ? 'Создаём аккаунт…' : 'Входим…';
   try {
     const r = authMode === 'up' ? await sbAuth('signup', { email: em, password: pw, data: { name: nm } }) : await sbAuth('token?grant_type=password', { email: em, password: pw });
     if (!r.ok) { m.className = 'amsg bad'; m.textContent = authErr(r); return; }
     const x = keep(r.j.session || r.j);
-    if (!x) { m.textContent = 'Аккаунт создан. Подтвердите email по ссылке из письма, потом войдите.'; return; }
+    if (!x) { $('pass33').value=$('aPass').value='';m.textContent = 'Проверьте почту. После подтверждения адреса вернитесь на вкладку «Вход».'; return; }
     $('aPass').value = ''; m.textContent = ''; document.activeElement && document.activeElement.blur(); showSigned(); startGame();
   } catch (err) { m.className = 'amsg bad'; m.textContent = 'Нет связи с сервером. Проверьте интернет.'; }
   finally { btn.disabled = false; }
@@ -558,7 +589,7 @@ function showOnb() {
     const nm = $('oName') ? $('oName').value : (SESS && SESS.name) || '';
     $('onbB').innerHTML = `<div class="obg"><div><label class="fld"><span>Имя капитана</span><input class="inp" id="oName" maxlength="20" autocomplete="nickname" placeholder="Как вас называть"></label>
       <div class="shipc">${spic(1, 'sh1')}<div><b>Почтовик</b><small>Ваш первый корабль: прочность 600, скорость 14, трюм 100, шесть мест.</small></div></div>
-      <p class="note">Порт у всех школ общий — Тихая Гавань. Школа даёт свой приём в спасательном рейсе.</p></div>
+      <p class="note">Сначала назначьте Нику и откройте письмо Брама. Кнопка внизу ведёт к заданию. Подсказки — в меню «Школа капитана».</p><p class="note">Порт у всех школ общий — Тихая Гавань. Школа даёт свой приём в спасательном рейсе.</p></div>
       <div><div class="sch">${Object.keys(SCH).map(k => `<button type="button" class="sc${k === school ? ' on' : ''}" data-sc="${k}">${I(SCH[k].em)}<span><b>${SCH[k].n}</b><small><u>${SCH[k].p}</u>: ${SCH[k].d}</small></span></button>`).join('')}</div>
       <div class="acts"><button class="btn go" id="oGo">В порт!</button></div>${AUTHORITY && secureLegacy ? '<p class="note warn">Ваш старый порт сохранён отдельно. Создание защищённого порта начнёт новый прогресс; старое сохранение не удалится.</p><label class="fld"><span><input type="checkbox" id="legacyConfirm"> Начать новый защищённый порт</span></label><a class="btn lnk" href="?legacy=1">Открыть прежнюю версию</a>' : ''}</div></div>`;
     $('oName').value = nm;
@@ -789,6 +820,10 @@ function renderHud() {
   $('obj').innerHTML = nx ? `${I(objIc(nx))}<span><small>ГЛАВА ${o.chapter} · ${esc(o.title).toUpperCase()}</small><b>${esc(nx.text)}</b></span><i>›</i>`
     : `${I('ui/action_home')}<span><small>СЮЖЕТ ПРОЙДЕН · ОБРАТНЫЙ РЕЙС</small><b>Все 21 глава позади. Порт и корабль остаются вашими</b></span>`;
   $('obj').dataset.go = nx ? nx.id : '';
+  if(nx&&o.chapter<=3&&hints33[nx.id]){
+    $('obj').title=hints33[nx.id];
+    $('obj').querySelector('small').textContent='ГЛАВА '+o.chapter+' · ШАГ '+(o.list.indexOf(nx)+1)+' ИЗ '+o.list.length+' · НАЖМИТЕ';
+  }else $('obj').title='';
   const oid = nx ? o.chapter + ':' + nx.id : 'end'; if (objWas && oid !== objWas) { sfx('ui_quest'); fxq('ui|obj', 'ui_quest_unlock', .8); } objWas = oid;   // задание сменилось
   const sw = $('swap'); sw.firstElementChild.src = 'kv/ui/' + (view === 'port' ? 'action_map' : 'action_home') + '.webp'; sw.lastElementChild.textContent = view === 'port' ? 'Карта' : 'Порт';
   const hk = hintKey(), want = hk.startsWith('n:') ? 'map' : hk ? 'port' : ''; sw.classList.toggle('pulse', !inM && !!want && want !== view);
@@ -1331,6 +1366,8 @@ $('sheet').addEventListener('change', e => { const k = e.target.dataset.snd; if 
 $('sheet').addEventListener('click', e => { if (e.target === $('sheet')) return closeSheet(); const m = e.target.closest('[data-m]'); if (m) return void (m.dataset.m === 's-pick' ? act('story.do', { opt: m.dataset.v }) : m.dataset.m === 's-do' ? act('story.do') : 0); const a = e.target.closest('[data-a]'); if (a) doA(a.dataset.a, a.dataset.v); });
 async function doA(a, v) {
   switch (a) {
+    case 'guide33': openSheet('Школа капитана',guide33);break;
+    case 'next33': closeSheet();$('obj').click();break;
     case 'desk32': closeSheet();window.Desk32?.open();break;
     case 'page26':page26=v;pick26='';openSheet('Развитие города',capital26);break;
     case 'plot26':if(!pick26){pick26=v;openSheet('Развитие города',capital26)}else{const from=pick26;pick26='';if(from!==v)await act('capital.manage',{op:'move',key:from,value:v});openSheet('Развитие города',capital26)}break;
@@ -1575,10 +1612,33 @@ function openMail(id) {
 function shCrew() {
   return `<div class="list">${['nika', 'tikhon', 'bram', 'iva'].concat(['klim', 'mira'].filter(k => S.crew.indexOf(k) >= 0)).map(k => { const c = CAP[k], on = S.crew.indexOf(k) >= 0; return `<div class="li face${on ? '' : ' lock'}">${I(c.img)}<div><b>${c.n}</b><small>${c.r}${on ? (S.ship.pilot === k ? ' · ведёт корабль' : ' · в экипаже') : ''}</small>${on ? '' : `<small>${c.how}</small>`}</div>${on ? (k === 'nika' && !S.ship.pilot ? '<button class="btn go" style="margin-left:auto" data-a="assign" data-v="nika">На рейс</button>' : '<span class="mk">✓</span>') : ''}</div>`; }).join('')}</div>`;
 }
+const hints33={
+ nika:'Откройте экипаж и назначьте Нику штурманом. Без неё корабль не взлетит.',
+ letter:'Откройте письмо Брама. В нём координаты станции.',
+ fly:'Выберите «Кромку» на карте и подтвердите вылет. Первый рейс занимает 20 секунд.',
+ tether:'Дождитесь прибытия. Закрепите двигатель на тросе, чтобы освободить шесть мест.',
+ board:'Принимайте пассажиров, пока не займутся все шесть мест.',
+ home:'Выберите Тихую Гавань и подтвердите обратный рейс. Дождитесь прибытия.',
+ pier:'На ремонт причала нужно 60 дерева и 20 металла. Через 10 секунд можно высаживать людей.',
+ land:'Высадите пассажиров на причале. Награда за спасение — 120 дерева.',
+ ticket:'В почте откройте билет Леи, чтобы узнать, куда лететь дальше.',
+ wh:'Постройте склад за 100 дерева и 30 металла. Он увеличит запас ресурсов.',
+ engine:'Вернитесь к станции за двигателем, подберите его и доставьте в порт.',
+ mast:'Установите двигатель на радиомачту. Дождитесь завершения работ.',
+ yard:'Восстановите верфь. Понадобится 150 дерева, 80 металла и 10 кристаллов.',
+ scout:'Выберите буй на карте и отправьте Нику на разведку.',
+ radio:'Откройте радиомачту и включите приёмник.'
+};
+function guide33(){
+ const o=R.objectives(S),n=o.next;
+ const rows=o.list.map(x=>'<p>'+(x.done?'✓ ':x===n?'➜ ':'○ ')+esc(x.text)+'</p>').join('');
+ return '<h3>'+esc(o.title)+'</h3><p>'+o.list.filter(x=>x.done).length+' из '+o.list.length+'</p>'+
+ (n?'<div class="row">'+I(objIc(n))+'<div class="txt"><h3>'+esc(n.text)+'</h3><p>'+esc(S.ship.trip?'Корабль в пути. Дождитесь прибытия.':hints33[n.id]||'Нажмите кнопку ниже, чтобы открыть место задания.')+'</p></div></div><button class="btn go" data-a="next33">К заданию</button>':'<p>Все главы пройдены.</p>')+rows
+}
 function shMenu() {
   const s = SCH[S.school] || SCH.blue;
   return `<div class="row"><img class="pic s" src="kv/${s.em}.webp" alt=""><div class="txt"><h3>Капитан ${esc(S.name)}</h3><p>${s.n}. ${s.p}: ${s.d}</p><p class="note">Облако: ${esc(cloudStat())}. Версия ${VER}.${SESS && SESS.email ? '<br>Аккаунт: ' + esc(SESS.email) : ''}</p></div></div>
-   <div class="acts">${window.Desk32?.allowed()?'<button class="btn go" data-a="desk32">Управление миром</button>':''}${window.Sky28?'<button class="btn lnk" data-a="weather28">Графика и атмосфера</button>':''}${SOK ? '<button class="btn lnk" data-a="sound">Звук</button>' : ''}${$('install').hidden ? '' : '<button class="btn lnk" data-a="install-app">Установить на телефон</button>'}${AUTHORITY?'<button class="btn lnk" data-a="beta">Закрытый тест · помощь</button>':'<button class="btn lnk" data-a="reset">Начать заново</button><a class="btn lnk" href="./">Защищённый сервер</a>'}<button class="btn bad" data-a="logout">Выйти</button></div>`;
+   <div class="acts"><button class="btn go" data-a="guide33">Школа капитана</button>${window.Desk32?.allowed()?'<button class="btn go" data-a="desk32">Управление миром</button>':''}${window.Sky28?'<button class="btn lnk" data-a="weather28">Графика и атмосфера</button>':''}${SOK ? '<button class="btn lnk" data-a="sound">Звук</button>' : ''}${$('install').hidden ? '' : '<button class="btn lnk" data-a="install-app">Установить на телефон</button>'}${AUTHORITY?'<button class="btn lnk" data-a="beta">Закрытый тест · помощь</button>':'<button class="btn lnk" data-a="reset">Начать заново</button><a class="btn lnk" href="./">Защищённый сервер</a>'}<button class="btn bad" data-a="logout">Выйти</button></div>`;
 }
 /* Громкость хранится на устройстве. Значения ползунков берём из снимка sndMenu: пока палец тянет ползунок, окно не перерисовывается. */
 function shSound() {
@@ -1693,6 +1753,22 @@ async function betaRefresh(keepMessage=false){
   }
   c.innerHTML=html;
   if(j.admin){
+   const requests=document.createElement('section');c.prepend(requests);
+   async function queue(done=null){
+    try{
+     const rows=await sbRest('POST','rpc/queue33',{done});
+     requests.replaceChildren();const h=document.createElement('h3');h.textContent='Заявки на регистрацию · '+rows.length;requests.append(h);
+     for(const email of rows){
+      const row=document.createElement('div');row.className='betaCard';row.textContent=email;
+      const use=document.createElement('button');use.className='btn';use.textContent='К приглашению';
+      use.onclick=()=>{$('betaEmail').value=email;$('betaEmail').scrollIntoView({block:'center'});$('betaEmail').focus()};
+      const del=document.createElement('button');del.className='btn lnk';del.textContent='Убрать';
+      del.onclick=()=>{if(confirm('Убрать заявку '+email+' из списка?'))queue(email)};
+      row.append(use,del);requests.append(row)
+     }
+    }catch{requests.textContent='Заявки временно недоступны.'}
+   }
+   queue();
    const showLink=()=>{if(!betaInvite)return;$('betaLink').hidden=false;$('betaLinkValue').value=betaInvite;$('betaCopy').onclick=async()=>{try{await navigator.clipboard.writeText(betaInvite);$('betaMsg').textContent='Ссылка скопирована. Передайте лично.'}catch{$('betaLinkValue').select();$('betaMsg').textContent='Выделена ссылка. Скопируйте вручную.'}}};
    showLink();
    $('betaIssue').onclick=()=>{const email=$('betaEmail').value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){$('betaMsg').textContent='Проверьте email.';return;}if(!confirm('Выдать приватное приглашение для '+email+'?'))return;betaInvite=null;betaRun('invite',{id:crypto.randomUUID(),email},j=>{if(j.ok&&j.link){betaInvite=j.link;showLink();$('betaMsg').textContent='Ссылка создана. Передайте её лично.'}})};
