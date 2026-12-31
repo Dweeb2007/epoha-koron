@@ -1810,14 +1810,20 @@ const HarborUI=(()=>{
  function pendingMapKey(){return accountId?'kv-map-pending:'+accountId:null}
  function savePending(p){const key=pendingMapKey();if(!key)return;try{p?sessionStorage.setItem(key,JSON.stringify(p)):sessionStorage.removeItem(key)}catch{}}
  function loadPending(){const key=pendingMapKey();if(!key)return null;try{const p=JSON.parse(sessionStorage.getItem(key)||'null');return p?.op==='map_action'&&typeof p.id==='string'&&typeof p.action==='string'&&p.args&&typeof p.args==='object'?p:null}catch{return null}}
- function pollDelay(){if(wings?.shown()||live?.capture?.length||live?.fleet.status==='combat'||live?.others?.some(o=>o.status==='travel'))return 1000;if(live?.fleet.status==='travel'||live?.fleet.status==='capture')return 1800;if(live?.vision&&live?.alliance&&live.chapter>=6)return 2400;if(!radio.hidden)return 3000;const f=live?.fleet;const arena=live?.stage5?.arena;return arena?.match&&!arena.match.finished||arena?.queued||f&&f.status!=='idle'||!$('atlasStage4').hidden||!$('atlasAlliance').hidden?3000:9000}
+ function pollDelay(){
+  const online=live?.social?.players?.filter(p=>p.online).length||1;
+  // Leave time for writes while a world serializes fleet transactions.
+  const floor=Math.min(7500,online*160);
+  return Math.max(floor,basePoll34())+Math.random()*240
+ }
+ function basePoll34(){if(wings?.shown()||live?.capture?.length||live?.fleet.status==='combat'||live?.others?.some(o=>o.status==='travel'))return 1000;if(live?.fleet.status==='travel'||live?.fleet.status==='capture')return 1800;if(live?.vision&&live?.alliance&&live.chapter>=6)return 2400;if(!radio.hidden)return 3000;const f=live?.fleet;const arena=live?.stage5?.arena;return arena?.match&&!arena.match.finished||arena?.queued||f&&f.status!=='idle'||!$('atlasStage4').hidden||!$('atlasAlliance').hidden?3000:9000}
  async function tick(force=false){
-  if(!active||!snapshot||loading||tickBusy||commandBusy||document.hidden||navigator.onLine===false||(!force&&Date.now()<nextPoll)||pending&&live)return;
+  if(!active||!snapshot||loading||tickBusy||commandBusy||document.hidden||navigator.onLine===false||(!force&&Date.now()<nextPoll))return;
   tickBusy=true;const gen=turn,slot=chosenFleet;
   try{
    const j=await request(slot===1?{op:'map_tick'}:{op:'map_tick',fleet:String(slot)});
    if(active&&gen===turn&&slot===chosenFleet){
-    if(j.ok||j.code==='FLEET_MISSING'&&j.live){applyLive(j.live);pollFailures=0;nextPoll=Date.now()+pollDelay();if(pending)tell('Есть неподтверждённая команда. Нажмите «Повторить».')}
+    if(j.ok||j.code==='FLEET_MISSING'&&j.live){applyLive(j.live);pollFailures=0;nextPoll=Date.now()+pollDelay();if(pending&&force)tell('Есть неподтверждённая команда. Нажмите «Повторить».')}
     else if(j.code==='RATE_LIMIT'){nextPoll=Date.now()+12000}
     else{nextPoll=Date.now()+10000;$('atlasStatus').textContent=msgCodes[j.code]||'Сервер экспедиций недоступен'}
    }
@@ -1827,7 +1833,7 @@ const HarborUI=(()=>{
  async function command(action,args={}){
   if(!active||commandBusy||!live)return;
   if(navigator.onLine===false){tell('Нет сети. Команда не отправлена.');return}
-  if(!pending){pending={op:'map_action',id:'map-'+crypto.randomUUID(),action,args:chosenFleet===1?args:{...args,fleet:String(chosenFleet)}};savePending(pending)}else if(action!==pending.action)return tell('Сначала повторите запрос');
+  if(!pending){pending={op:'map_action',id:'map-'+crypto.randomUUID(),action,args:chosenFleet===1?args:{...args,fleet:String(chosenFleet)}};savePending(pending)}else if(action!==pending.action||args!==pending.args)return tell('Сначала повторите запрос');
   commandBusy=true;const gen=turn;updateBar();if(selected)select(selected);stagePanel(true);
   try{const j=await request(pending);if(!active||gen!==turn)return;if(j.code==='RATE_LIMIT'){tell('Слишком частые запросы. Повторите через 10 секунд.');return;}const confirmed=pending;pending=null;savePending(null);nextPoll=Date.now()+pollDelay();applyLive(j.live);window.dispatchEvent(new CustomEvent('sky-command29',{detail:{action:confirmed.action,args:confirmed.args,result:j}}));tell((msgCodes[j.code]|| (j.ok?'Готово':'Команда отклонена'))+(j.targets18?' · целей '+j.targets18:'')+(j.flank18?' · охват +25%':'')+(Number.isFinite(j.damage)?' · урон '+j.damage+' · потери HP '+j.lost:'')+(j.duration?' · '+Math.ceil(j.duration/1000)+' с':''));alliancePanel(true);stagePanel(true);return j}
   catch(e){if(active&&gen===turn)tell('Ответ потерян. Повторите тот же запрос без двойного действия.')}
