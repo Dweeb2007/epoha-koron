@@ -929,7 +929,19 @@ button.chc:active{transform:scale(.96)}
 #portPanels47 #atlasMessage{top:auto;bottom:5px;pointer-events:none}
 #harborChat #skyRadio{z-index:20}
 @media(max-height:430px){#portPanels47 :is(#atlasStage4,#atlasAlliance){width:94vw;max-height:94dvh}}
-</style></head>
+</style><style>
+body:has(#atlas[hidden]) :is(#profile41,#vip40){
+ position:fixed;inset:calc(6px + var(--st)) auto auto calc(6px + var(--sl));margin:0;
+ width:min(510px,max(54vw,360px),calc(100vw - 12px - var(--sl) - var(--sr)));
+ height:calc(100dvh - 12px - var(--st) - var(--sb));max-height:none;max-width:none;
+ overflow:auto;overscroll-behavior:contain;box-shadow:4px 6px 22px #03183166
+}
+body:has(#atlas[hidden]) :is(#profile41,#vip40)::backdrop{background:#02142a33}
+#hero38 em{position:relative;pointer-events:auto}
+#hero38 em::after{content:'';position:absolute;inset:-6px -4px}
+@media(max-width:760px){body:has(#atlas[hidden]) #profile41 section{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
 <body>
 <div id="game" hidden>
   <div id="sky"></div><canvas id="gl"></canvas>
@@ -1014,25 +1026,25 @@ button.chc:active{transform:scale(.96)}
   <div class="pan" id="onb" hidden><h2>Новый капитан</h2><div class="body" id="onbB"></div></div>
 </div>
 <div id="fxui"></div>
-<script src="js/gd.js?v=68"></script>
-<script src="js/story.js?v=68"></script>
-<script src="js/rules.js?v=68"></script>
-<script src="js/sndl.js?v=68"></script>
-<script src="js/snd.js?v=68"></script>
-<script src="js/fxl.js?v=68"></script>
-<script src="js/fx.js?v=68"></script>
-<script src="js/realm3d.js?v=68"></script>
-<script src="js/g3d.js?v=68"></script>
-<script src="js/stage5-data.js?v=68"></script>
-<script src="js/season.js?v=68"></script>
-<script src="js/wings.js?v=68"></script>
-<script src="js/realms.js?v=68"></script>
-<script src="js/book27.js?v=68"></script>
-<script src="js/mobile30.js?v=68"></script>
-<script src="js/atmosphere28.js?v=68"></script>
-<script src="js/atlas.js?v=68"></script>
-<script src="js/admin32.js?v=68"></script>
-<script src="js/app.js?v=68"></script>
+<script src="js/gd.js?v=69"></script>
+<script src="js/story.js?v=69"></script>
+<script src="js/rules.js?v=69"></script>
+<script src="js/sndl.js?v=69"></script>
+<script src="js/snd.js?v=69"></script>
+<script src="js/fxl.js?v=69"></script>
+<script src="js/fx.js?v=69"></script>
+<script src="js/realm3d.js?v=69"></script>
+<script src="js/g3d.js?v=69"></script>
+<script src="js/stage5-data.js?v=69"></script>
+<script src="js/season.js?v=69"></script>
+<script src="js/wings.js?v=69"></script>
+<script src="js/realms.js?v=69"></script>
+<script src="js/book27.js?v=69"></script>
+<script src="js/mobile30.js?v=69"></script>
+<script src="js/atmosphere28.js?v=69"></script>
+<script src="js/atlas.js?v=69"></script>
+<script src="js/admin32.js?v=69"></script>
+<script src="js/app.js?v=69"></script>
 </body>
 </html>
 

@@ -5,7 +5,7 @@
 const R = KVR, $ = id => document.getElementById(id);
 // Защищённый сервер — основной. Прежний мир только по ?legacy=1, отдельно.
 const AUTHORITY = new URLSearchParams(location.search).get('legacy') !== '1';
-const VER = AUTHORITY ? '0.37.3 · вместе в небе' : '0.8 · прежний мир';
+const VER = AUTHORITY ? '0.37.4 · вместе в небе' : '0.8 · прежний мир';
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ROM = ['—', 'I', 'II', 'III', 'IV', 'V',...Array.from({length:20},(_,i)=>String(i+6))];
 let OFF = 0, serverClock = 0, serverPerf = 0; const now = () => AUTHORITY && serverClock ? serverClock + Math.max(0,performance.now()-serverPerf) : Date.now() + OFF;
@@ -906,7 +906,7 @@ function draw41(msg=''){
 }
 window.open41=async()=>{
  const seq=++stamp41,uid=S.uid;
- box41.innerHTML='<header>Профиль игрока<button data-x>×</button></header><p>Получаем данные…</p>';if(!box41.open)box41.showModal();
+ box41.innerHTML='<header>Профиль игрока<button data-x>×</button></header><p>Получаем данные…</p>';if(!box41.open)box41.showModal();box41.scrollTop=0;
  try{
   const p=await sbRest('POST','rpc/profile41',{});
   if(seq!==stamp41||uid!==S?.uid)return;
@@ -941,7 +941,7 @@ function header38(j){
  if(hero._html!==avatar){hero.innerHTML=avatar;hero._html=avatar;hero.title=S.name+' · '+pilot.n+' · Мощь '+nf(score);hero.setAttribute('aria-label',hero.title+' · Уровень '+lv+' · '+vipLabel())}
  const html=R.RES.map(r=>'<span title="'+RN[r]+' '+nf(wallet[r])+'" class="'+(!j&&wallet[r]>=R.cap(S,r)?'full':'')+'">'+I(RI[r])+fmt38(wallet[r])+'</span>').join('');
  if(bar._html!==html){bar.innerHTML=html;bar._html=html}
- hero.onclick=e=>{if(AUTHORITY&&e.target.closest('em'))return open40();if(AUTHORITY)return window.open41();openSheet('Профиль игрока',()=>'<div class="row">'+(emblem38?portrait38:I(pilot.img,'pic s'))+'<div><h3>'+esc(S.name)+'</h3><p>Уровень '+lv+' · Опыт '+nf(S.xp)+' · Мощь '+nf(score)+'</p>'+(AUTHORITY?'<button class="btn go" id="club40">'+vipLabel()+' · Привилегии и сундуки</button>':'')+'<p class="note">Мощь учитывает уровень зала, главу и ранги флотов. В городе берутся последние данные флотов с карты.</p></div></div>',1)};
+ hero.onclick=e=>{e.stopPropagation();if(AUTHORITY&&e.target.closest('em'))return open40();if(AUTHORITY)return window.open41();openSheet('Профиль игрока',()=>'<div class="row">'+(emblem38?portrait38:I(pilot.img,'pic s'))+'<div><h3>'+esc(S.name)+'</h3><p>Уровень '+lv+' · Опыт '+nf(S.xp)+' · Мощь '+nf(score)+'</p>'+(AUTHORITY?'<button class="btn go" id="club40">'+vipLabel()+' · Привилегии и сундуки</button>':'')+'<p class="note">Мощь учитывает уровень зала, главу и ранги флотов. В городе берутся последние данные флотов с карты.</p></div></div>',1)};
  if(j)bar.onclick=()=>openSheet('Ресурсы карты',()=>R.RES.map(r=>'<div class="row">'+I(RI[r],'pic s')+RN[r]+' · '+nf(wallet[r])+'</div>').join(''),1)
 }
 window.mapHeader38=header38;
