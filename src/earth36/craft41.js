@@ -1,3 +1,4 @@
+import * as T from 'three';
 // Original hand-painted terrain and reusable material shading. World position and
 // game logic never depend on the asset loading successfully.
 export const grass41={tile:null,revision:0};
@@ -13,8 +14,17 @@ if(typeof window!=='undefined'){
   }
   x.setTransform(1,0,0,1,0,0);grass41.tile=c;grass41.revision++;window.dispatchEvent(new Event('terrain41'))
  };
- img.src=new URL('kv/terrain/meadow41.webp',document.baseURI).href;
+ img.src=new URL('kv/terrain/meadow43.webp',document.baseURI).href;
  window.CrownGrass41=grass41;
+}
+// One small shared painted atlas for both the home town and the world mesh.
+let atlas43=null;
+if(typeof document!=='undefined'){
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=768;
+ const ctx=canvas.getContext('2d');ctx.fillStyle='#909090';ctx.fillRect(0,0,768,768);
+ atlas43=new T.CanvasTexture(canvas);atlas43.minFilter=T.LinearMipmapLinearFilter;atlas43.magFilter=T.LinearFilter;
+ const img=new Image();img.onload=()=>{ctx.drawImage(img,0,0,768,768);atlas43.needsUpdate=true;window.dispatchEvent(new Event('terrain41'))};
+ img.src=new URL('kv/terrain/materials43.webp',document.baseURI).href;
 }
 // Local surface categories (0 plain, 1 masonry, 2 tiles, 3 timber, 4 foliage,
 // 5 rock, 6 cloth & metal, 7 dirt). Mesh vertex colors remain authoritative.
@@ -38,9 +48,16 @@ export function decorate41(mat,scale=1){
  // Triplanar-like projection on the dominant face. Fine patterns are faded by
  // derivatives at distance; no raster atlas seam or per-building texture calls.
  mat.onBeforeCompile=sh=>{
+  sh.uniforms.atlas43={value:atlas43};
   sh.vertexShader='attribute float craft; varying float vCraft41; varying vec3 vPos41; varying vec3 vNormal41;\n'+sh.vertexShader
    .replace('#include <begin_vertex>','#include <begin_vertex>\nvPos41=position*'+Number(scale).toFixed(3)+';vNormal41=normal;vCraft41=craft;');
   sh.fragmentShader=`varying float vCraft41; varying vec3 vPos41; varying vec3 vNormal41;
+uniform sampler2D atlas43;
+float painted43(vec2 p,vec2 cell){
+ vec2 q=vec2(.04)+fract(p)*.92;
+ vec3 v=texture2D(atlas43,(q+cell)*.5).rgb;
+ return dot(v,vec3(.299,.587,.114));
+}
 float hash41(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
 float seam41(float v,float width){float d=min(fract(v),1.0-fract(v));return 1.0-smoothstep(width,width+max(fwidth(v),.015),d);}
 float texture41(vec3 p,vec3 n,float k){
@@ -50,24 +67,24 @@ float texture41(vec3 p,vec3 n,float k){
  if(k>0.5&&k<1.5){
   float row=floor(uv.y*4.4);vec2 brick=vec2(uv.x*2.45+mod(row,2.0)*.5,uv.y*4.4);
   float s=max(seam41(brick.x,.030),seam41(brick.y,.045));
-  return v*(.95+.10*hash41(vec3(floor(brick),0.0)))*(1.0-.20*s);
+  return v*(.95+.10*hash41(vec3(floor(brick),0.0)))*(1.0-.12*s)*(.74+.50*painted43(uv*.31,vec2(0.,1.)));
  }else if(k>1.5&&k<2.5){
   float row=floor(uv.y*6.8);vec2 tile=vec2(uv.x*4.8+mod(row,2.0)*.5,uv.y*6.8);
   float edge=max(seam41(tile.x,.022),seam41(tile.y,.046));
-  return v*(.91+.17*hash41(vec3(floor(tile),2.0)))*(1.0-.24*edge);
+  return v*(.91+.17*hash41(vec3(floor(tile),2.0)))*(1.0-.16*edge)*(.79+.47*painted43(uv*.56,vec2(1.,1.)));
  }else if(k>2.5&&k<3.5){
   float g=sin(uv.x*51.0+sin(uv.y*3.6)*1.75+sin(uv.x*10.0+uv.y*1.5)*.8);
   float band=seam41(uv.x*5.7,.022);
-  return v*(.96+.08*g)*(1.0-.16*band);
+  return v*(.96+.08*g)*(1.0-.10*band)*(.76+.52*painted43(uv*.35,vec2(1.,0.)));
  }else if(k>3.5&&k<4.5){
-  return .86+.16*grain+.13*mottled+.045*sin(p.x*21.0+p.y*17.0+p.z*11.0);
+  return .79+.19*grain+.17*mottled+.050*sin(p.x*21.0+p.y*17.0+p.z*11.0);
  }else if(k>4.5&&k<5.5){
   float strata=sin(p.y*17.5+p.x*2.0+p.z*1.4+sin(p.x*6.0)*.55);
-  return v*(.94+.085*strata+.10*mottled);
+  return v*(.88+.09*strata+.10*mottled)*(.73+.54*painted43(uv*.37,vec2(0.,0.)));
  }else if(k>6.5)return v*(.94+.12*mottled);
  return .97+.07*grain;
 }\n`+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=texture41(vPos41,vNormal41,vCraft41);');
  };
- mat.customProgramCacheKey=()=> 'craft41:'+scale;
+ mat.customProgramCacheKey=()=> 'craft43:'+scale;
  return mat
 }

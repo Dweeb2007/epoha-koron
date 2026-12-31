@@ -37,6 +37,17 @@ function soldierBody(palette,cls){
  s(palette.cloth,0,1.43,-.016,.263,.12,.17);
  b.b(leather,0,.91,.016,.45,.083,.34);b.b(trim,0,.91,.192,.087,.068,.025);
  for(let i of [-1,1]){s(cls===2?palette.cloth:metal,i*.23,1.38,0,.135,.12,.17);b.b(trim,i*.247,1.32,.102,.095,.043,.075);b.b(leather,i*.15,1.13,.186,.035,.40,.035,0,0,-i*.18)}
+ // Riveted armor, a tabard and a short travelling mantle at close zoom.
+ if(cls!==2){
+  for(let row=0;row<3;row++)for(let j=-2;j<=2;j++){
+   const x=j*.078,y=1.12+row*.087,z=.185-Math.abs(j)*.011;
+   b.b(row%2?0x989f9d:0xb5b9b2,x,y,z,.077,.082,.035,0,j*.09,0);
+  }
+  b.b(palette.cloth,0,1.15,.216,.095,.43,.023);b.b(trim,0,1.31,.235,.07,.052,.018,0,0,.785);
+  const vs=[],n=9;
+  for(let i=0;i<n;i++){const p=(t,k)=>[(t-.5)*(.47+k*.16),1.43-k*.61,-.15-k*.08+Math.cos(t*19+k)*.022];const t=i/n,u=(i+1)/n;vs.push(...p(t,0),...p(u,0),...p(t,1),...p(u,0),...p(u,1),...p(t,1))}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(vs,3));g.computeVertexNormals();part(g,palette.cloth,0,0,0,1,1,1);g.dispose();
+ }
  // layered tunic, neck, jaw, nose and steel helm
  for(let i of [-1,1])b.b(cls===2?0x70634f:0x777d79,i*.122,1.01,.16,.205,.13,.062,0,0,i*.09);
  cyl(skin,0,1.48,0,.075,.14);s(skin,0,1.62,.016,.129,.165,.124);
@@ -83,7 +94,13 @@ function mount(palette){
  s(0x443b30,0,1.24,.32,.16,.29,.15);s(0x443b30,0,1.57,.49,.09,.17,.22);
  bar(leather,[-.14,1.39,.68],[.15,1.39,.68],.025);
  s(palette.cloth,0,1.20,-.11,.36,.12,.39);b.b(trim,0,1.20,-.095,.72,.067,.32);
- s(leather,0,1.33,-.14,.30,.09,.26);bar(0x44382f,[0,1.1,-.63],[0,.55,-.86],.072);
+ s(leather,0,1.33,-.14,.30,.09,.26);
+ for(let k of [-1,1]){
+  bar(0x513e31,[k*.14,1.40,.78],[k*.28,1.45,-.14],.019);
+  b.b(trim,k*.31,1.08,-.19,.033,.14,.28,0,0,k*.12);
+  s(palette.cloth,k*.23,1.10,.37,.115,.28,.19);
+ }
+ b.b(trim,0,1.38,.74,.27,.044,.038);bar(0x44382f,[0,1.1,-.63],[0,.55,-.86],.072);
  return b.finish()
 }
 function horseLeg(){

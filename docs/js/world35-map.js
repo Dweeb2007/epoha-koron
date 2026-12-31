@@ -526,7 +526,7 @@ function spline(p,drift=0){
 }
 const seasonal={
  spring:['#8fbb52','#72b34b','#91bd54','#95c557','#acbd67','#d0b975','#b4bb61','#8fb85a','#b6b877'],
- summer:['#82ad47','#5fa441','#88b04a','#93ba48','#afbb59','#c7aa68','#b8b35f','#8daf4e','#aeb16a'],
+ summer:['#82ad47','#5fa441','#88b04a','#86af4c','#afbb59','#c7aa68','#b8b35f','#8daf4e','#aeb16a'],
  autumn:['#9cad50','#89a54c','#a7ae51','#b3b85c','#b7ad63','#d2b871','#b6a35c','#a5aa55','#bda96a'],
  winter:['#beccd8','#bacfbf','#d6d9e0','#d2dfea','#d9d8d3','#e6dcc7','#cecfbd','#c7d2de','#ddd7d2']
 };
@@ -828,8 +828,8 @@ window.Map35=function(canvas,onPick=()=>{},onMove=()=>{}){
   if(grass&&span<1800){
    if(grassTile!==grass){grassTile=grass;grassPattern=c.createPattern(grass,'repeat')}
    if(grassPattern){
-    c.save();c.globalCompositeOperation='soft-light';c.globalAlpha=(sky.season==='winter'?.25:.85)*bounded((1800-span)/600,0,1);
-    const tile=96*z;grassPattern.setTransform(new DOMMatrix().translate(left,top).scale(tile/grass.width));c.fillStyle=grassPattern;c.fillRect(0,0,w,h);c.restore()
+    c.save();c.globalCompositeOperation='soft-light';c.globalAlpha=(sky.season==='winter'?.32:.98)*bounded((1800-span)/600,0,1);
+    const tile=64*z;grassPattern.setTransform(new DOMMatrix().translate(left,top).scale(tile/grass.width));c.fillStyle=grassPattern;c.fillRect(0,0,w,h);c.restore()
    }
   }
   // World anchored meadow detail: irregular clover, wild grass, worn soil and pebbles.
@@ -959,7 +959,7 @@ window.Map35=function(canvas,onPick=()=>{},onMove=()=>{}){
      continue
     }
     if(choice<.075&&k<2){
-     scenic('ridge',u,v,size*(desert?1.26:1.31),rnd()<.5?0:1);
+     scenic('ridge',u,v,size*(desert?1.30:1.44),rnd()<.5?0:1);
      continue
     }
     if(choice>(desert?.14:.69)+zone*.23)continue;
@@ -980,15 +980,15 @@ window.Map35=function(canvas,onPick=()=>{},onMove=()=>{}){
    if(span>190)vegetation(136,2);
    if(span>700)vegetation(375,3)
   }
-  if(use3&&!sky.eco&&span<110){
+  if(use3&&!sky.eco&&span<190){
    let n=0;
-   for(let ix=Math.floor(xa/8);ix<=xb/8&&n<95;ix++)for(let iy=Math.floor(ya/8);iy<=yb/8&&n<95;iy++){
-    const rnd=random35((Math.imul(ix,7113149)^Math.imul(iy,2491123))>>>0),a=(ix+rnd())*8,b=(iy+rnd())*8;
+   for(let ix=Math.floor(xa/7);ix<=xb/7&&n<135;ix++)for(let iy=Math.floor(ya/7);iy<=yb/7&&n<135;iy++){
+    const rnd=random35((Math.imul(ix,7113149)^Math.imul(iy,2491123))>>>0),a=(ix+rnd())*7,b=(iy+rnd())*7;
     if(!inside(a,b)||rnd()<.52||!inland&&!c.isPointInPath(mask,a*dpr,b*dpr,'evenodd')||nearby.some(o=>Math.hypot(a-o.x,b-o.y)<7)||protectedDots.some(([x,y])=>Math.hypot(a-x,b-y)<4.6))continue;
-    scenic(rnd()<.18?'boulder':'meadow',...xy(a,b),bounded(z*1.8,5,22),Math.floor(rnd()*4));n++
+    scenic(rnd()<.18?'boulder':'meadow',...xy(a,b),bounded(z*2.25,5,25),Math.floor(rnd()*4));n++
    }
   }
-  if(span<10500)for(const [x,y,size]of peaks)if(inside(x,y,80))scenic('peak',...xy(x,y),bounded(size*z,8,91),Math.floor(x+y)%4);
+  if(span<10500)for(const [x,y,size]of peaks)if(inside(x,y,80))scenic('peak',...xy(x,y),bounded(size*z,8,112),Math.floor(x+y)%4);
   c.lineCap='round';c.lineJoin='round';
   for(const p of roads){
    if(!p.some(([x,y])=>inside(x,y,85+130*z)))continue;
@@ -1032,9 +1032,9 @@ window.Map35=function(canvas,onPick=()=>{},onMove=()=>{}){
       const xx=u-dy*t/len,yy=v+dx*t/len;
       if(shore){
        spot(c,xx,yy,1+rnd()*width*.055,rnd()<.6?'#c7c0a3':'#747b65');
-       if(use3&&span<185&&k%2===0&&rnd()>.28&&!bridges.some(([x,y])=>Math.hypot(u-xy(x,y)[0],v-xy(x,y)[1])<width*1.25)){
+       if(use3&&span<220&&k%2===0&&rnd()>.17&&!bridges.some(([x,y])=>Math.hypot(u-xy(x,y)[0],v-xy(x,y)[1])<width*1.25)){
         const [wx,wy]=world(xx,yy);
-        if(!nearby.some(o=>Math.hypot(wx-o.x,wy-o.y)<8))scenic('shore',xx,yy,Math.min(26,Math.max(6,width*(.18+rnd()*.21))),Math.floor(rnd()*4))
+        if(!nearby.some(o=>Math.hypot(wx-o.x,wy-o.y)<8))scenic('shore',xx,yy,Math.min(35,Math.max(7,width*(.25+rnd()*.28))),Math.floor(rnd()*4))
        }
        if(k%4===0&&rnd()>.55)scenic(use3&&span<220?'oak':'grove',u-dy*t*1.69/len,v+dx*t*1.69/len,Math.min(55,width*(.54+rnd()*.67)),rnd()<.6?4:1)
       }

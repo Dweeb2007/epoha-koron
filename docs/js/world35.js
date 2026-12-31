@@ -141,7 +141,7 @@ window.World35={close:()=>current?.(),open:async(rpc,legacy,portrait,scene)=>{
  name=o=>esc(o?.nick||o?.name||'Точка на карте'),
  dest=m=>m.target<0?lord(-m.target):m.target?site(m.target):{x:m.tx,y:m.ty,name:m.mode==='back'?'Домой':'Точка на карте',type:'point'},
  open=i=>{if(!data.self||data.season>=4)return true;const n=2**(data.season-1);return i!==4&&Math.floor(order.indexOf(i)/n)===Math.floor(order.indexOf(data.self.land)/n)},
- focus=(o,s=128)=>{hide();map.focus(o.x,o.y,s)},
+ focus=(o,s=112)=>{hide();map.focus(o.x,o.y,s)},
  planet=()=>{hide();map.focus(18000,8200,Math.max(19000,37000*Math.min(1,canvas.clientHeight/canvas.clientWidth)))};
  const stop=()=>{if(dead)return;dead=true;current=null;clearInterval(tick);clearTimeout(toastId);clearInterval(airTimer);weatherFX?.remove();map.destroy();window.closeMarch35?.();d.close();d.remove();scene?.()};
  current=stop;
