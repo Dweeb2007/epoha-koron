@@ -1,3 +1,4 @@
+import './world37-3d.js';
 // Home town renderer. The old game uses a 1536 x 1024 pan/zoom plane; keep its event coordinates.
 import * as TH from 'three';
 import {palace,tower} from './architecture36.js';

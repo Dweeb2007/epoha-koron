@@ -4,15 +4,15 @@
 const countries=['США','Бразилия','Франция','Украина','Италия','Египет','Индия','Китай','Австралия'],order=[3,2,0,1,5,6,7,8],
  flags=['🇺🇸','🇧🇷','🇫🇷','🇺🇦','🇮🇹','🇪🇬','🇮🇳','🇨🇳','🇦🇺'],
  status={walk:'В пути',rally:'Сбор',fight:'Бой',back:'Возврат',farm:'Добыча',guard:'Гарнизон',idle:'На позиции'},
- typeName={capital:'Столица',throne:'Мировой престол',fort:'Крепость',beacon:'Дозор',camp:'Варвары',gold:'Золото',timber:'Дерево',grain:'Зерно',point:'Точка на карте'},
+ typeName={capital:'Столица',throne:'Мировой престол',fort:'Крепость',beacon:'Дозор',camp:'Варвары',gold:'Золото',timber:'Дерево',grain:'Еда',stone:'Камень',metal:'Металл',point:'Точка на карте'},
  esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x])),
- fmt=n=>Number(n).toLocaleString('ru-RU'),sum=a=>a.reduce((x,y)=>x+y,0),
+ fmt=n=>Number(n??0).toLocaleString('ru-RU'),sum=a=>a.reduce((x,y)=>x+y,0),
  time=ms=>new Date(ms).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}),
  img=k=>'<img alt="" draggable="false" src="kv/ui/'+k+'.webp">',
  btn=(a,s,style='')=>'<button type="button" data-do="'+a+'" class="'+style+'">'+s+'</button>',
  icon=(a,k,s,extra='')=>btn(a,`<i>${img(k)}</i><b>${s}</b>`,'orb '+extra),
- row=(a,s,sub,art='item_compass')=>btn(a,`${img(art)}<span>${s}<small>${sub}</small></span>›`,'erow'),
- art={grain:'item_chest',gold:'item_chest',timber:'resource_wood',camp:'stat_attack',capital:'action_home',throne:'action_home',fort:'stat_armor',beacon:'map_beacon_icon'},
+ row=(a,s,sub,art='item_compass')=>btn(a,`${art.startsWith('<svg')?art:img(art)}<span>${s}<small>${sub}</small></span>›`,'erow'),
+ art={grain:'item_chest',gold:'item_chest',timber:'resource_wood',stone:'item_hammer',metal:'resource_metal',camp:'stat_attack',capital:'action_home',throne:'action_home',fort:'stat_armor',beacon:'map_beacon_icon'},
  clock=ms=>{const n=Math.max(0,Math.ceil(ms/1000));return (n>=3600?Math.floor(n/3600)+' ч ':'')+Math.floor(n/60)%60+' мин '+n%60+' с'},
  token=s=>String(s||'').trim().match(/(?:^|earth35=)([0-9a-f]{32})(?:$|&)/i)?.[1]||'',
  rawCode=()=>token(location.hash.slice(1))||token(location.search.slice(1));
@@ -65,7 +65,7 @@ const css=`
 #earth35 .inner p{margin:2px 0;font-weight:400;line-height:1.4;color:#d4e7ec;overflow-wrap:anywhere}
 #earth35 .inner p strong{color:#ffdf9d}
 #earth35 .inner .erow{display:flex;text-align:left;align-items:center;gap:10px;background:#12344dda;border-color:#377193;padding:6px 9px}
-#earth35 .erow img{width:38px;height:38px;object-fit:contain}
+#earth35 .erow :is(img,svg){width:38px;height:38px;object-fit:contain}
 #earth35 .erow span{flex:1;overflow-wrap:anywhere;min-width:0}
 #earth35 .line,#earth35 .acts,#earth35 form{display:flex;gap:8px;align-items:center}
 #earth35 .acts{justify-content:space-evenly;flex-wrap:wrap;padding:7px 0}
@@ -82,7 +82,7 @@ const css=`
 #earth35 .sendlog p{padding:6px 9px;background:#17425a;border-radius:5px 13px 13px 5px}
 #earth35 .sendlog p.mine{background:#17534e}
 #earth35 .msg{font-size:.94em;color:#ffbb9e}
-#earth35 .coords{font-size:.82em;position:absolute;top:var(--t);background:#0b2d3aaa;color:#fffae9;left:50%;transform:translateX(-50%);padding:5px 12px;border-radius:15px;pointer-events:none}
+#earth35 .stock span{white-space:nowrap}#earth35 .coords{font-size:.82em;position:absolute;top:var(--t);background:#0b2d3aaa;color:#fffae9;left:50%;transform:translateX(-50%);padding:5px 12px;border-radius:15px;pointer-events:none}
 #earth35 .countryChoice>.line{flex:none}
 @media(min-width:530px) and (max-height:430px){
  #earth35 .countryChoice .list{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
@@ -96,10 +96,15 @@ const css=`
 @media(max-width:730px){#earth35 .coords{display:none}#earth35 .stock{gap:6px;padding:3px 7px;font-size:11px}#earth35 .menu{gap:4px}#earth35 .stock :is(img,svg){width:19px;height:19px}}
 @media(max-height:430px){#earth35{--orb:43px}#earth35 .zoom{gap:3px}#earth35 .zoom button{min-height:35px;width:36px}#earth35 .card{gap:5px;padding:8px}#earth35 .inner{gap:6px}#earth35 .feed{font-size:11px}}
 @media(max-width:540px){#earth35{--orb:43px}#earth35 .feed{bottom:calc(var(--b) + 77px);width:72%;font-size:11px}#earth35 .menu{left:var(--l);justify-content:space-around}#earth35 .eh{max-width:43%;font-size:11px;padding-right:6px}#earth35 .stock{font-size:10px;gap:4px}#earth35 .stock :is(img,svg){width:16px;height:16px}#earth35 .paneTop{top:calc(var(--t) + 42px)}#earth35 .ord{top:calc(var(--t) + 62px)}#earth35 .zoom{bottom:calc(var(--b) + 145px)}#earth35 .retarget{top:31%}}
+@media(max-width:950px){#earth35 .coords{display:none}}
+@media(max-width:540px){#earth35 .stock{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px 7px;max-width:56%;padding:3px 5px}#earth35 .stock span{font-size:10px}#earth35 .paneTop{top:calc(var(--t) + 49px)}}
 `;
 const globe='<svg viewBox="0 0 46 46" aria-hidden="true"><defs><radialGradient id="sea35" cx=".3" cy=".2" r=".75"><stop stop-color="#91f4ff"/><stop offset=".6" stop-color="#1a9bda"/><stop offset="1" stop-color="#124480"/></radialGradient></defs><circle cx="23" cy="23" r="20" fill="url(#sea35)" stroke="#ffdf89" stroke-width="1.6"/><path d="M7 14L14 7L21 7L22 12L17 16L15 22L10 21L15 25L22 26L24 29L19 33L17 39L14 34L14 28L8 24Z M25 10L31 6L38 11L41 17L36 17L34 21L28 19L27 16L23 15Z M27 20L33 22L36 27L32 29L30 36L27 35L26 28L22 26L23 22Z" stroke="#408756" stroke-width=".8" fill="#b4dc64"/></svg>';
 const grain=`<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 30L23 6M5 28Q-2 11 10 13Q15 23 5 28M7 28Q17 15 23 23Q22 32 7 28" fill="#7ec448" stroke="#35442c" stroke-width="2"/><g fill="#ffbf32" stroke="#855015" stroke-width="1.6"><path d="M12 22Q4 11 13 7Q19 13 12 22M16 15Q10 3 19 2Q24 9 16 15M18 12Q18 0 30 2Q30 12 18 12M18 14Q25 8 29 13Q25 21 18 14M12 21Q19 13 26 19Q24 25 12 21"/></g><path fill="none" stroke="#fffa9a" stroke-width="2" d="M21 8L26 4M12 11L13 16M18 5L18 9"/></svg>`;
 const gold=`<svg viewBox="0 0 36 34" aria-hidden="true"><g stroke="#713c1f" stroke-width="1.7" fill="#e99a27"><rect x="3" y="18" width="24" height="11" rx="5"/><rect x="3" y="13" width="24" height="11" rx="5"/><ellipse cx="15" cy="14" rx="12" ry="6" fill="#ffe274"/><circle cx="24" cy="20" r="10.8" fill="#ffc949"/><circle cx="24" cy="20" r="7.2" stroke="#fff496"/></g><path d="M24 14L28 20L24 26L20 20Z" fill="#fff6a6"/></svg>`;
+const stone='<svg viewBox="0 0 32 32" aria-hidden="true"><g stroke="#626b76" stroke-width="1.4"><path fill="#bbc5cc" d="M3 17l8-6 12 2 5 8-7 9H7L2 24z"/><path fill="#e5e9e5" d="M5 9l9-7 11 5 3 8-8 7-12-5z"/><path fill="#a1b1bf" d="M8 17l12 5 8-7-3 11-9 4-8-5z"/></g></svg>';
+const metal='<svg viewBox="0 0 32 32" aria-hidden="true"><g fill="#8199b1" stroke="#3f5871" stroke-width="1.3"><path d="M4 18l13-6 13 5-4 10-15 3-9-5z"/><path fill="#d3e5ee" d="M4 18l13-6 13 5-15 6z"/><path d="M4 8l13-6 13 5-4 10-15 3-9-5z"/><path fill="#e5f4fc" d="M4 8l13-6 13 5-15 6z"/></g></svg>';
+Object.assign(art,{grain,gold,stone,metal});
 let current;
 window.World35={close:()=>current?.(),open:async(rpc,legacy,portrait,scene)=>{
  if(current)return;
@@ -182,7 +187,7 @@ window.World35={close:()=>current?.(),open:async(rpc,legacy,portrait,scene)=>{
   const l=data.self;hud.hidden=!l;if(!l)return;
   const avatar=portrait?.()||'kv/cap/nika.webp';
   el('.eh').innerHTML=`<img src="${esc(avatar)}" alt=""><span>${esc(l.nick)}<small>Ур. ${l.level} · ${countries[l.land]}</small></span>`;
-  el('.stock').innerHTML=`<span>${grain}${fmt(l.grain)}</span><span>${img('resource_wood')}${fmt(l.timber)}</span><span>${gold}${fmt(l.gold)}</span>`;
+  el('.stock').innerHTML=`<span title="Золото">${gold}${fmt(l.gold)}</span><span title="Еда">${grain}${fmt(l.grain)}</span><span title="Камень">${stone}${fmt(l.stone)}</span><span title="Металл">${metal}${fmt(l.metal)}</span><span title="Дерево">${img('resource_wood')}${fmt(l.timber)}</span>`;
   const chat=data.chat.slice(-2);
   el('.feed').innerHTML=chat.length?chat.map(o=>`<span><em>${esc(o.nick)}</em> ${esc(o.body)}</span>`).join(''):'<span><em>Чат альянса</em> · Написать сообщение</span>';
   const a=mine(),m=a[0];badge('armies',a.length);badge('team',myRallies().length);
@@ -221,10 +226,10 @@ window.World35={close:()=>current?.(),open:async(rpc,legacy,portrait,scene)=>{
   const l=data.self;show('hq',esc(l.nick)+' · Ур. '+l.level,
   `<p>${countries[l.land]} · Клан ${l.clan} · Альянс ${l.team}</p>
   <p>В гарнизоне <strong>${fmt(sum(l.stock))}</strong> · В лазарете ${fmt(l.wounded)}</p>
-  <p>Зерно ${fmt(l.grain)} · Дерево ${fmt(l.timber)} · Золото ${fmt(l.gold)}</p>
+  <p>Золото ${fmt(l.gold)} · Еда ${fmt(l.grain)} · Камень ${fmt(l.stone)} · Металл ${fmt(l.metal)} · Дерево ${fmt(l.timber)}</p>
   <p>${l.shield>now()?'Защита города ещё '+clock(l.shield-now())+'. Атака чужого города снимает щит.':'Защитный купол не активен.'}</p>
-  ${l.wounded?btn('heal','Вылечить всех · '+fmt(Math.ceil(l.wounded/100))+' зерна','primary'):''}
-  ${l.level<25?row('upgrade','Усилить город · +3 000 к защите',fmt(500*l.level)+' дерева · '+fmt(200*l.level)+' золота','item_hammer'):''}
+  ${l.wounded?btn('heal','Вылечить всех · '+fmt(Math.ceil(l.wounded/100))+' еды','primary'):''}
+  ${l.level<25?row('upgrade','Усилить город · +3 000 к защите',fmt(500*l.level)+' дерева · '+fmt(200*l.level)+' золота · '+fmt(350*l.level)+' камня · '+fmt(150*l.level)+' металла','item_hammer'):''}
   <div class="line">${btn('home','На карте')}${btn('armies','Отряды')}${btn('legacy','Экспедиции')}</div>`,'left')
  }
  function countriesList(){
@@ -232,7 +237,7 @@ window.World35={close:()=>current?.(),open:async(rpc,legacy,portrait,scene)=>{
   <div class="list">${[...order,4].map(i=>btn('find:'+capital(i).id,`<i>${flags[i]}</i><span>${countries[i]}<small>${name(capital(i))} · ${open(i)?'открыто':'закрыто'}</small></span>`,i===data.self.land?'on':'')).join('')}</div>
   <p>Цель альянса — удерживать все восемь столиц и престол в Риме. Ваши столицы — ${order.filter(i=>capital(i).owner===data.self.team).length} из 8. ${siteWinner()}</p>
   <div class="line">${btn('planet','Вся Земля','primary')}${btn('legacy','Карта экспедиций')}</div>
-  <small>Контуры Natural Earth · рельеф и дороги условные.</small>`,'right',true)
+  <small>Контуры Natural Earth · игровая интерпретация рельефа и дорог.</small>`,'right',true)
  }
  function siteWinner(){let n=capital(4).owner;return n&&order.every(i=>capital(i).owner===n)?'Планета под контролем альянса '+n+'.':''}
  function layers(){
@@ -290,7 +295,7 @@ window.World35={close:()=>current?.(),open:async(rpc,legacy,portrait,scene)=>{
   priority=incoming.map(m=>row('player:'+(-m.target),'Под атакой · '+name(lord(-m.target)),status[m.mode]+timer(m),'stat_armor')).join('')+
   rallies.map(m=>row('army:'+m.id,'Сбор · '+name(dest(m)),name(lord(m.pid))+timer(m),'action_rally')).join('')+
   (l.wounded?row('hq','Вылечить раненых',fmt(l.wounded)+' бойцов','stat_health'):'');
-  const near=[nearest(o=>o.type==='camp'),nearest(o=>['beacon','fort'].includes(o.type)&&o.owner!==l.team),nearest(o=>o.type==='capital'&&o.owner!==l.team),...['grain','timber','gold'].map(t=>nearest(o=>o.type===t))].filter(Boolean);
+  const near=[nearest(o=>o.type==='camp'),nearest(o=>['beacon','fort'].includes(o.type)&&o.owner!==l.team),nearest(o=>o.type==='capital'&&o.owner!==l.team),...['grain','timber','gold','stone','metal'].map(t=>nearest(o=>o.type===t))].filter(Boolean);
   show('quick','Быстрый приказ',priority+`<p>Ближайшие доступные цели</p>`+near.map(o=>row('pick:'+o.id,name(o),typeName[o.type]+' · '+Math.round(Math.hypot(o.x-l.x,o.y-l.y))+' ед.',art[o.type])).join('')+btn('armies','Мои отряды'),'left')
  }
  function pick(o){
@@ -300,7 +305,7 @@ window.World35={close:()=>current?.(),open:async(rpc,legacy,portrait,scene)=>{
   if(o.pid!=null)return army(o);
   if(o.id===data.me&&o.nick!=null)return hq();
   target=o;
-  const player=o.nick!=null,friendly=player&&o.team===data.self.team,res=['grain','timber','gold'].includes(o.type),point=o.type==='point',
+  const player=o.nick!=null,friendly=player&&o.team===data.self.team,res=['grain','timber','gold','stone','metal'].includes(o.type),point=o.type==='point',
   owned=!player&&o.owner===data.self.team,lock=!point&&!open(o.land),cooldown=(player&&!friendly?o.shield:o.until_ms)||0;
   let acts=icon('focus','item_compass','Найти');
   if(!lock&&!owned&&cooldown<=now()){
