@@ -1339,7 +1339,7 @@ const HarborUI=(()=>{
     if(x.loss)line(c,'Похищено · '+x.loss);
     if(!x.done){
      line(c,'X '+Math.round(x.pos.x)+' · Z '+Math.round(x.pos.z)+' · расстояние '+x.distance);
-     button(c,'На карте',()=>{$('atlasStage4').hidden=true;view={x:x.pos.x,z:x.pos.z,s:Math.max(minScale(),.42)};clamp();drawSoon()});
+     button(c,'На карте',()=>{$('atlasStage4').hidden=true;reveal46();view={x:x.pos.x,z:x.pos.z,s:Math.max(minScale(),.42)};clamp();drawSoon()});
      if(!x.own&&!x.loss)button(c,'Перехватить',()=>market25('rob',x.id),'danger',busy||live.chapter<6||x.distance>180||f.status!=='idle'||!f.hp||!!stageMember(f))
     }
    }
@@ -1573,6 +1573,7 @@ const HarborUI=(()=>{
   const eligible=docked(f)&&!stageMember(f);
   const selector=document.createElement('div');selector.className='tech-nav stage4-select';for(const ship of live.fleets||[f])button(selector,'Флот №'+ship.no+' · T'+ship.tier,()=>selectFleet(ship.no),ship.no===current()?'primary':'',busy);root.append(selector);
   if(is5){stage5Content(root,stageView,busy);panel.scrollTop=scroll;return;}
+  if(harborChat.open&&stageView==='captains'){nav.remove();$('atlasStageTitle').textContent='Капитаны'}
   if(stageView==='journal'){selector.hidden=true;journalPanel27(root,d,busy)}else if(stageView==='smith'){smithPanel24(root,d,f,busy,eligible)}else if(stageView==='raids'){raids23(root,f,busy)}else if(stageView==='festival'){selector.hidden=true;festival22(root,busy)}else if(stageView==='bag'){selector.remove();nav.remove();$('atlasStageTitle').textContent='Инвентарь';bag21(root,d,busy)}else if(stageView==='defense'){selector.hidden=true;defensePanel(root,d,busy)}else if(stageView==='fleet'){
    stageText(root,'Места флота: '+(live.fleets?.length||1)+' / '+d.slots+' · штаб '+d.commandLevel+' · ратуша '+d.hall+'. Построенные корабли действуют независимо.');
    const g=stageGrid(root);for(const ship of live.fleets||[f]){
@@ -1798,16 +1799,24 @@ const HarborUI=(()=>{
  const retry46=document.createElement('button');retry46.hidden=true;retry46.textContent='Повторить';
  retry46.onclick=()=>$('atlasRetry').click();
  radio.querySelector('.rhead').insertBefore(retry46,radio.querySelector('.rhead button'));
- function retryState46(){retry46.hidden=!harborChat.open||!pending||commandBusy}
+ function retryState46(){retry46.hidden=!harborChat.open||!pending||commandBusy;retry47.hidden=retry46.hidden||!radio.hidden}
 
- function prepare46(){
+ const panels47=document.createElement('div');panels47.id='portPanels47';harborChat.append(panels47);
+ const parts47=['atlasStage4','atlasAlliance','atlasMessage'].map($);
+ const homes47=parts47.map(n=>{const h=document.createComment(n.id);n.before(h);return h});
+ const retry47=document.createElement('button');retry47.className='atlasBtn';retry47.textContent='Повторить запрос';retry47.onclick=()=>$('atlasRetry').click();panels47.append(retry47);
+ function prepare46(scope){
+  const name=({'stage-bag':'Инвентарь','stage-captains':'Капитаны',alliance:'Альянс',mail37:'Почта'})[scope]||'Чат';
+  waiting46.querySelector('strong').textContent=name;harborChat.ariaLabel=name+' в гавани';
+  panels47.hidden=true;panels47.append(...parts47);retry47.hidden=true;
+  for(const part of parts47)part.scrollTop=0;
   waiting46.hidden=false;waiting46.querySelector('p').textContent='Подключаемся…';
   waiting46.querySelector('button').hidden=true;
   harborChat.append(radio);harborChat.showModal()
  }
  function detach46(){
   if(!harborChat.open)return;
-  harborChat.close();retry46.hidden=true;el.append(radio);cityChat35=false
+  harborChat.close();parts47.forEach((n,i)=>homes47[i].after(n));cityMail37=false;retry46.hidden=true;el.append(radio);cityChat35=false
  }
  function reveal46(){
   if(!harborChat.open)return;
@@ -1821,12 +1830,12 @@ const HarborUI=(()=>{
  waiting46.lastChild.onclick=()=>close();
  harborChat.oncancel=e=>{e.preventDefault();close()};
  harborChat.onclick=e=>{if(e.target===harborChat)close()};
- function hide9(){if(harborChat.open){close();return}attach20=null;radio.hidden=true;entry.value='';sharing=false}
+ function hide9(){if(harborChat.open&&parts47[0].hidden&&parts47[1].hidden){close();return}attach20=null;radio.hidden=true;entry.value='';sharing=false}
  function reset9(){lastScope20='';search20='';marked9.clear();hide9();radioBtn.disabled=true;tab9='world';stamp9=peer9=pin9='';lastAlert=lastCall=0;list.replaceChildren()}
  function open9(k,peer='',pin=''){
   if(!social())return tell('Данные связи загружаются');
   if(k!==tab9||peer!==peer9||pin!==pin9){search20='';entry.value='';attach20=null}
-  tab9=k;peer9=peer;pin9=pin;stamp9='';sharing=false;radio.hidden=false;render9(true);
+  radio.querySelector('.rhead b').textContent=k==='inbox'?'Почта':'Чат';tab9=k;peer9=peer;pin9=pin;stamp9='';sharing=false;radio.hidden=false;render9(true);
   const current=nav.querySelector('[aria-pressed=true]');if(current)current.scrollIntoView({block:'nearest',inline:'nearest'});
   unread20()
  }
@@ -1979,7 +1988,10 @@ const HarborUI=(()=>{
   list.scrollTop=chat&&(first||follow)?list.scrollHeight:first?0:old
  }
  function applyLive(j){if(!j?.fleet||live&&j.serverTime<live.serverTime)return;live=j;
-  if(harborChat.open){clock0=j.serverTime;clockLocal=performance.now();retryState46();update9();return}
+  if(harborChat.open){
+   clock0=j.serverTime;clockLocal=performance.now();chosenFleet=j.fleet.no||1;
+   waiting46.hidden=true;panels47.hidden=false;retryState46();update9();alliancePanel();stagePanel();return
+  }
   window.mapHeader38?.(j);refresh34(j);window.Sky28?.ward(accountId,j.defense);RealmArt.save(accountId,j.realm?.id);sync10(j);update9();window.KVSeason?.update(j);chosenFleet=j.fleet.no||1;clock0=j.serverTime;clockLocal=performance.now();$('atlasStatus').textContent=(j.sky?weather15[j.sky.weather]:'Экспедиции')+' · '+(j.alliance?'['+j.alliance.tag+'] '+j.alliance.name:'Без альянса');updateBar();if(selected&&nodes.has(selected))select(selected);alliancePanel();stagePanel();drawSoon()}
  function pendingMapKey(){return accountId?'kv-map-pending:'+accountId:null}
  function savePending(p){const key=pendingMapKey();if(!key)return;try{p?sessionStorage.setItem(key,JSON.stringify(p)):sessionStorage.removeItem(key)}catch{}}
@@ -2027,11 +2039,11 @@ const HarborUI=(()=>{
  }
  function open(fetchSnapshot,back,researchScope=null,uid=null){
   if(harborChat.open)close();
-  const medals41=researchScope==='stage-medals41';if(medals41)researchScope='stage-journal';cityMail37=researchScope==='mail37';if(cityMail37)researchScope=null;cityChat35=researchScope==='chat35';if(cityChat35)researchScope=null;book27=null;loading27=attempt27=false;section27=medals41?'medal':'story';page27=0;tab25=0;filter25='all';bids25={};note25=tag25='';smith24='';slot24=0;mode23='fort';focus23=news23='';draft23={};tab22=0;boards22=null;notice22='';pick21=notice21=dest21='';show21=false;cat21='Всё';preview19=0;tactical18=false;seen18.clear();region15=0;target14='';date14='';draft14='';mode14='';page14=0;request=fetchSnapshot;onReturn=back;active=true;accountId=uid;load43();nextPoll=0;pollFailures=0;chosenFleet=1;stageSignature='';const stage=typeof researchScope==='string'&&researchScope.startsWith('stage-');allianceView=researchScope==='season'?'season':researchScope==='alliance'?'alliance':'members';$('atlasAlliance').hidden=!researchScope||stage;$('atlasStage4').hidden=!stage;if(stage)stageView=researchScope.slice(6);snapshot=null;live=null;pending=loadPending();if(pending?.args?.fleet)chosenFleet=Number(pending.args.fleet);nodes.clear();cities.clear();filter='all';allianceSignature='';$('atlasFilter').value='all';$('atlasFilter').syncChoice();$('atlasTitle').textContent='Глобальная карта';$('atlasInfo').hidden=true;$('atlasHome').disabled=true;$('atlasOverview').disabled=true;if(cityChat35){prepare46()}else{el.hidden=false;resize();canvas.focus({preventScroll:true})}if(stage)stagePanel(true);else if(researchScope)alliancePanel(true);refresh(true);clearInterval(poll);clearInterval(anim);poll=setInterval(()=>tick(),1000);anim=setInterval(()=>{if(active&&live&&!el.hidden&&!document.hidden){updateBar();if(live.others?.some(o=>o.status==='travel')||['travel','tow','rescued','trade','contract','mission'].includes(live.fleet?.status))drawSoon()}},180)
+  const medals41=researchScope==='stage-medals41';if(medals41)researchScope='stage-journal';cityMail37=researchScope==='mail37';if(cityMail37)researchScope=null;cityChat35=researchScope==='chat35';if(cityChat35)researchScope=null;book27=null;loading27=attempt27=false;section27=medals41?'medal':'story';page27=0;tab25=0;filter25='all';bids25={};note25=tag25='';smith24='';slot24=0;mode23='fort';focus23=news23='';draft23={};tab22=0;boards22=null;notice22='';pick21=notice21=dest21='';show21=false;cat21='Всё';preview19=0;tactical18=false;seen18.clear();region15=0;target14='';date14='';draft14='';mode14='';page14=0;request=fetchSnapshot;onReturn=back;active=true;accountId=uid;load43();nextPoll=0;pollFailures=0;chosenFleet=1;stageSignature='';const stage=typeof researchScope==='string'&&researchScope.startsWith('stage-');allianceView=researchScope==='season'?'season':researchScope==='alliance'?'alliance':'members';$('atlasAlliance').hidden=!researchScope||stage;$('atlasStage4').hidden=!stage;if(stage)stageView=researchScope.slice(6);snapshot=null;live=null;pending=loadPending();if(pending?.args?.fleet)chosenFleet=Number(pending.args.fleet);nodes.clear();cities.clear();filter='all';allianceSignature='';$('atlasFilter').value='all';$('atlasFilter').syncChoice();$('atlasTitle').textContent='Глобальная карта';$('atlasInfo').hidden=true;$('atlasHome').disabled=true;$('atlasOverview').disabled=true;if(cityChat35||cityMail37||['stage-bag','stage-captains','alliance'].includes(researchScope)){prepare46(cityMail37?'mail37':researchScope)}else{el.hidden=false;resize();canvas.focus({preventScroll:true})}if(!harborChat.open){if(stage)stagePanel(true);else if(researchScope)alliancePanel(true)}refresh(true);clearInterval(poll);clearInterval(anim);poll=setInterval(()=>tick(),1000);anim=setInterval(()=>{if(active&&live&&!el.hidden&&!document.hidden){updateBar();if(live.others?.some(o=>o.status==='travel')||['travel','tow','rescued','trade','contract','mission'].includes(live.fleet?.status))drawSoon()}},180)
  }
  function nearest(kind){const p=fleetPos(live?.fleet)||nodes.get(snapshot.home);if(!p)return;let best=null,d=Infinity;for(const n of nodes.values()){if(n.kind!==kind)continue;const x=Math.hypot(n.x-p.x,n.z-p.z);if(x<d){best=n;d=x}}if(best){filter='all';$('atlasFilter').value='all';$('atlasFilter').syncChoice();view={x:best.x,z:best.z,s:Math.max(minScale(),Math.min(.6,Math.min(W,H)/800))};clamp();select(best.id);drawSoon()}}
  function focusFleet(){const f=live?.fleet,p=fleetPos(f);if(!p)return;view={x:p.x,z:p.z,s:Math.max(minScale(),Math.min(.65,Math.min(W,H)/950))};clamp();select(f.node);drawSoon()}
- $('atlasClose').onclick=close;$('atlasHome').onclick=goHome;$('atlasFleet').onclick=focusFleet;$('atlasCommandBtn').onclick=()=>openStage('fleet');$('atlasEventsBtn').onclick=()=>openStage('goals');$('atlasStage4Close').onclick=()=>{$('atlasStage4').hidden=true};$('atlasAllianceBtn').onclick=()=>{$('atlasStage4').hidden=true;page14=0;allianceView='members';$('atlasAlliance').hidden=false;alliancePanel(true);$('atlasAlliance').scrollTop=0};$('atlasAllianceClose').onclick=()=>{$('atlasAlliance').hidden=true};$('atlasReturn').onclick=()=>command('return');$('atlasRetry').onclick=()=>{if(pending)command(pending.action,pending.args)};$('atlasOverview').onclick=overview;$('atlasReload').onclick=()=>refresh(!snapshot);$('atlasPlus').onclick=()=>zoom(1.4);$('atlasMinus').onclick=()=>zoom(1/1.4);$('atlasInfoClose').onclick=()=>{$('atlasInfo').hidden=true;selected=null;drawSoon()};$('atlasInfoHome').onclick=()=>{close();onReturn()};$('atlasFilter').onchange=e=>{filter=e.target.value;drawSoon()};window.addEventListener('resize',window.Mobile30?Mobile30.resize(()=>{if(active)resize()}):()=>{if(active)resize()});document.addEventListener('keydown',e=>{if(board10.open||panel34.open||guest42.open||harborChat.open)return;if(active&&e.key==='Escape'){if(!radio.hidden)return hide9();if(!$('atlasStage4').hidden)$('atlasStage4').hidden=true;else if(!$('atlasAlliance').hidden)$('atlasAlliance').hidden=true;else close()}});
+ $('atlasClose').onclick=close;$('atlasHome').onclick=goHome;$('atlasFleet').onclick=focusFleet;$('atlasCommandBtn').onclick=()=>openStage('fleet');$('atlasEventsBtn').onclick=()=>openStage('goals');$('atlasStage4Close').onclick=()=>{if(harborChat.open)return close();$('atlasStage4').hidden=true};$('atlasAllianceBtn').onclick=()=>{$('atlasStage4').hidden=true;page14=0;allianceView='members';$('atlasAlliance').hidden=false;alliancePanel(true);$('atlasAlliance').scrollTop=0};$('atlasAllianceClose').onclick=()=>{if(harborChat.open)return close();$('atlasAlliance').hidden=true};$('atlasReturn').onclick=()=>command('return');$('atlasRetry').onclick=()=>{if(pending)command(pending.action,pending.args)};$('atlasOverview').onclick=overview;$('atlasReload').onclick=()=>refresh(!snapshot);$('atlasPlus').onclick=()=>zoom(1.4);$('atlasMinus').onclick=()=>zoom(1/1.4);$('atlasInfoClose').onclick=()=>{$('atlasInfo').hidden=true;selected=null;drawSoon()};$('atlasInfoHome').onclick=()=>{close();onReturn()};$('atlasFilter').onchange=e=>{filter=e.target.value;drawSoon()};window.addEventListener('resize',window.Mobile30?Mobile30.resize(()=>{if(active)resize()}):()=>{if(active)resize()});document.addEventListener('keydown',e=>{if(board10.open||panel34.open||guest42.open||harborChat.open)return;if(active&&e.key==='Escape'){if(!radio.hidden)return hide9();if(!$('atlasStage4').hidden)$('atlasStage4').hidden=true;else if(!$('atlasAlliance').hidden)$('atlasAlliance').hidden=true;else close()}});
  document.addEventListener('visibilitychange',()=>{if(active&&!document.hidden){nextPoll=0;tick(true)}});window.addEventListener('online',()=>{if(active){nextPoll=0;pollFailures=0;if(!snapshot)refresh(true);else tick(true)}});
  const wings=window.Wings?.setup({root:el,get:()=>live,send:command,srv,sprite:shipSprite,node:id=>nodes.get(id),busy:busyStage,tell});
  $('atlasWing').onclick=()=>wings?.open();
