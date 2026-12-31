@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {astridPortrait,loadAstrid} from './astrid48.js';
 import {character47} from './commander47-model.js';
 import {catalog47} from './commanders47-data.js';
 const CLASS=['Пехота','Кавалерия','Лучники','Осадные'],STATS=['Атака','Защита','Здоровье','Скорость','Добыча'],branch=['Атака','Оборона','Выносливость','Штурм','Скорость','Снабжение','Тактика','Стойкость','Разведка','Логистика'],branchStat=[0,1,2,0,3,4,0,1,3,4],GEAR=['Шлем','Доспех','Оружие','Пояс','Сапоги','Знак отличия'],gemNames=['Нет','Рубин','Сапфир','Изумруд','Опал','Янтарь'],setNames=['Нет','Буря','Бастион','Стремительность'],relicNames=['Нет','Клинок стража','Печать крепости','Камень жизни'];
@@ -54,7 +55,47 @@ const css=`
 @media(max-width:700px){#commanders47 .c47main{grid-template-columns:82px minmax(0,1fr) minmax(224px,42%)}#commanders47 .c47cards{grid-template-columns:1fr}#commanders47 .c47list{padding:5px}#commanders47 .c47list input,#commanders47 .c47list select{font-size:10px;padding:3px;min-height:30px}#commanders47 .c47summary{padding:8px}#commanders47 .c47body{padding:7px}#commanders47 .c47head{padding:6px 8px}#commanders47 .c47wallet{gap:2px 8px}#commanders47 .c47controls{left:4px;right:4px;justify-content:center}#commanders47 .c47controls button{padding:3px 6px;font-size:12px}#commanders47 .c47card small{font-size:9px}}
 @media(max-width:510px) and (orientation:portrait){#commanders47 .c47main{display:grid;grid-template-columns:1fr;grid-template-rows:100px minmax(155px,34%) minmax(0,1fr)}#commanders47 .c47list{flex-direction:row;border-right:none;border-bottom:1px solid #7c7455}#commanders47 .c47filters{width:77px;display:flex;flex-direction:column;gap:5px;flex:none}#commanders47 .c47cards{display:flex;overflow-y:hidden;overflow-x:auto;align-items:stretch;flex:1}#commanders47 .c47card{width:65px;height:84px;max-height:none;flex:none}#commanders47 .c47info{border-left:none;border-top:1px solid #7c7455}#commanders47 .c47summary{padding:5px 9px}#commanders47 .c47summary h2{font-size:19px;margin:2px 0}#commanders47 .c47stars{font-size:16px}#commanders47 .c47tabs{grid-template-columns:repeat(4,1fr);padding:4px;gap:3px}#commanders47 .c47tabs button{padding:4px 2px;font-size:10px;min-height:32px}#commanders47 .c47head small{display:none}#commanders47 .c47wallet{font-size:10px}#commanders47 .c47plate{bottom:5px}#commanders47 .c47plate b{font-size:16px}#commanders47 .c47controls{justify-content:flex-end}#commanders47 .c47footer{font-size:11px}}
 @media(max-height:450px) and (orientation:landscape){#commanders47 .c47head{padding:4px 9px}#commanders47 .c47head small{display:none}#commanders47 .c47summary{padding:5px 8px}#commanders47 .c47summary h2{font-size:20px;margin:2px 0}#commanders47 .c47stars{font-size:15px}#commanders47 .c47tabs{padding:3px 5px;grid-template-columns:repeat(4,1fr);gap:3px}#commanders47 .c47tabs button{font-size:10px;padding:3px;min-height:30px}#commanders47 .c47body{padding:5px}#commanders47 .c47footer{min-height:28px;padding:3px 8px}}
+#commanders47 .astridClips{position:absolute;top:8px;left:8px;width:99px;min-height:34px;border:1px solid #a28c61;border-radius:9px;background:#24332fe8;padding:4px 6px;color:#f4d69c;cursor:pointer}
+#commanders47 .c47stage[data-astrid=ready]{container-type:inline-size;background:radial-gradient(ellipse at 45% 28%,#f3e2bd 0%,#889e90 37%,#445f58 68%,#192d30 100%)}
+#commanders47 .c47stage[data-astrid=ready] [data-zoom]{min-width:30px}
+@media(max-height:450px),(max-width:510px){#commanders47 .c47stage[data-astrid=ready] .c47plate{bottom:3px;font-size:12px}}
+
+#commanders47 .astridNote{position:absolute;bottom:13%;left:50%;transform:translateX(-50%);text-align:center;max-width:96%;width:max-content;pointer-events:none;border-radius:10px;padding:6px 11px;background:#142a29e8;color:#ffe2a7;font-size:12px}
+#commanders47 .astridNote:empty{display:none}
+#commanders47 .c47stage[data-astrid=loading] canvas{opacity:0}
+#commanders47 .c47stage[data-astrid=loading]::before{content:"";position:absolute;inset:17% 8% 21%;background:url('assets/astrid-48.webp') center/contain no-repeat;mask-image:radial-gradient(closest-side,#000 48%,transparent 100%)}
+#commanders47 .c47stage .c47controls button[aria-pressed=true]{background:#9d773c;color:#fff2d9}
+#commanders47.c47showcase{width:min(860px,calc(100vw - 12px));height:min(940px,calc(100dvh - 12px))}
+#commanders47.c47showcase .c47main{display:flex}
+#commanders47.c47showcase .c47stage{flex:1}
+#commanders47.c47showcase .c47footer{justify-content:center;text-align:center}
+@container(max-width:510px){
+ #commanders47 .c47stage[data-astrid=ready] .c47controls [data-walk]{display:none}
+}
+@container(max-width:370px){
+ #commanders47 .c47stage[data-astrid=ready] .c47controls [data-attack],#commanders47 .c47stage[data-astrid=ready] .c47controls [data-walk]{display:none}
+ #commanders47 .c47stage[data-astrid=ready] .c47controls{left:auto;right:4px}
+}
+@container(max-width:320px){
+ #commanders47 .astridClips{width:86px;font-size:12px;left:4px;padding:4px 2px}
+ #commanders47 .c47stage[data-astrid=ready] .c47controls{left:auto;right:4px;justify-content:flex-end}
+ #commanders47 .c47stage[data-astrid=ready] .c47controls button{font-size:12px;padding:4px}
+}
+@container(max-width:244px){
+ #commanders47 .c47stage[data-astrid=ready] .c47controls{display:grid;grid-template-columns:repeat(2,32px)}
+ #commanders47 .c47stage[data-astrid=ready] .c47controls button:first-child{grid-column:1/-1}
+ #commanders47 .c47stage[data-astrid=ready] .c47controls [data-attack],#commanders47 .c47stage[data-astrid=ready] .c47controls [data-walk]{display:none}
+}
+
 `;
+function portrait(el,id){
+ if(id!=='astrid')return window.CrownArt42?.paint(el,id);
+ if(!el)return false;
+ el.style.setProperty('--harbor-art','url("'+astridPortrait+'")');
+ el.style.setProperty('--portrait-size42','cover');
+ el.style.setProperty('--portrait-pos42','center 38%');
+ return true;
+}
 function dispose(o){const mats=new Set();o?.traverse(c=>{if(c.geometry)c.geometry.dispose();if(c.material){for(const m of Array.isArray(c.material)?c.material:[c.material])mats.add(m)}});mats.forEach(m=>m.dispose())}
 function stage47(host){
  const cv=document.createElement('canvas');host.prepend(cv);
@@ -63,35 +104,167 @@ function stage47(host){
  renderer=new T.WebGLRenderer({canvas:cv,alpha:true,antialias:true,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(1.5,window.devicePixelRatio||1));renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
  camera=new T.OrthographicCamera(-2.7,2.7,2.7,-2.7,.1,100);camera.position.set(3.0,3.35,10);camera.lookAt(0,2.05,0);
  scene=new T.Scene();scene.add(new T.HemisphereLight('#ffe8c5','#44665e',2.0));let light=new T.DirectionalLight('#fff2d4',3.4);light.position.set(-5,8,6);light.castShadow=true;light.shadow.mapSize.set(1024,1024);Object.assign(light.shadow.camera,{left:-4,right:4,top:5,bottom:-4,near:.1,far:18});light.shadow.bias=-.0003;scene.add(light);let rim=new T.DirectionalLight('#a0d2da',1.7);rim.position.set(3,5,-5);scene.add(rim);
+ const fill=new T.DirectionalLight('#bad6ff',0);
+ fill.position.set(4,1,2);scene.add(fill);
  const floor=new T.Mesh(new T.CircleGeometry(2.3,64),new T.MeshStandardMaterial({color:'#a9a28a',roughness:.92}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
  const plinth=new T.Mesh(new T.CylinderGeometry(2.30,2.43,.23,48),new T.MeshStandardMaterial({color:'#766e58',roughness:.9}));plinth.position.y=-.13;plinth.receiveShadow=true;scene.add(plinth);
  const ring=new T.Mesh(new T.TorusGeometry(2.04,.022,5,64),new T.MeshStandardMaterial({color:'#d0bb7e',metalness:.27,roughness:.65}));ring.rotation.x=-Math.PI/2;ring.position.y=.012;scene.add(ring);
  const rock=new T.MeshStandardMaterial({color:'#7d8a78',roughness:1});const wood=new T.MeshStandardMaterial({color:'#476854',roughness:1});
- for(let i=0;i<5;i++){let a=Math.PI*(.93+i*.25),x=3.6*Math.cos(a),z=3.2*Math.sin(a)-.6;let p=new T.Mesh(new T.CylinderGeometry(.24,.30,2.8+(i%2)*.4,9),rock);p.position.set(x,1.25,z);scene.add(p);let cap=new T.Mesh(new T.BoxGeometry(.66,.20,.66),rock);cap.position.set(x,2.8+(i%2)*.2,z);scene.add(cap);for(let j=0;j<3;j++){let leaf=new T.Mesh(new T.IcosahedronGeometry(.42+j*.09,1),wood);leaf.position.set(x+.43*Math.sin(j),.25+j*.24,z+.35);scene.add(leaf)}}
- function size(){const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);let aspect=w/h,hh=Math.max(2.45,2.15/aspect)/zoom;Object.assign(camera,{left:-hh*aspect,right:hh*aspect,top:hh,bottom:-hh});camera.updateProjectionMatrix()}
+ const backdrop=new T.Group();scene.add(backdrop);
+ for(let i=0;i<5;i++){let a=Math.PI*(.93+i*.25),x=3.6*Math.cos(a),z=3.2*Math.sin(a)-.6;let p=new T.Mesh(new T.CylinderGeometry(.24,.30,2.8+(i%2)*.4,9),rock);p.position.set(x,1.25,z);backdrop.add(p);let cap=new T.Mesh(new T.BoxGeometry(.66,.20,.66),rock);cap.position.set(x,2.8+(i%2)*.2,z);backdrop.add(cap);for(let j=0;j<3;j++){let leaf=new T.Mesh(new T.IcosahedronGeometry(.42+j*.09,1),wood);leaf.position.set(x+.43*Math.sin(j),.25+j*.24,z+.35);backdrop.add(leaf)}}
+ let astrid=null, pending=null, lift=0;
+ const controls=host.querySelector('.c47controls');
+ const quality=document.createElement('button');
+ quality.textContent='4K';
+ quality.type='button';
+ quality.setAttribute('aria-label','Детализация 4K');
+ const note=document.createElement('div');
+ note.className='astridNote';note.setAttribute('role','status');
+ host.append(note);
+ function message(t){note.textContent=t}
+ // Keep the raised blade in view during the three overhead actions.
+ function trackWeapon(){
+  const high=['Attack','Skill','Victory'].includes(astrid.select.value);
+  const goal=high?1:0;
+  if(lift===goal)return;
+  lift+=(goal-lift)*(high ? .44 : .18);
+  if(Math.abs(lift-goal)<.001)lift=goal;
+  size();
+ }
+ function size(){const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);let aspect=w/h;
+ if(astrid){
+   const center=1.93+.79*lift+Math.max(0,zoom-1)*1.05;
+   camera.position.set(1.45,center+.99,10);
+   camera.lookAt(0,center,0);
+ }
+ let hh=(astrid?Math.max((h<340?2.78:2.48)+lift*.98,((aspect<.78?1.87:2.13)+lift*.76)/aspect):Math.max(2.45,2.15/aspect))/zoom;Object.assign(camera,{left:-hh*aspect,right:hh*aspect,top:hh,bottom:-hh});camera.updateProjectionMatrix()}
  ro=new ResizeObserver(size);ro.observe(host);size();
- function frame(t){raf=requestAnimationFrame(frame);if(document.hidden||!host.isConnected||t-last<32)return;last=t;if(model){model.rotation.y=angle;model.userData.animate(t*.001,att?Math.min(1,(t-att)/900):0,walk);if(att&&t-att>900)att=0}renderer.render(scene,camera)}raf=requestAnimationFrame(frame);
+ function frame(t){raf=requestAnimationFrame(frame);if(document.hidden||!host.isConnected||t-last<32)return;last=t;if(model){model.rotation.y=angle+(astrid ? .305 : 0);if(astrid){astrid.step(t*.001);trackWeapon()}else model.userData.animate(t*.001,att?Math.min(1,(t-att)/900):0,walk);if(att&&t-att>900)att=0}renderer.render(scene,camera)}raf=requestAnimationFrame(frame);
  cv.onpointerdown=e=>{drag={x:e.clientX,angle};cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(drag)angle=drag.angle+(e.clientX-drag.x)*.012};cv.onpointerup=cv.onpointercancel=()=>drag=null;cv.onwheel=e=>{e.preventDefault();zoom=Math.max(.8,Math.min(1.52,zoom-e.deltaY*.001));size()};
- return {set(h){if(model){scene.remove(model);dispose(model)}model=character47(h);scene.add(model)},attack(){att=performance.now()},walk(){walk=!walk;return walk},zoom(d){zoom=Math.max(.8,Math.min(1.52,zoom+d));size()},destroy(){cancelAnimationFrame(raf);ro.disconnect();dispose(scene);renderer.dispose();renderer.forceContextLoss()}};
- }catch(e){console.warn('Commander preview unavailable',e);if(renderer)renderer.dispose();cv.remove();const img=document.createElement('div');img.className='c47fallback';host.prepend(img);return {set(h){window.CrownArt42?.paint(img,h.id);img.classList.remove('harbor-art','portrait-art42')},attack(){},walk(){return false},zoom(){},destroy(){}}}
+ function framing(){
+  backdrop.visible=!astrid;
+  camera.position.set(...(astrid?[1.45,2.92,10]:[3,3.35,10]));
+  camera.lookAt(0,astrid?1.93:2.05,0);
+  rim.position.set(...(astrid?[4,3,-3]:[3,5,-5]));
+  rim.intensity=astrid?2.8:1.7;
+  fill.intensity=astrid?1.02:0;
+  renderer.toneMappingExposure=astrid?1.11:1.25;
+  light.intensity=astrid?2.72:3.4;
+  size();
+ }
+ function clearModel(){
+  if(model)scene.remove(model);
+  quality.remove();
+  message('');
+  if(astrid){
+   astrid.dispose();astrid=null;lift=0;
+   framing();
+  }else dispose(model);
+  model=null;
+  delete host.dataset.astrid;delete host.dataset.quality;
+ }
+ function cancelLoad(){
+  pending?.abort();
+  pending=null;
+ }
+ function showAstrid(h,hd){
+  cancelLoad();
+  const controller=new AbortController();
+  pending=controller;
+  quality.disabled=true;
+  message(hd?'Загрузка 4K…':'Загрузка Астрид…');
+  if(!astrid)host.dataset.astrid='loading';
+  loadAstrid(hd,controller.signal).then(fresh=>{
+   if(controller!==pending){fresh.dispose();return}
+   pending=null;
+   const cycle=astrid?.cycle || (walk?'Walk':'Idle');
+   clearModel();
+   astrid=fresh;
+   model=astrid.root;
+   scene.add(model);
+   host.dataset.astrid='ready';
+   host.dataset.quality=hd?'4k':'mobile';
+   astrid.select.onchange=()=>{
+    const name=astrid.select.value;
+    if(['Idle','Walk','Run'].includes(name)){
+     walk=name==='Walk';
+     host.querySelector('[data-walk]').setAttribute('aria-pressed',String(walk));
+    }
+    astrid.play(name);
+   };
+   host.append(astrid.select);
+   quality.disabled=false;
+   quality.setAttribute('aria-pressed',String(hd));
+   quality.title=hd?'Перейти на лёгкую модель':'Загрузить модель 4K · 39,5 МБ';
+   quality.onclick=()=>showAstrid(h,!hd);
+   controls.prepend(quality);
+   astrid.play(cycle);
+   att=0;
+   framing();
+  }).catch(error=>{
+   if(controller!==pending)return;
+   pending=null;quality.disabled=false;
+   if(!astrid){
+    model=character47(h);scene.add(model);
+    host.dataset.astrid='fallback';
+    message('Базовая модель · 3D-файл не загрузился');
+   }else message('Не удалось сменить качество');
+   console.warn('Astrid unavailable',error);
+  });
+ }
+ function set(h){
+  if(h.id==='astrid'&&(astrid||pending))return;
+  cancelLoad();clearModel();
+  if(h.id==='astrid')showAstrid(h,false);
+  else {model=character47(h);scene.add(model)}
+ }
+ return {set,
+  attack(){if(astrid)astrid.play('Attack');else if(model)att=performance.now()},
+  walk(){walk=!walk;if(astrid)astrid.play(walk?'Walk':'Idle');return walk},
+  zoom(d){zoom=Math.max(.8,Math.min(1.52,zoom+d));size()},
+  destroy(){cancelLoad();cancelAnimationFrame(raf);ro.disconnect();clearModel();dispose(scene);renderer.dispose();renderer.forceContextLoss()}
+ };
+ }catch(e){console.warn('Commander preview unavailable',e);if(renderer)renderer.dispose();
+  cv.remove();
+  const img=document.createElement('div');
+  img.className='c47fallback';host.prepend(img);
+  host.querySelector('.c47controls').style.display='none';
+  host.closest('dialog').querySelector('.c47footer span').textContent='Для вращения и анимаций нужен WebGL.';
+  return {set(h){
+   img.removeAttribute('style');
+   if(h.id==='astrid'){
+    img.style.backgroundImage="url('assets/astrid-48-poster.webp')";
+    img.style.backgroundSize='contain';
+   }else portrait(img,h.id);
+   img.classList.remove('harbor-art','portrait-art42');
+  },attack(){},walk(){return false},zoom(){},destroy(){}}
+ }
 }
 let active=null;
 function open(data,send){
  if(!data?.commanders?.length)return false;active?.close();
+ const showcase=!send && data.commanders.length===1 && data.commanders[0].id==='astrid';
  const d=document.createElement('dialog');d.id='commanders47';d.ariaLabel='Полководцы';document.body.append(d);
  let state=data,selected=(data.commanders.find(h=>h.owned)||data.commanders[0]).idx,tab='stats',slot=1,busy=false,closed=false,modelSig='';
  const e=s=>d.querySelector(s);
- d.innerHTML=`<style>${css}</style><header class="c47head"><div><strong>Зал полководцев</strong><small data-collection></small></div><div class="c47wallet"></div><button data-close class="c47close" aria-label="Закрыть">×</button></header><div class="c47main"><aside class="c47list"><div class="c47filters"><input type="search" placeholder="Имя…" aria-label="Поиск полководца"><select aria-label="Фильтр"><option value="all">Все</option><option value="own">Открытые</option>${CLASS.map((c,i)=>'<option value="'+i+'">'+c+'</option>').join('')}</select></div><div class="c47cards" role="listbox"></div></aside><section class="c47stage"><div class="c47controls"><button data-zoom="-1" aria-label="Отдалить">−</button><button data-zoom="1" aria-label="Приблизить">+</button><button data-attack>Приём</button><button data-walk>Шаг</button></div><div class="c47plate"></div></section><section class="c47info"><div class="c47summary"></div><nav class="c47tabs">${[['stats','Развитие'],['talents','Таланты'],['skills','Навыки'],['gear','Снаряжение']].map(([k,v])=>'<button data-tab="'+k+'">'+v+'</button>').join('')}</nav><div class="c47body"></div></section></div><footer class="c47footer"><span role="status">Вращайте модель пальцем. Нажмите «Приём» для анимации.</span></footer>`;
+ d.innerHTML=`<style>${css}</style><header class="c47head"><div><strong>Зал полководцев</strong><small data-collection></small></div><div class="c47wallet"></div><button data-close class="c47close" aria-label="Закрыть">×</button></header><div class="c47main"><aside class="c47list"><div class="c47filters"><input type="search" placeholder="Имя…" aria-label="Поиск полководца"><select aria-label="Фильтр"><option value="all">Все</option><option value="own">Открытые</option>${CLASS.map((c,i)=>'<option value="'+i+'">'+c+'</option>').join('')}</select></div><div class="c47cards" role="listbox"></div></aside><section class="c47stage"><div class="c47controls"><button data-zoom="-1" aria-label="Отдалить">−</button><button data-zoom="1" aria-label="Приблизить">+</button><button data-attack>Приём</button><button data-walk>Шаг</button></div><div class="c47plate"></div></section><section class="c47info"><div class="c47summary"></div><nav class="c47tabs">${[['stats','Развитие'],['talents','Таланты'],['skills','Навыки'],['gear','Снаряжение']].map(([k,v])=>'<button data-tab="'+k+'">'+v+'</button>').join('')}</nav><div class="c47body"></div></section></div><footer class="c47footer"><span role="status">Вращайте модель пальцем или мышью. Кнопки «−» и «+» меняют масштаб.</span></footer>`;
+ if(showcase){
+  d.classList.add('c47showcase');
+  e('.c47list').remove();e('.c47info').remove();e('.c47wallet').remove();
+  e('[data-collection]').textContent='Просмотр героя';
+  e('[role=status]').textContent='Потяните, чтобы повернуть. Выберите движение в меню слева.';
+ }
  d.showModal();const model=stage47(e('.c47stage'));
  function close(){if(closed)return;closed=true;model.destroy();d.close();d.remove();if(active?.dialog===d)active=null}
  active={dialog:d,close,update};d.onclose=close;d.oncancel=ev=>{ev.preventDefault();if(!busy)close()};
- const current=()=>state.commanders.find(h=>h.idx===selected),status=t=>e('[role=status]').textContent=t;
+ const current=()=>state.commanders.find(h=>h.idx===selected),status=t=>e('.c47footer [role=status]').textContent=t;
  const act=(a,label,disabled=false,i=0,choice=0)=>`<button data-act="${a}" data-slot="${i}" data-choice="${choice}" ${disabled||busy?'disabled':''}>${label}</button>`;
  const row=(name,detail,button)=>`<div class="c47row"><div><b>${name}</b><small>${detail}</small></div>${button}</div>`;
  function list(){
   const filter=e('.c47filters select').value,q=e('input').value.toLowerCase().trim(),old=e('.c47cards'),top=old.scrollTop,left=old.scrollLeft;
   old.replaceChildren(...state.commanders.filter(h=>(filter==='all'||filter==='own'&&h.owned||String(h.affinity)===filter)&&h.name.toLowerCase().includes(q)).map(h=>{
-    const b=document.createElement('button');b.className='c47card'+(h.owned?'':' lock');b.dataset.hero=h.idx;b.setAttribute('role','option');b.setAttribute('aria-selected',String(h.idx===selected));b.title=h.name;b.style.setProperty('--rarity',colors[h.rarity]||colors[1]);b.innerHTML='<div class="c47face"></div><b>'+esc(h.name)+'</b><small>'+(h.owned?'★'+h.stars+' · '+h.level:'Закрыт')+(h.busy?' · ⚑':'')+'</small>';window.CrownArt42?.paint(b.firstChild,h.id);return b
+    const b=document.createElement('button');b.className='c47card'+(h.owned?'':' lock');b.dataset.hero=h.idx;b.setAttribute('role','option');b.setAttribute('aria-selected',String(h.idx===selected));b.title=h.name;b.style.setProperty('--rarity',colors[h.rarity]||colors[1]);b.innerHTML='<div class="c47face"></div><b>'+esc(h.name)+'</b><small>'+(h.owned?'★'+h.stars+' · '+h.level:'Закрыт')+(h.busy?' · ⚑':'')+'</small>';portrait(b.firstChild,h.id);
+    return b
   }));old.scrollTop=top;old.scrollLeft=left;
  }
  function details(){
@@ -125,8 +298,8 @@ function open(data,send){
  }
  body.scrollTop=scroll;
  }
- function update(next){if(closed||!next?.commanders)return;state=next;list();details()}
- e('input').oninput=list;e('select').onchange=list;
+ function update(next){if(showcase||closed||!next?.commanders)return;state=next;list();details()}
+ if(!showcase){e('input').oninput=list;e('select').onchange=list}
  d.onclick=async ev=>{
   const b=ev.target.closest('button');if(!b)return;
   if(b.hasAttribute('data-close')){if(!busy)close();return}
@@ -142,6 +315,19 @@ function open(data,send){
   catch(err){let msg=err.message||'Нет ответа сервера';try{let j=JSON.parse(msg.slice(msg.indexOf('{')));msg=j.message||msg}catch{}status(msg)}
   finally{busy=false;if(!closed)details()}
  };
- list();details();return true;
+ if(showcase){
+  const h=current();
+  e('.c47plate').innerHTML='<b>'+esc(h.name)+'</b><small>'+CLASS[h.affinity]+' · '+esc(h.specialty)+'</small>';
+  model.set(h);
+ }else {list();details()}
+ return true;
 }
-window.Commander47={open,close:()=>active?.close(),update:data=>active?.update(data),isOpen:()=>!!active,byIndex:i=>catalog47[i],paint:(el,i)=>window.CrownArt42?.paint(el,catalog47[i]?.id),catalog:catalog47};
+window.Commander47={open,close:()=>active?.close(),update:data=>active?.update(data),isOpen:()=>!!active,byIndex:i=>catalog47[i],paint:(el,i)=>portrait(el,catalog47[i]?.id),catalog:catalog47};
+
+// A shareable, read-only view of the same stage. No account or world mutation.
+if(new URLSearchParams(location.search).get('astrid')==='1'){
+ window.addEventListener('DOMContentLoaded',()=>{
+  const hero=catalog47.find(h=>h.id==='astrid');
+  if(!active && hero)open({commanders:[hero]},null);
+ },{once:true});
+}
