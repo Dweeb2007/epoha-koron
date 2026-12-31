@@ -661,6 +661,49 @@ button.chc:active{transform:scale(.96)}
 @media(max-width:600px){#atlasAllianceContent .tech-nav{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .chief13{display:block;width:100%;border:1px solid #ffd382;border-radius:10px;background:#092a48;color:white;font:inherit;min-height:42px;padding:5px}
 .cap11{display:grid;gap:9px;scroll-margin-top:56px;min-width:0}.cap11 .atlasBtn{min-height:42px}.cap11 h3{transform-origin:left center;animation:capIn .32s ease-out}@keyframes capIn{from{opacity:.45;transform:translateY(5px)}}@media(prefers-reduced-motion:reduce){.cap11 h3{animation:none}}</style>
+<style>
+#atlasTools,#atlasLegend{display:none!important}
+#atlasHeader{gap:6px;align-items:center}
+#atlasHeader>div{max-width:60vw;padding:5px 10px}
+#atlasHeader h2{font-size:14px}
+#atlasStatus{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#atlasHeader button{min-height:42px;font-size:13px}
+#dock34,#side34{position:absolute;display:flex;gap:5px;padding:4px;border:1px solid #eed086aa;background:#062345db;box-shadow:0 3px 10px #031e3866;border-radius:16px}
+#side34{left:calc(9px + var(--sl));top:48%;transform:translateY(-50%);flex-direction:column}
+#dock34{bottom:calc(7px + var(--sb));right:calc(9px + var(--sr))}
+.tile34,#orders34 section>button{display:flex;align-items:center;justify-content:center;gap:1px;border-radius:12px;border:1px solid #79b2d372;box-shadow:inset 0 1px #fff3;background:linear-gradient(#235988,#103456);color:#fff8e4;font:600 12px/1.18 system-ui;cursor:pointer;touch-action:manipulation}
+.tile34{min-height:49px;min-width:57px;padding:4px 6px;flex-direction:column}
+.tile34[data-icon=battle]{background:linear-gradient(#bd5240,#782338);border-color:#ffcc7e}
+.tile34 img{height:29px;width:32px;object-fit:contain;filter:drop-shadow(0 2px 1px #05244177)}
+.tile34:active{transform:scale(.95)}
+#orders34{padding:0;width:min(95vw,680px);max-height:90dvh;border:2px solid #ecbd6b;border-radius:18px;background:linear-gradient(145deg,#174774,#071e38);color:white;overflow:auto;touch-action:pan-y}
+#orders34::backdrop{background:#04152899}
+#orders34 section{padding:14px}
+#orders34 section>button{float:right;width:42px;height:42px;font-size:22px}
+#orders34 h2{margin:2px 0;color:#ffe4a4;font:700 20px system-ui}
+#orders34 p{font:13px/1.35 system-ui;color:#c7e9ff;margin:5px 48px 12px 0}
+#orders34 section>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(142px,100%),1fr));gap:7px;clear:both}
+#orders34 .tile34{padding:8px;gap:5px;font-size:14px;min-height:95px}
+#orders34 img{width:38px;height:36px}
+#orders34 small{display:block;font:12px/1.25 system-ui;color:#d3eafa;margin-top:3px}
+#atlas #atlasFleetBar{bottom:calc(8px + var(--sb));left:calc(9px + var(--sl));transform:none;max-width:calc(100vw - 328px - var(--sl) - var(--sr));height:54px;border-radius:13px;padding:5px 8px;font-size:12px}
+#atlas #atlasFleetReadout{white-space:normal;line-height:1.25;max-height:43px;overflow:auto}
+#atlas #atlasFleetBar button{min-height:40px;flex:none;font-size:12px}
+#atlas #atlasInfo{bottom:calc(78px + var(--sb));max-height:calc(100% - 143px - var(--sb) - var(--st));z-index:1}
+#atlas #atlasZoom{top:42%}
+#atlas #atlasZoom button{min-height:42px;min-width:42px}
+#atlasActions{display:flex;flex-wrap:wrap}
+#atlasActions .primary,#atlasActions .danger{order:-1}
+#atlasActions button{min-height:42px}
+#atlas:has(#atlasInfo:not([hidden])) #atlasZoom{visibility:hidden}
+@media(max-width:680px),(max-height:345px){
+.tile34{font-size:11px;min-width:46px;padding:3px;min-height:42px}
+.tile34 img{height:23px;width:25px}
+#atlas #atlasFleetBar{max-width:calc(100vw - 260px - var(--sl) - var(--sr))}
+#atlasHeader>div{max-width:48vw}
+#atlasHeader button{font-size:11px;padding:4px}
+}
+</style>
 </head>
 <body>
 <div id="game" hidden>
@@ -693,7 +736,7 @@ button.chc:active{transform:scale(.96)}
 </div>
 <section id="atlas" hidden aria-label="Глобальная карта">
   <canvas id="atlasCanvas" tabindex="0" aria-label="Карта архипелагов. Перетаскивайте или увеличивайте, нажмите на остров."></canvas>
-  <header id="atlasHeader"><div><h2 id="atlasTitle">Глобальная карта</h2><div id="atlasStatus" role="status"></div></div><button id="atlasClose" class="atlasBtn">Назад к игре</button></header>
+  <header id="atlasHeader"><div><h2 id="atlasTitle">Глобальная карта</h2><div id="atlasStatus" role="status"></div></div><button id="atlasClose" class="atlasBtn">В порт</button></header>
   <div id="atlasTools"><button id="atlasHome" class="atlasBtn">Мой город</button><button id="atlasOverview" class="atlasBtn">Весь мир</button><button id="atlasWing" class="atlasBtn primary">Эскадра</button><button id="atlasFleet" class="atlasBtn">Мой флот</button><button id="atlasCommandBtn" class="atlasBtn">Штаб флота</button><button id="atlasEventsBtn" class="atlasBtn">События</button><button id="atlasAllianceBtn" class="atlasBtn">Альянс</button><button id="atlasReload" class="atlasBtn">Обновить</button><label class="atlasFilter"><span>Показать</span><select id="atlasFilter"><option value="all">Все острова</option><option value="resource">Ресурсы</option><option value="pirate_base">Пираты</option><option value="beacons">Маяки и буи</option><option value="alliance_site">Места альянсов</option><option value="city_slot">Города</option></select></label></div>
   <div id="atlasZoom"><button id="atlasPlus" aria-label="Приблизить" class="atlasBtn">+</button><button id="atlasMinus" aria-label="Отдалить" class="atlasBtn">−</button></div>
   <div id="atlasLegend"><i style="background:#9fdbef"></i> Участки <i style="background:#85e8a8"></i> Ресурсы <i style="background:#ff9b91"></i> Пираты <i style="background:#ffe397"></i> Маяки <i style="background:#cfbaff"></i> Места альянсов</div>
@@ -745,25 +788,25 @@ button.chc:active{transform:scale(.96)}
   <div class="pan" id="onb" hidden><h2>Новый капитан</h2><div class="body" id="onbB"></div></div>
 </div>
 <div id="fxui"></div>
-<script src="js/gd.js?v=53"></script>
-<script src="js/story.js?v=53"></script>
-<script src="js/rules.js?v=53"></script>
-<script src="js/sndl.js?v=53"></script>
-<script src="js/snd.js?v=53"></script>
-<script src="js/fxl.js?v=53"></script>
-<script src="js/fx.js?v=53"></script>
-<script src="js/realm3d.js?v=53"></script>
-<script src="js/g3d.js?v=53"></script>
-<script src="js/stage5-data.js?v=53"></script>
-<script src="js/season.js?v=53"></script>
-<script src="js/wings.js?v=53"></script>
-<script src="js/realms.js?v=53"></script>
-<script src="js/book27.js?v=53"></script>
-<script src="js/mobile30.js?v=53"></script>
-<script src="js/atmosphere28.js?v=53"></script>
-<script src="js/atlas.js?v=53"></script>
-<script src="js/admin32.js?v=53"></script>
-<script src="js/app.js?v=53"></script>
+<script src="js/gd.js?v=54"></script>
+<script src="js/story.js?v=54"></script>
+<script src="js/rules.js?v=54"></script>
+<script src="js/sndl.js?v=54"></script>
+<script src="js/snd.js?v=54"></script>
+<script src="js/fxl.js?v=54"></script>
+<script src="js/fx.js?v=54"></script>
+<script src="js/realm3d.js?v=54"></script>
+<script src="js/g3d.js?v=54"></script>
+<script src="js/stage5-data.js?v=54"></script>
+<script src="js/season.js?v=54"></script>
+<script src="js/wings.js?v=54"></script>
+<script src="js/realms.js?v=54"></script>
+<script src="js/book27.js?v=54"></script>
+<script src="js/mobile30.js?v=54"></script>
+<script src="js/atmosphere28.js?v=54"></script>
+<script src="js/atlas.js?v=54"></script>
+<script src="js/admin32.js?v=54"></script>
+<script src="js/app.js?v=54"></script>
 </body>
 </html>
 

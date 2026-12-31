@@ -5,7 +5,7 @@
 const R = KVR, $ = id => document.getElementById(id);
 // Защищённый сервер — основной. Прежний мир только по ?legacy=1, отдельно.
 const AUTHORITY = new URLSearchParams(location.search).get('legacy') !== '1';
-const VER = AUTHORITY ? '0.33 · первый рейс' : '0.8 · прежний мир';
+const VER = AUTHORITY ? '0.34 · вместе в небе' : '0.8 · прежний мир';
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ROM = ['—', 'I', 'II', 'III', 'IV', 'V',...Array.from({length:20},(_,i)=>String(i+6))];
 let OFF = 0, serverClock = 0, serverPerf = 0; const now = () => AUTHORITY && serverClock ? serverClock + Math.max(0,performance.now()-serverPerf) : Date.now() + OFF;
@@ -589,7 +589,7 @@ function showOnb() {
     const nm = $('oName') ? $('oName').value : (SESS && SESS.name) || '';
     $('onbB').innerHTML = `<div class="obg"><div><label class="fld"><span>Имя капитана</span><input class="inp" id="oName" maxlength="20" autocomplete="nickname" placeholder="Как вас называть"></label>
       <div class="shipc">${spic(1, 'sh1')}<div><b>Почтовик</b><small>Ваш первый корабль: прочность 600, скорость 14, трюм 100, шесть мест.</small></div></div>
-      <p class="note">Сначала назначьте Нику и откройте письмо Брама. Кнопка внизу ведёт к заданию. Подсказки — в меню «Школа капитана».</p><p class="note">Порт у всех школ общий — Тихая Гавань. Школа даёт свой приём в спасательном рейсе.</p></div>
+      <p class="note">${new URLSearchParams(location.search).has('crew34')?'Вас пригласили в мир друга. После третьей главы нажмите «Мир». ':''}Сначала назначьте Нику и откройте письмо Брама. Кнопка внизу ведёт к заданию. Подсказки — в меню «Школа капитана».</p><p class="note">Порт у всех школ общий — Тихая Гавань. Школа даёт свой приём в спасательном рейсе.</p></div>
       <div><div class="sch">${Object.keys(SCH).map(k => `<button type="button" class="sc${k === school ? ' on' : ''}" data-sc="${k}">${I(SCH[k].em)}<span><b>${SCH[k].n}</b><small><u>${SCH[k].p}</u>: ${SCH[k].d}</small></span></button>`).join('')}</div>
       <div class="acts"><button class="btn go" id="oGo">В порт!</button></div>${AUTHORITY && secureLegacy ? '<p class="note warn">Ваш старый порт сохранён отдельно. Создание защищённого порта начнёт новый прогресс; старое сохранение не удалится.</p><label class="fld"><span><input type="checkbox" id="legacyConfirm"> Начать новый защищённый порт</span></label><a class="btn lnk" href="?legacy=1">Открыть прежнюю версию</a>' : ''}</div></div>`;
     $('oName').value = nm;
@@ -800,6 +800,7 @@ function renderRes() {
   $('res').innerHTML = R.RES.map(r => `<span${S.w[r] >= R.cap(S, r) ? ' class="full"' : ''}>${I(RI[r])}${nf(S.w[r])}</span>`).join('');
 }
 function renderHud() {
+  $('worldButton').querySelector('span').textContent=S.chapter<4?'Мир · гл. 4':'Мир';
   $('worldButton').hidden=!AUTHORITY||!$('mission').hidden;
   $('portZoom').hidden = view !== 'port' || !$('mission').hidden;
   renderRes(); lastW = S.w.wood + '/' + S.w.metal + '/' + S.w.crystal;
@@ -825,7 +826,7 @@ function renderHud() {
     $('obj').querySelector('small').textContent='ГЛАВА '+o.chapter+' · ШАГ '+(o.list.indexOf(nx)+1)+' ИЗ '+o.list.length+' · НАЖМИТЕ';
   }else $('obj').title='';
   const oid = nx ? o.chapter + ':' + nx.id : 'end'; if (objWas && oid !== objWas) { sfx('ui_quest'); fxq('ui|obj', 'ui_quest_unlock', .8); } objWas = oid;   // задание сменилось
-  const sw = $('swap'); sw.firstElementChild.src = 'kv/ui/' + (view === 'port' ? 'action_map' : 'action_home') + '.webp'; sw.lastElementChild.textContent = view === 'port' ? 'Карта' : 'Порт';
+  const sw = $('swap'); sw.firstElementChild.src = 'kv/ui/' + (view === 'port' ? 'action_map' : 'action_home') + '.webp'; sw.lastElementChild.textContent = view === 'port' ? 'Сюжет' : 'Порт';
   const hk = hintKey(), want = hk.startsWith('n:') ? 'map' : hk ? 'port' : ''; sw.classList.toggle('pulse', !inM && !!want && want !== view);
   $('side').querySelector('[data-open=mail]').classList.toggle('pulse', !!nx && (nx.id === 'letter' || nx.id === 'ticket'));
   $('side').querySelector('[data-open=crew]').classList.toggle('pulse', !!nx && nx.id === 'nika');
@@ -834,10 +835,30 @@ function renderHud() {
 $('obj').onclick = () => { const g = $('obj').dataset.go, nx = R.objectives(S).next; if (nx && nx.step) goStep(nx.step); else if (g && GO[g]) GO[g](); else openSheet('Журнал', shJournal); };
 $('swap').onclick = () => { if (view === 'port') toMap(null); else toPort(); };
 $('res').onclick = () => openSheet('Склад', shStore, 1);
-function openWorld(researchScope=null) {
+let joining34=false;
+window.friend34=ticket=>sbRest('POST','rpc/friend34',{ticket});
+async function openWorld(researchScope=null) {
  if(!AUTHORITY||!S)return;
  if(S.chapter<4){toast('Глобальная карта откроется после третьей главы.',1);return;}
  if(!window.KVAtlas){toast('Обновите страницу, чтобы открыть карту.',1);return;}
+ if(joining34)return;
+ const url=new URL(location.href),ticket=url.searchParams.get('crew34');
+ if(ticket){
+  if(!/^[0-9a-f-]{36}$/i.test(ticket)||!confirm('Открыть мир друга? При первом входе на карту город получит ближайший свободный участок вашей школы. Уже построенный город останется на месте.')){
+   url.searchParams.delete('crew34');history.replaceState(null,'',url);return
+  }
+  joining34=true;
+  try{
+   const result=await window.friend34(ticket);
+   if(!result.home){
+    toast(({FULL:'Мир заполнен. Попробуйте позже.',OTHER:'Город уже в другом мире. Перенос между мирами недоступен.',EXPIRED:'Приглашение устарело. Попросите новую ссылку.'})[result.code]||'Приглашение недоступно.',1);
+    if(result.code!=='FULL'){url.searchParams.delete('crew34');history.replaceState(null,'',url)}
+    return
+   }
+   KVAtlas.invite34(result.home);url.searchParams.delete('crew34');history.replaceState(null,'',url)
+  }catch{toast('Не удалось проверить приглашение. Нажмите «Мир» ещё раз.',1);return}
+  finally{joining34=false}
+ }
  closeSheet();KVAtlas.open(payload=>secureFetch(payload,["map_tick","map_action"].includes(payload.op)?"kv-wing":"kv-game"),()=>{toPort();secureSync();},researchScope,SESS?.id);
 }
 $('worldButton').onclick=()=>openWorld();
@@ -1061,7 +1082,7 @@ function renderNcard() {
   else if (n === 'H') h = here ? `<p>Наш порт. Корабль стоит у причала.</p><div class="acts"><button class="btn" data-a="port">В порт</button></div>` : S.st.job ? `<p>Наш порт.</p><p class="note">Корабль занят работой на месте.</p>` : `<p>Наш порт.</p>${way}${go('Вернуться')}`;
   else if (n === 'K') {
     if (Rn.aboard === 6) h = `<p>Станцию сорвало с якорей. Пассажиры у нас на борту — сначала высадите их в Гавани. Двигатель ждёт на тросе.</p>`;
-    else if (Rn.rescued < 6) h = `<p>Брам ждёт двигатель. На станции шесть пассажиров.</p>${way}` + (!sh.pilot ? `<p class="note warn">Сначала назначьте Нику на рейс.</p><div class="acts"><button class="btn" data-a="crew">Экипаж</button></div>` : S.fl.bram ? go('Вылететь') : `<p class="note warn">Сначала откройте письмо Брама.</p><div class="acts"><button class="btn" data-a="mail" data-v="bram">Письмо</button></div>`) + (skyOK ? `<div class="acts"><button class="btn lnk" data-a="sky">Позвать капитанов на помощь</button></div>` : '');
+    else if (Rn.rescued < 6) h = `<p>Брам ждёт двигатель. На станции шесть пассажиров.</p>${way}` + (!sh.pilot ? `<p class="note warn">${new URLSearchParams(location.search).has('crew34')?'Вас пригласили в мир друга. После третьей главы нажмите «Мир». ':''}Сначала назначьте Нику на рейс.</p><div class="acts"><button class="btn" data-a="crew">Экипаж</button></div>` : S.fl.bram ? go('Вылететь') : `<p class="note warn">Сначала откройте письмо Брама.</p><div class="acts"><button class="btn" data-a="mail" data-v="bram">Письмо</button></div>`) + (skyOK ? `<div class="acts"><button class="btn lnk" data-a="sky">Позвать капитанов на помощь</button></div>` : '');
     else if (Rn.engine === 'tethered') h = `<p>Станции больше нет. На страховочном тросе висит наш двигатель.</p>${way}${atH ? go('За двигателем') : ''}` + (skyOK ? `<div class="acts"><button class="btn lnk" data-a="sky">Позвать капитанов на помощь</button></div>` : '');
     else h = `<p>Станцию унесло в облака. Здесь остались только ветер и обрывок цепи.</p>`;
   } else if (n === 'B') {
@@ -1083,7 +1104,7 @@ function renderNcard() {
     h = `<p>${esc(d.d || '')}</p>` + (mine ? `<p class="cost"><span>${I(stepIc(v.step))}${esc(v.step.t)}</span></p>` : '');
     if (here) h += `<div class="acts"><button class="btn go" data-a="site">Открыть</button></div>`;
     else if (S.st.job) h += `<p class="note">Корабль занят работой на месте.</p>`;
-    else if (!sh.pilot) h += `<p class="note warn">Сначала назначьте Нику на рейс.</p>`;
+    else if (!sh.pilot) h += `<p class="note warn">${new URLSearchParams(location.search).has('crew34')?'Вас пригласили в мир друга. После третьей главы нажмите «Мир». ':''}Сначала назначьте Нику на рейс.</p>`;
     else h += way + (atH || R.isSlot(sh.at) ? go('Лететь') : `<p class="note">Сюда летают из Гавани.</p>`);
   }
   $('ncB').innerHTML = h;
