@@ -1998,5 +1998,5 @@ const HarborUI=(()=>{
   })
  }
  shortcuts37(el,false);shortcuts37($('hud'),true);
- window.KVAtlas={open,close,preview36:rows=>paint36(city36,rows),invite34:id=>{invited=id}};
+ window.KVAtlas={open,close,refresh40:()=>tick(true),preview36:rows=>paint36(city36,rows),invite34:id=>{invited=id}};
 })();

@@ -5,7 +5,7 @@
 const R = KVR, $ = id => document.getElementById(id);
 // Защищённый сервер — основной. Прежний мир только по ?legacy=1, отдельно.
 const AUTHORITY = new URLSearchParams(location.search).get('legacy') !== '1';
-const VER = AUTHORITY ? '0.34.6 · вместе в небе' : '0.8 · прежний мир';
+const VER = AUTHORITY ? '0.35 · вместе в небе' : '0.8 · прежний мир';
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ROM = ['—', 'I', 'II', 'III', 'IV', 'V',...Array.from({length:20},(_,i)=>String(i+6))];
 let OFF = 0, serverClock = 0, serverPerf = 0; const now = () => AUTHORITY && serverClock ? serverClock + Math.max(0,performance.now()-serverPerf) : Date.now() + OFF;
@@ -487,7 +487,7 @@ function secureApply(j,boot=false) {
   if(j.state&&(!R.ok(j.state)||j.state.uid!==SESS?.id))throw Error('BAD_SNAPSHOT');
   secureRevision=j.revision;serverClock=j.serverTime;serverPerf=performance.now();secureLegacy=!!j.legacy;
   retry30=fail30=0;secureReady=true;pulled=true;secureAt=Date.now();cloudAt=secureAt;cloudErr='';
-  S=j.state||null;if(S)secureCache();
+  S=j.state||null;if(S){secureCache();if(S.uid!==owner40)vipRequest()}
   if(j.sky){skyOK=true;skyOff=Date.now()-j.sky.now;stamp(j.sky.run);stamp(j.sky.assist);SKY=j.sky;}
   if(started&&S&&!boot){onEvents(j.events||[]);if(SKY)onSky();else render();}
 }
@@ -796,6 +796,64 @@ function render() {
   if (sheetFn) sheetFn();
   nextScene(); live(); sndScene(); fxState(); fxFlush(); anFlush();
 }
+document.addEventListener('click',e=>{if(e.target.closest('#club40')){closeSheet();open40()}});
+const vipBox=document.createElement('dialog');vipBox.id='vip40';vipBox.ariaLabel='Привилегии VIP';document.body.append(vipBox);
+let v40=null,owner40='',loading40=false,check40=0,focus40=0;
+const vipLabel=()=>owner40===S?.uid&&v40?'VIP '+v40.level+(v40.daily||v40.battle||v40.chests<v40.level?' ●':''):'VIP …';
+function draw40(note=''){
+ const v=v40;
+ const head='<header><b>Клуб небесных капитанов</b><button data-close aria-label="Закрыть">×</button></header>';
+ if(!v){vipBox.innerHTML=head+'<p>'+(note||'Сверяем прогресс…')+'</p>';return}
+ const l=v.level,n=focus40||l,top=v.steps.length;
+ const names={3:'Кристалл',4:'Караван ресурсов',5:'Сундук порта',6:'Сундук капитана',7:'Сундук небес',8:'Стройка',9:'Исследование',19:'Материалы кузницы',25:'Талон выбора'};
+ const grades=['','обычн.','необычн.','редк.','эпич.','легенд.','мифич.'];
+ const describe=loot=>Object.entries(loot).map(([id,q])=>{const [k,r]=id.split('.');return names[k]+' ×'+q+(r>1?' ('+grades[r]+')':'')}).join(' · ');
+ const pack={'4.1':1+Math.floor(n/3),'5.1':1+Math.floor(n/6)};
+ if(n>=2)pack['8.1']=1+Math.floor(n/6);
+ if(n>=4)pack['9.1']=1+Math.floor(n/8);
+ if(n>=6)pack['6.1']=Math.floor(n/6);
+ if(n>=10)pack['7.2']=1;
+ if(n>=14)pack['25.2']=1;
+ if(n>=19)pack['19.2']=n-18;
+ if(n===20)pack['7.3']=1;
+ const card=(op,icon,title,detail,label,enabled,target)=>'<article>'+I('ui/'+icon)+'<div><b>'+title+'</b><small>'+detail+'</small></div><button data-op="'+op+'" data-target="'+target+'" '+(enabled&&!loading40?'':'disabled')+'>'+label+'</button></article>';
+ const c=v.chests+1;
+ vipBox.innerHTML=head+'<div class="vipRank"><strong>VIP '+l+'</strong> '+nf(v.points)+(l===top?' · Максимум':' / '+nf(v.steps[l])+' очков')+'<progress max="'+(v.steps[l]||v.points)+'" value="'+v.points+'"></progress></div>'+
+ '<p>Входов подряд · '+v.streak+'　 Сегодня +'+Math.min(200,25+25*v.streak)+' очков　 Завтра +'+Math.min(200,50+25*v.streak)+' · обновление в 00:00 UTC</p>'+
+ '<output role="status">'+(note||(Object.keys(v.loot).length?'В инвентаре · '+describe(v.loot):''))+'</output>'+
+ card('daily','item_chest','Ежедневный сундук','Набор VIP '+l+' · предметы поступят в инвентарь',v.daily?'Забрать':'Получен',v.daily,v.day)+
+ card('battle','stat_attack','Первый бой дня','Нанесите урон на карте · +75 очков и сундук небес',v.won?'Получен':v.battle?'Забрать':'Нет боя',v.battle,v.day)+
+ (c<=top?card('chest','action_captain','Сундук VIP '+c,describe({['7.'+Math.min(6,Math.ceil(c/3))]:1,'3.1':5*c,'6.1':c}),c<=l?'Открыть':'Закрыт',c<=l,c):'<p>Все сундуки уровней получены</p>')+
+ '<p>Инвентарь доступен с главы 4. До этого предметы хранятся на сервере.</p><nav>'+v.steps.map((x,i)=>'<button data-rank="'+(i+1)+'" aria-pressed="'+(i+1===n)+'">'+(i+1)+'</button>').join('')+'</nav>'+
+ '<h3>VIP '+n+' · '+nf(v.steps[n-1])+' очков '+(n===l?'· активен':n<l?'· пройден':'')+'</h3><p>Бонус к наградам за вход и задания сезона · дерево и металл +'+n+'% · опыт +'+Math.floor(n/2)+'% · кристаллы +'+Math.floor(n/3)+'%. Дробная часть отбрасывается.</p><p>Ежедневно · '+describe(pack)+'</p>';
+}
+async function vipRequest(op='status',target=0){
+ if(loading40||!AUTHORITY||!S||!SESS?.at)return;
+ const uid=S.uid;
+ if(uid!==owner40){owner40=uid;v40=null}
+ loading40=true;check40=Date.now()+60000;
+ if(vipBox.open)draw40('Сверяем прогресс…');
+ try{
+  const data=await sbRest('POST','rpc/vip39',{op,target});
+  if(uid!==S?.uid||!data?.steps)return;
+  v40=data;check40=Date.now()+Math.max(60000,Math.min(3600000,(data.day+1)*86400000-Date.now()+1500));
+  for(const el of document.querySelectorAll('.hero38 em'))el.textContent=vipLabel();
+  if(vipBox.open){focus40=0;draw40(op!=='status'&&!Object.keys(data.loot).length?'Награда уже получена или пока недоступна.':'')}
+  if(op!=='status'&&!$('atlas').hidden)window.KVAtlas?.refresh40()
+ }catch{if(vipBox.open)draw40('Нет подтверждения. Откройте VIP ещё раз для проверки.')}
+ finally{loading40=false;for(const b of vipBox.querySelectorAll('[data-op]'))if(['Забрать','Открыть'].includes(b.textContent))b.disabled=false}
+}
+function open40(){
+ focus40=0;if(!vipBox.open)vipBox.showModal();vipBox.scrollTop=0;draw40();vipRequest()
+}
+vipBox.onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.hasAttribute('data-close'))vipBox.close();
+ else if(b.dataset.rank){focus40=+b.dataset.rank;draw40();vipBox.scrollTop=vipBox.scrollHeight}
+ else if(b.dataset.op)vipRequest(b.dataset.op,+b.dataset.target)
+};
+setInterval(()=>{if(started&&!document.hidden&&S&&SESS?.at&&(owner40!==S.uid||Date.now()>=check40))vipRequest()},3000);
+
 const amount38=new Intl.NumberFormat('ru-RU',{notation:'compact',maximumFractionDigits:1});
 const fmt38=n=>n>=10000?amount38.format(n):nf(n);
 function header38(j){
@@ -812,11 +870,11 @@ function header38(j){
  const pilot=CAP[S.ship.pilot]||CAP.nika,lv=R.level(S).lv;
  const emblem38=['🦅','🦊','🐉','🦉','🦁','🐺','🐙','🐬'][style38?.[0]];
  const portrait38=emblem38?'<b class="badge38" style="border-color:'+(['#c6d7dd','#ffce54','#4decca','#ff8592','#bf90ff','#72c3ff'][style38[1]]||'#edc371')+'">'+emblem38+'</b>':I(pilot.img);
- const avatar=portrait38+'<span><i>Ур. '+lv+'</i><em>VIP 0</em><strong>Мощь '+fmt38(score)+'</strong></span>';
- if(hero._html!==avatar){hero.innerHTML=avatar;hero._html=avatar;hero.title=S.name+' · '+pilot.n+' · Мощь '+nf(score);hero.setAttribute('aria-label',hero.title+' · Уровень '+lv+' · VIP 0')}
+ const avatar=portrait38+'<span><i>Ур. '+lv+'</i><em>'+vipLabel()+'</em><strong>Мощь '+fmt38(score)+'</strong></span>';
+ if(hero._html!==avatar){hero.innerHTML=avatar;hero._html=avatar;hero.title=S.name+' · '+pilot.n+' · Мощь '+nf(score);hero.setAttribute('aria-label',hero.title+' · Уровень '+lv+' · '+vipLabel())}
  const html=R.RES.map(r=>'<span title="'+RN[r]+' '+nf(wallet[r])+'" class="'+(!j&&wallet[r]>=R.cap(S,r)?'full':'')+'">'+I(RI[r])+fmt38(wallet[r])+'</span>').join('');
  if(bar._html!==html){bar.innerHTML=html;bar._html=html}
- hero.onclick=()=>openSheet('Профиль игрока',()=>'<div class="row">'+(emblem38?portrait38:I(pilot.img,'pic s'))+'<div><h3>'+esc(S.name)+'</h3><p>Уровень '+lv+' · Опыт '+nf(S.xp)+' · Мощь '+nf(score)+'</p><p>VIP 0 · Привилегии не активны</p><p class="note">Мощь учитывает уровень зала, главу и ранги флотов. В городе берутся последние данные флотов с карты.</p></div></div>',1);
+ hero.onclick=e=>{if(AUTHORITY&&e.target.closest('em'))return open40();openSheet('Профиль игрока',()=>'<div class="row">'+(emblem38?portrait38:I(pilot.img,'pic s'))+'<div><h3>'+esc(S.name)+'</h3><p>Уровень '+lv+' · Опыт '+nf(S.xp)+' · Мощь '+nf(score)+'</p>'+(AUTHORITY?'<button class="btn go" id="club40">'+vipLabel()+' · Привилегии и сундуки</button>':'')+'<p class="note">Мощь учитывает уровень зала, главу и ранги флотов. В городе берутся последние данные флотов с карты.</p></div></div>',1)};
  if(j)bar.onclick=()=>openSheet('Ресурсы карты',()=>R.RES.map(r=>'<div class="row">'+I(RI[r],'pic s')+RN[r]+' · '+nf(wallet[r])+'</div>').join(''),1)
 }
 window.mapHeader38=header38;
