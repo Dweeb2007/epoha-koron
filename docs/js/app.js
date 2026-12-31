@@ -316,7 +316,7 @@ const DECO = [[0, 'tr1', 'live/tree_deciduous', [19, 0, -12.6], 0, 1.15, 'env_tr
 /* ---------- аккаунты (Supabase Auth; тот же сервер и те же учётные записи, что были у «Короны») ---------- */
 const SB_URL = 'https://qbmgppgibffqimfaqcrf.supabase.co', SB_KEY = 'sb_publishable_CmILbfYqJrjom8irS3nVSA_0fobAkh4', AKEY = 'epoha-auth', LKEY = 'kv-save';
 function sGet() { try { return JSON.parse(localStorage.getItem(AKEY) || 'null'); } catch (e) { return null; } }
-function sSet(x) { if(!x||x.id!==SESS?.id)window.World35?.close(); SESS = x; try { x ? localStorage.setItem(AKEY, JSON.stringify(x)) : localStorage.removeItem(AKEY); } catch (e) { } }
+function sSet(x) { if(!x||x.id!==SESS?.id){window.Commander47?.close();window.World35?.close();} SESS = x; try { x ? localStorage.setItem(AKEY, JSON.stringify(x)) : localStorage.removeItem(AKEY); } catch (e) { } }
 async function sbAuth(path, body, tok, method = 'POST') {
   const h = { 'Content-Type': 'application/json', apikey: SB_KEY }; if (tok) h.Authorization = 'Bearer ' + tok;
   const r = await fetch(SB_URL + '/auth/v1/' + path, { method, headers: h, body: JSON.stringify(body || {}) }); let j = {}; try { j = await r.json(); } catch (e) { } return { ok: r.ok, status: r.status, j };
@@ -1051,7 +1051,22 @@ async function poll36(){
 setInterval(poll36,1500);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){next36=0;poll36()}});
 $('cityChat35').onclick=()=>openWorld('chat35');
+let commanderOpen47=false;
+window.openCommanders47=async()=>{
+ if(!AUTHORITY||!SESS?.id||!window.Commander47)return openWorld('stage-captains');
+ if(commanderOpen47||window.Commander47.isOpen())return;
+ commanderOpen47=true;const owner=SESS.id;
+ try{
+  const rpc=async payload=>{if(SESS?.id!==owner)throw Error('Войдите в игру');return sbRest('POST','rpc/world35',{payload})};
+  const data=await rpc({op:'view',delta:1,commanders:1});
+  if(SESS?.id!==owner)return;
+  if(!data.me){openWorld('stage-captains');return}
+  closeSheet();window.Commander47.open(data,rpc);
+ }catch(e){toast('Не удалось загрузить полководцев. Повторите попытку.',1)}
+ finally{commanderOpen47=false}
+};
 window.portShortcut37=scope=>{
+ if(scope==='stage-captains'&&AUTHORITY&&SESS?.id)return window.openCommanders47();
  if(scope==='settings')return openSheet('Настройки',shMenu,1);
  if(!AUTHORITY||S.chapter<4){
   if(scope==='mail37')return openSheet('Письма',shMail);
@@ -1061,7 +1076,7 @@ window.portShortcut37=scope=>{
  return openWorld(scope)
 };
 $('cityBag35').onclick=()=>openWorld('stage-bag');
-$('side').addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (!b) return; ({ sky: () => openSheet('Общая помощь', shSky), journal: () => openSheet('Журнал', shJournal), mail: () => openSheet('Письма', shMail), crew: () => openSheet('Отряд', shCrew), menu: () => openSheet('Меню', shMenu, 1) })[b.dataset.open](); });
+$('side').addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (!b) return; ({ sky: () => openSheet('Общая помощь', shSky), journal: () => openSheet('Журнал', shJournal), mail: () => openSheet('Письма', shMail), crew: () => window.openCommanders47(), menu: () => openSheet('Меню', shMenu, 1) })[b.dataset.open](); });
 
 /* ---------- порт ---------- */
 let portSig = '';

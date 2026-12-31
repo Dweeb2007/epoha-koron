@@ -26,6 +26,7 @@ const CSS=`
 #march35 .mCard+.mCard>span{background:#402c60}
 #march35 .mFace{display:grid;place-items:center;min-height:60px;background:radial-gradient(ellipse at 45% 55%,#d4973a,#482430)}
 #march35 .mCard+.mCard .mFace{background:radial-gradient(ellipse at 45% 55%,#9468c7,#282045)}
+#march35 .mPortrait47{display:block;width:100%;height:clamp(66px,18svh,150px);background-image:var(--harbor-art);background-size:var(--portrait-size42,cover);background-position:var(--portrait-pos42,center)}
 #march35 .mFace svg{height:clamp(65px,18svh,154px);max-width:100%;display:block}
 #march35 .mCard select{width:100%;padding:3px 0;border-radius:0;border:none;text-align:center;text-align-last:center}
 #march35 [data-swap]{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);font-size:20px;width:35px;min-height:35px;border-color:#ffc962;border-radius:50%;padding:0}
@@ -52,13 +53,9 @@ const CSS=`
 @media(max-width:750px){#march35 .mUnit{grid-template-columns:1fr 125px;gap:6px}#march35 .mUnit svg{display:none}#march35 .mAdj{grid-template-columns:31px 1fr 31px;gap:2px}#march35 .mAdj input{font-size:14px}#march35 .mLine{gap:3px}#march35 .mUnit select{padding:1px}#march35 .mFoot button{padding:5px 9px}#march35 .mHead strong{font-size:1.12em}}
 @media(max-width:549px){#march35 .mScroll{display:block;padding:8px}#march35 .mUnit{padding:3px 0}#march35 .mFace svg{height:82px}#march35 .mHead,#march35 .mFoot{padding:5px 8px}#march35 .mCard select{min-height:34px}#march35 .mBuff{margin:5px 0}#march35 .mTools{margin-top:6px}#march35 .mTools button{min-height:32px}#march35 .mFoot b{font-size:1.04em}}
 `;
-const HERO=[['Роланд',60,0,'#275baf'],['Эйра',52,2,'#1b785d'],['Орхан',56,1,'#a94030'],['Астрид',50,0,'#593e9e']];
+const FALLBACK=[['Роланд',60,0,'#275baf'],['Эйра',52,2,'#1b785d'],['Орхан',56,1,'#a94030'],['Астрид',50,0,'#593e9e']];
 const NAMES=['Пехота','Кавалерия','Лучники','Осадные'],fmt=n=>n.toLocaleString('ru-RU'),sum=q=>q.reduce((a,b)=>a+b,0);
 const unitIcons=['troop_infantry','troop_cavalry','troop_archer','troop_siege'];
-function face(i){
- if(i==null)return '＋';
- return '<img draggable="false" alt="'+HERO[i][0]+'" src="kv/cap/'+['roland','eira','orhan','astrid'][i]+'.webp">';
-}
 const close=()=>{const d=document.getElementById('march35');if(d){d.close();d.remove()}};
 window.closeMarch35=close;
 window.March35=function(data,target,op,send){
@@ -66,7 +63,10 @@ window.March35=function(data,target,op,send){
  const d=document.createElement('dialog');d.id='march35';d.ariaLabel='Подготовка армии';document.body.append(d);
  d.onclose=()=>d.remove();
  const el=x=>d.querySelector(x),all=x=>[...d.querySelectorAll(x)];
- const mine=data.marches.filter(m=>m.pid===data.me),available=HERO.map((_,i)=>i).filter(i=>!mine.some(m=>m.heroes?.includes(i)));
+ const roster=data.commanders||FALLBACK.map((v,i)=>({idx:i,id:['roland','eira','orhan','astrid'][i],name:v[0],level:v[1],affinity:v[2],owned:true,bonus:[0,0,0,0,0]}));
+ const HERO=Object.fromEntries(roster.filter(h=>h.owned).map(h=>[h.idx,[h.name,h.level,h.affinity,h.id,h.bonus]]));
+ const face=i=>i==null?'＋':'<span class="mPortrait47" data-face47="'+i+'"></span>';
+ const mine=data.marches.filter(m=>m.pid===data.me),available=Object.keys(HERO).map(Number).filter(i=>!mine.some(m=>m.heroes?.includes(i)));
  const stock=data.self.stock.map(n=>Math.max(0,+n||0)),key='elysium35.army.'+data.me;
  let heroes=available.slice(0,2),q=stock.map(()=>0),tiers=Array(4).fill(3),preset=null,busy=false;
  try{const p=JSON.parse(localStorage.getItem(key));if(p&&Array.isArray(p.q)&&p.q.length===20&&p.q.every(n=>Number.isInteger(n)&&n>=0)&&Array.isArray(p.heroes)&&p.heroes.length>0&&p.heroes.length<=2&&new Set(p.heroes).size===p.heroes.length&&p.heroes.every(n=>HERO[n]))preset=p}catch{}
@@ -79,7 +79,7 @@ window.March35=function(data,target,op,send){
  const delay=()=>+(el('[data-delay]')?.value||0);
  const message=t=>el('[role=status]').textContent=t;
  const timing=()=>{const speed=Math.min(...[3,5,3.5,2].map((s,i)=>sum(q.slice(5*i,5*i+5))?s:Infinity));
-  const seconds=Math.max(2,Math.ceil(Math.hypot(target.x-data.self.x,target.y-data.self.y)/speed))+delay();
+  const seconds=Math.max(2,Math.ceil(Math.hypot(target.x-data.self.x,target.y-data.self.y)/(speed*(1+heroes.reduce((v,h,i)=>v+Math.floor((HERO[h][4]?.[3]||0)/(i?2:1)),0)/1000))))+delay();
   return Math.floor(seconds/60)+' мин '+seconds%60+' с'};
  d.insertAdjacentHTML('beforeend',`<div class="mScroll"><div><div class="mRoles">
  ${['Главный','Помощник'].map(h=>'<label class="mCard"><span>'+h+'</span><div class="mFace"></div><select aria-label="'+h+'"></select></label>').join('')}
@@ -124,7 +124,9 @@ window.March35=function(data,target,op,send){
    sel.value=heroes[i]??-1;all('.mFace')[i].innerHTML=face(heroes[i]);
   });
   el('[data-swap]').disabled=heroes.length!==2;
-  el('.mBuff').textContent=heroes.map((h,i)=>NAMES[HERO[h][2]]+(i?' +10%':' +15%')).join(' · ');
+  const b=Array.from({length:5},(_,j)=>heroes.reduce((v,h,i)=>v+Math.floor((HERO[h][4]?.[j]||0)/(i?2:1)),0));
+  el('.mBuff').textContent=heroes.map((h,i)=>NAMES[HERO[h][2]]+(i?' +10%':' +15%')).join(' · ')+' · '+['Атака','Защита','Здоровье','Скорость','Добыча'].map((x,i)=>x+' +'+(b[i]/10).toFixed(1)+'%').join(' · ');
+  all('[data-face47]').forEach(x=>window.Commander47?.paint(x,+x.dataset.face47));
  }
  portraits.forEach((sel,i)=>sel.onchange=()=>{if(+sel.value<0)heroes.pop();else heroes[i]=+sel.value;paintHeroes();normalize();render()});
  el('[data-swap]').onclick=()=>{heroes.reverse();paintHeroes();normalize();render()};

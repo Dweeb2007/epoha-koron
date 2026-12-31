@@ -37,6 +37,7 @@ const css=`
 #earth35 .stock span{display:flex;align-items:center;gap:3px}
 #earth35 .stock :is(img,svg){width:clamp(20px,3vw,35px);height:clamp(20px,3vw,35px);filter:drop-shadow(0 1px 2px #0006)}
 #earth35 .paneTop{top:calc(var(--t) + clamp(41px,3vw + 15px,51px));right:var(--r)}
+#earth35 .marchFace47{display:block;width:60px;height:60px;border-radius:9px;background-image:var(--harbor-art);background-size:var(--portrait-size42,cover);background-position:var(--portrait-pos42,center)}
 #earth35 .menu{bottom:var(--b);right:var(--r);align-items:flex-end;gap:clamp(4px,.75vw,11px)}
 #earth35 .orb{display:flex;align-items:center;flex-direction:column;justify-content:flex-end;padding:0;border:none;background:none;position:relative;font-size:clamp(10px,1.26vw,14px);font-weight:700}
 #earth35 .orb i{display:grid;place-items:center;border-radius:50%;background:radial-gradient(ellipse at 45% 22%,#3ec1ca,#10759c 45%,#112e55 92%);width:var(--orb);height:var(--orb);padding:4px;border:2px solid #ffe493;box-shadow:inset 0 0 0 2px #815429,0 2px 4px #031b2ecc,0 0 0 1px #472715}
@@ -94,8 +95,8 @@ const css=`
  #earth35 .countryChoice .inner>.line button{padding:4px;min-height:34px}
 }
 @media(max-width:730px){#earth35 .coords{display:none}#earth35 .stock{gap:6px;padding:3px 7px;font-size:11px}#earth35 .menu{gap:4px}#earth35 .stock :is(img,svg){width:19px;height:19px}}
-@media(max-height:430px){#earth35{--orb:43px}#earth35 .zoom{gap:3px}#earth35 .zoom button{min-height:35px;width:36px}#earth35 .card{gap:5px;padding:8px}#earth35 .inner{gap:6px}#earth35 .feed{font-size:11px}}
-@media(max-width:540px){#earth35{--orb:43px}#earth35 .feed{bottom:calc(var(--b) + 77px);width:72%;font-size:11px}#earth35 .menu{left:var(--l);justify-content:space-around}#earth35 .eh{max-width:43%;font-size:11px;padding-right:6px}#earth35 .stock{font-size:10px;gap:4px}#earth35 .stock :is(img,svg){width:16px;height:16px}#earth35 .paneTop{top:calc(var(--t) + 42px)}#earth35 .ord{top:calc(var(--t) + 62px)}#earth35 .zoom{bottom:calc(var(--b) + 145px)}#earth35 .retarget{top:31%}}
+@media(max-height:430px){#earth35{--orb:40px}#earth35 .zoom{gap:3px}#earth35 .zoom button{min-height:35px;width:36px}#earth35 .card{gap:5px;padding:8px}#earth35 .inner{gap:6px}#earth35 .feed{font-size:11px}}
+@media(max-width:540px){#earth35{--orb:40px}#earth35 .feed{bottom:calc(var(--b) + 77px);width:72%;font-size:11px}#earth35 .menu{left:var(--l);justify-content:space-around}#earth35 .eh{max-width:43%;font-size:11px;padding-right:6px}#earth35 .stock{font-size:10px;gap:4px}#earth35 .stock :is(img,svg){width:16px;height:16px}#earth35 .paneTop{top:calc(var(--t) + 42px)}#earth35 .ord{top:calc(var(--t) + 62px)}#earth35 .zoom{bottom:calc(var(--b) + 145px)}#earth35 .retarget{top:31%}}
 @media(max-width:950px){#earth35 .coords{display:none}}
 @media(max-width:540px){#earth35 .stock{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px 7px;max-width:56%;padding:3px 5px}#earth35 .stock span{font-size:10px}#earth35 .paneTop{top:calc(var(--t) + 49px)}}
 `;
@@ -113,7 +114,7 @@ window.World35={close:()=>current?.(),open:async(rpc,legacy,portrait,scene)=>{
  <div class="pin ord">${icon('quick','action_quests','Приказ')}<div></div></div>
  <div class="pin zoom">${btn('plus','+','glass')}${btn('minus','−','glass')}${btn('home','⌖','glass')}</div>
  ${btn('chat','','pin feed')}
- <div class="pin menu">${icon('armies','stat_attack','Армии')}${icon('team','action_alliance','Альянс')}${icon('logs','action_mail','Сводки')}${btn('planet','<i>'+globe+'</i><b>Земля</b>','orb')}${icon('close','action_home','Город','big')}</div>
+ <div class="pin menu">${icon('armies','stat_attack','Армии')}${icon('commanders','action_captain','Полководцы')}${icon('team','action_alliance','Альянс')}${icon('logs','action_mail','Сводки')}${btn('planet','<i>'+globe+'</i><b>Земля</b>','orb')}${icon('close','action_home','Город','big')}</div>
  ${btn('cancel','Выберите новую цель · Отмена','pin retarget glass')}
  </div><div class="sheet" hidden></div><div role="status" class="pin notice glass" hidden></div>`;
  window.Air36?.unpreview();document.body.append(d);d.showModal();scene?.();
@@ -143,14 +144,14 @@ window.World35={close:()=>current?.(),open:async(rpc,legacy,portrait,scene)=>{
  open=i=>{if(!data.self||data.season>=4)return true;const n=2**(data.season-1);return i!==4&&Math.floor(order.indexOf(i)/n)===Math.floor(order.indexOf(data.self.land)/n)},
  focus=(o,s=112)=>{hide();map.focus(o.x,o.y,s)},
  planet=()=>{hide();map.focus(18000,8200,Math.max(19000,37000*Math.min(1,canvas.clientHeight/canvas.clientWidth)))};
- const stop=()=>{if(dead)return;dead=true;current=null;clearInterval(tick);clearTimeout(toastId);clearInterval(airTimer);weatherFX?.remove();window.Battle46?.close();map.destroy();window.closeMarch35?.();d.close();d.remove();scene?.()};
+ const stop=()=>{if(dead)return;dead=true;current=null;clearInterval(tick);clearTimeout(toastId);clearInterval(airTimer);weatherFX?.remove();window.Battle46?.close();window.Commander47?.close();map.destroy();window.closeMarch35?.();d.close();d.remove();scene?.()};
  current=stop;
  const say=(s,ms=3300)=>{clearTimeout(toastId);toast.textContent=s;toast.hidden=false;toastId=setTimeout(()=>toast.hidden=true,ms)};
  const hide=()=>{panel='';sheet.hidden=true;sheet.replaceChildren()};
  function show(k,title,body,side='',wide=false){
   panel=k;sheet.className='sheet '+side;sheet.hidden=false;
   sheet.innerHTML=`<section class="card ${wide?'wide':''}"><div class="hd"><span>${img(k==='target'?(target?.nick!=null?'action_home':art[target?.type]||'item_compass'):(menuArt42[k]||'item_compass'))}${title}</span>${btn('hide','×')}</div><div class="inner">${body}</div><div class="msg" role="status" hidden></div></section>`;
-  el('.hd button').ariaLabel='Закрыть окно';timers()
+  el('.hd button').ariaLabel='Закрыть окно';sheet.querySelectorAll('[data-hero47]').forEach(x=>window.Commander47?.paint(x,+x.dataset.hero47));timers()
  }
  const fail=s=>{if(el('.msg')){el('.msg').hidden=false;el('.msg').textContent=s}else say(s)};
  function pretty(e){
@@ -167,14 +168,14 @@ window.World35={close:()=>current?.(),open:async(rpc,legacy,portrait,scene)=>{
    const r=await req;if(dead)return;
    if(!r?.sites&&!r?.delta)throw Error('snapshot');
    if(!r.sites){r.sites=data.sites;for(const [id,owner,hp,until_ms]of r.delta){const o=site(id);if(o)Object.assign(o,{owner,hp,until_ms})}}
-   data=r;A?.remember(r);last=performance.now();failed=false;until=last+(r.marches.length?2200:5200);map.update(r);update();window.Battle46?.update(r);
+   if(!r.commanders&&data?.commanders)r.commanders=data.commanders;data=r;A?.remember(r);last=performance.now();failed=false;until=last+(r.marches.length?2200:5200);map.update(r);update();window.Battle46?.update(r);window.Commander47?.update(r);
   }finally{if(job===req)job=null}
  }
  async function act(p,done){
   if(busy)throw Error('Подождите завершения приказа.');
   busy=true;
   try{await sync(p);if(dead)return false;done?.();return true}
-  catch(e){const s=pretty(e);until=0;if(document.getElementById('march35'))throw Error(s);fail(s);return false}
+  catch(e){const s=pretty(e);until=0;if(document.getElementById('march35')||window.Commander47?.isOpen())throw Error(s);fail(s);return false}
   finally{busy=false}
  }
  function badge(key,n){
@@ -293,8 +294,9 @@ window.World35={close:()=>current?.(),open:async(rpc,legacy,portrait,scene)=>{
    return {x:a.x+dx*f,y:a.y+dy*f-4*bend*f*(1-f)};
   };target=m;
   show('army',name(lord(m.pid))+' · '+status[m.mode],
-   `<div class="army-portraits42">${m.heroes.map(i=>'<div><img alt="" src="kv/cap/'+['roland','eira','orhan','astrid'][i]+'.webp"><b>'+['Роланд','Эйра','Орхан','Астрид'][i]+'</b></div>').join('')}<strong>${fmt(m.count)}<small>бойцов</small></strong></div>
+   `<div class="army-portraits42">${m.heroes.map(i=>'<div><span class="marchFace47" data-hero47="'+i+'"></span><b>'+esc(window.Commander47?.byIndex(i)?.name||['Роланд','Эйра','Орхан','Астрид'][i]||'Полководец')+'</b></div>').join('')}<strong>${fmt(m.count)}<small>бойцов</small></strong></div>
    ${own&&Array.isArray(m.composition)?'<p>'+m.composition.map((n,i)=>n?['Пехота','Конница','Лучники','Осадные'][i]+' '+fmt(n):'').filter(Boolean).join(' · ')+'</p>':''}
+   ${own&&m.bonuses?.some(Boolean)?'<p>Бонусы полководцев: '+['Атака','Защита','Здоровье','Скорость','Добыча'].map((x,i)=>x+' +'+(m.bonuses[i]/10).toFixed(1)+'%').join(' · ')+'</p>':''}
    <p>Цель — ${name(dest(m))} ${timer(m)}</p>
    ${m.raid?'<p>Участников сбора — '+data.marches.filter(x=>x.raid===m.raid).length+' из 8. Минимум двое.</p>':''}
    <div class="acts">${icon('seeArmy','item_compass','Осмотреть строй')}
@@ -417,6 +419,7 @@ window.World35={close:()=>current?.(),open:async(rpc,legacy,portrait,scene)=>{
   if(a==='layer'){layer=arg;map.layer(layer);return hide()}
   if(a==='player'||a==='pick'){hide();let o=a==='player'?lord(n):site(n);if(o)pick(o);return}
   if(a==='army')return army(march(n));
+  if(a==='commanders'){hide();if(!window.Commander47?.open(data,async p=>{if(!await act(p))throw Error('Приказ не принят');return data}))say('Обновите страницу для загрузки полководцев');return}
   if(a==='battles')return battles();
   if(a==='battle'&&battleBy(n))return showBattle(n);
   if(a==='battleMarch'||a==='battleView'){const m=a==='battleMarch'?march(n):march(target?.id);if(m?.mode==='fight')return showBattle(m.battle46||{march:m.id,target:m.target,team:m.team});return armies()}
@@ -433,7 +436,7 @@ window.World35={close:()=>current?.(),open:async(rpc,legacy,portrait,scene)=>{
  tick=setInterval(async()=>{
   if(dead||document.hidden||!data?.me||busy||job)return;
   timers();if(performance.now()<until)return;
-  try{await sync({op:'view',delta:1})}catch(e){if(dead)return;if(!failed)say(pretty(e));failed=true;until=performance.now()+6000}
+  try{await sync({op:'view',delta:1,commanders:window.Commander47?.isOpen()?1:0})}catch(e){if(dead)return;if(!failed)say(pretty(e));failed=true;until=performance.now()+6000}
  },700);
  await begin()
 }};

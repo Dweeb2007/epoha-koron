@@ -1,3 +1,4 @@
+import './commander47.js';
 import './battle46.js';
 import './campaign45.js';
 import {tree41} from './world37-3d.js';
