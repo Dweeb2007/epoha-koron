@@ -5,7 +5,7 @@
 const R = KVR, $ = id => document.getElementById(id);
 // Защищённый сервер — основной. Прежний мир только по ?legacy=1, отдельно.
 const AUTHORITY = new URLSearchParams(location.search).get('legacy') !== '1';
-const VER = AUTHORITY ? '0.38.0 · Земля' : '0.8 · прежний мир';
+const VER = AUTHORITY ? '0.39.0 · Времена года' : '0.8 · прежний мир';
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ROM = ['—', 'I', 'II', 'III', 'IV', 'V',...Array.from({length:20},(_,i)=>String(i+6))];
 let OFF = 0, serverClock = 0, serverPerf = 0; const now = () => AUTHORITY && serverClock ? serverClock + Math.max(0,performance.now()-serverPerf) : Date.now() + OFF;
@@ -26,7 +26,7 @@ const B = {
   tower: { n: 'Сторожевая башня', img: () => 'b/watchtower' },
   warehouse: { n: 'Склад', img: () => 'b/warehouse', d: 'Хранит древесину, металл и кристаллы. Всё, что не поместилось, пропадает.' },
   academy: { n: 'Академия', img: () => 'b/academy' },
-  hall: { n: 'Зал порта', img: l => 'b/town_hall_' + Math.max(1, Math.min(5, l)), d: 'Главное здание Тихой Гавани. Остальные здания не могут быть выше зала. Для нового уровня нужны склад и верфь текущего уровня.' },
+  hall: { n: AUTHORITY?'Дворец':'Зал порта', img: l => 'b/town_hall_' + Math.max(1, Math.min(5, l)), d: 'Главное здание города. Оно определяет максимальный уровень остальных построек. Для нового уровня нужны склад и верфь текущего уровня.' },
   generator: { n: 'Генератор', img: () => 'b/aether_generator' },
   mine: { n: 'Шахта кристаллов', img: () => 'b/crystal_mine', d: 'Даёт кристаллы каждый час.' },
   infirmary: { n: 'Лазарет', img: () => 'b/infirmary' }, market: { n: 'Рынок', img: () => 'b/market' }, alliance: { n: 'Дом альянса', img: () => 'b/alliance_hall' },
@@ -41,6 +41,16 @@ const SIN35 = Math.sin(35 * Math.PI / 180), COS35 = Math.cos(35 * Math.PI / 180)
 const p2w = (px, py) => [(px - 720) / 32, 0, (py - 500) / ZPX], mp2w = (px, py) => [(px - 768) / 32, 0, (py - 512) / ZPX];
 const BS = 1.3, PS = 1.2;   // здания и люди чуть крупнее, чем в наборе: на телефоне иначе мелко
 const B3 = { hall: 'town_hall', quarry: 'stone_quarry', mine: 'crystal_mine', generator: 'aether_generator', alliance: 'alliance_hall', command: 'fleet_command', workshop: 'repair_workshop', tavern: 'captain_tavern', post: 'post_office', tower: 'watchtower' };
+const crowns=()=>AUTHORITY&&!!window.Crown36&&!!window.Air36;
+const onLand=()=>crowns()&&view==='port'&&$('mission').hidden;
+function connect36(){
+ if(!crowns()||!S)return;
+ const account=SESS?.id;Air36.init(account,now);
+ if(!account)return;
+ sbRest('POST','rpc/world35',{payload:{op:'view',delta:1}}).then(snapshot=>{
+   if(account===SESS?.id&&S&&!$('earth35')?.open&&snapshot?.now){Air36.remember(snapshot);Crown36.dirty()}
+ }).catch(()=>{ /* Reopen the saved visual style offline. */ });
+}
 let G3 = false, M3D = null;   // G3 — сцены рисует 3D-движок (js/g3d.js); иначе запасной рисованный вид
 const CAP = {
   nika: { n: 'Ника Вейл', r: 'Штурман', img: 'cap/nika', how: '' },
@@ -122,7 +132,7 @@ const mixes29={
 };
 function sndScene() {
   if(!SOK||document.hidden)return;
-  const climate=window.Sky28?.climate?.()||{},n=S?.chapter;
+  const climate=onLand()||$('earth35')?.open?window.Air36?.audio()||{}:window.Sky28?.climate?.()||{},n=S?.chapter;
   let m,a,eng=null,weather=null;
   if(!started||!S){
     const h=new Date().getHours();m=h>=19||h<6?'menu_starlight':'menu_dawn';
@@ -414,7 +424,7 @@ async function cloudPull() { const rows = await sbRest('GET', 'saves?select=data
 /* одна игра — одно устройство: кто зашёл последним, тот и играет */
 async function otherDev() { try { const r = await sbRest('GET', 'saves?select=dev:data->>dev&limit=1'); const d = r && r[0] && r[0].dev; return d && d !== DEV; } catch (e) { return false; } }
 function kick() {
-  if (KICKED) return; window.World35?.close(); KICKED = 1; cloudDirty = 0; const o = document.createElement('div'); o.id = 'kicked';
+  if (KICKED) return; $('air36')?.close();window.World35?.close(); KICKED = 1; cloudDirty = 0; const o = document.createElement('div'); o.id = 'kicked';
   o.innerHTML = '<div class="pan"><div class="body" style="padding:1.6rem"><h3>Игра открыта на другом устройстве</h3><p>Чтобы прогресс не потерялся, играть можно только в одном месте. Здесь игра остановлена.</p><div class="acts"><button class="btn go" id="kickBtn">Играть здесь</button></div></div></div>';
   document.body.appendChild(o); $('kickBtn').onclick = () => { try { localStorage.removeItem(LKEY); } catch (e) { } location.reload(); };
 }
@@ -613,19 +623,20 @@ function init3d() {   // включаем 3D-сцены; если видеока
   if (init3d.tried) return; init3d.tried = 1;
   try { G3 = !!(window.G3D && M3D && G3D.init($('gl'), { base: 'kv3d/', models: M3D, anim: 'anim.json', onclip: clipEv })); } catch (e) { G3 = false; }
   $('game').classList.toggle('g3', G3);
-  if (!G3) { $('pbg').src = 'kv/bg/port.webp'; return; }
+  if (!G3) { if(!crowns())$('pbg').src = 'kv/bg/port.webp'; return; }
   G3D.resize(); camP.c.mx = .1; camP.c.my = .22;
+  if(crowns())return;
   $('load').hidden = false; const t0 = Date.now(), iv = setInterval(() => { if (!G3D.busy() || Date.now() - t0 > 9000) { clearInterval(iv); $('load').hidden = true; } }, 200);
   setTimeout(() => (!window.Mobile30||Mobile30.preload()) && G3D.preload(['campaign/kromka_station', 'ships/repair_tug', 'props/spare_engine', 'props/tow_cable', 'world/city_blue', 'world/relay_beacon', 'world/metal_node', 'campaign/empty_dock', 'characters/postal_worker', 'characters/shipwright', 'characters/dock_engineer', 'characters/lea', 'characters/passenger_m', 'characters/passenger_f', 'characters/dockworker', 'decor/storm_cloud', 'decor/wooden_pier', 'buildings/construction_site', 'buildings/warehouse_t1']), 2500);
 }
 function enter(claim) {
   $('splash').hidden = true; $('splash').classList.remove('ob', 'kb'); $('onb').hidden = true; $('game').hidden = false; document.body.classList.add('ingame');
   started = true; window.Desk32?.check(); view = 'port'; sel = null; S.uid = SESS && SESS.id || S.uid; closeSheet(); objWas = '';
-  init3d();
+  init3d();connect36();
   const ev = AUTHORITY?[]:R.advance(S, now()); locSave(); camP.c.s = 0; camP.fit(); portCenter(); render(); onEvents(ev, true);
   if (SESS && !AUTHORITY) { cloudDirty = 1; cloudPush(true, false, claim); } if(AUTHORITY&&SKY)onSky();
   setTimeout(preload, 600); unreadWas = S.mail.filter(m => !m.read).length; if (SOK) setTimeout(() => SND.preload(['ui_click', 'ui_open', 'ui_close', 'ui_page', 'ui_confirm', 'ui_error', 'ui_quest', 'ui_reward']), 1500);
-  if (G3) setTimeout(() => { if(window.Mobile30&&!Mobile30.preload())return; const C = KS.CH[S.chapter]; if (C) G3D.preload(Object.keys(C.nodes).map(k => C.nodes[k].m)); }, 2500);
+  if (G3&&!crowns()) setTimeout(() => { if(window.Mobile30&&!Mobile30.preload())return; const C = KS.CH[S.chapter]; if (C) G3D.preload(Object.keys(C.nodes).map(k => C.nodes[k].m)); }, 2500);
 }
 
 /* ---------- команды и время ---------- */
@@ -685,12 +696,15 @@ function live() {
 }
 const pbar = (t0, end) => `<span class="pb" data-t0="${t0}" data-end="${end}"><i></i><b></b></span>`;
 function show30(){
- if(G3)G3D.show(document.hidden||$('earth35')?.open||!$('atlas').hidden?null:!$('mission').hidden?'mission':view);
+ if(G3)G3D.show(onLand()||document.hidden||$('earth35')?.open||!$('atlas').hidden?null:!$('mission').hidden?'mission':view);
 }
 new MutationObserver(show30).observe($('atlas'),{attributes:true,attributeFilter:['hidden']});
 document.addEventListener('visibilitychange',show30);
 function frame(t) { if (started && S && !document.hidden && !$('earth35')?.open) {
-    if(window.Sky28)try { Sky28.frame(t,S,view,G3,camP.c,PLOT,R,now(),CLOUDS,SESS?.id,p2w,ship3); }
+    if(onLand()&&$('atlas').hidden){
+      if($('sky28'))$('sky28').hidden=true;
+      if(!$('game').hidden)Crown36.draw(t,camP.c);
+    }else if(window.Sky28)try { Sky28.frame(t,S,view,G3,camP.c,PLOT,R,now(),CLOUDS,SESS?.id,p2w,ship3); }
     catch(err){ console.warn('Atmosphere disabled',err); Sky28.stop(); window.Sky28=null; }
      if ($('atlas').hidden) { if (view === 'map') { placeShip(); fxWake(); } if (!$('mission').hidden) gangMove(); } } requestAnimationFrame(frame); }
 requestAnimationFrame(frame);
@@ -712,7 +726,7 @@ function Cam(viewEl, world, mxF, myF, minMul, cb) {
       // Width-limited default: the city no longer fills a narrow viewport by height.
       // Leave room to see both coastlines, the pier, cliffs and surrounding sky.
       c.min = Math.min(vw() / 2150, vh() / 1400);
-      c.def = Math.min(vw() / 1680, vh() / 900);
+      c.def = crowns()?Math.min(vw()/1660,vh()/945):Math.min(vw()/1680,vh()/900);
     } else {
       c.min = (minMul || 1) * Math.min(cover, Math.max(vh() / 1024, vw() / 1900));
       c.def = Math.min(cover, Math.max(vh() / 786, vw() / 1700));
@@ -739,11 +753,11 @@ function Cam(viewEl, world, mxF, myF, minMul, cb) {
   return { c, fit, center, zoomAt, reveal };
 }
 const camP = Cam($('port'), $('pw'), .04, .08, 1, (c, w, h) => {
-  if (G3) G3D.view('port', c.x, c.y, c.s, w, h);
+  if(crowns())Crown36.dirty();else if (G3) G3D.view('port', c.x, c.y, c.s, w, h);
   $('portZoomOut').disabled = c.s <= c.min + .001;
   $('portZoomIn').disabled = c.s >= c.max - .001;
 }), camM = Cam($('map'), $('mw'), .42, .28, .93, (c, w, h) => { if (G3) G3D.view('map', c.x, c.y, c.s, w, h); });
-const portCenter = () => camP.center(G3 ? 720 : 768, G3 ? 550 : 512);
+const portCenter = () => camP.center(crowns()?768:G3?720:768,crowns()?468:G3?550:512);
 const portZoom = k => {
   if (view !== 'port' || !$('mission').hidden) return;
   camP.zoomAt($('port').clientWidth / 2, $('port').clientHeight / 2, k);
@@ -788,7 +802,9 @@ function render() {
   if (!started || !S) return;
   const site = !AS && atSite() && !siteMap, inM = !!AS || (S.ship.at === 'K' && !S.ship.trip) || site, sv = site && R.story(S), calm = site && !(sv && sv.step && sv.step.at === S.ship.at && sv.step.fx === 'storm');
   $('game').classList.toggle('inm', inM); $('mission').hidden = !inM; $('mission').classList.toggle('calm', !!calm);
+  if(crowns()&&!onLand())Crown36.off();
   if (G3) { show30(); $('sky').className = inM && !calm ? 'storm' : ''; }
+  if(crowns()&&!onLand())portSig='';
   const pv = $('port').hidden, mv = $('map').hidden; $('port').hidden = view !== 'port' || (G3 && inM); $('map').hidden = view !== 'map' || (G3 && inM);
   if (view === 'port' && pv) { const oldDef = camP.c.def; camP.fit(); if (oldDef !== camP.c.def) { camP.c.s *= camP.c.def / oldDef; portCenter(); } } if (view === 'map' && mv) { camM.fit(); if (!camM.inited) { camM.inited = 1; mapHome(); } }
   if (inM) renderMission();
@@ -954,7 +970,7 @@ function renderHud() {
   renderRes(); lastW = S.w.wood + '/' + S.w.metal + '/' + S.w.crystal;
   const inM = !$('mission').hidden, fetch = S.run.rescued === 6, NN = R.nodes(S);
   const mt = AS ? 'Помощь капитану ' + (AS.owner_name || '') : inM && atSite() ? NN[S.ship.at].name : inM ? (fetch ? 'Трос в тумане' : 'Спасательная миссия') : '';
-  $('plate').textContent = mt || (view === 'port' ? 'Тихая Гавань' : 'Карта неба'); $('plate').hidden = G3 && inM;   // в 3D-рейсе табличка закрывала бы станцию — название уходит в уголок
+  if(!onLand())$('plate').textContent = mt || (view === 'port' ? 'Тихая Гавань' : 'Карта неба'); $('plate').hidden = G3 && inM;   // в 3D-рейсе табличка закрывала бы станцию — название уходит в уголок
   let c = `<span class="chip ch">${S.chapter > KS.LAST ? 'Сюжет пройден' : 'Глава ' + S.chapter}${G3 && inM ? ' · ' + esc(mt) : ''}</span>`;
   const j = S.job; if(S.job2)c+='<span class="chip">'+I('ui/item_hammer')+B[S.job2.kind].n+' <span data-cd="'+S.job2.end+'"></span></span>'; if(S.techJob)c+=`<span class="chip">${I('ui/item_compass')}Академия <span data-cd="${S.techJob.end}"></span></span>`; if (j) c += `<span class="chip">${I('ui/item_hammer')}${j.k === 'pier' ? 'Причал' : j.k === 'restore' ? 'Верфь' : B[j.kind].n} <span data-cd="${j.end}"></span></span>`;
   if (S.mj) c += `<span class="chip">${I('ui/map_beacon_icon')}Мачта <span data-cd="${S.mj.end}"></span></span>`;
@@ -1062,8 +1078,10 @@ const realmPic=(kind,tier,cls='pic')=>{
  if(!nation||kind==='mast'||(kind==='shipyard'&&!tier))return '';
  return '<img class="'+cls+' pv" src="'+Realm3D.icon(nation,B3[kind]||kind,tier||1).toDataURL()+'" alt="">'
 };
-const bpic = (kind, lv) => RealmArt.read(SESS?.id)&&kind!=='mast'&&(kind!=='shipyard'||lv) ? realmPic(kind,lv) : G3 ? `<img class="pic ${/\/x\//.test(bsrc(kind, lv)) ? 'rv' : 'pv'}" src="${bsrc(kind, lv)}" alt="">` : `<img class="pic" src="kv/${B[kind].img(Math.max(1, lv))}.webp" alt="">`;
-const bnext = (kind, lv) => RealmArt.read(SESS?.id) ? realmPic(kind,lv,'nx') : G3 && lv >= 1 && lv <= 5 && /\/x\//.test(bsrc(kind, lv)) ? `<img class="nx rv" src="${bsrc(kind, lv)}" alt="">` : '';
+const bpic = (kind, lv) => (onLand()&&Crown36.card(kind,lv,'pic'))||legacybpic(kind,lv);
+const legacybpic = (kind, lv) => RealmArt.read(SESS?.id)&&kind!=='mast'&&(kind!=='shipyard'||lv) ? realmPic(kind,lv) : G3 ? `<img class="pic ${/\/x\//.test(bsrc(kind, lv)) ? 'rv' : 'pv'}" src="${bsrc(kind, lv)}" alt="">` : `<img class="pic" src="kv/${B[kind].img(Math.max(1, lv))}.webp" alt="">`;
+const bnext = (kind, lv) => (onLand()&&Crown36.card(kind,lv,'nx'))||legacybnext(kind,lv);
+const legacybnext = (kind, lv) => RealmArt.read(SESS?.id) ? realmPic(kind,lv,'nx') : G3 && lv >= 1 && lv <= 5 && /\/x\//.test(bsrc(kind, lv)) ? `<img class="nx rv" src="${bsrc(kind, lv)}" alt="">` : '';
 const spic = (tier, cls) => RealmArt.read(SESS?.id) ? realmPic('ship',tier,cls) : M3D ? `<img class="${cls} pv" src="kv3d/pv/frigate_t${tier}${tier === 5 ? '_gold' : ''}.webp" alt="">` : `<img class="${cls}" src="kv/ship/frigate_${tier}.webp" alt="">`;
 const shipId = () => Realm3D.model(M3D, RealmArt.read(SESS?.id), 'ships/frigate_t' + S.ship.tier + (S.ship.tier === 5 ? '_gold' : ''));
 function box3(id, px, py, s) {   // рамка модели в точках кадра: низ по центру (x, y), ширина, высота
@@ -1098,6 +1116,18 @@ function renderPort() {
   const nation19=RealmArt.read(SESS?.id);
   const hint = hintKey(), sh = S.ship, j = S.job, home = sh.at === 'H' && !sh.trip, eng = S.run.engine;
   const sig = JSON.stringify([nation19,S.city26,S.job2,S.academyLv,S.b, j && [j.k, j.kind, j.end], S.mj && S.mj.end, sh.upg && sh.upg.end, S.pier, home, sh.tier, S.run, S.fl, S.crew.length, hint, G3]);
+  if(crowns()){
+    if(!$('mission').hidden)return;
+    if(portSig==='earth36:'+sig)return;
+    portSig='earth36:'+sig;
+    Crown36.sync(S,R,B,hint,plotShown,pbar,LOCK,esc);
+    if(hint!==renderPort.hint){
+     renderPort.hint=hint;
+     const p=hint==='pier'?[768,852]:hint.startsWith('b:')?Crown36.preview(hint.slice(2)):null;
+     if(p)camP.reveal(...p);
+    }
+    return
+  }
   if (sig === portSig) return; portSig = sig;
   if (hint !== renderPort.hint) { renderPort.hint = hint; const hp = hint === 'pier' ? (G3 ? [1150, 880] : [1250, 800]) : hint.startsWith('b:') ? PLOT[R.plots26(S,hint.slice(2))] : null; if (hp) camP.reveal(hp[0], hp[1]); }
   let h = ''; const L = [];
@@ -1609,7 +1639,7 @@ async function doA(a, v) {
     case 'reset': if(AUTHORITY){toast('Защищённый порт нельзя сбросить с устройства.',1);break;} openSheet('Начать заново?', () => `<p>Порт, корабль и пройденные главы будут сброшены. Вернуть их будет нельзя.</p><div class="acts"><button class="btn" data-a="close">Отмена</button><button class="btn bad" data-a="reset2">Сбросить</button></div>`, 1); break;
     case 'reset2': if(AUTHORITY)break; closeSheet(); started = false; S = null; AS = null; if (SKY && SKY.run) scmd('run.close'); if (G3) G3D.show(null); portSig = mapSig = ''; renderMission.sig = ''; renderPort.hint = null; try { localStorage.removeItem(LKEY); } catch (e) { } showOnb(); sndScene(); break;
     case 'beta': openBeta(); break;
-    case 'weather28': openSheet('Графика и атмосфера',Sky28.menu); break;
+    case 'weather28': if(onLand()){closeSheet();Air36.menu();break} openSheet('Графика и атмосфера',Sky28.menu); break;
     case 'pref28': Sky28.set(v); portSig=''; render(); break;
     case 'sound': sndMenu = SND.get(); openSheet('Звук', shSound, 1); break;
     case 'test29': sfx('ship_horn_short'); break;
@@ -1711,7 +1741,8 @@ function cityInfo(kind,L){
 }
 function openB(kind) {
   const d = B[kind];
-  openSheet(() => d.n + (S.b[kind] ? ' · уровень ' + (kind==='academy'?R.academyLevel(S):ROM[R.cityLevel(S,kind)]) : ''), () => {
+  const titles36={mast:'Сигнальная башня · Радиомачта',generator:'Стрельбище · Генератор',command:'Казармы · Штаб флота',workshop:'Кузница · Мастерская',shipyard:'Конюшни · Верфь экспедиций'};
+  openSheet(() => (crowns()&&titles36[kind]||d.n) + (S.b[kind] ? ' · уровень ' + (kind==='academy'?R.academyLevel(S):ROM[R.cityLevel(S,kind)]) : ''), () => {
     const lv = S.b[kind], has = lv != null, L = Math.max(1, lv | 0), Rn = S.run, j = S.job; let info = d.d || '', sp = '';
     if (R.BAL.prod[kind]) { const p = R.BAL.prod[kind]; info += ` ${has ? 'Сейчас' : 'На уровне I'}: ${R.production(S,kind,L).toFixed(1).replace(/\.0$/,'')} в час.`; }
     if (kind === 'warehouse') info += ` Вместимость на уровне ${ROM[R.cityLevel(S,kind)]}: ${R.BAL.capWh.map(n=>nf(n*R.cityLevel(S,kind)*(1+R.bonus(S,'capacity_bonus')))).join(' / ')}.` + (has ? '' : ' Без склада порт вмещает только 1000 / 800 / 100.');

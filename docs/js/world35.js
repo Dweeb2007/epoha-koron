@@ -114,9 +114,22 @@ window.World35={close:()=>current?.(),open:async(rpc,legacy,portrait,scene)=>{
  <div class="pin menu">${icon('armies','stat_attack','Армии')}${icon('team','action_alliance','Альянс')}${icon('logs','action_mail','Сводки')}${btn('planet','<i>'+globe+'</i><b>Земля</b>','orb')}${icon('close','action_home','Город','big')}</div>
  ${btn('cancel','Выберите новую цель · Отмена','pin retarget glass')}
  </div><div class="sheet" hidden></div><div role="status" class="pin notice glass" hidden></div>`;
- document.body.append(d);d.showModal();scene?.();
+ window.Air36?.unpreview();document.body.append(d);d.showModal();scene?.();
  const el=s=>d.querySelector(s),sheet=el('.sheet'),toast=el('.notice'),hud=el('.hud35'),canvas=el('canvas');
- const map=window.Map35(canvas,pick,(x,y,span)=>{el('.coords').textContent=`Сезон ${data?.season||1}  ·  ${((9000-y)/100).toFixed(2)}°  ${((x-18000)/100).toFixed(2)}°`});
+ let latLon='',airTimer=0,airSpan=19000;
+ const map=window.Map35(canvas,pick,(x,y,span)=>{if(window.Air36){airSpan=span;latLon=((9000-y)/100).toFixed(2)+'°  '+((x-18000)/100).toFixed(2)+'°';return}el('.coords').textContent=`Сезон ${data?.season||1}  ·  ${((9000-y)/100).toFixed(2)}°  ${((x-18000)/100).toFixed(2)}°`});
+ const A=window.Air36,weatherFX=A?.effects(d,el('.hud35'));
+
+ if(A){
+  const label=el('.coords');label.classList.add('air36');label.title='Погода и освещение';label.setAttribute('role','button');label.tabIndex=0;
+  label.onclick=()=>A.menu(true);label.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')label.click()};
+  function paintWeather(){
+   if(document.hidden||!d.open)return;
+   const s=A.state();map.climate?.(s);weatherFX.draw(performance.now(),s,airSpan>3800?0:airSpan>1500?.35:1);
+   const txt='Сезон '+(data?.season||1)+' · '+A.title(s);if(label.textContent!==txt)label.textContent=txt;if(label.title!==latLon)label.title=latLon
+  }
+  airTimer=setInterval(paintWeather,80)
+ }
  let data,dead=false,panel='',country=3,code=rawCode(),tick,toastId,job=null,busy=false,last=0,until=0,target=null,redirect=0,layer='all',read=0,failed=false;
  const now=()=>data?data.now+performance.now()-last:0,
  mine=()=>data.marches.filter(m=>m.pid===data.me),
@@ -128,7 +141,7 @@ window.World35={close:()=>current?.(),open:async(rpc,legacy,portrait,scene)=>{
  open=i=>{if(!data.self||data.season>=4)return true;const n=2**(data.season-1);return i!==4&&Math.floor(order.indexOf(i)/n)===Math.floor(order.indexOf(data.self.land)/n)},
  focus=(o,s=128)=>{hide();map.focus(o.x,o.y,s)},
  planet=()=>{hide();map.focus(18000,8200,Math.max(19000,37000*Math.min(1,canvas.clientHeight/canvas.clientWidth)))};
- const stop=()=>{if(dead)return;dead=true;current=null;clearInterval(tick);clearTimeout(toastId);map.destroy();window.closeMarch35?.();d.close();d.remove();scene?.()};
+ const stop=()=>{if(dead)return;dead=true;current=null;clearInterval(tick);clearTimeout(toastId);clearInterval(airTimer);weatherFX?.remove();map.destroy();window.closeMarch35?.();d.close();d.remove();scene?.()};
  current=stop;
  const say=(s,ms=3300)=>{clearTimeout(toastId);toast.textContent=s;toast.hidden=false;toastId=setTimeout(()=>toast.hidden=true,ms)};
  const hide=()=>{panel='';sheet.hidden=true;sheet.replaceChildren()};
@@ -152,7 +165,7 @@ window.World35={close:()=>current?.(),open:async(rpc,legacy,portrait,scene)=>{
    const r=await req;if(dead)return;
    if(!r?.sites&&!r?.delta)throw Error('snapshot');
    if(!r.sites){r.sites=data.sites;for(const [id,owner,hp,until_ms]of r.delta){const o=site(id);if(o)Object.assign(o,{owner,hp,until_ms})}}
-   data=r;last=performance.now();failed=false;until=last+(r.marches.length?2200:5200);map.update(r);update();
+   data=r;A?.remember(r);last=performance.now();failed=false;until=last+(r.marches.length?2200:5200);map.update(r);update();
   }finally{if(job===req)job=null}
  }
  async function act(p,done){
@@ -225,7 +238,7 @@ window.World35={close:()=>current?.(),open:async(rpc,legacy,portrait,scene)=>{
  function layers(){
   show('layers','Что показать',`<div class="list">${['all','war','res','clan'].map((s,i)=>btn('layer:'+s,['Все объекты','Боевые цели','Ресурсы','Владения'][i],layer===s?'on':'')).join('')}</div>
   <p>Потяните карту пальцем. Разведите два пальца для приближения. Кнопка ⌖ возвращает к вашему городу.</p>
-  ${btn('countries','К списку стран')}${btn('legacy','Карта экспедиций')}`,'right')
+  ${btn('weather',latLon?'Свет и погода · '+latLon:'Свет и погода')+btn('countries','К списку стран')}${btn('legacy','Карта экспедиций')}`,'right')
  }
  function team(){
   const l=data.self,allies=data.players.filter(p=>p.team===l.team),rs=myRallies();
@@ -343,6 +356,7 @@ window.World35={close:()=>current?.(),open:async(rpc,legacy,portrait,scene)=>{
   if(a==='upgrade'||a==='heal')return act({op:a},hq);
   if(a==='home')return focus(data.self);
   if(a==='focus')return focus(target,100);
+  if(a==='weather'){hide();A?.menu(true);return}
   if(a==='plus'||a==='minus')return map.zoom(a==='plus'?1.95:1/1.95);
   if(a==='find')return focus(site(n),170);
   if(a==='layer'){layer=arg;map.layer(layer);return hide()}
