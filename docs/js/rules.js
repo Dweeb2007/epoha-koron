@@ -20,11 +20,11 @@
     tut: { pier: { c: [60, 20, 0], t: 10 }, warehouse: { c: [100, 30, 0], t: 20 }, shipyard: { c: [150, 80, 10], t: 30 }, mast: { t: 5 } },
     landWood: 120,
     ship: [null,
-      { name: 'Почтовик', hp: 600, dmg: 40, arm: 15, spd: 14, cargo: 100 },
-      { name: 'Курьер', hp: 850, dmg: 60, arm: 25, spd: 16, cargo: 160, c: [250, 120, 10], min: 2 },
-      { name: 'Караванщик', hp: 1200, dmg: 85, arm: 35, spd: 18, cargo: 240, c: [600, 300, 35], min: 5 },
-      { name: 'Броненосец', hp: 1500, dmg: 110, arm: 45, spd: 20, cargo: 300, c: [1200, 650, 80], min: 15 },
-      { name: 'Флагман', hp: 2000, dmg: 145, arm: 60, spd: 22, cargo: 400, c: [2400, 1300, 160], min: 45 }],
+      { name: 'Дозорный отряд', hp: 600, dmg: 40, arm: 15, spd: 14, cargo: 100 },
+      { name: 'Конный разъезд', hp: 850, dmg: 60, arm: 25, spd: 16, cargo: 160, c: [250, 120, 10], min: 2 },
+      { name: 'Походный отряд', hp: 1200, dmg: 85, arm: 35, spd: 18, cargo: 240, c: [600, 300, 35], min: 5 },
+      { name: 'Тяжёлый отряд', hp: 1500, dmg: 110, arm: 45, spd: 20, cargo: 300, c: [1200, 650, 80], min: 15 },
+      { name: 'Королевская гвардия', hp: 2000, dmg: 145, arm: 60, spd: 22, cargo: 400, c: [2400, 1300, 160], min: 45 }],
     node: {   // узлы сбора (таблица resource_nodes, первый уровень): что дают, сколько всего, сколько за раз, как часто, когда восстановятся; st — где хранится остаток
       M: Object.assign({ r: 'metal', st: 'mine' }, GD.NODE.metal), F: Object.assign({ r: 'wood', st: 'grove' }, GD.NODE.wood)
     },
@@ -35,11 +35,11 @@
   const MAP = {
     id: 'demo_01',
     nodes: {
-      H: { name: 'Тихая Гавань', x: 330, y: 690 },
-      B: { name: 'Сигнальный буй', x: 760, y: 500 },
-      K: { name: 'Станция «Кромка»', x: 1180, y: 300 },
+      H: { name: 'Столица', x: 330, y: 690 },
+      B: { name: 'Сторожевой пост', x: 760, y: 500 },
+      K: { name: 'Застава «Кромка»', x: 1180, y: 300 },
       M: { name: 'Рудник', x: 1130, y: 800 },
-      F: { name: 'Лесной остров', x: 130, y: 560 }
+      F: { name: 'Дубовая роща', x: 130, y: 560 }
     },
     edges: [['H', 'B', 140], ['B', 'K', 140], ['H', 'M', 210], ['M', 'K', 210], ['H', 'F', 80]]
   };
@@ -596,7 +596,7 @@
   const CHAPTERS = {}; ST.TITLES.forEach((t, i) => { if (t) CHAPTERS[i] = t; });
   function objectives(S) {
     if (S.chapter >= ST.FIRST) {   // главы 4–21 — из данных сюжета; после последней — свободный полёт
-      const C = ST.CH[S.chapter]; if (!C) return { chapter: S.chapter, title: 'Обратный рейс', list: [], next: null, end: true };
+      const C = ST.CH[S.chapter]; if (!C) return { chapter: S.chapter, title: 'Свободный поход', list: [], next: null, end: true };
       const v = story(S), T = v.tags, L = [];
       C.steps.forEach((s, i) => {
         if (stSkip(S, s, T)) return; const nn = s.k === 'work' ? need(S, s) : 0, done = i < v.i;
@@ -607,23 +607,23 @@
     const R = S.run, b = S.b, tr = S.ship.trip, six = BAL.seats, L = [];
     const o = (id, text, done) => L.push({ id, text, done: !!done });
     if (S.chapter <= 1) {
-      o('nika', 'Назначить Нику на рейс', S.ship.pilot);
+      o('nika', 'Назначить Нику командиром отряда', S.ship.pilot);
       o('letter', 'Открыть письмо Брама', S.fl.bram);
-      o('fly', 'Вылететь к станции «Кромка»', R.docked || (tr && tr.kind === 'run'));
-      o('tether', 'Повесить двигатель на страховочный трос', R.engine !== 'aboard');
-      o('board', 'Принять на борт шесть человек', R.aboard === six || R.rescued === six);
+      o('fly', 'Отправиться к заставе «Кромка»', R.docked || (tr && tr.kind === 'run'));
+      o('tether', 'Спрятать запасной механизм у ворот', R.engine !== 'aboard');
+      o('board', 'Принять шесть жителей в обоз', R.aboard === six || R.rescued === six);
     } else if (S.chapter === 2) {
-      o('home', 'Вернуться в Тихую Гавань', R.rescued === six || (S.ship.at === 'H' && !tr));
-      o('pier', 'Починить причал', S.pier);
-      o('land', 'Высадить людей', R.rescued === six);
+      o('home', 'Вернуться в столицу', R.rescued === six || (S.ship.at === 'H' && !tr));
+      o('pier', 'Восстановить городские ворота', S.pier);
+      o('land', 'Принять спасённых жителей', R.rescued === six);
     } else if (S.chapter === 3) {
       o('ticket', 'Открыть билет Леи', S.mail.some(m => m.id === 'leya' && m.read));
       o('wh', 'Построить склад', (b.warehouse | 0) >= 1);
-      o('engine', 'Вернуть двигатель с «Кромки»', R.engine === 'port' || R.engine === 'installed');
-      o('mast', 'Поставить двигатель на радиомачту', R.engine === 'installed');
-      o('yard', 'Запустить верфь', (b.shipyard | 0) >= 1);
-      o('scout', 'Отправить Нику к пустым причалам у буя', S.fl.clocks);
-      o('radio', 'Включить приёмник', S.fl.mira);
+      o('engine', 'Забрать механизм из тайника «Кромки»', R.engine === 'port' || R.engine === 'installed');
+      o('mast', 'Восстановить сигнальную башню', R.engine === 'installed');
+      o('yard', 'Восстановить походную мастерскую', (b.shipyard | 0) >= 1);
+      o('scout', 'Отправить Нику на разведку к сторожевому посту', S.fl.clocks);
+      o('radio', 'Расшифровать донесение', S.fl.mira);
     }
     return { chapter: S.chapter, title: CHAPTERS[S.chapter], list: L, next: L.find(x => !x.done) || null };
   }

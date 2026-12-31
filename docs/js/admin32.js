@@ -73,7 +73,7 @@ async function load(u,notice){
  if(u){
  button(main,'‹ К списку',()=>load());
  const x=card(data.nick+' · версия '+data.rev+'\n'+res(data.w));node('small',u,x);
- for(const [no,t,hp,status,loc] of data.ships||[])node('div','Флот '+no+' · T'+t+' · '+hp+' HP · '+status+' · '+loc,x);
+ for(const [no,t,hp,status,loc] of data.ships||[])node('div','Армия '+no+' · T'+t+' · '+hp+' HP · '+status+' · '+loc,x);
  if(!data.admin)button(x,data.blocked?'Разблокировать':'Заблокировать',()=>confirm32(data.nick+' · '+(data.blocked?'разблокировка':'блокировка'),data.blocked?'unban':'ban',{u},''));
  node('h3','Компенсация · от 1 до 10 000',main);
  for(const [resource,label] of Object.entries({wood:'Дерево',metal:'Металл',crystal:'Кристаллы'}))button(main,label,()=>confirm32(data.nick+' · '+label,'grant',{u,resource,rev:data.rev},'1',true));
@@ -87,7 +87,7 @@ async function load(u,notice){
  ['Игроки','Альянсы','События','Нарушения','Журнал','Сервер'].forEach((n,i)=>button(nav,n,()=>{tab=i;q='';skip=0;load()}).setAttribute('aria-current',i===tab));
  if(tab<2){const field=input(main,tab?'Название или тег':'Ник или ID',q);const find=()=>{q=field.value;skip=0;load()};field.onkeydown=e=>{if(e.key==='Enter')find()};button(main,'Поиск',find)}
  if(tab===0){
- for(const p of data.players||[]){const el=card(p.nick+' · глава '+p.chapter+(p.blocked?' · заблокирован':''));node('small',p.id+' · '+when(p.seen),el);button(el,'Порт и флот',()=>load(p.id))}
+ for(const p of data.players||[]){const el=card(p.nick+' · глава '+p.chapter+(p.blocked?' · заблокирован':''));node('small',p.id+' · '+when(p.seen),el);button(el,'Порт и армия',()=>load(p.id))}
  if(skip)button(main,'Назад',()=>{skip-=30;load()});if(data.players?.length===30)button(main,'Далее',()=>{skip+=30;load()})
  }
  if(tab===1)for(const g of data.guilds||[])button(card('['+g.tag+'] '+g.name+'\nКазна · 🪵 '+g.wood+'   ⚙ '+g.metal),'Переименовать',()=>confirm32(g.name+' · новое название (3–24 символа)','rename',{u:g.id,old:g.name},g.name,true));

@@ -61,7 +61,7 @@ function craft(kind,tier,red,angle){
  ctx.fillStyle=med?'#65ffbf':'#ffefb3';ctx.fill(new Path2D(marks[kind]||marks.guard),'evenodd');ctx.restore();
  frames.set(id,pic);return pic
 }
-const types={guard:'Броненосцы',jet:'Перехватчики',gun:'Артиллерия',bomb:'Бомбардировщики',medic:'Ремонтные',scout:'Разведчики',haul:'Транспортники',board:'Абордажные'};
+const types={guard:'Тяжёлая пехота',jet:'Кавалерия',gun:'Артиллерия',bomb:'Осадные войска',medic:'Ремонтные',scout:'Разведчики',haul:'Транспортники',board:'Штурмовые'};
 const forms={ring:'Кольцо · защита',shield:'Щит · броня',arrow:'Стрела · скорость',line:'Линия · огонь',wedge:'Клин · атака',spread:'Рассеивание · меньше потерь'};
 const key=f=>f.home+'#'+f.no;
 const skins=new WeakMap();
@@ -102,11 +102,11 @@ function escort(c,img,f,x,y,size,enemy,t=0,map=false){
 }
 function setup({root,get,send,srv,sprite,node,busy,tell}){
  const box=document.createElement('div');box.id='wing8';box.hidden=true;root.append(box);
- box.innerHTML=`<canvas aria-label="Поле боя эскадр"></canvas><header><button data-x>‹ Карта</button><strong></strong><button data-arm>Верфь и строй</button></header><div class="w8fleet"><img src="kv/cap/nika.webp" alt=""><div><b></b><progress></progress><small></small></div></div><div class="w8nav"><button data-auto>Авто</button><button data-fire>Залп</button><button data-power="shield">Щит</button><button data-power="boost">Форсаж</button><button data-back>Отход</button></div><aside hidden role="dialog" aria-label="Верфь и строй"></aside>`;
+ box.innerHTML=`<canvas aria-label="Поле боя армий"></canvas><header><button data-x>‹ Карта</button><strong></strong><button data-arm>Казармы и строй</button></header><div class="w8fleet"><img src="kv/cap/nika.webp" alt=""><div><b></b><progress></progress><small></small></div></div><div class="w8nav"><button data-auto>Авто</button><button data-fire>Залп</button><button data-power="shield">Щит</button><button data-power="boost">Форсаж</button><button data-back>Отход</button></div><aside hidden role="dialog" aria-label="Казармы и строй"></aside>`;
  const $=q=>box.querySelector(q),canvas=$('canvas'),c=canvas.getContext('2d'),panel=$('aside');
  const ships=Object.keys(types);
- const roles=['Против перехватчиков','Скорость и охота на пушки','Против броненосцев','Против стен и боссов','Спасают эскорт','Больше обзор','Больше трюм','Против транспорта и пушек'];
- const names=['Броненосец','Перехватчик','Артиллерия','Бомбардир','Ремонтник','Разведчик','Транспорт','Абордажник'];
+ const roles=['Против перехватчиков','Скорость и охота на пушки','Против тяжёлой пехоты','Против стен и боссов','Спасают эскорт','Больше обзор','Больше трюм','Против транспорта и пушек'];
+ const names=['Тяжёлый пехотинец','Перехватчик','Артиллерия','Осадный мастер','Ремонтник','Разведчик','Транспорт','Штурмовик'];
  function diagram(k){
   const dots=Array.from({length:8},(_,i)=>{
    const a=i*Math.PI/4,h=i%2?1:-1,j=Math.floor(i/2);
@@ -119,20 +119,20 @@ function setup({root,get,send,srv,sprite,node,busy,tell}){
   }).join('');
   return `<svg viewBox="0 0 120 68" aria-hidden="true"><ellipse cx="60" cy="34" rx="51" ry="28" fill="#062c51" stroke="#4886ae" stroke-dasharray="3 4"/>${dots}<path d="M50 26L72 34L50 42L54 34Z" fill="#ffae34" stroke="#fff2ac" stroke-width="2"/></svg>`
  }
- panel.innerHTML=`<div class="wdHead"><span>Верфь и строй</span><output></output><button data-done>Готово</button></div>
+ panel.innerHTML=`<div class="wdHead"><span>Казармы и строй</span><output></output><button data-done>Готово</button></div>
  <div class="wdTabs"><button data-tab="kind">Класс</button><button data-tab="aux">Второй</button><button data-tab="form">Строй</button><button data-tab="dock">Док</button><button data-tab="sets">Составы</button><button data-tab="log">Отчёты</button></div>
  <div class="wdBody"><div id="grade12"></div><div id="dock12"></div><div id="wingKind" class="wdGrid">${ships.map((k,i)=>`<button data-ship="${k}"><img alt=""><span>${names[i]}</span><small>${roles[i]}</small></button>`).join('')}<button data-ship="none"><span>Один класс</span><small>Убрать второй</small></button></div>
  <div id="wingForm" class="wdGrid">${Object.entries(forms).map(([k,v])=>`<button data-form="${k}">${diagram(k)}<span>${v.split(' · ')[0]}</span><small>${v.split(' · ')[1]}</small></button>`).join('')}</div>
  <p></p><em></em>
- <details><summary>Как управлять флотом</summary>Коснитесь своей половины поля, чтобы сменить позицию. Ближе к центру залп сильнее. Щит и форсаж действуют 15 секунд и перезаряжаются вместе. Золотая стрелка на схеме — флагман.</details></div>`;
+ <details><summary>Как управлять армией</summary>Коснитесь своей половины поля, чтобы сменить позицию. Ближе к центру залп сильнее. Щит и форсаж действуют 15 секунд и перезаряжаются вместе. Золотая стрелка на схеме — флагман.</details></div>`;
  let tab='form',stamp='';
  let batch=100,preview=0;
- const grades=['','Учебный','Патрульный','Военный','Имперский','Небесный'];
+ const grades=['','Учебный','Патрульный','Военный','Имперский','Королевский'];
  function yard(op,value=0){send('yard',{op,value:String(value)})}
  function draw12(j,w,dock){
   const y=j.yard,area=$('#dock12'),extra=['dock','sets','log'].includes(tab);
   area.hidden=!extra;$('#grade12').hidden=extra||tab==='form';
-  if(!y){area.hidden=false;area.textContent='Синхронизация верфи…';$('#wingKind').hidden=true;return}
+  if(!y){area.hidden=false;area.textContent='Синхронизация казарм…';$('#wingKind').hidden=true;return}
   const lock=!dock||busy(),rank=preview||w.tier;
   const make=(parent,tag,label)=>{const z=document.createElement(tag);z.textContent=label;parent.append(z);return z};
   const btn=(p,label,fn,disabled=lock,active=false)=>{const b=make(p,'button',label);b.disabled=disabled;b.onclick=fn;b.setAttribute('aria-pressed',active);return b};
@@ -171,19 +171,19 @@ function setup({root,get,send,srv,sprite,node,busy,tell}){
     btn(actions,!q?(build?'Резерв заполнен':'Нет тяжёлых повреждений'):(build?'Построить ':'Ремонт ')+q+' · '+wood+' дер. / '+metal+' мет. · '+Math.ceil(5+q*(build?.1:.05))+' с'+(poor?' · Мало ресурсов':''),()=>yard(op,batch),lock||!q||poor||y.jobs.length>=3);
    }
    for(const job of y.jobs)make(area,'div',(job.op==='build'?'Постройка':'Ремонт')+' × '+job.qty+' · '+Math.max(0,Math.ceil((job.end-srv())/1000))+' с до готовности');
-   make(area,'small','Верфь и ремонтный док отправляют корабли в резерв. Пополнение в порту. Лёгкие повреждения устраняются там бесплатно. В PvP, перехватах и осадах часть кораблей теряется навсегда. Зал 5 и академия 25 дают 200 000 мест.');
+   make(area,'small','Казармы и ремонтный док отправляют отряды в резерв. Пополнение в порту. Лёгкие повреждения устраняются там бесплатно. В PvP, перехватах и осадах часть отрядов теряется навсегда. Зал 5 и академия 25 дают 200 000 мест.');
   }else if(tab==='sets'){
-   make(area,'div','Сохраняются оба класса, поколение и построение текущего флота.');
+   make(area,'div','Сохраняются оба класса, поколение и построение текущего армии.');
    for(let i=1;i<=3;i++){
     const s=y.sets[i],r=row(area);
     make(r,'div',i+' · '+(s?types[s.kind]+(s.aux?' + '+types[s.aux]:'')+' T'+s.tier+' · '+forms[s.form].split(' · ')[0]:'Свободно'));
     btn(r,s?'Перезаписать':'Сохранить',()=>yard('save',i));btn(r,'Применить',()=>yard('use',i),lock||!s);
    }
   }else{
-   make(area,'div',y.log.length?'Последние боевые обмены · '+y.log.length+'/20':'У этого флота ещё нет боевых отчётов.');
+   make(area,'div',y.log.length?'Последние боевые обмены · '+y.log.length+'/20':'У этого армии ещё нет боевых отчётов.');
    for(const e of y.log){
     const d=make(area,'details','');
-    make(d,'summary',new Date(e.ts).toLocaleString('ru-RU')+' · '+({intercept:'Перехват',siege:'Осада',pvp:'Бой флотов',boss:'Босс',pirate:'Пираты'}[e.mode]||'Бой')+' · Урон '+e.out+' / −'+e.hp+' HP');
+    make(d,'summary',new Date(e.ts).toLocaleString('ru-RU')+' · '+({intercept:'Перехват',siege:'Осада',pvp:'Бой армий',boss:'Босс',pirate:'Разбойники'}[e.mode]||'Бой')+' · Урон '+e.out+' / −'+e.hp+' HP');
     make(d,'div',e.enemy+' · '+types[e.kind]+(e.aux?' + '+types[e.aux]:'')+' · '+forms[e.form]+' · В строю '+e.before+' → '+e.after+' · Лёгкие '+e.light+' · Тяжёлые '+e.heavy+' · Потеряно '+e.lost);
    }
   }
@@ -215,12 +215,12 @@ function setup({root,get,send,srv,sprite,node,busy,tell}){
   draw12(j,w,dock);
   if(['log','sets','dock'].includes(tab))$('aside p').textContent=!dock&&tab!=='log'?'Для изменений вернитесь в порт.':'';
   const roster=j.stage4?.captains||[],lead=roster.find(r=>r.id===w.pilot),mate=roster.find(r=>r.assistant===f.no);
-  $('aside em').textContent=(({nika:'Ника · манёвр каждую секунду',bram:'Брам · перезарядка 35 с',iva:'Ива · −10% входящего урона',klim:'Клим · +10% урона',tikhon:'Тихон · ремонт дешевле',mira:'Мира · +18% урона с фланга'})[w.pilot]|| (lead?lead.name+' · ур. '+lead.level:'Капитана можно назначить в порту'))+(mate?' · Помощник '+mate.name:'');
+  $('aside em').textContent=(({nika:'Ника · манёвр каждую секунду',bram:'Брам · перезарядка 35 с',iva:'Ива · −10% входящего урона',klim:'Клим · +10% урона',tikhon:'Тихон · ремонт дешевле',mira:'Мира · +18% урона с фланга'})[w.pilot]|| (lead?lead.name+' · ур. '+lead.level:'Полководца можно назначить в порту'))+(mate?' · Помощник '+mate.name:'');
  }
  const positions=new Map();
  let raf,aim='',auto=false,units=[],last=0,after=0,point=null,from='',page=0;
  function close(){positions.clear();box.hidden=true;canvas.width=canvas.height=1;cancelAnimationFrame(raf);auto=false;point=null;aim='';panel.hidden=true}
- function open(){if(!get()?.fleet?.wing)return tell('Эскадра загружается');close();box.hidden=false;from=get().fleet.node;page=0;last=0;raf=requestAnimationFrame(render)}
+ function open(){if(!get()?.fleet?.wing)return tell('Армия загружается');close();box.hidden=false;from=get().fleet.node;page=0;last=0;raf=requestAnimationFrame(render)}
  let flare=-10000;
  function fire(){const o=units.find(z=>z.id===aim&&z.red);if(!o||busy())return;
   after=performance.now()+3000;flare=performance.now();send(o.f.wall?'siege':o.npc?'attack':'attack_player',o.npc?{}:{home:o.f.home,enemyFleet:String(o.f.no)})}
@@ -254,7 +254,7 @@ function setup({root,get,send,srv,sprite,node,busy,tell}){
   const allies=local.filter(o=>!o.hostile&&o.alliance&&o.alliance===j.alliance?.tag),foes=local.filter(o=>o.hostile);
   const npc=j.targets.find(o=>o.node===here&&['pirate','boss'].includes(o.kind)&&o.remaining>0);
   if(j.fort&&!j.fort.blocked&&!j.fort.own&&j.fort.hp>0&&stationary)foes.unshift({wall:true,npc:true,name:'Бастион '+j.fort.hp,hp:j.fort.hp,maxHp:3000,tier:1,home:here,no:0});
-  if(npc&&stationary)foes.push({npc:true,name:npc.config.name||'Пираты',hp:npc.remaining,maxHp:npc.config.hp,tier:3,home:here,no:0});
+  if(npc&&stationary)foes.push({npc:true,name:npc.config.name||'Разбойники',hp:npc.remaining,maxHp:npc.config.hp,tier:3,home:here,no:0});
   const mass=allies.length>=6||foes.length>6;units=[];const sz=Math.min(W*.185,H*.30),y=H*.49;
   function add(o,x,y,s,red,mine){
    if(!mass&&o.wing?.px){x=W*(red?1-o.wing.px/100:o.wing.px/100);y=H*o.wing.py/100;
@@ -275,16 +275,16 @@ function setup({root,get,send,srv,sprite,node,busy,tell}){
   let target=units.find(x=>x.red&&x.id===aim);if(!target){if(aim)auto=false;target=units.find(x=>x.red);aim=target?.id||''}
   const can=stationary&&!j.fort?.blocked&&!!target&&(target.npc?f.status==='idle':(!!cap||!!j.fort)&&j.chapter>=6)&&f.status!=='combat'&&target.f.status!=='combat'&&f.until<=now&&f.hp>0&&!busy();
   if(auto&&can&&t>after&&!document.hidden&&panel.hidden)fire();
-  const loc=node(here)?.name||'Небесный путь';
-  $('strong').textContent=!stationary?'Флот в пути':j.fort?(j.fort.blocked?(j.fort.fire>now?'Пожар · порт защищён':'Порт под защитой'):j.fort.hp?'Стены · '+j.fort.hp+'/3000':'Порт под защитой'):cap?loc+' · '+Math.ceil((cap.end-now)/1000)+' с':target&&!target.npc?'Откройте захват для PvP':target?loc:'Нет противников · '+loc;
+  const loc=node(here)?.name||'Королевский путь';
+  $('strong').textContent=!stationary?'Армия в пути':j.fort?(j.fort.blocked?(j.fort.fire>now?'Пожар · порт защищён':'Порт под защитой'):j.fort.hp?'Стены · '+j.fort.hp+'/3000':'Порт под защитой'):cap?loc+' · '+Math.ceil((cap.end-now)/1000)+' с':target&&!target.npc?'Откройте захват для PvP':target?loc:'Нет противников · '+loc;
   if(mass)$('strong').textContent=(1+allies.length)+' × '+foes.length+' · '+(target?.f.name||'')+(cap?' · '+Math.ceil((cap.end-now)/1000)+' с':'');
   const face=$('.w8fleet img');
   if(face.dataset.pilot!==(w.pilot||'-')){
    face.dataset.pilot=w.pilot||'-';
    face.src=/^(nika|bram|iva|tikhon|klim|mira|maren|yara)$/.test(w.pilot)?'kv/cap/'+w.pilot+'.webp':'kv/ui/action_captain.webp';
-   face.alt=j.stage4?.captains?.find(r=>r.id===w.pilot)?.name||'Флот';
+   face.alt=j.stage4?.captains?.find(r=>r.id===w.pilot)?.name||'Армия';
   }
-  $('b').textContent='Флот '+f.no+' · '+f.hp+' / '+f.maxHp+' HP';$('progress').max=f.maxHp;$('progress').value=f.hp;
+  $('b').textContent='Армия '+f.no+' · '+f.hp+' / '+f.maxHp+' HP';$('progress').max=f.maxHp;$('progress').value=f.hp;
   $('.w8fleet small').textContent=(w.aux?types[w.kind].slice(0,3)+' + '+types[w.aux].slice(0,3):types[w.kind])+' T'+w.tier+' · '+w.count+'/'+w.cap;
   $('[data-fire]').textContent=target?.f.wall?'Осада':'Залп';$('[data-fire]').disabled=!can;$('[data-auto]').disabled=!auto&&!can;$('[data-auto]').textContent=auto?'Стоп':'Авто';
   $('[data-back]').disabled=busy()||here===f.home||!['capture','idle'].includes(f.status);

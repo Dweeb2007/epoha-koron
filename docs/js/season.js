@@ -73,7 +73,7 @@ function arena(board,m){
 lastBoard=board;if(failed)return;try{renderer??=create();renderer(board)}catch{failed=true}}
 function notify(title){
  const box=document.createElement('div');box.className='s7-alert';box.textContent=title;box.setAttribute('role','status');document.body.append(box);setTimeout(()=>box.remove(),5000);
- if(document.hidden&&notice&&window.Notification?.permission==='granted')navigator.serviceWorker?.ready.then(r=>r.showNotification('Небесный караван',{body:title,tag:'sky-event'})).catch(()=>{})
+ if(document.hidden&&notice&&window.Notification?.permission==='granted')navigator.serviceWorker?.ready.then(r=>r.showNotification('Королевский караван',{body:title,tag:'sky-event'})).catch(()=>{})
 }
 let timer,previous;
 const native=()=>window.Capacitor?.isNativePlatform?.()?window.Capacitor.Plugins?.LocalNotifications:null;
@@ -87,7 +87,7 @@ function schedule(j){
   if(due.get(id)===eta)continue;due.set(id,eta);
   queue=queue.then(async()=>{
    await plugin.cancel({notifications:[{id}]});
-   if(eta&&notice&&due.get(id)===eta)await plugin.schedule({notifications:[{id,title:'Небесный караван',body:'Проверьте прибытие флота №'+(id-7300),schedule:{at:new Date(Date.now()+ms)}}]});
+   if(eta&&notice&&due.get(id)===eta)await plugin.schedule({notifications:[{id,title:'Королевский караван',body:'Проверьте прибытие армии №'+(id-7300),schedule:{at:new Date(Date.now()+ms)}}]});
   }).catch(()=>{due.delete(id)});
  }
 }
@@ -102,11 +102,11 @@ function update(j){
  if(previous?.key===key){
  if(match&&!match.finished&&match.id!==previous.match)notify('Бой 4×4 начался');
  if(j.stage7?.partners.some(p=>p.incoming&&!p.active&&!previous.offers.includes(p.id)))notify('Поступило предложение договора');
- if(previous.flying&&j.fleet.status==='idle'&&previous.no===j.fleet.no)notify('Флот №'+j.fleet.no+' завершил рейс');
+ if(previous.flying&&j.fleet.status==='idle'&&previous.no===j.fleet.no)notify('Армия №'+j.fleet.no+' завершил рейс');
  }
  previous={key,match:match?.id,offers:j.stage7?.partners.filter(p=>p.incoming&&!p.active).map(p=>p.id)||[],flying:['travel','trade','contract','mission','tow'].includes(j.fleet.status),no:j.fleet.no};
  clearTimeout(timer);const ms=j.fleet.until-j.serverTime;
- if(!native()&&previous.flying&&ms>0&&ms<2147483647)timer=setTimeout(()=>{if(document.hidden)notify('Расчётное время прибытия флота №'+j.fleet.no+'. Откройте карту для проверки.')},ms);
+ if(!native()&&previous.flying&&ms>0&&ms<2147483647)timer=setTimeout(()=>{if(document.hidden)notify('Расчётное время прибытия армии №'+j.fleet.no+'. Откройте карту для проверки.')},ms);
 }
 async function alerts(b){
  try{if(native()){

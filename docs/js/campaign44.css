@@ -1,0 +1,20 @@
+/* Solid overland campaign, independent of the 3D city and world renderers. */
+#mw.campaign44{background:#7d985c url(../kv/bg/campaign44.webp) center/100% 100% no-repeat;border:3px solid #b7a174;box-shadow:0 0 60px #263d2a}
+#map{background:linear-gradient(#253d2ad9,#253d2ad9),url(../kv/bg/campaign44.webp) center/cover!important}
+#mw.campaign44 #routes,#mw.campaign44 #mship{display:block!important}
+#mw.campaign44 #mship{width:100px;filter:drop-shadow(0 5px 3px #152514aa)}
+#mw.campaign44 #mship img{animation:none;filter:drop-shadow(0 0 8px #fff8c680);border-radius:50%;background:#32433566}
+#mw .landNode44{width:135px;height:135px;display:grid;place-items:center;transform:translate(-50%,-65%);border:4px solid #c8b483;border-radius:50%;background:radial-gradient(circle at 35% 25%,#658170,#17352f);box-shadow:0 7px 12px #263422ba;padding:8px;overflow:visible;cursor:pointer}
+#mw .landNode44>img{width:112px;height:112px;object-fit:contain;pointer-events:none;filter:drop-shadow(0 3px 4px #182c24)}
+#mw .landNode44 .nm{position:absolute;top:100%;bottom:auto;left:50%;width:max-content;max-width:270px;transform:translateX(-50%);white-space:normal;line-height:1.15;background:#162c29ec;border:2px solid #c7aa65;color:#fff0ca;padding:7px 12px;font-size:24px;border-radius:15px;text-shadow:0 1px 2px #000}
+#mw .landNode44.sel,#mw .landNode44.hint{border-color:#ffdfa1;box-shadow:0 0 0 7px #ffda6d88,0 5px 15px #192b19}
+.landQuest44{position:absolute;top:-13px;right:-9px;width:39px;height:39px;border-radius:50%;display:grid;place-items:center;background:#a3412c;border:3px solid #ffdd82;color:#fff;font-weight:900;font-size:25px}
+#mission,#mission.calm,.g3 #mission,.g3 #mission.calm{background:#354238 var(--campaign-scene, url(../kv/bg/campaign44.webp)) center/cover no-repeat!important}
+#mission>img,#mission #mRope,#mission #mLab,#mission #xfx,#mw #mfx{display:none!important}
+#mission::before{display:block!important;background:linear-gradient(0deg,#192925d9 0%,#19292522 52%,#18272522 100%)!important;pointer-events:none}
+#mission.fog::after{display:none}
+#mission #mP{background:linear-gradient(160deg,#243e37f3,#132922fa);border:1px solid #c7ac77;box-shadow:0 6px 24px #10221cb5;max-height:64vh;overflow-y:auto}
+#mission #mP .body{overflow:visible}
+#mission #mP p{color:#fff2d9}
+#mission #mP .sd{color:#d0d9c7}
+@media(max-width:720px){#mission #mP{width:calc(100vw - var(--sl) - var(--sr) - 1.5rem);bottom:calc(.75rem + var(--sb));max-height:58vh}#mission #mP .body{padding:.8rem 1rem}#mission #mP .acts{flex-wrap:wrap}}
