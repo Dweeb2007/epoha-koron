@@ -1,0 +1,147 @@
+/* Art direction: weathered brass, forest-green leather, dark oceanic slate.
+   Only visual properties and responsive illustration sizes; existing menus,
+   keyboard controls, click targets, safe areas and server actions are retained. */
+:root{
+ --c42-night:#101c24;--c42-deep:#152a31;--c42-panel:#213b42;--c42-lift:#315057;
+ --c42-ink:#fff3db;--c42-muted:#c3d5d0;--c42-gold:#e9c381;--c42-brass:#967344;
+ --c42-edge:1px solid #9c8357;--c42-shadow:0 5px 16px #09151885,inset 0 1px #e9c38138;
+ --c42-surface:radial-gradient(ellipse at 20% 0%,#36585b55,transparent 65%),linear-gradient(150deg,#263f46,#14272e 75%);
+ --c42-button:linear-gradient(180deg,#3b5d5e,#203c40 57%,#172e34);
+ --c42-primary:linear-gradient(180deg,#eace89,#c5964c 80%,#9a672d);
+ --c42-card:linear-gradient(145deg,#304a4d,#1c3339);
+}
+body :is(#shP,.pan,#atlasStage4,#atlasAlliance,#atlasInfo,#skyRadio,#islandChoices,#profile41,#guest42,#vip40,#march35,#betaPanel,#earth35 .card,#weather36,#air36)[hidden]{display:none!important}
+/* Shared menu panels; legacy modals and the active land map have one vocabulary. */
+body :is(#shP,.pan,#atlasStage4,#atlasAlliance,#atlasInfo,#skyRadio,#islandChoices,#profile41,#guest42,#vip40,#march35,#betaPanel,#earth35 .card,#air36,#weather36){
+ color:var(--c42-ink)!important;background:var(--c42-surface)!important;
+ border:1.5px solid var(--c42-gold)!important;border-radius:15px!important;
+ box-shadow:0 12px 35px #0713188c,inset 0 0 0 3px #0f2027,inset 0 0 0 4px #d1ac6b25!important;
+ scrollbar-color:#a58753 #14282d;
+}
+body :is(#earth35 .card,#march35,#profile41,#guest42,#vip40)::backdrop{background:#0b1b2488}
+body #sheet{background:#0e242c60}
+body :is(#atlasStage4Head,#profile41 header,#guest42 header,#vip40 header,#march35 .mHead,#march35 .mFoot,#atlasAlliance h2,#atlasStage4Title,#skyRadio .rhead,#earth35 .hd){
+ background:linear-gradient(100deg,#162d32,#3e5553 60%,#20343a)!important;
+ border-bottom:1px solid #c6a66a9e;color:#ffe7b1!important;
+}
+body #earth35 .hd{padding:5px 4px 7px 6px;border-radius:9px 9px 3px 3px}
+#earth35 .hd>span{display:flex;gap:7px;align-items:center;min-width:0;overflow-wrap:anywhere}
+#earth35 .hd>span img{width:34px;height:34px;object-fit:contain;flex:none}
+body #shP>h2,body .pan>h2,body .say>em{
+ color:#ffebc3;background:linear-gradient(#426261,#213b3f)!important;border:1px solid #e1b975;border-radius:10px;box-shadow:0 2px 6px #08191e80,inset 0 1px #ffde9d5c;
+ height:4.2rem;top:-2rem;text-shadow:0 1px #13242b;max-width:82%;white-space:normal;text-align:center;
+}
+body :is(.pan,.body,#atlasStage4,#atlasAlliance,#skyRadio,#profile41,#vip40,#guest42) :is(.note:not(.warn),small,.details,.sd){color:var(--c42-muted)}
+body :is(#shP,#atlasStage4,#atlasAlliance,#guest42,#profile41,#vip40,#earth35) :is(.li,.citycard,.stage4-card,.atlas-tech-card,.arow,article,.city-active,.stats>div,.rec>div,.note,.erow,#profile41 section div,.sendlog p){
+ background:var(--c42-card)!important;border:1px solid #6c81756e!important;box-shadow:inset 0 1px #e4c99120,0 2px 4px #0e191b38;
+ border-radius:10px;
+}
+body :is(#shP,#atlasStage4,#atlasAlliance,#earth35,#vip40,#profile41,#guest42,#skyRadio) :is(h2,h3,strong){color:#ffe2a6}
+body :is(#sheet,#atlasStage4,#atlasAlliance,#atlasInfo,#skyRadio,#profile41,#guest42,#vip40,#march35,#earth35,#islandChoices,#portPanels47) :is(button:where(:not(.orb):not(.feed):not(.x):not(.face42):not(.badge20)),select,input:where(:not([type=range]):not([type=checkbox]))){
+ border-color:#7c896e;color:#fff4dc;
+}
+body :is(#sheet,#atlasStage4,#atlasAlliance,#atlasInfo,#skyRadio,#profile41,#guest42,#vip40,#march35,#earth35,#islandChoices,#portPanels47) :is(button:where(:not(.orb):not(.feed):not(.x):not(.face42):not(.badge20):not(.erow)),.atlasBtn){
+ background:var(--c42-button)!important;border-radius:8px;box-shadow:inset 0 1px #f4d4a32e,0 2px 3px #0e1c2050;color:var(--c42-ink);text-shadow:0 1px #0d2024;
+}
+body :is(#sheet,#atlasStage4,#atlasAlliance,#atlasInfo,#skyRadio,#profile41,#guest42,#vip40,#march35,#earth35,#islandChoices) :is(.primary,.go,.on,[aria-pressed=true],[type=submit],[aria-selected=true]){
+ background:var(--c42-primary)!important;color:#28251d!important;border-color:#ffe5a5!important;text-shadow:none!important;font-weight:750;box-shadow:0 2px 3px #08141670,inset 0 1px #fff4c495,inset 0 -2px #98682b70;
+}
+body :is(#sheet,#atlasStage4,#atlasAlliance,#atlasInfo,#skyRadio,#profile41,#guest42,#vip40,#march35,#earth35) :is(.bad,[data-close],[data-x],.x){background:linear-gradient(#a95746,#76382e)!important;color:#fff4db!important;border:1px solid #dbad75!important}
+body :is(#sheet,#atlasStage4,#atlasAlliance,#skyRadio,#profile41,#guest42,#vip40,#march35,#earth35) button:disabled{filter:saturate(.4)!important;opacity:.58;box-shadow:none;cursor:default}
+body :is(#sheet,#atlasStage4,#atlasAlliance,#atlasInfo,#skyRadio,#profile41,#guest42,#vip40,#march35,#earth35) :is(input:not([type=range]):not([type=checkbox]),textarea,select){
+ background:#142d33!important;color:var(--c42-ink)!important;border-color:#788e85!important;accent-color:#dfb777
+}
+body :is(#sheet,#atlasStage4,#atlasAlliance,#profile41,#vip40,#march35,#earth35) :is(progress,input[type=range]){accent-color:#dfb777}
+body #shP .btn:not(.lnk){height:auto;min-height:44px;min-width:min(130px,100%);padding:9px 15px;background:var(--c42-primary)!important;color:#28251d;text-shadow:none;border:1px solid #ffdfa0}
+body #shP .btn.go{background:linear-gradient(#567e4c,#365939)!important;color:white;border-color:#b8d39c}
+body #shP .btn.bad{background:linear-gradient(#a95746,#76382e)!important;color:white}
+body #shP .btn.lnk{background:none!important;color:#f3d89a;text-shadow:none;box-shadow:none;border:none}
+body #shP .citycard-title>img,body .li>img{filter:drop-shadow(0 2px 3px #071a2080)}
+/* The 58 distinct captain arts including roster cards, legendary names and recruit dialogs. */
+.portrait-art42::before{
+ background-image:var(--harbor-art)!important;background-position:var(--portrait-pos42,center)!important;
+ background-size:var(--portrait-size42,cover)!important;background-repeat:no-repeat!important;
+ border-radius:9px;box-shadow:0 0 0 1px #ceaf768f,0 3px 7px #06181c88!important;
+}
+body .captain-card42 h3.portrait-art42{min-height:78px;gap:10px;align-items:center}
+body .captain-card42 h3.portrait-art42::before{width:76px;height:76px;flex:0 0 76px}
+body .captain-card42{position:relative;overflow:hidden}
+body .badge38,body .badge20{overflow:hidden;background:#1c353d}
+body .badge38 img,body .badge20 img{width:100%!important;height:100%!important;object-fit:cover!important;border-radius:50%}
+body #profile41 .faces41{grid-template-columns:repeat(auto-fit,minmax(42px,1fr));gap:5px}
+body #profile41 .faces41 .badge38{width:36px;height:36px}
+body #profile41 .faces41 button{background:#213b43!important}
+body .li.face img,body .pic[src*="kv/cap/"],body img[src*="kv/x/face/"]{border:1px solid #d9b97c;border-radius:10px;object-fit:cover}
+body #story .say:not(.chap)>img{border-radius:12px;object-fit:cover;height:auto;aspect-ratio:1}
+body #earth35{--trim:#e9c381;--glass:linear-gradient(130deg,#203d43f3,#14292fea)}
+body #earth35 :is(.glass,.stock,.eh,.feed,.coords){border-color:#ddbb7899;background:linear-gradient(125deg,#2c4849ed,#122930e5)!important;box-shadow:var(--c42-shadow)}
+body #earth35 .feed{background:linear-gradient(90deg,#152b30c9,#172f3536)!important;border-color:#e5c484;border-left-width:2px;box-shadow:none}
+body #earth35 .orb i{border-color:#d4b275!important;border-width:2px;background:radial-gradient(ellipse at 40% 20%,#466d67,#203e43 60%,#15262d)!important;box-shadow:0 3px 7px #08161c91,inset 0 0 0 1px #f4cf853d}
+body #earth35 .orb b{background:#10272ee6;color:#fff3dc}
+body #earth35 .orb.big i{background:radial-gradient(ellipse at 50% 24%,#657a50,#304e45 60%,#182f35)!important;border-color:#ffde95!important}
+body #earth35 .zoom button{border:1px solid #dcb977}
+body #earth35 .stock img{object-fit:contain}
+body #earth35 .army-portraits42{display:flex;align-items:center;gap:8px;padding:7px;border-radius:10px;background:var(--c42-card);border:1px solid #b49a5c77}
+.army-portraits42>div{display:flex;align-items:center;gap:3px;flex-direction:column;font-size:12px}
+.army-portraits42 img{width:54px;height:54px;object-fit:cover;border:1px solid #dabb80;border-radius:8px}
+.army-portraits42 strong{font-size:20px;margin-left:auto;text-align:right}
+.army-portraits42 small{font-size:11px}
+/* Army creation uses actual painted portraits and unit icons at every screen size. */
+body #march35 .mFace{overflow:hidden;background:#18333b!important}
+body #march35 .mFace img{height:clamp(80px,20svh,176px);max-width:100%;display:block;object-fit:cover;aspect-ratio:1}
+body #march35 .mCard{background:#162e35;border-color:#ddb977}
+body #march35 .mCard>span{background:#3e5349!important;font-weight:750}
+body #march35 .mCard+.mCard>span{background:#534848!important}
+body #march35 .mUnitArt42{width:100%;height:auto;max-height:54px;object-fit:contain;display:block}
+body #march35 .mUnit{border-color:#70807670}
+body #march35 .mBar>div{background:linear-gradient(#d7c68e,#9b773d)}
+body #march35 .mFoot button{background:linear-gradient(#a95746,#76382e)!important}
+body #march35 .mAdj button{padding:0}
+@media(max-width:750px){
+ body #march35 .mUnit{grid-template-columns:34px minmax(0,1fr) 125px}
+ body #march35 .mUnitArt42{display:block}
+}
+@media(max-width:420px){
+ body #march35 .mUnit{grid-template-columns:30px minmax(0,1fr) 114px;gap:4px}
+ body #march35 .mAdj{grid-template-columns:27px minmax(0,1fr) 27px;gap:2px}
+ body #march35 .mFace img{height:105px}
+ body .captain-card42 h3.portrait-art42{min-height:58px}
+ body .captain-card42 h3.portrait-art42::before{width:56px;height:56px;flex-basis:56px}
+}
+/* City and world HUD share material trims and painted symbols, without
+   changing established positions or touch/keyboard actions. */
+body #game #hud.city35 :is(#hero38,#res,#plate,#side .nb,#foldCity35,#portZoom button),body #game #hud :is(#worldButton,#swap){
+ background:var(--c42-button)!important;border:1px solid #e4bf7f!important;box-shadow:var(--c42-shadow)!important;color:#fff3dd!important
+}
+body #game #hud.city35 :is(#worldButton,#swap){border-radius:50%!important}
+body #game #hud.city35 #cityBar35 button img{background:radial-gradient(ellipse at 45% 20%,#496b60,#1b3438)!important;border-color:#d7b478!important;box-shadow:0 3px 7px #0b24269c,inset 0 0 0 1px #e6c58c49}
+body #game #hud.city35 #cityBar35 button span{color:#fff4d8;text-shadow:0 1px 3px #061a1e}
+body #game #hud.city35 #hero38 em{background:linear-gradient(#c78c4a,#875129)!important;color:#fff1ca}
+body #game #hud.city35 #quick35 #cityChat35,body #atlas #peek36{background:linear-gradient(90deg,#172c33c9,#19343735)!important;border-color:#d5b57572;box-shadow:none}
+body #game #hud.city35 #ordersCity35 button{border-color:#cdb48285;background:var(--c42-button)!important}
+body #atlas #skyRadio article.s9mine,body #skyRadio article.s9mine{background:#375d50!important}
+body #skyRadio article{background:#293f43!important}
+body #atlasStage4 .bag21 button,body #portPanels47 .bag21 button{background:var(--c42-card)!important}
+body #atlasStage4 .bag21 button:before{filter:drop-shadow(0 2px 1px #10212788)}
+body #atlasStage4 .bag21 button:focus-visible,body button:focus-visible{outline:2px solid #ffe096;outline-offset:2px}
+@media(max-height:430px){
+ body #march35 .mFace img{height:clamp(64px,20svh,105px)}
+ body #shP>.body{padding-top:2.5rem}
+ body #earth35 .hd>span img{width:27px;height:27px}
+}
+@media(prefers-reduced-motion:reduce){.captain-card42,.portrait-art42{animation:none!important}}
+/* Climate settings belong to the same visual family. */
+body #air36 header,body #air36 footer{background:#263f43!important;color:#ffe4b1!important}
+body #air36 button,body #air36 select{background:var(--c42-button)!important;border-color:#a98a54;color:#fff3d7}
+body #air36 :is([aria-pressed=true],.go36){background:var(--c42-primary)!important;color:#241f17!important}
+body #splash{background-color:#263d39;background-image:url(../kv/bg/title42.webp)!important}
+body #splash :is(.btn,button){background:var(--c42-primary)!important;color:#251f16;text-shadow:none;border:1px solid #ffe1a0;border-radius:10px}
+body #splash :is(input,select){background:#192f35!important;color:#fff4da;border-color:#b79b6c}
+body #splash .pan{background:var(--c42-surface)!important}
+body #profile41 .faces41 button[aria-pressed=true]{outline:2px solid #ffd78b;outline-offset:-2px;background:#4a5a48!important}
+body #atlasStage4 .captain-card42 h3.portrait-art42::before{aspect-ratio:1;object-fit:cover}
+body #earth35 .stock span{gap:4px}
+@media(max-width:540px){body #earth35 .stock span{gap:2px}}
+
+body #profile41 nav button[aria-pressed=true],body #profile41 [type=submit]{background:var(--c42-primary)!important;color:#26221b!important;border-color:#ffe6af!important}
+body #profile41 footer{background:#22393c!important}

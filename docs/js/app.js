@@ -5,7 +5,7 @@
 const R = KVR, $ = id => document.getElementById(id);
 // Защищённый сервер — основной. Прежний мир только по ?legacy=1, отдельно.
 const AUTHORITY = new URLSearchParams(location.search).get('legacy') !== '1';
-const VER = AUTHORITY ? '0.43.0 · Живая Земля' : '0.8 · прежний мир';
+const VER = AUTHORITY ? '0.44.0 · Искусство держав' : '0.8 · прежний мир';
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ROM = ['—', 'I', 'II', 'III', 'IV', 'V',...Array.from({length:20},(_,i)=>String(i+6))];
 let OFF = 0, serverClock = 0, serverPerf = 0; const now = () => AUTHORITY && serverClock ? serverClock + Math.max(0,performance.now()-serverPerf) : Date.now() + OFF;
@@ -875,7 +875,7 @@ window.city43=payload=>sbRest('POST','rpc/city43',payload);
 window.stats42=target=>sbRest('POST','rpc/visitor42',{target});
 const face41=['🦅','🦊','🐉','🦉','🦁','🐺','🐙','🐬','nika','bram','iva','tikhon','klim','mira','maren','yara'];
 const rings41=['#c6d7dd','#ffce54','#4decca','#ff8592','#bf90ff','#72c3ff'];
-const icon41=(a,r)=>'<b class="badge38" style="border-color:'+rings41[r]+'">'+(a<8?face41[a]:I('cap/'+face41[a]))+'</b>';
+const icon41=(a,r)=>'<b class="badge38" style="border-color:'+rings41[r]+'">'+(a<8?I('cap/crest_'+(window.CrownArt42?.avatar[a]||'eagle')):I('cap/'+face41[a]))+'</b>';
 const box41=document.createElement('dialog');box41.id='profile41';box41.ariaLabel='Профиль игрока';document.body.append(box41);
 let user41,tab41,stamp41=0;
 function draw41(msg=''){
@@ -952,7 +952,7 @@ function header38(j){
  const score=me?.score??((S.b.hall||0)*100+S.chapter*10+tiers*25);
  const pilot=CAP[S.ship.pilot]||CAP.nika,lv=R.level(S).lv;
  const emblem38=['🦅','🦊','🐉','🦉','🦁','🐺','🐙','🐬'][style38?.[0]];
- const portrait38=Number.isInteger(style38?.[3])?icon41(8+style38[3],style38[1]):emblem38?'<b class="badge38" style="border-color:'+(['#c6d7dd','#ffce54','#4decca','#ff8592','#bf90ff','#72c3ff'][style38[1]]||'#edc371')+'">'+emblem38+'</b>':I(pilot.img);
+ const portrait38=Number.isInteger(style38?.[3])?icon41(8+style38[3],style38[1]):emblem38?icon41(style38[0],style38[1]):I(pilot.img);
  const avatar=portrait38+'<span><i>Ур. '+lv+'</i><em>'+vipLabel()+'</em><strong>Мощь '+fmt38(score)+'</strong></span>';
  if(hero._html!==avatar){hero.innerHTML=avatar;hero._html=avatar;hero.title=S.name+' · '+pilot.n+' · Мощь '+nf(score);hero.setAttribute('aria-label',hero.title+' · Уровень '+lv+' · '+vipLabel())}
  const html=R.RES.map(r=>'<span title="'+RN[r]+' '+nf(wallet[r])+'" class="'+(!j&&wallet[r]>=R.cap(S,r)?'full':'')+'">'+I(RI[r])+fmt38(wallet[r])+'</span>').join('');

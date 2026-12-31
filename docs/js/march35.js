@@ -54,29 +54,10 @@ const CSS=`
 `;
 const HERO=[['Роланд',60,0,'#275baf'],['Эйра',52,2,'#1b785d'],['Орхан',56,1,'#a94030'],['Астрид',50,0,'#593e9e']];
 const NAMES=['Пехота','Конница','Лучники','Осадные'],fmt=n=>n.toLocaleString('ru-RU'),sum=q=>q.reduce((a,b)=>a+b,0);
-const unitIcons=[
-'<path fill="#bccddb" d="M18 11L30 15L51 48L47 52Z"/><path stroke="#ffd574" stroke-width="5" d="M40 48L54 37"/><path fill="#3968b4" stroke="#ffda80" stroke-width="4" d="M8 18L25 13L41 18Q42 46 25 54Q8 46 8 18Z"/><path fill="#ffda80" d="M25 21L34 33L25 46L16 33Z"/>',
-'<path fill="#523325" d="M5 55Q3 15 34 12L40 4L42 19L58 40L51 49L32 40L36 55Z"/><path fill="#c98243" d="M13 55Q14 27 33 16L29 6L37 14L56 40L50 44L29 34L32 55Z"/><path stroke="#efc469" stroke-width="4" d="M50 31L42 41L23 36"/><circle cx="37" cy="24" r="3" fill="#fff"/>',
-'<path fill="none" stroke="#e9b053" stroke-width="5" d="M8 12Q57 7 52 56"/><path fill="none" stroke="#fff" d="M8 12L14 49L52 56"/><path stroke="#faf1b6" stroke-width="3" d="M7 57L52 12"/><path fill="#bcdce7" d="M40 11L56 7L52 24Z"/>',
-'<path fill="#b6753b" stroke="#f3c677" stroke-width="4" d="M6 42H57V48H6ZM20 42L30 19L43 42ZM12 8L49 36L54 33L16 5Z"/><g fill="#483121" stroke="#d59954" stroke-width="5"><circle cx="14" cy="49" r="8"/><circle cx="48" cy="49" r="8"/></g>'
-];
+const unitIcons=['troop_infantry','troop_cavalry','troop_archer','troop_siege'];
 function face(i){
  if(i==null)return '＋';
- const c=HERO[i][3],f=i===1||i===3,hair=['#553123','#b85322','#2d1b1e','#f4c169'][i],skin=i===2?'#c17a53':'#f5b37b';
- return `<svg viewBox="0 0 110 106" aria-hidden="true"><g stroke="#321e20" stroke-width="2" stroke-linejoin="round">
- <path fill="${hair}" d="M21 92Q5 61 22 27Q54 -9 84 28L96 87Z"/>
- <path fill="${c}" stroke="#f1ba54" stroke-width="4" d="M3 106Q7 84 34 78L42 63H68L76 78Q102 83 107 106Z"/>
- <path fill="${skin}" d="M32 30Q50 9 79 30L77 59Q75 73 56 80Q34 73 32 55Z"/>
- <path fill="${hair}" d="${f?'M21 56Q14 20 44 14Q85 4 89 55L65 29Q45 48 21 56Z':'M30 48L40 62L58 58L75 63L80 50L78 74L59 89L36 76Z'}"/>
- <path fill="${i===0?'#a2b7cd':c}" stroke="#ffd774" stroke-width="3" d="${i===1?'M14 77L18 32L48 5Q90 2 95 69L64 23Q34 33 14 77Z':'M19 43L27 19L50 9L55 2L61 9Q82 11 89 43L56 30Z'}"/>
- <path fill="#38e7d9" stroke="#ffce6c" d="M57 13L65 24L57 32L49 24Z"/>
- <path fill="#fff9e8" d="M39 48Q47 43 53 50Q46 56 39 48ZM62 49Q68 42 74 47Q69 55 62 49Z"/>
- <path fill="none" stroke="${hair}" stroke-width="4" d="M37 42L52 44M62 43L75 40"/>
- <circle cx="48" cy="49" r="2"/><circle cx="69" cy="48" r="2"/>
- <path fill="none" stroke="#a55836" d="M58 48L62 57L57 58"/>
- <path fill="none" stroke="${f?'#9e3529':'#ffc590'}" d="M51 66Q58 69 65 64"/>
- <path fill="none" stroke="#ffd270" stroke-width="4" d="M15 89L38 96L55 91L77 95L100 87"/>
- <path fill="#26dbc1" stroke="#ffdc8b" d="M54 84L64 94L54 104L44 94Z"/></g></svg>`;
+ return '<img draggable="false" alt="'+HERO[i][0]+'" src="kv/cap/'+['roland','eira','orhan','astrid'][i]+'.webp">';
 }
 const close=()=>{const d=document.getElementById('march35');if(d){d.close();d.remove()}};
 window.closeMarch35=close;
@@ -111,7 +92,7 @@ window.March35=function(data,target,op,send){
  <div class="mFoot"><div><small class="mFine">Вместимость</small><b data-count></b></div><div><small class="mFine">${op==='rally'?'Сбор и марш':'Время марша'}</small><b data-time></b></div><button data-send>${caption}</button></div>`);
  const rows=NAMES.map((name,i)=>{
   const r=document.createElement('div');r.className='mUnit';el('.mRows').append(r);
-  r.innerHTML='<svg viewBox="0 0 64 64" aria-hidden="true">'+unitIcons[i]+'</svg><div><div class="mLine"><b>'+name+'</b><select aria-label="'+name+' · уровень"></select></div><input type="range" min="0" step="1" aria-label="'+name+' · ползунок"></div><div><div class="mAdj"><button aria-label="Уменьшить · '+name+'">−</button><input type="number" inputmode="numeric" min="0" aria-label="'+name+' · число"><button aria-label="Увеличить · '+name+'">+</button></div><div class="mFine"></div></div>';
+  r.innerHTML='<img class="mUnitArt42" src="kv/ui/'+unitIcons[i]+'.webp" alt=""><div><div class="mLine"><b>'+name+'</b><select aria-label="'+name+' · уровень"></select></div><input type="range" min="0" step="1" aria-label="'+name+' · ползунок"></div><div><div class="mAdj"><button aria-label="Уменьшить · '+name+'">−</button><input type="number" inputmode="numeric" min="0" aria-label="'+name+' · число"><button aria-label="Увеличить · '+name+'">+</button></div><div class="mFine"></div></div>';
   const [sel,bar,minus,n,plus]=r.querySelectorAll('input,button,select'),label=r.querySelector('.mFine');
   for(let t=0;t<5;t++)sel.add(new Option('T'+(t+1),t));
   function set(val){let j=i*5+tiers[i];q[j]=Math.max(0,Math.min(stock[j],capacity()-sum(q)+q[j],Math.floor(+val||0)));render()}

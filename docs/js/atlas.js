@@ -1,6 +1,6 @@
 // Visual menu vocabulary shared by city sheets and the world map.
 const HarborUI=(()=>{
- const icons=[[/^экипажи$/,'action_alliance'],[/^плей-офф$/,'stat_armor'],[/^фронт$/,'action_map'],[/^войны$/,'action_rally'],[/^ферма$/,'resource_wood'],[/^почта$/,'action_mail'],[/^запись/,'action_mail'],[/^подарок|ежедневный подарок/,'item_chest'],
+ const icons=[[/друз|дипломат|договор/,'action_friend'],[/чат|сообщен/,'action_chat'],[/достижен|турнир|рейтинг|побед/,'item_trophy'],[/звёзд|звезд/,'item_star'],[/флаг|территори/,'item_banner'],[/золото|золотой рудник/,'resource_gold'],[/еда|пшениц|продовольств|зерно/,'resource_food'],[/камень|камен|карьер/,'resource_stone'],[/^vip|привилеги|коронац|трон/,'item_crown'],[/сумк|инвентар/,'action_bag'],[/^экипажи$/,'action_alliance'],[/^плей-офф$/,'stat_armor'],[/^фронт$/,'action_map'],[/^войны$/,'action_rally'],[/^ферма$/,'resource_wood'],[/^почта$/,'action_mail'],[/^запись/,'action_mail'],[/^подарок|ежедневный подарок/,'item_chest'],
  [/^ника\b|^ника /,'cap/nika'],[/^брам /,'cap/bram'],[/^ива /,'cap/iva'],[/^тихон /,'cap/tikhon'],[/^клим/,'cap/klim'],[/^мира /,'cap/mira'],
  [/дерево|древес|лесопил/,'resource_wood'],[/металл|рудник/,'resource_metal'],[/кристалл/,'resource_crystal'],
  [/атак|урон|войн|арен|бои|канонир|удар|вызов/,'stat_attack'],[/брон|защит|оборон|стен/,'stat_armor'],[/леч|спас|врач|здоров/,'stat_health'],
@@ -16,6 +16,8 @@ const HarborUI=(()=>{
  ];
  function paint(el,key){
   if(!el||!key)return;
+  if(key.startsWith('cap/')&&window.CrownArt42?.paint(el,key.slice(4)))return;
+  el.classList.remove('portrait-art42');
   el.style.setProperty('--harbor-art','url("kv/'+(key.includes('/')?key:'ui/'+key)+'.webp")');
   el.classList.add('harbor-art')
  }
@@ -996,12 +998,13 @@ const HarborUI=(()=>{
   const nav=document.createElement('div');nav.className='tech-nav';b.append(nav);
   items24.forEach((label,j)=>{
    const btn=button(nav,label+' · '+a.gear[j]+'/5',()=>{slot24=j;stagePanel(true)},j===i?'primary':'');
+   HarborUI.paint(btn,['gear_helmet','gear_armor','gear_saber','gear_glove','gear_boots','gear_medal'][j]);
    btn.style.borderColor=colors11[a.gear[j]]||'#8094aa'
   });
   button(b,'+1 чертёж · 40 дерева, 80 металла, 2 кристалла',()=>train('plan'),'',lock);
   button(b,'Материалы из инвентаря',()=>{pick21='';cat21='Капитаны';openStage('bag')});
   const h=stageCard(g,items24[i]+' +'+p,(n?grade21[n]:'Не выковано')+' · '+forgeStats[[2,3,1,5,4,1][i]]+' +'+(n*6+p*2)/10+'%');
-  HarborUI.paint(h.querySelector('h3'),['stat_armor','stat_health','stat_attack','item_chest','stat_speed','item_compass'][i]);
+  HarborUI.paint(h.querySelector('h3'),['gear_helmet','gear_armor','gear_saber','gear_glove','gear_boots','gear_medal'][i]);
   if(n===5)h.classList.add('capital17');
   if(n<5){
    button(h,(n?'Повысить ранг':'Выковать')+' · 1 чертёж, '+30*(n+1)+' дерева, '+50*(n+1)+' металла',()=>train('forge',i+1),'primary',lock||!a.plans||n>=a.stars);
@@ -1011,7 +1014,7 @@ const HarborUI=(()=>{
    line(h,'Заточка +'+p+' / '+(2*n)+' · успех 100%, +0,2% за уровень');
    if(p<2*n)button(h,'Заточить до +'+(p+1)+' · '+25*(p+1)+' металла, '+(p+1)+' крист.',()=>train('polish',i+1),'primary',lock);
    const gemCard=stageCard(g,'Самоцвет · '+(gems24[gem]||'пусто'),'Вставка или замена · 40 металла и 5 кристаллов. Старый камень расходуется. Эффект растёт с рангом вещи.');
-   HarborUI.paint(gemCard.querySelector('h3'),'resource_crystal');
+   HarborUI.paint(gemCard.querySelector('h3'),['gear_gem','gem_ruby','gem_sapphire','gem_emerald','gem_opal','gem_amber'][gem]||'gear_gem');
    gems24.slice(1).forEach((name,j)=>button(gemCard,(gem===j+1?'✓ ':'')+name+' · '+forgeStats[j+1]+' +'+n*2/10+'%',()=>{if(!gem||confirm('Заменить камень «'+gems24[gem]+'» на «'+name+'»?'))train('gem'+(j+1),i+1)},gem===j+1?'primary':'',lock||gem===j+1))
   }
   const group=stageCard(g,'Комплект · '+(sets24[set]||'нет'),'+1,5% за 2 вещи, +3,5% за 4, +6,5% за 6. Перековка сохраняет заточку и камень. Цена · 60 дерева, 90 металла и 2 кристалла.');
@@ -1021,7 +1024,7 @@ const HarborUI=(()=>{
    button(group,(set===j+1?'✓ ':'')+name+' · '+count+'/6 · '+forgeStats[[1,2,4][j]]+' +'+[0,1.5,3.5,6.5][Math.floor(count/2)]+'%',()=>train('set'+(j+1),i+1),set===j+1?'primary':'',lock||!n||set===j+1)
   });
   const r=stageCard(g,'Артефакт · '+(relics24[a.relic24]||'не надет'),'Отдельный слот. Заберите сундук мирового босса после победы. При замене артефакт возвращается на склад.');
-  HarborUI.paint(r.querySelector('h3'),'item_compass');
+  HarborUI.paint(r.querySelector('h3'),'gear_medal');
   relics24.slice(1).forEach((name,j)=>{
    const qty=live.bag?.relics24?.[j]||0,on=a.relic24===j+1;
    button(r,(on?'Снять · ':qty?'Надеть · ':'')+name+' · '+forgeStats[j+1]+' +5% · на складе '+qty,()=>train('relic',on?0:j+1),on?'primary':'',lock||(!on&&!qty))
@@ -1033,6 +1036,7 @@ const HarborUI=(()=>{
   const x=list.find(z=>z.id===smith24)||list.find(z=>z.fleet===f.no)||list[0];
   if(!x)return stageText(root,'Сначала наймите капитана в таверне.');
   const top=stageCard(root,'Кузница · '+x.name,'Звёзды · '+x.growth.stars+' / 6. Бонусы капитана с учётом экипировки. Помощник даёт половину.');
+  HarborUI.paint(top.querySelector('h3'),'cap/'+x.id);
   const sel=document.createElement('select');sel.setAttribute('aria-label','Выберите капитана');
   list.forEach(z=>sel.add(new Option(z.name+(z.fleet?' · Флот №'+z.fleet:z.assistant?' · Помощник №'+z.assistant:''),z.id)));
   sel.value=x.id;sel.onchange=()=>{smith24=sel.value;stagePanel(true)};top.append(sel);
@@ -1091,7 +1095,7 @@ const HarborUI=(()=>{
    const grid=document.createElement('div');grid.className='album27';c.append(grid);
    for(const p of d.captains){
     const btn=button(grid,(b.owned.includes(p.id)?'✓ ':'')+p.name,()=>{capPick=p.id;capMode=0;openStage('captains')},b.owned.includes(p.id)?'primary':'');
-    HarborUI.mark(btn,['nika','bram','iva','tikhon','klim','mira','maren','yara'].includes(p.id)?'cap/'+p.id:'action_captain')
+    HarborUI.paint(btn,window.CrownArt42?.has(p.id)?'cap/'+p.id:'action_captain')
    }
    const h=stageCard(root,'Корабли эскорта · '+b.ships.length+' / 40','Выберите основной класс и ранг в верфи при наличии эскорта. Собранные варианты сохраняются после смены строя.');
    Object.entries({guard:'Броненосцы',jet:'Перехватчики',gun:'Артиллерия',bomb:'Бомбардировщики',medic:'Ремонтные',scout:'Разведчики',haul:'Транспорт',board:'Абордажные'}).forEach(([k,label])=>line(h,label+' · '+[1,2,3,4,5].map(i=>(b.ships.includes(k+'.'+i)?'◆':'◇')+'T'+i).join(' ')));
@@ -1451,7 +1455,7 @@ const HarborUI=(()=>{
   const portrait=(c,x)=>{
    c.style.borderColor=colors11[x.rarity];
    const h=c.querySelector('h3');h.style.color=colors11[x.rarity];
-   HarborUI.paint(h,/^(nika|bram|iva|tikhon|klim|mira|maren|yara)$/.test(x.id)?'cap/'+x.id:['stat_attack','stat_armor','stat_health','action_rally','stat_speed','resource_wood','item_hammer','action_alliance','item_compass','resource_crystal'][x.branches[0]]);
+   c.classList.add('captain-card42');HarborUI.paint(h,window.CrownArt42?.has(x.id)?'cap/'+x.id:['stat_attack','stat_armor','stat_health','action_rally','stat_speed','resource_wood','item_hammer','action_alliance','item_compass','resource_crystal'][x.branches[0]]);
   };
   const x=list.find(z=>z.id===capPick);
   if(!x){
@@ -1735,7 +1739,7 @@ const HarborUI=(()=>{
  }
 
  function badge20(parent,p){
-  const [a,b,bio]=p.style20||[0,0,''];const badge=document.createElement('span');badge.className='badge20';if(Number.isInteger(p.style20?.[3])){const img=document.createElement('img');img.src='kv/cap/'+['nika','bram','iva','tikhon','klim','mira','maren','yara'][p.style20[3]]+'.webp';img.width=32;img.height=32;badge.append(img)}else badge.textContent=avatars20[a];badge.style.borderColor=frames20[b];parent.prepend(badge);
+  const [a,b,bio]=p.style20||[0,0,''];const badge=document.createElement('span');badge.className='badge20';if(Number.isInteger(p.style20?.[3])){const img=document.createElement('img');img.src='kv/cap/'+['nika','bram','iva','tikhon','klim','mira','maren','yara'][p.style20[3]]+'.webp';img.width=32;img.height=32;badge.append(img)}else{const img=new Image();img.src='kv/cap/crest_'+(window.CrownArt42?.avatar[a]||'eagle')+'.webp';img.alt=avatars20[a]||'';img.width=32;img.height=32;badge.append(img)}badge.style.borderColor=frames20[b];parent.prepend(badge);
   if(bio)line(parent.firstElementChild.nextElementSibling,bio)
  }
  function honours20(p){
@@ -2066,7 +2070,7 @@ const HarborUI=(()=>{
  dock34.id='dock34';dock34.setAttribute('aria-label','Быстрые команды');$('atlasTools').after(dock34);
  panel34.onkeydown=e=>e.stopPropagation();
  panel34.onclick=e=>{if(e.target===panel34)panel34.close()};
- const art34={home:'action_home',fleet:'action_fleet',battle:'stat_attack',alliance:'action_alliance',friends:'action_rally',search:'item_compass',more:'action_settings',mail:'action_mail',beacon:'map_beacon_icon',captain:'action_captain',map:'action_map',chest:'item_chest',journal:'action_quests'};
+ const art34={home:'action_home',fleet:'action_fleet',battle:'stat_attack',alliance:'action_alliance',friends:'action_rally',search:'item_compass',more:'action_settings',mail:'action_mail',beacon:'map_beacon_icon',captain:'action_captain',map:'action_map',chest:'action_bag',journal:'action_quests'};
  function tile34(parent,key,title,fn,hint){
   const b=document.createElement('button');b.type='button';b.className='tile34';b.dataset.icon=key;
   const img=document.createElement('img');img.src='kv/ui/'+art34[key]+'.webp';img.alt='';b.append(img);

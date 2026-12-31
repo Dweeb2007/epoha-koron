@@ -99,12 +99,9 @@ const css=`
 @media(max-width:950px){#earth35 .coords{display:none}}
 @media(max-width:540px){#earth35 .stock{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px 7px;max-width:56%;padding:3px 5px}#earth35 .stock span{font-size:10px}#earth35 .paneTop{top:calc(var(--t) + 49px)}}
 `;
-const globe='<svg viewBox="0 0 46 46" aria-hidden="true"><defs><radialGradient id="sea35" cx=".3" cy=".2" r=".75"><stop stop-color="#91f4ff"/><stop offset=".6" stop-color="#1a9bda"/><stop offset="1" stop-color="#124480"/></radialGradient></defs><circle cx="23" cy="23" r="20" fill="url(#sea35)" stroke="#ffdf89" stroke-width="1.6"/><path d="M7 14L14 7L21 7L22 12L17 16L15 22L10 21L15 25L22 26L24 29L19 33L17 39L14 34L14 28L8 24Z M25 10L31 6L38 11L41 17L36 17L34 21L28 19L27 16L23 15Z M27 20L33 22L36 27L32 29L30 36L27 35L26 28L22 26L23 22Z" stroke="#408756" stroke-width=".8" fill="#b4dc64"/></svg>';
-const grain=`<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 30L23 6M5 28Q-2 11 10 13Q15 23 5 28M7 28Q17 15 23 23Q22 32 7 28" fill="#7ec448" stroke="#35442c" stroke-width="2"/><g fill="#ffbf32" stroke="#855015" stroke-width="1.6"><path d="M12 22Q4 11 13 7Q19 13 12 22M16 15Q10 3 19 2Q24 9 16 15M18 12Q18 0 30 2Q30 12 18 12M18 14Q25 8 29 13Q25 21 18 14M12 21Q19 13 26 19Q24 25 12 21"/></g><path fill="none" stroke="#fffa9a" stroke-width="2" d="M21 8L26 4M12 11L13 16M18 5L18 9"/></svg>`;
-const gold=`<svg viewBox="0 0 36 34" aria-hidden="true"><g stroke="#713c1f" stroke-width="1.7" fill="#e99a27"><rect x="3" y="18" width="24" height="11" rx="5"/><rect x="3" y="13" width="24" height="11" rx="5"/><ellipse cx="15" cy="14" rx="12" ry="6" fill="#ffe274"/><circle cx="24" cy="20" r="10.8" fill="#ffc949"/><circle cx="24" cy="20" r="7.2" stroke="#fff496"/></g><path d="M24 14L28 20L24 26L20 20Z" fill="#fff6a6"/></svg>`;
-const stone='<svg viewBox="0 0 32 32" aria-hidden="true"><g stroke="#626b76" stroke-width="1.4"><path fill="#bbc5cc" d="M3 17l8-6 12 2 5 8-7 9H7L2 24z"/><path fill="#e5e9e5" d="M5 9l9-7 11 5 3 8-8 7-12-5z"/><path fill="#a1b1bf" d="M8 17l12 5 8-7-3 11-9 4-8-5z"/></g></svg>';
-const metal='<svg viewBox="0 0 32 32" aria-hidden="true"><g fill="#8199b1" stroke="#3f5871" stroke-width="1.3"><path d="M4 18l13-6 13 5-4 10-15 3-9-5z"/><path fill="#d3e5ee" d="M4 18l13-6 13 5-15 6z"/><path d="M4 8l13-6 13 5-4 10-15 3-9-5z"/><path fill="#e5f4fc" d="M4 8l13-6 13 5-15 6z"/></g></svg>';
-Object.assign(art,{grain,gold,stone,metal});
+const globe=img('action_earth'),grain=img('resource_food'),gold=img('resource_gold'),stone=img('resource_stone'),metal=img('resource_metal');
+Object.assign(art,{grain:'resource_food',gold:'resource_gold',stone:'resource_stone',metal:'resource_metal'});
+const menuArt42={start:'action_map',invite:'action_rally',code:'action_mail',hq:'action_home',countries:'action_map',layers:'item_compass',team:'action_alliance',chat:'action_mail',logs:'action_quests',armies:'stat_attack',army:'action_captain',quick:'action_quests',error:'action_map',rekey:'item_compass'};
 let current;
 window.World35={close:()=>current?.(),open:async(rpc,legacy,portrait,scene)=>{
  if(current)return;
@@ -152,7 +149,7 @@ window.World35={close:()=>current?.(),open:async(rpc,legacy,portrait,scene)=>{
  const hide=()=>{panel='';sheet.hidden=true;sheet.replaceChildren()};
  function show(k,title,body,side='',wide=false){
   panel=k;sheet.className='sheet '+side;sheet.hidden=false;
-  sheet.innerHTML=`<section class="card ${wide?'wide':''}"><div class="hd"><span>${title}</span>${btn('hide','×')}</div><div class="inner">${body}</div><div class="msg" role="status" hidden></div></section>`;
+  sheet.innerHTML=`<section class="card ${wide?'wide':''}"><div class="hd"><span>${img(k==='target'?(target?.nick!=null?'action_home':art[target?.type]||'item_compass'):(menuArt42[k]||'item_compass'))}${title}</span>${btn('hide','×')}</div><div class="inner">${body}</div><div class="msg" role="status" hidden></div></section>`;
   el('.hd button').ariaLabel='Закрыть окно';timers()
  }
  const fail=s=>{if(el('.msg')){el('.msg').hidden=false;el('.msg').textContent=s}else say(s)};
@@ -296,7 +293,7 @@ window.World35={close:()=>current?.(),open:async(rpc,legacy,portrait,scene)=>{
    return {x:a.x+dx*f,y:a.y+dy*f-4*bend*f*(1-f)};
   };target=m;
   show('army',name(lord(m.pid))+' · '+status[m.mode],
-   `<p>${fmt(m.count)} бойцов · ${m.heroes.map(i=>['Роланд','Эйра','Орхан','Астрид'][i]).join(' и ')}</p>
+   `<div class="army-portraits42">${m.heroes.map(i=>'<div><img alt="" src="kv/cap/'+['roland','eira','orhan','astrid'][i]+'.webp"><b>'+['Роланд','Эйра','Орхан','Астрид'][i]+'</b></div>').join('')}<strong>${fmt(m.count)}<small>бойцов</small></strong></div>
    ${own&&Array.isArray(m.composition)?'<p>'+m.composition.map((n,i)=>n?['Пехота','Конница','Лучники','Осадные'][i]+' '+fmt(n):'').filter(Boolean).join(' · ')+'</p>':''}
    <p>Цель — ${name(dest(m))} ${timer(m)}</p>
    ${m.raid?'<p>Участников сбора — '+data.marches.filter(x=>x.raid===m.raid).length+' из 8. Минимум двое.</p>':''}
