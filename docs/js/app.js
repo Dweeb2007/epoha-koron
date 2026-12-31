@@ -5,7 +5,7 @@
 const R = KVR, $ = id => document.getElementById(id);
 // Защищённый сервер — основной. Прежний мир только по ?legacy=1, отдельно.
 const AUTHORITY = new URLSearchParams(location.search).get('legacy') !== '1';
-const VER = AUTHORITY ? '0.37 · вместе в небе' : '0.8 · прежний мир';
+const VER = AUTHORITY ? '0.37.1 · вместе в небе' : '0.8 · прежний мир';
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ROM = ['—', 'I', 'II', 'III', 'IV', 'V',...Array.from({length:20},(_,i)=>String(i+6))];
 let OFF = 0, serverClock = 0, serverPerf = 0; const now = () => AUTHORITY && serverClock ? serverClock + Math.max(0,performance.now()-serverPerf) : Date.now() + OFF;
@@ -974,7 +974,7 @@ function renderHud() {
     $('obj').querySelector('small').textContent='ГЛАВА '+o.chapter+' · ШАГ '+(o.list.indexOf(nx)+1)+' ИЗ '+o.list.length+' · НАЖМИТЕ';
   }else $('obj').title='';
   const oid = nx ? o.chapter + ':' + nx.id : 'end'; if (objWas && oid !== objWas) { sfx('ui_quest'); fxq('ui|obj', 'ui_quest_unlock', .8); } objWas = oid;   // задание сменилось
-  const sw = $('swap'); sw.firstElementChild.src = 'kv/ui/' + (view === 'port' ? 'action_map' : 'action_home') + '.webp'; sw.lastElementChild.textContent = view === 'port' ? 'Сюжет' : 'Порт';
+  const sw = $('swap'); sw.firstElementChild.src = 'kv/ui/' + (view === 'port' ? 'action_quests' : 'action_home') + '.webp'; sw.lastElementChild.textContent = view === 'port' ? 'Сюжет' : 'Порт';
   const hk = hintKey(), want = hk.startsWith('n:') ? 'map' : hk ? 'port' : ''; sw.classList.toggle('pulse', !inM && !!want && want !== view);
   $('side').querySelector('[data-open=mail]').classList.toggle('pulse', !!nx && (nx.id === 'letter' || nx.id === 'ticket'));
   $('side').querySelector('[data-open=crew]').classList.toggle('pulse', !!nx && nx.id === 'nika');

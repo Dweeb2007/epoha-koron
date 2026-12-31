@@ -885,6 +885,37 @@ button.chc:active{transform:scale(.96)}
 .siege44 output{display:block;color:#ffdf82}
 .siege44 button:disabled{opacity:.55}
 #atlas #dock34 button[data-icon=battle] span{font-size:11px}
+/* Port chat shares the bottom row with the active objective. */
+#hud:has(#quick35:not([hidden])){
+ --edge45:calc(8px + var(--sl));
+ --story45:clamp(48px,7.5vw,74px);
+ --end45:calc(72px + var(--story45) + var(--sr));
+ --start45:calc(var(--edge45) + var(--story45) + 7px);
+ --chat45:min(310px,calc((100vw - var(--start45) - var(--end45)) * .43));
+}
+#hud:has(#quick35:not([hidden])) :is(#swap,#worldButton){width:var(--story45);height:var(--story45);bottom:calc(6px + var(--sb))}
+#hud:has(#quick35:not([hidden])) #swap{left:var(--edge45)}
+#hud:has(#quick35:not([hidden])) :is(#swap,#worldButton) img{width:58%;height:58%;margin-top:-12%}
+#hud:has(#quick35:not([hidden])) :is(#swap,#worldButton) span{font:700 11px system-ui;bottom:9%}
+#hud #quick35:not([hidden]){position:absolute;left:var(--start45);right:auto;bottom:calc(8px + var(--sb));width:var(--chat45);height:50px;z-index:2}
+#hud #quick35 #cityChat35{position:static;width:100%;height:100%;min-height:44px;cursor:pointer;touch-action:manipulation;background:linear-gradient(100deg,rgba(2,23,45,.51),rgba(5,34,56,.28));border:1px solid #ffe1a44d;border-radius:12px;box-shadow:none;text-shadow:0 1px 2px #00172e,0 0 4px #00172e;color:white;font-size:12px;line-height:18px}
+#hud #quick35 #cityChat35:active{background:#082b49c4}
+#hud #quick35 #cityChat35:focus-visible{outline:2px solid #ffdc83}
+#hud:has(#quick35:not([hidden])) #obj{left:calc(var(--start45) + var(--chat45) + 7px);right:var(--end45);bottom:calc(8px + var(--sb));max-width:420px;transform:none;height:50px;box-sizing:border-box;padding:4px 9px;gap:5px;border-radius:15px}
+#hud:has(#quick35:not([hidden])) #obj span{min-width:0;overflow:hidden}
+#hud:has(#quick35:not([hidden])) #obj small{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hud:has(#quick35:not([hidden])) #obj b{font-size:12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#hud:has(#quick35:not([hidden])) #obj img{width:29px;height:29px}
+#hud:has(#quick35:not([hidden])) #side{bottom:calc(var(--story45) + 10px + var(--sb));overflow-y:auto;scrollbar-width:none;padding:0 4px;left:var(--sl);pointer-events:none}
+#hud:has(#quick35:not([hidden])) #side button{pointer-events:auto;flex:none;height:clamp(36px,calc((100dvh - 90px - var(--story45) - var(--st) - var(--sb)) / 5),54px)}
+@media(max-width:680px){
+ #hud:has(#quick35:not([hidden])) #obj img{display:none}
+ #hud:has(#quick35:not([hidden])) #obj b{font-size:11px}
+}
+@media(max-width:540px){
+ #hud #quick35:not([hidden]){width:calc(100vw - var(--start45) - var(--end45))}
+ #hud:has(#quick35:not([hidden])) #obj{left:var(--start45);bottom:calc(64px + var(--sb));right:calc(60px + var(--sr))}
+}
 </style></head>
 <body>
 <div id="game" hidden>
@@ -970,25 +1001,25 @@ button.chc:active{transform:scale(.96)}
   <div class="pan" id="onb" hidden><h2>Новый капитан</h2><div class="body" id="onbB"></div></div>
 </div>
 <div id="fxui"></div>
-<script src="js/gd.js?v=65"></script>
-<script src="js/story.js?v=65"></script>
-<script src="js/rules.js?v=65"></script>
-<script src="js/sndl.js?v=65"></script>
-<script src="js/snd.js?v=65"></script>
-<script src="js/fxl.js?v=65"></script>
-<script src="js/fx.js?v=65"></script>
-<script src="js/realm3d.js?v=65"></script>
-<script src="js/g3d.js?v=65"></script>
-<script src="js/stage5-data.js?v=65"></script>
-<script src="js/season.js?v=65"></script>
-<script src="js/wings.js?v=65"></script>
-<script src="js/realms.js?v=65"></script>
-<script src="js/book27.js?v=65"></script>
-<script src="js/mobile30.js?v=65"></script>
-<script src="js/atmosphere28.js?v=65"></script>
-<script src="js/atlas.js?v=65"></script>
-<script src="js/admin32.js?v=65"></script>
-<script src="js/app.js?v=65"></script>
+<script src="js/gd.js?v=66"></script>
+<script src="js/story.js?v=66"></script>
+<script src="js/rules.js?v=66"></script>
+<script src="js/sndl.js?v=66"></script>
+<script src="js/snd.js?v=66"></script>
+<script src="js/fxl.js?v=66"></script>
+<script src="js/fx.js?v=66"></script>
+<script src="js/realm3d.js?v=66"></script>
+<script src="js/g3d.js?v=66"></script>
+<script src="js/stage5-data.js?v=66"></script>
+<script src="js/season.js?v=66"></script>
+<script src="js/wings.js?v=66"></script>
+<script src="js/realms.js?v=66"></script>
+<script src="js/book27.js?v=66"></script>
+<script src="js/mobile30.js?v=66"></script>
+<script src="js/atmosphere28.js?v=66"></script>
+<script src="js/atlas.js?v=66"></script>
+<script src="js/admin32.js?v=66"></script>
+<script src="js/app.js?v=66"></script>
 </body>
 </html>
 
