@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {astridPortrait,loadAstrid} from './astrid48.js';
 import {character47} from './commander47-model.js';
 import {catalog47} from './commanders47-data.js';
@@ -63,30 +64,50 @@ const css=`
 #commanders47 .astridNote{position:absolute;bottom:13%;left:50%;transform:translateX(-50%);text-align:center;max-width:96%;width:max-content;pointer-events:none;border-radius:10px;padding:6px 11px;background:#142a29e8;color:#ffe2a7;font-size:12px}
 #commanders47 .astridNote:empty{display:none}
 #commanders47 .c47stage[data-astrid=loading] canvas{opacity:0}
-#commanders47 .c47stage[data-astrid=loading]::before{content:"";position:absolute;inset:17% 8% 21%;background:url('assets/astrid-48.webp') center/contain no-repeat;mask-image:radial-gradient(closest-side,#000 48%,transparent 100%)}
 #commanders47 .c47stage .c47controls button[aria-pressed=true]{background:#9d773c;color:#fff2d9}
 #commanders47.c47showcase{width:min(860px,calc(100vw - 12px));height:min(940px,calc(100dvh - 12px))}
 #commanders47.c47showcase .c47main{display:flex}
 #commanders47.c47showcase .c47stage{flex:1}
 #commanders47.c47showcase .c47footer{justify-content:center;text-align:center}
-@container(max-width:510px){
- #commanders47 .c47stage[data-astrid=ready] .c47controls [data-walk]{display:none}
+#commanders47 .c47stage[data-view=bust]{background:radial-gradient(ellipse at 46% 35%,#edd7aa 0%,#869789 33%,#415f59 61%,#182e31 100%)}
+#commanders47 .c47stage[data-view=bust] .c47controls{left:4px;right:4px;justify-content:center}
+#commanders47 .c47stage[data-view=bust] [data-walk]{display:none}
+#commanders47 .c47stage[data-view=bust]:is([data-astrid=loading],[data-astrid=fallback])::before{content:"";position:absolute;inset:12px 6px 58px;background:url('assets/astrid-49/poster.webp') center/contain no-repeat;mask-image:none}
+#commanders47 .c47stage[data-view=bust] .c47fallback{inset:9px 4px 55px}
+#commanders47 .c47stage[data-astrid]:not([data-astrid=ready]) .c47controls,#commanders47 .c47stage[data-astrid=fallback] canvas{display:none}
+#commanders47 .c47stage .astridRetry{position:absolute;top:8px;right:8px}
+#commanders47 .c47stage[data-view=body] .c47controls{left:auto;justify-content:flex-end}
+#commanders47 .c47stage [data-view-toggle]{color:#ffe2a4;border-color:#c5a367}
+@container(max-width:550px){
+ #commanders47 .c47stage[data-view=body] [data-walk]{display:none}
 }
-@container(max-width:370px){
- #commanders47 .c47stage[data-astrid=ready] .c47controls [data-attack],#commanders47 .c47stage[data-astrid=ready] .c47controls [data-walk]{display:none}
- #commanders47 .c47stage[data-astrid=ready] .c47controls{left:auto;right:4px}
+@container(max-width:435px){
+ #commanders47 .c47stage[data-view=body] [data-attack]{display:none}
+ #commanders47 .c47stage[data-astrid=ready] .c47controls button{font-size:12px;padding:4px 6px}
 }
 @container(max-width:320px){
- #commanders47 .astridClips{width:86px;font-size:12px;left:4px;padding:4px 2px}
- #commanders47 .c47stage[data-astrid=ready] .c47controls{left:auto;right:4px;justify-content:flex-end}
- #commanders47 .c47stage[data-astrid=ready] .c47controls button{font-size:12px;padding:4px}
+ #commanders47 .astridClips{width:83px;font-size:12px;left:4px;padding:4px 2px}
+ #commanders47 .c47stage[data-astrid=ready] .c47controls button{padding:4px}
 }
-@container(max-width:244px){
- #commanders47 .c47stage[data-astrid=ready] .c47controls{display:grid;grid-template-columns:repeat(2,32px)}
- #commanders47 .c47stage[data-astrid=ready] .c47controls button:first-child{grid-column:1/-1}
- #commanders47 .c47stage[data-astrid=ready] .c47controls [data-attack],#commanders47 .c47stage[data-astrid=ready] .c47controls [data-walk]{display:none}
+@container(max-width:410px){
+ #commanders47 .c47stage[data-view=body] .c47controls{display:grid;grid-template-columns:auto 32px;justify-items:end}
+ #commanders47 .c47stage[data-view=bust] .c47controls{flex-wrap:wrap}
+}
+@media(max-width:510px) and (orientation:portrait),(max-height:450px){
+ #commanders47:not(.c47showcase) .c47stage[data-view] .c47plate{display:none}
+ #commanders47:not(.c47showcase) .c47stage[data-view=bust]:is([data-astrid=loading],[data-astrid=fallback])::before,#commanders47:not(.c47showcase) .c47stage[data-view=bust] .c47fallback{inset:5px}
 }
 
+#commanders47 .c47stage[data-view=bust].c47zoomed .c47plate{bottom:0;padding:18px 0 8px;background:linear-gradient(transparent,#112928e8)}
+@media(max-width:510px) and (orientation:portrait){
+ #commanders47:not(.c47showcase) .c47stage[data-view=bust][data-astrid=ready] .c47controls{display:grid;grid-template-columns:auto 1fr 36px;left:6px;right:6px;top:7px;gap:6px;pointer-events:none}
+ #commanders47:not(.c47showcase) .c47stage[data-view=bust] .c47controls button{pointer-events:auto;min-height:36px}
+ #commanders47 .c47stage[data-view=bust] [data-view-toggle]{grid-area:1/1}
+ #commanders47 .c47stage[data-view=bust] [data-hd]{grid-area:2/1}
+ #commanders47 .c47stage[data-view=bust] [data-attack]{grid-area:3/1}
+ #commanders47 .c47stage[data-view=bust] [data-zoom="1"]{grid-area:1/3}
+ #commanders47 .c47stage[data-view=bust] [data-zoom="-1"]{grid-area:2/3}
+}
 `;
 function portrait(el,id){
  if(id!=='astrid')return window.CrownArt42?.paint(el,id);
@@ -103,7 +124,7 @@ function stage47(host){
  try{
  renderer=new T.WebGLRenderer({canvas:cv,alpha:true,antialias:true,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(1.5,window.devicePixelRatio||1));renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
  camera=new T.OrthographicCamera(-2.7,2.7,2.7,-2.7,.1,100);camera.position.set(3.0,3.35,10);camera.lookAt(0,2.05,0);
- scene=new T.Scene();scene.add(new T.HemisphereLight('#ffe8c5','#44665e',2.0));let light=new T.DirectionalLight('#fff2d4',3.4);light.position.set(-5,8,6);light.castShadow=true;light.shadow.mapSize.set(1024,1024);Object.assign(light.shadow.camera,{left:-4,right:4,top:5,bottom:-4,near:.1,far:18});light.shadow.bias=-.0003;scene.add(light);let rim=new T.DirectionalLight('#a0d2da',1.7);rim.position.set(3,5,-5);scene.add(rim);
+ scene=new T.Scene();const hemi=new T.HemisphereLight('#ffe8c5','#44665e',2.0);scene.add(hemi);let light=new T.DirectionalLight('#fff2d4',3.4);light.position.set(-5,8,6);light.castShadow=true;light.shadow.mapSize.set(1024,1024);Object.assign(light.shadow.camera,{left:-4,right:4,top:5,bottom:-4,near:.1,far:18});light.shadow.bias=-.0003;scene.add(light);let rim=new T.DirectionalLight('#a0d2da',1.7);rim.position.set(3,5,-5);scene.add(rim);
  const fill=new T.DirectionalLight('#bad6ff',0);
  fill.position.set(4,1,2);scene.add(fill);
  const floor=new T.Mesh(new T.CircleGeometry(2.3,64),new T.MeshStandardMaterial({color:'#a9a28a',roughness:.92}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
@@ -112,17 +133,38 @@ function stage47(host){
  const rock=new T.MeshStandardMaterial({color:'#7d8a78',roughness:1});const wood=new T.MeshStandardMaterial({color:'#476854',roughness:1});
  const backdrop=new T.Group();scene.add(backdrop);
  for(let i=0;i<5;i++){let a=Math.PI*(.93+i*.25),x=3.6*Math.cos(a),z=3.2*Math.sin(a)-.6;let p=new T.Mesh(new T.CylinderGeometry(.24,.30,2.8+(i%2)*.4,9),rock);p.position.set(x,1.25,z);backdrop.add(p);let cap=new T.Mesh(new T.BoxGeometry(.66,.20,.66),rock);cap.position.set(x,2.8+(i%2)*.2,z);backdrop.add(cap);for(let j=0;j<3;j++){let leaf=new T.Mesh(new T.IcosahedronGeometry(.42+j*.09,1),wood);leaf.position.set(x+.43*Math.sin(j),.25+j*.24,z+.35);backdrop.add(leaf)}}
- let astrid=null, pending=null, lift=0;
- const controls=host.querySelector('.c47controls');
- const quality=document.createElement('button');
- quality.textContent='4K';
- quality.type='button';
+ let astrid=null, pending=null, lift=0, environment=null;
+ const controls=host.querySelector('.c47controls'),plate=host.querySelector('.c47plate');
+ const action=controls.querySelector('[data-attack]'),step=controls.querySelector('[data-walk]');
+ const button=(label,attr)=>{
+  const b=document.createElement('button');b.type='button';b.textContent=label;
+  b.setAttribute(attr,'');return b;
+ };
+ const quality=button('4K','data-hd'),toggle=button('В рост','data-view-toggle');
  quality.setAttribute('aria-label','Детализация 4K');
+ const retry=button('Повторить','data-retry');retry.className='astridRetry';
  const note=document.createElement('div');
- note.className='astridNote';note.setAttribute('role','status');
- host.append(note);
+ note.className='astridNote';note.setAttribute('role','status');host.append(note);
  function message(t){note.textContent=t}
- // Keep the raised blade in view during the three overhead actions.
+ const studio=new T.Group();
+ studio.visible=false;scene.add(studio);
+ studio.add(new T.HemisphereLight(0xfff0e0,0x997577,.82));
+ function key(color,power,x,y,z){
+  const l=new T.DirectionalLight(color,power);l.position.set(x,y,z);studio.add(l);return l;
+ }
+ const sun=key(0xffe6cc,2.28,-4.2,8.43,6.75);
+ sun.target.position.y=2.03;studio.add(sun.target);
+ sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+ Object.assign(sun.shadow.camera,{left:-3,right:3,top:3,bottom:-3,near:4,far:17});
+ sun.shadow.bias=-.00011;sun.shadow.normalBias=.010;sun.shadow.intensity=.70;
+ key(0xc1ddff,.975,4,1,2);key(0xffd39b,4.05,1,2,-3);key(0xd8e5ff,2.48,-2,0,-3);
+ function isBust(){return astrid?.view==='bust'}
+ function reflections(){
+  if(environment)return;
+  const pm=new T.PMREMGenerator(renderer),room=new RoomEnvironment();
+  try{environment=pm.fromScene(room,.04)}finally{room.dispose();pm.dispose()}
+ }
+ // Leave space for the sword on the three overhead actions in full-length view.
  function trackWeapon(){
   const high=['Attack','Skill','Victory'].includes(astrid.select.value);
   const goal=high?1:0;
@@ -131,99 +173,141 @@ function stage47(host){
   if(Math.abs(lift-goal)<.001)lift=goal;
   size();
  }
- function size(){const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);let aspect=w/h;
- if(astrid){
-   const center=1.93+.79*lift+Math.max(0,zoom-1)*1.05;
-   camera.position.set(1.45,center+.99,10);
-   camera.lookAt(0,center,0);
+ let width=0,height=0;
+ function size(){
+  const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;
+  if(w!==width||h!==height){renderer.setSize(w,h,false);width=w;height=h}
+  const aspect=w/h;
+  let hh;
+  if(isBust()){
+   const sideControls=getComputedStyle(controls).display==='grid';
+   const top=sideControls?5:controls.offsetHeight+14,bottom=plate.offsetHeight?plate.offsetHeight+18:5;
+   host.classList.toggle('c47zoomed',zoom>1);
+   const fit=Math.min(Math.max(30,h-top-bottom)/4.02,(sideControls?w-122:w)/4.20)*zoom;
+   hh=h*.5/fit;
+   const y=1.90+(top-bottom)*.5/fit+Math.max(0,1-1/zoom)*1.63;
+   camera.position.set(.025,y+.08,10);
+   camera.lookAt(.025,y,0);
+  }else{
+   if(astrid){
+    const center=1.93+.79*lift+Math.max(0,zoom-1)*1.05;
+    camera.position.set(1.45,center+.99,10);
+    camera.lookAt(0,center,0);
+   }
+   hh=(astrid?Math.max((h<340?2.78:2.48)+lift*.98,((aspect<.78?1.87:2.13)+lift*.76)/aspect):Math.max(2.45,2.15/aspect))/zoom;
+  }
+  Object.assign(camera,{left:-hh*aspect,right:hh*aspect,top:hh,bottom:-hh});
+  camera.updateProjectionMatrix();
  }
- let hh=(astrid?Math.max((h<340?2.78:2.48)+lift*.98,((aspect<.78?1.87:2.13)+lift*.76)/aspect):Math.max(2.45,2.15/aspect))/zoom;Object.assign(camera,{left:-hh*aspect,right:hh*aspect,top:hh,bottom:-hh});camera.updateProjectionMatrix()}
  ro=new ResizeObserver(size);ro.observe(host);size();
- function frame(t){raf=requestAnimationFrame(frame);if(document.hidden||!host.isConnected||t-last<32)return;last=t;if(model){model.rotation.y=angle+(astrid ? .305 : 0);if(astrid){astrid.step(t*.001);trackWeapon()}else model.userData.animate(t*.001,att?Math.min(1,(t-att)/900):0,walk);if(att&&t-att>900)att=0}renderer.render(scene,camera)}raf=requestAnimationFrame(frame);
- cv.onpointerdown=e=>{drag={x:e.clientX,angle};cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(drag)angle=drag.angle+(e.clientX-drag.x)*.012};cv.onpointerup=cv.onpointercancel=()=>drag=null;cv.onwheel=e=>{e.preventDefault();zoom=Math.max(.8,Math.min(1.52,zoom-e.deltaY*.001));size()};
+ function frame(t){
+  raf=requestAnimationFrame(frame);
+  if(document.hidden||!host.isConnected||t-last<32||!model)return;
+  last=t;
+  model.rotation.y=angle+(isBust() ? -.141 : astrid ? .305 : 0);
+  if(astrid){astrid.step(t*.001);if(!isBust())trackWeapon()}
+  else model.userData.animate(t*.001,att?Math.min(1,(t-att)/900):0,walk);
+  if(att&&t-att>900)att=0;
+  renderer.render(scene,camera);
+ }
+ raf=requestAnimationFrame(frame);
+ function zoomBy(d){zoom=Math.max(.8,Math.min(isBust()?2.05:1.52,zoom+d));size()}
+ cv.onpointerdown=e=>{drag={x:e.clientX,angle};cv.setPointerCapture(e.pointerId)};
+ cv.onpointermove=e=>{if(drag)angle=drag.angle+(e.clientX-drag.x)*.012};
+ cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=()=>drag=null;
+ cv.onwheel=e=>{e.preventDefault();zoomBy(-e.deltaY*.001)};
  function framing(){
-  backdrop.visible=!astrid;
+  const bust=isBust();
+  for(const node of [hemi,light,fill,rim,floor,ring,plinth])node.visible=!bust;
+  studio.visible=bust;backdrop.visible=!astrid;
+  scene.environment=bust?environment?.texture:null;scene.environmentIntensity=.32;
   camera.position.set(...(astrid?[1.45,2.92,10]:[3,3.35,10]));
   camera.lookAt(0,astrid?1.93:2.05,0);
   rim.position.set(...(astrid?[4,3,-3]:[3,5,-5]));
   rim.intensity=astrid?2.8:1.7;
   fill.intensity=astrid?1.02:0;
-  renderer.toneMappingExposure=astrid?1.11:1.25;
+  renderer.toneMappingExposure=bust ? .955 : astrid ? 1.11 : 1.25;
   light.intensity=astrid?2.72:3.4;
   size();
  }
  function clearModel(){
   if(model)scene.remove(model);
-  quality.remove();
+  quality.remove();toggle.remove();retry.remove();
   message('');
-  if(astrid){
-   astrid.dispose();astrid=null;lift=0;
-   framing();
-  }else dispose(model);
-  model=null;
-  delete host.dataset.astrid;delete host.dataset.quality;
+  if(astrid){astrid.dispose();astrid=null;lift=0}
+  else dispose(model);
+  model=null;att=0;
+  action.textContent='Приём';host.classList.remove('c47zoomed');
+  delete host.dataset.view;delete host.dataset.astrid;delete host.dataset.quality;
  }
- function cancelLoad(){
-  pending?.abort();
-  pending=null;
+ function cancelLoad(){pending?.abort();pending=null}
+ function resetView(){
+  walk=false;step.setAttribute('aria-pressed','false');angle=.10;zoom=1;drag=null;
  }
- function showAstrid(h,hd){
+ function showAstrid(view='bust',hd=false){
   cancelLoad();
   const controller=new AbortController();
-  pending=controller;
-  quality.disabled=true;
+  pending=controller;retry.remove();
+  quality.disabled=true;toggle.disabled=true;
   message(hd?'Загрузка 4K…':'Загрузка Астрид…');
-  if(!astrid)host.dataset.astrid='loading';
-  loadAstrid(hd,controller.signal).then(fresh=>{
+  if(!astrid){host.dataset.view=view;host.dataset.astrid='loading'}
+  loadAstrid(hd,controller.signal,view).then(fresh=>{
    if(controller!==pending){fresh.dispose();return}
-   pending=null;
-   const cycle=astrid?.cycle || (walk?'Walk':'Idle');
+   if(view==='bust'&&!environment){
+    try{reflections()}catch(e){console.warn('Studio lighting unavailable',e)}
+   }
+   const same=astrid?.view===view;
+   const cycle=same?astrid.cycle:'Idle';
+   if(!same)resetView();
    clearModel();
    astrid=fresh;
-   model=astrid.root;
-   scene.add(model);
+   model=astrid.root;scene.add(model);
+   host.dataset.view=view;
    host.dataset.astrid='ready';
    host.dataset.quality=hd?'4k':'mobile';
    astrid.select.onchange=()=>{
     const name=astrid.select.value;
     if(['Idle','Walk','Run'].includes(name)){
      walk=name==='Walk';
-     host.querySelector('[data-walk]').setAttribute('aria-pressed',String(walk));
+     step.setAttribute('aria-pressed',String(walk));
     }
     astrid.play(name);
    };
-   host.append(astrid.select);
-   quality.disabled=false;
+   if(!isBust())host.append(astrid.select);
+   action.textContent=isBust()?'Взгляд':'Приём';
+   toggle.textContent=isBust()?'В рост':'Портрет';
+   toggle.onclick=()=>showAstrid(isBust()?'body':'bust');
+   toggle.disabled=quality.disabled=false;
    quality.setAttribute('aria-pressed',String(hd));
-   quality.title=hd?'Перейти на лёгкую модель':'Загрузить модель 4K · 39,5 МБ';
-   quality.onclick=()=>showAstrid(h,!hd);
-   controls.prepend(quality);
+   quality.title=hd?'Вернуть стандартное качество':isBust()?'Загрузить текстуры 4K · 29 МБ':'Загрузить модель 4K · 39,5 МБ';
+   quality.onclick=()=>showAstrid(view,!hd);
+   controls.prepend(toggle,quality);
    astrid.play(cycle);
-   att=0;
-   framing();
+   framing();pending=null;
   }).catch(error=>{
    if(controller!==pending)return;
-   pending=null;quality.disabled=false;
+   pending=null;toggle.disabled=quality.disabled=false;
    if(!astrid){
-    model=character47(h);scene.add(model);
-    host.dataset.astrid='fallback';
-    message('Базовая модель · 3D-файл не загрузился');
-   }else message('Не удалось сменить качество');
+    host.dataset.astrid='fallback';host.dataset.view='bust';
+    message('Не удалось загрузить 3D');
+    retry.onclick=()=>showAstrid();host.append(retry);
+   }else message(astrid.view===view?'Не удалось сменить качество':'Не удалось загрузить другую модель');
    console.warn('Astrid unavailable',error);
   });
  }
  function set(h){
   if(h.id==='astrid'&&(astrid||pending))return;
-  cancelLoad();clearModel();
-  if(h.id==='astrid')showAstrid(h,false);
-  else {model=character47(h);scene.add(model)}
+  cancelLoad();clearModel();resetView();
+  if(h.id==='astrid')showAstrid();
+  else {model=character47(h);scene.add(model);framing()}
  }
  return {set,
-  attack(){if(astrid)astrid.play('Attack');else if(model)att=performance.now()},
-  walk(){walk=!walk;if(astrid)astrid.play(walk?'Walk':'Idle');return walk},
-  zoom(d){zoom=Math.max(.8,Math.min(1.52,zoom+d));size()},
-  destroy(){cancelLoad();cancelAnimationFrame(raf);ro.disconnect();clearModel();dispose(scene);renderer.dispose();renderer.forceContextLoss()}
+  attack(){if(astrid)astrid.play(isBust()?'Glance':'Attack');else if(model)att=performance.now()},
+  walk(){if(isBust())return false;walk=!walk;if(astrid)astrid.play(walk?'Walk':'Idle');return walk},
+  zoom:zoomBy,
+  destroy(){cancelLoad();cancelAnimationFrame(raf);ro.disconnect();clearModel();environment?.dispose();sun.shadow.dispose();light.shadow.dispose();dispose(scene);renderer.dispose();renderer.forceContextLoss()}
  };
+
  }catch(e){console.warn('Commander preview unavailable',e);if(renderer)renderer.dispose();
   cv.remove();
   const img=document.createElement('div');
@@ -232,8 +316,10 @@ function stage47(host){
   host.closest('dialog').querySelector('.c47footer span').textContent='Для вращения и анимаций нужен WebGL.';
   return {set(h){
    img.removeAttribute('style');
+   delete host.dataset.view;
    if(h.id==='astrid'){
-    img.style.backgroundImage="url('assets/astrid-48-poster.webp')";
+    host.dataset.view='bust';
+    img.style.backgroundImage="url('assets/astrid-49/poster.webp')";
     img.style.backgroundSize='contain';
    }else portrait(img,h.id);
    img.classList.remove('harbor-art','portrait-art42');
@@ -252,7 +338,7 @@ function open(data,send){
   d.classList.add('c47showcase');
   e('.c47list').remove();e('.c47info').remove();e('.c47wallet').remove();
   e('[data-collection]').textContent='Просмотр героя';
-  e('[role=status]').textContent='Потяните, чтобы повернуть. Выберите движение в меню слева.';
+  e('[role=status]').textContent='Потяните, чтобы повернуть Астрид. Кнопки «−» и «+» меняют масштаб.';
  }
  d.showModal();const model=stage47(e('.c47stage'));
  function close(){if(closed)return;closed=true;model.destroy();d.close();d.remove();if(active?.dialog===d)active=null}
