@@ -616,9 +616,10 @@ window.Map35=function(canvas,onPick=()=>{},onMove=()=>{}){
  function drawSoon(){if(dead||frameId)return;clearTimeout(timer);frameId=requestAnimationFrame(draw)}
  function invalidate(){dirty=true;drawSoon()}
  const view3=window.World3D37?.(canvas,invalidate);let use3=false;
+ const minSpan=()=>view3?.ready?12:20;
  const maxSpan=()=>Math.min(38000,Math.max(19100,38000*Math.min(1,h/w)));
  function adjust(){
-  span=bounded(span,20,maxSpan());z=Math.min(w,h)/span;
+  span=bounded(span,minSpan(),maxSpan());z=Math.min(w,h)/span;
   const rim=(length,windowSize)=>Math.min(length*.5,Math.max(0,(windowSize*.5-50)/z));
   const rx=rim(worldWidth,w),ry=rim(worldHeight,h);
   ox=bounded(ox,rx,worldWidth-rx);oy=bounded(oy,ry,worldHeight-ry);
@@ -633,11 +634,11 @@ window.Map35=function(canvas,onPick=()=>{},onMove=()=>{}){
  }
  function focus(x,y,size=100){
   if(!Number.isFinite(+x+ +y+ +size)||dead)return;
-  flight={x:+x,y:+y,span:bounded(+size,20,maxSpan()),a:ox,b:oy,c:span,t:performance.now(),duration:sky.reduced?1:440};drawSoon()
+  flight={x:+x,y:+y,span:bounded(+size,minSpan(),maxSpan()),a:ox,b:oy,c:span,t:performance.now(),duration:sky.reduced?1:440};drawSoon()
  }
  function magnify(f,u,v,a=u,b=v){
   const [px,py]=world(a,b);
-  flight=null;span=bounded(span/f,20,maxSpan());z=Math.min(w,h)/span;
+  flight=null;span=bounded(span/f,minSpan(),maxSpan());z=Math.min(w,h)/span;
   ox=px-(u-w/2)/z;oy=py-(v-h/2)/z;adjust()
  }
  function add(target,ev,fn,opt){target.addEventListener(ev,fn,opt);listeners.push(()=>target.removeEventListener(ev,fn,opt))}
@@ -676,7 +677,7 @@ window.Map35=function(canvas,onPick=()=>{},onMove=()=>{}){
   e.preventDefault();
   if(touches.size)return;
   const p=finger(e),f=Math.exp(bounded(e.deltaY*(e.deltaMode===1?.03:.0028),-.65,.65));
-  const end=bounded((flight?.anchor?flight.span:span)*f,20,maxSpan());
+  const end=bounded((flight?.anchor?flight.span:span)*f,minSpan(),maxSpan());
   const a=world(p.x,p.y),k=end/Math.min(w,h);
   flight={x:a[0]-(p.x-w/2)*k,y:a[1]-(p.y-h/2)*k,span:end,a:ox,b:oy,c:span,t:performance.now(),duration:sky.reduced?1:140,anchor:true};
   drawSoon()
@@ -969,22 +970,23 @@ window.Map35=function(canvas,onPick=()=>{},onMove=()=>{}){
   c.lineCap='round';c.lineJoin='round';
   for(const p of roads){
    if(!p.some(([x,y])=>inside(x,y,85+130*z)))continue;
-   const scale=bounded(z*1.3,.85,19);
+   const scale=bounded(z*1.3,.85,use3?46:19);
    line(c,p,'#65573866',scale*1.80);line(c,p,winter?'#a99c89':'#9a8b60',scale*1.50);
    line(c,p,winter?'#d9d1b8':'#c6b48b',scale*1.13);
+   if(use3&&span<750)view3.road(p.map(([x,y])=>xy(x,y)),scale*1.12);
    if(span<240){
     line(c,p,'#9e80585e',Math.max(.60,scale*.25),[1,3,7,2]);
     line(c,p,'#e5d8b162',Math.max(.40,scale*.13),[2,3,6,4]);
    }
   }
   if(span<4200)for(const path of riverPaths)if(path.some(([x,y])=>inside(x,y,110+100*z))){
-   const width=bounded(z*5.5,1.3,125);
+   const width=bounded(z*5.5,1.3,use3?Math.min(220,Math.min(w,h)*.4):125);
    const blue=c.createLinearGradient(0,0,w*.21,h);
    blue.addColorStop(0,winter?'#b3d9df':'#528f94');blue.addColorStop(.52,winter?'#82b7ca':'#2d7889');blue.addColorStop(1,winter?'#9ccdd9':'#5da5a5');
    line(c,path,'#263d3249',width*1.65);line(c,path,winter?'#dce0d8':'#a7a383',width*1.31);
    line(c,path,winter?'#a5c4c9':'#8caa94',width*1.12);line(c,path,blue,width);
    line(c,path,'#235a6a45',width*.65);
-   if(use3)view3.river(path.map(([x,y])=>xy(x,y)),width*.78);
+   if(use3)view3.river(path.map(([x,y])=>xy(x,y)),width*.90);
    if(sky.dusk>.05&&span<850){
     const x=sky.light==='dawn'?w*.68:w*.32;
     const burn=c.createLinearGradient(x-w*.4,0,x+w*.4,0);
@@ -1021,8 +1023,8 @@ window.Map35=function(canvas,onPick=()=>{},onMove=()=>{}){
   }
   for(const [x,y,r]of bridges)if(inside(x,y,145)&&span<1000){
    // Three masonry arches oriented across the actual local river tangent.
-   const scale=bounded(z,.74,21),[u,v]=xy(x,y),angle=Math.cos(r)<0?r-Math.PI:r;
-   if(use3){scenic('bridge',u,v,Math.min(200,scale*11.3),0,-angle);continue}
+   const scale=bounded(z,.74,use3?38:21),[u,v]=xy(x,y),angle=Math.cos(r)<0?r-Math.PI:r;
+   if(use3){scenic('bridge',u,v,Math.min(Math.min(w,h)*.52,scale*11.3),0,-angle);continue}
    c.save();c.translate(u,v);c.rotate(angle);c.scale(scale,scale);
    c.fillStyle='#26415287';c.fillRect(-5.7,-.6,11.5,2.95);
    c.fillStyle='#514246';c.fillRect(-5.68,-.18,11.36,1.89);
@@ -1080,8 +1082,9 @@ window.Map35=function(canvas,onPick=()=>{},onMove=()=>{}){
     hits.push({obj:o,x:u,y:v,r:7});continue
    }
    if(mine&&worldView){spot(c,u,v,5,'#fff9bd');spot(c,u,v,3,'#0849d3');continue}
-   let size=royal?bounded(510*z,Math.min(w,h)*.13,Math.min(186,Math.max(33,Math.min(w,h)*.16+z*21))):
-    type==='fort'?bounded(91*z,31,131):player?bounded(18.6*z,31,162):bounded(12.5*z,23,91);
+   const closeDetail=use3&&span<55,limit=Math.min(w,h);
+   let size=royal?bounded(510*z,limit*.13,Math.min(closeDetail?limit*.62:186,Math.max(33,limit*.16+z*21))):
+    type==='fort'?bounded(91*z,31,closeDetail?limit*.54:131):player?bounded(18.6*z,31,closeDetail?limit*.54:162):bounded(12.5*z,23,closeDetail?limit*.34:91);
    if(royal&&span<=1800){
     const close=self&&self.land===o.land?Math.hypot(o.x-self.x,o.y-self.y)*z:Infinity;
     size=Math.min(size,Math.max(37,close*1.14))
@@ -1120,7 +1123,7 @@ window.Map35=function(canvas,onPick=()=>{},onMove=()=>{}){
    }
    const dormant=+o.until_ms>time0;
    if(dormant)c.globalAlpha=.49;
-   if(use3)view3.add(type,u,v,size,isCity?Number(o.land??4):-1,royal?5:player&&o.level>=10?4:0);
+   if(use3)view3.add(type,u,v,size,isCity?Number(o.land??4):-1,royal?5:player?bounded(Math.ceil((Number(o.level)||1)/5),1,5):type==='fort'?3:0);
    else if(mini)c.drawImage(mini,u-size*.5,v-size*.51,size,size);
    else mapIcon(c,type==='fort'?'castle':type,u,v,size,hue,isCity?Number(o.land??4):-1,sky.season);
    if(isCity&&span<260&&size>39){
@@ -1220,7 +1223,7 @@ window.Map35=function(canvas,onPick=()=>{},onMove=()=>{}){
       const r=bounded(17*z,34,73)/140;
       if(from||f>.94){
        const ax=x+((dx>=0)===from?1:-1)*r*102;
-       if(use3)view3.add('troop'+bounded(+o.kind||0,0,3),ax,y,r*140,-1,friendly(o)?0:1,Math.atan2(dx,dy),true);
+       if(use3)view3.army(ax,y,r*140,bounded(+o.kind||0,0,3),o.pid===account?'blue':friendly(o)?'ally':'red',Math.atan2(dx,dy),o,'idle',ms);
        else drawSquad(ctx,ax,y,sky.reduced?0:ms/1000,friendly(o)?'blue':'red',o.kind,dx>=0?1:-1,'idle',r);
        marchHits.push({obj:o,x:ax,y:y-7,r:16})
       }
@@ -1251,9 +1254,9 @@ window.Map35=function(canvas,onPick=()=>{},onMove=()=>{}){
    }
    packed.push([u,v]);
    if(u!==x||v!==y){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.lineWidth=1.5;ctx.strokeStyle=color;ctx.stroke()}
-   const size=bounded(17*z,31,85),r=size/140;
+   const size=bounded((use3?19:17)*z,31,use3?Math.min(Math.min(w,h)*.45,238):85),r=size/140;
    if(own||active){ctx.strokeStyle=active?'#fff495':'#84e3ff';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(u,v,r*80,r*32,0,0,Math.PI*2);ctx.stroke()}
-   if(use3){const obj=view3.add('troop'+bounded(+o.kind||0,0,3),u,v,size,-1,friendly(o)?0:1,Math.atan2(o.tx-o.x,o.ty-o.y),true);if(obj&&!sky.reduced&&(moving||fighting)){obj.position.y+=Math.sin(ms*.012+o.id)*.45;obj.rotation.z=Math.sin(ms*.009+o.id)*.018}}
+   if(use3){const shown=view3.army(u,v,size,bounded(+o.kind||0,0,3),own?'blue':friendly(o)?'ally':'red',Math.atan2(o.tx-o.x,o.ty-o.y),o,fighting?'fight':moving?'walk':'idle',ms);if(!shown){spot(ctx,u,v,5.2,'#fffac9');spot(ctx,u,v,4,color)}}
    else drawSquad(ctx,u,v,sky.reduced?0:ms/1000,friendly(o)?'blue':'red',o.kind,o.tx>=o.x?1:-1,fighting?'fight':moving?'walk':'idle',r);
    marchHits.push({obj:o,x:u,y:v-8,r:Math.max(17,size*.41)});
    if(span<200||own||active){
@@ -1283,7 +1286,7 @@ window.Map35=function(canvas,onPick=()=>{},onMove=()=>{}){
     onMove(Math.round(ox),Math.round(oy),Math.round(span))
    }else if(!flight){clearTimeout(moveDue);moveDue=setTimeout(drawSoon,80)}
   }
-  if(!frameId&&moving&&!dead)timer=setTimeout(drawSoon,sky.reduced?180:sky.eco?75:42)
+  if(!frameId&&!dead&&(moving||use3&&view3.waterMotion))timer=setTimeout(drawSoon,sky.reduced?180:sky.eco?95:moving?42:75)
  }
  resize();
  return {

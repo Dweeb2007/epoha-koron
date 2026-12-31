@@ -277,16 +277,22 @@ window.World35={close:()=>current?.(),open:async(rpc,legacy,portrait,scene)=>{
  function army(m){
   if(!m)return armies();
   const own=m.pid===data.me,join=m.mode==='rally'&&m.team===data.self.team&&!mine().some(y=>y.raid===m.raid),canMove=own&&!m.raid&&['walk','idle','guard','farm'].includes(m.mode);
-  const loc=m.mode==='walk'||m.mode==='back'?Math.min(1,Math.max(0,(now()-m.started)/Math.max(1,m.eta-m.started))):0;
-  const point={x:m.x+(m.tx-m.x)*loc,y:m.y+(m.ty-m.y)*loc};target=m;
+  const currentPoint=()=>{
+   const a=march(m.id)||m,moving=a.mode==='walk'||a.mode==='back',waiting=a.mode==='rally';
+   const f=moving?Math.min(1,Math.max(0,(now()-a.started)/Math.max(1,a.eta-a.started))):waiting?0:1;
+   const dx=a.tx-a.x,dy=a.ty-a.y,dist=Math.hypot(dx,dy),transit=dist>500||a.land!==undefined&&a.target_land!==undefined&&a.land!==a.target_land;
+   const bend=transit?Math.min(1900,.16*dist):0;
+   return {x:a.x+dx*f,y:a.y+dy*f-4*bend*f*(1-f)};
+  };target=m;
   show('army',name(lord(m.pid))+' · '+status[m.mode],
    `<p>${fmt(m.count)} бойцов · ${m.heroes.map(i=>['Роланд','Эйра','Орхан','Астрид'][i]).join(' и ')}</p>
+   ${own&&Array.isArray(m.composition)?'<p>'+m.composition.map((n,i)=>n?['Пехота','Конница','Лучники','Осадные'][i]+' '+fmt(n):'').filter(Boolean).join(' · ')+'</p>':''}
    <p>Цель — ${name(dest(m))} ${timer(m)}</p>
    ${m.raid?'<p>Участников сбора — '+data.marches.filter(x=>x.raid===m.raid).length+' из 8. Минимум двое.</p>':''}
-   <div class="acts">${icon('seeArmy','item_compass','Найти')}
+   <div class="acts">${icon('seeArmy','item_compass','Осмотреть строй')}
    ${join?icon('join','action_rally','Вступить'):''}${canMove?icon('redirect','action_map','Новая цель'):''}
    ${canMove&&m.mode==='walk'?icon('stop','stat_armor','Стой'):''}${own&&m.mode!=='back'?icon('back','action_home','Вернуть'):''}</div>`,'right');
-  el('[data-do="seeArmy"]').onclick=()=>focus(point)
+  el('[data-do="seeArmy"]').onclick=()=>focus(currentPoint(),32)
  }
  function quick(){
   const l=data.self,nearest=pred=>data.sites.filter(o=>o.land===l.land&&pred(o)&&o.until_ms<=now()).sort((a,b)=>Math.hypot(a.x-l.x,a.y-l.y)-Math.hypot(b.x-l.x,b.y-l.y))[0],
@@ -360,7 +366,7 @@ window.World35={close:()=>current?.(),open:async(rpc,legacy,portrait,scene)=>{
   if(a==='rotate')return act({op:a},invite);
   if(a==='upgrade'||a==='heal')return act({op:a},hq);
   if(a==='home')return focus(data.self);
-  if(a==='focus')return focus(target,100);
+  if(a==='focus')return focus(target,target?.nick!=null?38:['grain','timber','gold','stone','metal'].includes(target?.type)?40:70);
   if(a==='weather'){hide();A?.menu(true);return}
   if(a==='plus'||a==='minus')return map.zoom(a==='plus'?1.95:1/1.95);
   if(a==='find')return focus(site(n),170);
