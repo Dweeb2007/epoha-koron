@@ -186,8 +186,8 @@ export function createArmy39(parent,shadowGeo,shadowMat){
    const k=list[i],row=Math.floor(i/cols),inRow=Math.min(cols,n-row*cols),col=i%cols;
    const lx=(col-(inRow-1)/2)*spacing,lz=(row-(rows-1)/2)*spacing;
    const sx=x+(lx*ct+lz*st)*worldScale,sz=z+(-lx*st+lz*ct)*worldScale;
-   const phase=t*(k===1?9.5:8.6)+i*.91+id*.37,gait=reduced?0:walk?Math.sin(phase):0,attack=reduced?0:fight?Math.pow(.5+.5*Math.sin(t*3.4+i*.81+id),2):0;
-   const bodyBob=reduced?0:walk?Math.abs(Math.sin(phase))*.065:Math.sin(t*2+i)*.013;
+   const phase=t*(k===1?9.5:8.6)+i*.91+id*.37,gait=reduced?0:walk||fight&&k===1?Math.sin(phase):0,attack=reduced?0:fight?Math.pow(.5+.5*Math.sin(t*3.4+i*.81+id),2):0;
+   const bodyBob=reduced?0:walk||fight&&k===1?Math.abs(Math.sin(phase))*.065:Math.sin(t*2+i)*.013;
    const R=rig(k,team),horse=k===1;
    transform(sx,.08,sz,worldScale,rot);
    if(detail&&!eco)emit(sharedParts.shadow,0,.035,0,0,0,0,horse?.74:.56,1,horse?1.2:.64);

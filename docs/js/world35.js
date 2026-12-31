@@ -109,7 +109,7 @@ window.World35={close:()=>current?.(),open:async(rpc,legacy,portrait,scene)=>{
  d.innerHTML=`<style>${css}</style><canvas aria-label="Карта мира"></canvas>
  <div class="hud35" hidden>
  ${btn('hq','','glass pin eh')}<div class="coords"></div>${btn('hq','','glass pin stock')}
- <div class="pin paneTop">${icon('countries','item_compass','Атлас')}${icon('layers','action_map','Слои')}</div>
+ <div class="pin paneTop">${icon('battles','stat_attack','Бои')}${icon('countries','item_compass','Атлас')}${icon('layers','action_map','Слои')}</div>
  <div class="pin ord">${icon('quick','action_quests','Приказ')}<div></div></div>
  <div class="pin zoom">${btn('plus','+','glass')}${btn('minus','−','glass')}${btn('home','⌖','glass')}</div>
  ${btn('chat','','pin feed')}
@@ -126,7 +126,7 @@ window.World35={close:()=>current?.(),open:async(rpc,legacy,portrait,scene)=>{
   const label=el('.coords');label.classList.add('air36');label.title='Погода и освещение';label.setAttribute('role','button');label.tabIndex=0;
   label.onclick=()=>A.menu(true);label.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')label.click()};
   function paintWeather(){
-   if(document.hidden||!d.open)return;
+   if(document.hidden||!d.open||document.getElementById('battle46')?.open)return;
    const s=A.state();map.climate?.(s);weatherFX.draw(performance.now(),s,airSpan>3800?0:airSpan>1500?.35:1);
    const txt='Сезон '+(data?.season||1)+' · '+A.title(s);if(label.textContent!==txt)label.textContent=txt;if(label.title!==latLon)label.title=latLon
   }
@@ -139,11 +139,11 @@ window.World35={close:()=>current?.(),open:async(rpc,legacy,portrait,scene)=>{
  lord=id=>data.players.find(p=>p.id===id),site=id=>data.sites.find(s=>s.id===id),march=id=>data.marches.find(m=>m.id===id),
  capital=i=>data.sites.find(s=>s.land===i&&['capital','throne'].includes(s.type)),
  name=o=>esc(o?.nick||o?.name||'Точка на карте'),
- dest=m=>m.target<0?lord(-m.target):m.target?site(m.target):{x:m.tx,y:m.ty,name:m.mode==='back'?'Домой':'Точка на карте',type:'point'},
+ dest=m=>m.field_enemy?{...(march(m.field_enemy)||{x:m.tx,y:m.ty}),name:'Отряд '+name(lord(march(m.field_enemy)?.pid))}:m.battle46?{x:m.tx,y:m.ty,name:'Полевой бой №'+m.battle46}:m.target<0?lord(-m.target):m.target?site(m.target):{x:m.tx,y:m.ty,name:m.mode==='back'?'Домой':'Точка на карте',type:'point'},
  open=i=>{if(!data.self||data.season>=4)return true;const n=2**(data.season-1);return i!==4&&Math.floor(order.indexOf(i)/n)===Math.floor(order.indexOf(data.self.land)/n)},
  focus=(o,s=112)=>{hide();map.focus(o.x,o.y,s)},
  planet=()=>{hide();map.focus(18000,8200,Math.max(19000,37000*Math.min(1,canvas.clientHeight/canvas.clientWidth)))};
- const stop=()=>{if(dead)return;dead=true;current=null;clearInterval(tick);clearTimeout(toastId);clearInterval(airTimer);weatherFX?.remove();map.destroy();window.closeMarch35?.();d.close();d.remove();scene?.()};
+ const stop=()=>{if(dead)return;dead=true;current=null;clearInterval(tick);clearTimeout(toastId);clearInterval(airTimer);weatherFX?.remove();window.Battle46?.close();map.destroy();window.closeMarch35?.();d.close();d.remove();scene?.()};
  current=stop;
  const say=(s,ms=3300)=>{clearTimeout(toastId);toast.textContent=s;toast.hidden=false;toastId=setTimeout(()=>toast.hidden=true,ms)};
  const hide=()=>{panel='';sheet.hidden=true;sheet.replaceChildren()};
@@ -167,7 +167,7 @@ window.World35={close:()=>current?.(),open:async(rpc,legacy,portrait,scene)=>{
    const r=await req;if(dead)return;
    if(!r?.sites&&!r?.delta)throw Error('snapshot');
    if(!r.sites){r.sites=data.sites;for(const [id,owner,hp,until_ms]of r.delta){const o=site(id);if(o)Object.assign(o,{owner,hp,until_ms})}}
-   data=r;A?.remember(r);last=performance.now();failed=false;until=last+(r.marches.length?2200:5200);map.update(r);update();
+   data=r;A?.remember(r);last=performance.now();failed=false;until=last+(r.marches.length?2200:5200);map.update(r);update();window.Battle46?.update(r);
   }finally{if(job===req)job=null}
  }
  async function act(p,done){
@@ -188,10 +188,10 @@ window.World35={close:()=>current?.(),open:async(rpc,legacy,portrait,scene)=>{
   const chat=data.chat.slice(-2);
   el('.feed').innerHTML=chat.length?chat.map(o=>`<span><em>${esc(o.nick)}</em> ${esc(o.body)}</span>`).join(''):'<span><em>Чат альянса</em> · Написать сообщение</span>';
   const a=mine(),m=a[0];badge('armies',a.length);badge('team',myRallies().length);
-  badge('logs',data.log.filter(x=>x.at_ms>read).length);
+  badge('logs',data.log.filter(x=>x.at_ms>read).length);const bs=data.battles||[];badge('battles',bs.filter(b=>!b.ended&&(b.team_a===l.team||b.team_b===l.team)).length);el('[data-do=battles]').hidden=!data.battle_version;
   el('.ord div').innerHTML=m?btn('army:'+m.id,status[m.mode]+' · '+fmt(m.count)+timer(m),'glass'):'';
   if(!march(redirect))redirect=0;el('.retarget').hidden=!redirect;
-  if(panel==='chat')fillChat();
+  if(panel==='chat')fillChat();if(panel==='battles'){const pos=el('.inner')?.scrollTop||0;battles();if(el('.inner'))el('.inner').scrollTop=pos;}
   if(panel==='armies'||panel==='team'&&!el('input:focus')){const pos=el('.inner').scrollTop;panel==='team'?team():armies();el('.inner').scrollTop=pos}
   // A rally may leave or a battle finish while the player is reading this panel.
   // Use the latest server snapshot; never offer an expired join or recall.
@@ -278,13 +278,13 @@ window.World35={close:()=>current?.(),open:async(rpc,legacy,portrait,scene)=>{
   `<p>${a.length?'Выберите отряд, чтобы отдать приказ.':'Коснитесь лагеря, крепости или участка земли. Можно отправить две армии.'}</p>
   ${btn('quick','Быстрый приказ','primary')}${btn('hq','Город и лазарет')}`,'right')
  }
- function armyState(m){return JSON.stringify([m.id,m.mode,m.target,m.eta,m.count,m.composition,m.raid,
+ function armyState(m){return JSON.stringify([m.id,m.mode,m.target,m.eta,m.count,m.composition,m.raid,m.battle46,m.field_enemy,
    data.marches.filter(x=>m.raid&&x.raid===m.raid).map(x=>[x.id,x.pid,x.mode]),
    m.team,data.self.team,m.pid,name(dest(m))])}
  function army(m){
   if(!m)return armies();
   armyPanelState=armyState(m);
-  const own=m.pid===data.me,join=m.mode==='rally'&&m.team===data.self.team&&!mine().some(y=>y.raid===m.raid),canMove=own&&!m.raid&&['walk','idle','guard','farm'].includes(m.mode);
+  const own=m.pid===data.me,fieldable=canField(m),join=m.mode==='rally'&&m.team===data.self.team&&!mine().some(y=>y.raid===m.raid),canMove=own&&!m.raid&&['walk','idle','guard','farm'].includes(m.mode);
   const currentPoint=()=>{
    const a=march(m.id)||m,moving=a.mode==='walk'||a.mode==='back',waiting=a.mode==='rally';
    const f=moving?Math.min(1,Math.max(0,(now()-a.started)/Math.max(1,a.eta-a.started))):waiting?0:1;
@@ -298,9 +298,45 @@ window.World35={close:()=>current?.(),open:async(rpc,legacy,portrait,scene)=>{
    <p>Цель — ${name(dest(m))} ${timer(m)}</p>
    ${m.raid?'<p>Участников сбора — '+data.marches.filter(x=>x.raid===m.raid).length+' из 8. Минимум двое.</p>':''}
    <div class="acts">${icon('seeArmy','item_compass','Осмотреть строй')}
+   ${m.mode==='fight'?icon('battleView','stat_attack','Смотреть бой'):''}${fieldable?icon('field','stat_attack',m.battle46?'Вступить в бой':'Атаковать отряд'):''}
    ${join?icon('join','action_rally','Вступить'):''}${canMove?icon('redirect','action_map','Новая цель'):''}
    ${canMove&&m.mode==='walk'?icon('stop','stat_armor','Стой'):''}${own&&m.mode!=='back'?icon('back','action_home','Вернуть'):''}</div>`,'right');
   el('[data-do="seeArmy"]').onclick=()=>focus(currentPoint(),32)
+ }
+ function battleBy(id){return (data.battles||[]).find(b=>b.id===id)}
+ function canField(m){
+  if(!data.battle_version||!m||m.team===data.self.team||m.raid||!m.count)return false;
+  if(m.battle46){const b=battleBy(m.battle46);return !!b&&!b.ended&&[b.team_a,b.team_b].includes(data.self.team)}
+  return ['idle','walk','farm'].includes(m.mode)
+ }
+ function battles(){
+  const bs=(data.battles||[]).slice().sort((a,b)=>Number(!!a.ended)-Number(!!b.ended)||b.id-a.id);
+  const active=data.marches.filter(m=>m.mode==='fight'&&!m.battle46&&m.team===data.self.team);
+  show('battles','Полевые сражения',bs.map(b=>row('battle:'+b.id,'Бой №'+b.id+' · '+(b.ended?'Завершён':'Раунд '+Math.min(8,b.round+1)+'/8'),
+    'Альянсы '+b.team_a+' / '+b.team_b+' · '+(b.ended?'Сводка':fmt(data.marches.filter(m=>m.battle46===b.id).reduce((n,m)=>n+m.count,0))+' бойцов'),'stat_attack')).join('')+
+    active.map(m=>row('battleMarch:'+m.id,'Осада · '+name(dest(m)),fmt(m.count)+' бойцов','stat_attack')).join('')+
+    '<p>Выберите вражеский отряд на карте, чтобы перехватить его. Союзники могут войти в уже идущий бой. Раненые возвращаются через лазарет.</p>'+(!bs.length&&!active.length?'<p>Сейчас нет доступных сражений.</p>':'')+btn('armies','Мои армии'),'right');
+ }
+ function showBattle(key){
+  if(!window.Battle46)return fail('3D-модуль ещё загружается.');
+  hide();window.Battle46.open(key,data,{attack:m=>fieldMenu(m),retreat:mid=>act({op:'back',mid},()=>say('Отряду приказано отступить.')),closed:()=>{if(!dead)map.update(data)}});
+ }
+ function fieldMenu(m){
+  m=march(m?.id);if(!canField(m)){say('Противник недоступен для атаки.');return armies()}
+  target=m;const choices=mine().filter(a=>!a.raid&&!a.battle46&&['walk','idle','farm','guard'].includes(a.mode)&&a.count>0);
+  if(redirect&&choices.some(a=>a.id===redirect))return launchField(redirect);
+  show('fieldOrder','Перехват · '+name(lord(m.pid)), '<p>Атаковать вышедший из города вражеский отряд. Пехота сдерживает кавалерию, кавалерия обходит лучников, лучники сильны против пехоты. Осадные орудия лучше против укреплений.</p>'+
+    choices.map(a=>row('fieldUse:'+a.id,'Отряд '+a.id,fmt(a.count)+' бойцов · '+status[a.mode],'stat_attack')).join('')+
+    (mine().length<2?btn('fieldNew','Сформировать новую армию','primary'):'')+
+    (!choices.length&&mine().length>=2?'<p>Оба отряда заняты. Дождитесь окончания боя или верните один в город.</p>':''),'right');
+ }
+ function launchField(mid=0){
+  const m=march(target?.id);if(!canField(m))return fail('Противник уже недоступен.');
+  const done=()=>{redirect=0;hide();say('Приказ на перехват принят.');};
+  const p={op:'field',target:0,enemy:m.id};
+  if(mid)return act({...p,mid},done);
+  const f=['walk','back'].includes(m.mode)?Math.max(0,Math.min(1,(now()-m.started)/Math.max(1,m.eta-m.started))):m.mode==='rally'?0:1;
+  window.March35(data,{name:'Отряд '+name(lord(m.pid)),x:Math.round(m.x+(m.tx-m.x)*f),y:Math.round(m.y+(m.ty-m.y)*f)},'field',args=>act({...p,...args},done));
  }
  function quick(){
   const l=data.self,nearest=pred=>data.sites.filter(o=>o.land===l.land&&pred(o)&&o.until_ms<=now()).sort((a,b)=>Math.hypot(a.x-l.x,a.y-l.y)-Math.hypot(b.x-l.x,b.y-l.y))[0],
@@ -381,6 +417,12 @@ window.World35={close:()=>current?.(),open:async(rpc,legacy,portrait,scene)=>{
   if(a==='layer'){layer=arg;map.layer(layer);return hide()}
   if(a==='player'||a==='pick'){hide();let o=a==='player'?lord(n):site(n);if(o)pick(o);return}
   if(a==='army')return army(march(n));
+  if(a==='battles')return battles();
+  if(a==='battle'&&battleBy(n))return showBattle(n);
+  if(a==='battleMarch'||a==='battleView'){const m=a==='battleMarch'?march(n):march(target?.id);if(m?.mode==='fight')return showBattle(m.battle46||{march:m.id,target:m.target,team:m.team});return armies()}
+  if(a==='field')return fieldMenu(target);
+  if(a==='fieldUse')return launchField(n);
+  if(a==='fieldNew')return launchField();
   if(a==='redirect'||a==='cancel'){redirect=a==='cancel'?0:target.id;hide();el('.retarget').hidden=!redirect;return}
   if(a==='stop'||a==='back')return act({op:a,mid:target.id},armies);
   if(a==='send'||a==='join')return orderArmy(arg||a);

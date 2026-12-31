@@ -53,7 +53,7 @@ const CSS=`
 @media(max-width:549px){#march35 .mScroll{display:block;padding:8px}#march35 .mUnit{padding:3px 0}#march35 .mFace svg{height:82px}#march35 .mHead,#march35 .mFoot{padding:5px 8px}#march35 .mCard select{min-height:34px}#march35 .mBuff{margin:5px 0}#march35 .mTools{margin-top:6px}#march35 .mTools button{min-height:32px}#march35 .mFoot b{font-size:1.04em}}
 `;
 const HERO=[['Роланд',60,0,'#275baf'],['Эйра',52,2,'#1b785d'],['Орхан',56,1,'#a94030'],['Астрид',50,0,'#593e9e']];
-const NAMES=['Пехота','Конница','Лучники','Осадные'],fmt=n=>n.toLocaleString('ru-RU'),sum=q=>q.reduce((a,b)=>a+b,0);
+const NAMES=['Пехота','Кавалерия','Лучники','Осадные'],fmt=n=>n.toLocaleString('ru-RU'),sum=q=>q.reduce((a,b)=>a+b,0);
 const unitIcons=['troop_infantry','troop_cavalry','troop_archer','troop_siege'];
 function face(i){
  if(i==null)return '＋';
@@ -70,8 +70,8 @@ window.March35=function(data,target,op,send){
  const stock=data.self.stock.map(n=>Math.max(0,+n||0)),key='elysium35.army.'+data.me;
  let heroes=available.slice(0,2),q=stock.map(()=>0),tiers=Array(4).fill(3),preset=null,busy=false;
  try{const p=JSON.parse(localStorage.getItem(key));if(p&&Array.isArray(p.q)&&p.q.length===20&&p.q.every(n=>Number.isInteger(n)&&n>=0)&&Array.isArray(p.heroes)&&p.heroes.length>0&&p.heroes.length<=2&&new Set(p.heroes).size===p.heroes.length&&p.heroes.every(n=>HERO[n]))preset=p}catch{}
- const titles={attack:'Атака',gather:'Сбор ресурсов',aid:'Подкрепление',capture:'Захват',rally:'Общий сбор',join:'Присоединение',move:'Новый поход'};
- const caption={attack:'В атаку',rally:'Объявить сбор',join:'Присоединиться',capture:'Захватить',aid:'На помощь'}[op]||'В поход';
+ const titles={field:'Перехват армии',attack:'Атака',gather:'Сбор ресурсов',aid:'Подкрепление',capture:'Захват',rally:'Общий сбор',join:'Присоединение',move:'Новый поход'};
+ const caption={field:'Перехватить',attack:'В атаку',rally:'Объявить сбор',join:'Присоединиться',capture:'Захватить',aid:'На помощь'}[op]||'В поход';
  d.innerHTML=`<style>${CSS}</style><div class="mHead"><strong>${titles[op]||'Новая армия'}</strong><span></span><button type="button" data-close aria-label="Закрыть">×</button></div>`;
  el('.mHead span').textContent=target.name||target.nick||('X '+target.x+' · Y '+target.y);el('[data-close]').onclick=close;
  if(mine.length>=2||!available.length){const p=document.createElement('p');p.style.padding='8px 16px';p.textContent='Все отряды заняты. Верните армию в город.';d.append(p);d.showModal();return}
@@ -152,7 +152,7 @@ window.March35=function(data,target,op,send){
   el('[data-time]').textContent=count?'≈ '+timing():'—';el('[data-count]').textContent=fmt(count)+' / '+fmt(capacity());
   el('.mBar div').style.width=(count/capacity()*100)+'%';
   el('[data-save]').disabled=!count;el('[data-restore]').disabled=!preset;el('[data-send]').disabled=!count||busy;
-  message(!count?'Добавьте бойцов.':(q.slice(15).some(Boolean)?'Орудия замедляют марш. ':'')+'• Выбранные уровни суммируются. В городе останется '+fmt(sum(stock)-count)+'.')
+  message(!count?'Добавьте бойцов.':(q.slice(15).some(Boolean)?'Орудия замедляют марш. ':'')+(op==='field'?'• Полевой бой: пехота > кавалерия > лучники > пехота. ':'• Выбранные уровни суммируются. ')+'В городе останется '+fmt(sum(stock)-count)+'.')
  }
  d.addEventListener('cancel',e=>{if(busy)e.preventDefault()});
  el('[data-send]').onclick=async()=>{

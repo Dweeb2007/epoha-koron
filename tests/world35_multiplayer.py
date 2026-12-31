@@ -33,7 +33,7 @@ create function auth.uid() returns uuid language sql as $$select current_setting
 create function kv.allow32(u uuid) returns boolean language sql as $$ select u is not null $$;
 create function kv.map_ms() returns bigint language sql set search_path='' as $$select floor(extract(epoch from clock_timestamp())*1000)::bigint$$;
 create table kv.authority_states(user_id uuid,state jsonb);""")
-for filename in ('20261231153500_earth35_campaign.sql','20261231154000_earth_resources.sql','20261231162000_own_army_composition.sql'):
+for filename in ('20261231153500_earth35_campaign.sql','20261231154000_earth_resources.sql','20261231162000_own_army_composition.sql','20261231183812_land_battle46.sql'):
  sql((migrations/filename).read_text())
 # Real SQL clock, controllable only via local admin for deterministic deadlines.
 sql("create table kv.test_clock(ms bigint);insert into kv.test_clock values(kv.map_ms());create or replace function kv.map_ms() returns bigint language sql set search_path='' as $$select ms from kv.test_clock$$;")

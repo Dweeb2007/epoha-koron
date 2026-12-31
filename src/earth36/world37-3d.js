@@ -495,7 +495,7 @@ window.World3D37=function(canvas,onLost){
  function army(u,v,size,cls,team,rot,o,mode,ms){
   if(!active||size<12)return false;
   const [x,z]=position(u,v),offset=size*.085/sin;
-  return soldiers.queue({x,z:z+offset,size,rot,cls,team,count:o.count,composition:o.composition,mode,ms,id:Number(o.id)||0,reduced:sky.reduced,eco:sky.eco,detail:!sky.overview&&size>72})
+  return soldiers.queue({x,z:z+offset,size,rot,cls,team,count:o.count,composition:o.composition||o.formation,mode,ms,id:Number(o.id)||0,reduced:sky.reduced,eco:sky.eco,detail:!sky.overview&&size>72})
  }
  function ground(src,ox,oy,z,s){
   temp.width=Math.min(1536,src.width);temp.height=Math.min(1536,src.height);temp.getContext('2d').drawImage(src,0,0,temp.width,temp.height);tex.needsUpdate=true;
