@@ -342,8 +342,8 @@ function authForm33(mode){
  $('authMsg').textContent='';
 }
 document.querySelectorAll('#aTabs .tab').forEach(t=>t.onclick=()=>authForm33(t.dataset.tab));
-if(AUTHORITY)fetch(SB_URL+'/auth/v1/settings',{headers:{apikey:SB_KEY}}).then(r=>r.ok?r.json():null).then(j=>{
- if(j?.external?.email&&j.disable_signup===false&&j.mailer_autoconfirm===false){
+if(AUTHORITY)fetch(SB_URL+'/auth/v1/settings',{cache:'no-store',headers:{apikey:SB_KEY}}).then(r=>r.ok?r.json():null).then(j=>{
+ if(j?.external?.email&&j.disable_signup===false){
  direct33=true;if(authMode==='up'&&!$('authBtn').disabled)authForm33('up')
  }
 }).catch(()=>{});

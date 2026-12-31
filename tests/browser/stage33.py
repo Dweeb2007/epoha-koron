@@ -11,7 +11,7 @@ with sync_playwright() as p:
   state=json.loads(subprocess.check_output(['node','-e',"console.log(JSON.stringify(require('./docs/js/rules.js').newState('test','Ника','blue',1700000000000)))"]))
   def mock(r):
    url=r.request.url
-   if url.endswith('settings'): j=dict(disable_signup=not direct,mailer_autoconfirm=False,external=dict(email=True))
+   if url.endswith('settings'): j=dict(disable_signup=not direct,mailer_autoconfirm=True,external=dict(email=True))
    elif url.endswith('join33'):j=True
    elif url.endswith('signup'):j=dict(user=dict(id='test',user_metadata=dict(name='Ника')),access_token='fixture',refresh_token='fake')
    elif url.endswith('sky32'):j=dict(allowed=True,admin=False)

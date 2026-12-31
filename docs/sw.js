@@ -1,5 +1,5 @@
 // Офлайн-кэш «Небесного каравана»: игра открывается без интернета, а при наличии сети берёт свежую версию.
-const CACHE='karavan-v52';
+const CACHE='karavan-v53';
 const FILES=['./','index.html','js/gd.js','js/story.js','js/rules.js','js/sndl.js','js/snd.js','js/fxl.js','js/fx.js','js/realm3d.js','js/g3d.js','js/admin32.js','js/app.js','js/season.js','js/wings.js','atlas/sky8.webp','js/realms.js','js/book27.js','js/mobile30.js','js/atmosphere28.js','js/atlas.js','js/stage5-data.js','kv3d/models.json','kv3d/anim.json','manifest.webmanifest','icons/icon-180.png','icons/icon-192.png','icons/icon-512.png','kv/bg/title.webp'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('karavan-v')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
