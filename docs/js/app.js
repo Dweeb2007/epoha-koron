@@ -5,7 +5,7 @@
 const R = KVR, $ = id => document.getElementById(id);
 // Защищённый сервер — основной. Прежний мир только по ?legacy=1, отдельно.
 const AUTHORITY = new URLSearchParams(location.search).get('legacy') !== '1';
-const VER = AUTHORITY ? '0.34.5 · вместе в небе' : '0.8 · прежний мир';
+const VER = AUTHORITY ? '0.34.6 · вместе в небе' : '0.8 · прежний мир';
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ROM = ['—', 'I', 'II', 'III', 'IV', 'V',...Array.from({length:20},(_,i)=>String(i+6))];
 let OFF = 0, serverClock = 0, serverPerf = 0; const now = () => AUTHORITY && serverClock ? serverClock + Math.max(0,performance.now()-serverPerf) : Date.now() + OFF;
@@ -796,9 +796,31 @@ function render() {
   if (sheetFn) sheetFn();
   nextScene(); live(); sndScene(); fxState(); fxFlush(); anFlush();
 }
-function renderRes() {
-  $('res').innerHTML = R.RES.map(r => `<span${S.w[r] >= R.cap(S, r) ? ' class="full"' : ''}>${I(RI[r])}${nf(S.w[r])}</span>`).join('');
+const amount38=new Intl.NumberFormat('ru-RU',{notation:'compact',maximumFractionDigits:1});
+const fmt38=n=>n>=10000?amount38.format(n):nf(n);
+function header38(j){
+ if(!S)return;
+ const hero=$(j?'mapHero38':'hero38'),bar=$(j?'mapRes38':'res'),wallet=j?.wallet||S.w;
+ const me=j?.social?.players?.find(p=>p.rel==='me'),key='sky38:tiers:'+S.uid;
+ let tiers=0,style38=me?.style20;
+ try{
+  if(me){localStorage.setItem(key,String(me.tiers));localStorage.setItem(key+'badge',JSON.stringify(me.style20||null))}
+  else style38=JSON.parse(localStorage.getItem(key+'badge')||'null');
+  tiers=Number(localStorage.getItem(key))||0
+ }catch{}
+ const score=me?.score??((S.b.hall||0)*100+S.chapter*10+tiers*25);
+ const pilot=CAP[S.ship.pilot]||CAP.nika,lv=R.level(S).lv;
+ const emblem38=['🦅','🦊','🐉','🦉','🦁','🐺','🐙','🐬'][style38?.[0]];
+ const portrait38=emblem38?'<b class="badge38" style="border-color:'+(['#c6d7dd','#ffce54','#4decca','#ff8592','#bf90ff','#72c3ff'][style38[1]]||'#edc371')+'">'+emblem38+'</b>':I(pilot.img);
+ const avatar=portrait38+'<span><i>Ур. '+lv+'</i><em>VIP 0</em><strong>Мощь '+fmt38(score)+'</strong></span>';
+ if(hero._html!==avatar){hero.innerHTML=avatar;hero._html=avatar;hero.title=S.name+' · '+pilot.n+' · Мощь '+nf(score);hero.setAttribute('aria-label',hero.title+' · Уровень '+lv+' · VIP 0')}
+ const html=R.RES.map(r=>'<span title="'+RN[r]+' '+nf(wallet[r])+'" class="'+(!j&&wallet[r]>=R.cap(S,r)?'full':'')+'">'+I(RI[r])+fmt38(wallet[r])+'</span>').join('');
+ if(bar._html!==html){bar.innerHTML=html;bar._html=html}
+ hero.onclick=()=>openSheet('Профиль игрока',()=>'<div class="row">'+(emblem38?portrait38:I(pilot.img,'pic s'))+'<div><h3>'+esc(S.name)+'</h3><p>Уровень '+lv+' · Опыт '+nf(S.xp)+' · Мощь '+nf(score)+'</p><p>VIP 0 · Привилегии не активны</p><p class="note">Мощь учитывает уровень зала, главу и ранги флотов. В городе берутся последние данные флотов с карты.</p></div></div>',1);
+ if(j)bar.onclick=()=>openSheet('Ресурсы карты',()=>R.RES.map(r=>'<div class="row">'+I(RI[r],'pic s')+RN[r]+' · '+nf(wallet[r])+'</div>').join(''),1)
 }
+window.mapHeader38=header38;
+function renderRes(){header38()}
 function renderHud() {
   $('worldButton').querySelector('span').textContent=S.chapter<4?'Мир · гл. 4':'Мир';
   $('worldButton').hidden=!AUTHORITY||!$('mission').hidden;
