@@ -5,7 +5,7 @@
 const R = KVR, $ = id => document.getElementById(id);
 // Защищённый сервер — основной. Прежний мир только по ?legacy=1, отдельно.
 const AUTHORITY = new URLSearchParams(location.search).get('legacy') !== '1';
-const VER = AUTHORITY ? '0.36.2 · вместе в небе' : '0.8 · прежний мир';
+const VER = AUTHORITY ? '0.37 · вместе в небе' : '0.8 · прежний мир';
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ROM = ['—', 'I', 'II', 'III', 'IV', 'V',...Array.from({length:20},(_,i)=>String(i+6))];
 let OFF = 0, serverClock = 0, serverPerf = 0; const now = () => AUTHORITY && serverClock ? serverClock + Math.max(0,performance.now()-serverPerf) : Date.now() + OFF;
@@ -854,6 +854,7 @@ vipBox.onclick=e=>{
 };
 setInterval(()=>{if(started&&!document.hidden&&S&&SESS?.at&&(owner40!==S.uid||Date.now()>=check40))vipRequest()},3000);
 
+window.raid44=payload=>sbRest('POST','rpc/raid44',payload);
 window.city43=payload=>sbRest('POST','rpc/city43',payload);
 window.stats42=target=>sbRest('POST','rpc/visitor42',{target});
 const face41=['🦅','🦊','🐉','🦉','🦁','🐺','🐙','🐬','nika','bram','iva','tikhon','klim','mira','maren','yara'];

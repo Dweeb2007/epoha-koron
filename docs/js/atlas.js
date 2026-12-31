@@ -516,8 +516,7 @@ const HarborUI=(()=>{
   tile(at?'Осада':'Атака','stat_attack',()=>deploy(false));
   tile('Сбор флотов','action_rally',async()=>{
    const why=guard();if(why||ally)return tell(why||'Нельзя объявить осаду союзника');
-   if(!confirm('Позвать альянс на осаду города '+p.nick+'? Каждый участник отдаёт приказ на вылет самостоятельно.'))return;
-   if((await send9('pin',id,'Сбор на осаду'))?.ok)open9('pin')
+   show44(id)
   });
   tile('Помощь','stat_armor',()=>deploy(true));
   tile('Ресурсы','item_chest',()=>ally||p.rel==='friend'?gift43(p):tell('Передача доступна друзьям и союзникам'));
@@ -1981,7 +1980,7 @@ const HarborUI=(()=>{
   catch(e){if(active&&gen===turn)tell('Ответ потерян. Повторите тот же запрос без двойного действия.')}
   finally{if(active&&gen===turn){commandBusy=false;updateBar();if(selected)select(selected);alliancePanel(true);stagePanel(true);drawSoon()}}
  }
- function close(){guest42.close();$('atlasInfo').classList.remove('city43');window.mapHeader38?.();paint36(peek36,[]);panel34.close();samples34.clear();board10.close();choosing=false;reset9();wings?.close();canvas.width=canvas.height=1;active=false;turn++;loading=false;tickBusy=false;commandBusy=false;clearInterval(poll);clearInterval(anim);clearTimeout(messageTimer);el.hidden=true;snapshot=null;live=null;pending=null;selected=null;nodes.clear();cities.clear();pointers.clear();$('atlasFleetBar').hidden=true;$('atlasMessage').hidden=true;$('atlasAlliance').hidden=true;$('atlasStage4').hidden=true;if(frame){cancelAnimationFrame(frame);frame=0}}
+ function close(){clearInterval(timer44);seq44++;rows44=[];next44=0;warButton44.querySelector('span').textContent='Бой';guest42.close();$('atlasInfo').classList.remove('city43');window.mapHeader38?.();paint36(peek36,[]);panel34.close();samples34.clear();board10.close();choosing=false;reset9();wings?.close();canvas.width=canvas.height=1;active=false;turn++;loading=false;tickBusy=false;commandBusy=false;clearInterval(poll);clearInterval(anim);clearTimeout(messageTimer);el.hidden=true;snapshot=null;live=null;pending=null;selected=null;nodes.clear();cities.clear();pointers.clear();$('atlasFleetBar').hidden=true;$('atlasMessage').hidden=true;$('atlasAlliance').hidden=true;$('atlasStage4').hidden=true;if(frame){cancelAnimationFrame(frame);frame=0}}
  async function refresh(initial=false){
   if(!active||loading||commandBusy)return;loading=true;const current=++turn;tickBusy=false;$('atlasReload').disabled=true;$('atlasStatus').textContent='Получаем карту с сервера…';
   try{const j=await request({op:'map'});if(!active||current!==turn)return;
@@ -2040,11 +2039,94 @@ const HarborUI=(()=>{
   tile34(g,'map','Весь мир',overview,'Обзор архипелагов');
   tile34(g,'search','Слои карты',()=>$('atlasFilter').parentElement.nextElementSibling.click(),'Фильтр островов')
  }
+ const error44={TEAM:'Вступите в альянс',CHAPTER:'Требуется глава 6',DOME:'Участник или цель под защитой купола',WAR:'Нужна активная война с альянсом цели',FLEET:'Флот занят или сменил позицию',NO_ROUTE:'Нет доступного маршрута',MOVED:'Город переместился',EXISTS:'Сбор уже идёт',FEW:'Не набралось двух участников',EXPIRED:'Время сбора вышло',LEADER:'Командир отменил сбор',BUSY:'Вы уже участвуете в сборе',PORT_SAFE:'Город под защитой',RATE_LIMIT:'Слишком много команд'};
+ let rows44=[],target44='',slot44=1,delay44=180,seq44=0,next44=0,timer44,working44=false,info44='',offset44=0;
+ const showing44=()=>panel34.open&&panel34.querySelector('.siege44');
+ function clocks44(){
+  for(const el of panel34.querySelectorAll('[data-until44]')){
+   const t=Math.max(0,Math.ceil((Number(el.dataset.until44)-performance.now()-offset44)/1000));
+   el.textContent=t?Math.floor(t/60)+':'+String(t%60).padStart(2,'0'):'Проверяем вылет…'
+  }
+ }
+ async function list44(force=false){
+  if(!active||document.hidden||!live||working44||(!force&&Date.now()<next44))return;
+  next44=Date.now()+(showing44()?4000:12000);
+  const seq=++seq44;
+  try{
+   const data=await window.raid44({op:'list'});
+   if(!active||seq!==seq44||!data.rows)return;
+   offset44=data.now-performance.now();
+   const changes=JSON.stringify(rows44)!==JSON.stringify(data.rows);
+   for(const r of data.rows){
+    const prev=rows44.find(x=>x.id===r.id);
+    if(!prev&&r.status==='forming'&&!r.leader)tell('Сбор на '+r.city+' · Бой → Сбор флотов');
+    if(prev?.status==='forming'&&r.status!=='forming'&&r.members?.some(x=>x.mine)){
+     tell(r.status==='sent'?'Эскадра вылетела · '+r.city:'Сбор отменён · '+(error44[r.reason]||'Проверьте флот'));tick(true)
+    }
+   }
+   rows44=data.rows;
+   const n=rows44.filter(r=>r.status==='forming').length;
+   warButton44.querySelector('span').textContent=n?'Бой · '+n:'Бой';
+   if(showing44()&&(force||changes))draw44()
+  }catch{if(seq===seq44&&showing44()){info44='Нет связи. Повторяем запрос…';draw44()}}
+ }
+ async function do44(op,id){
+  if(working44)return;
+  if(op!=='leave'&&!(live.fleets||[live.fleet]).some(f=>f.no===slot44&&f.status==='idle'&&f.hp>0)){info44='Выберите свободный исправный флот';draw44();return}
+  if(op==='leave'&&!confirm('Подтвердить выход? Если вы командир, сбор будет отменён для всех.'))return;
+  const user=accountId;working44=true;seq44++;info44='Отправляем команду…';draw44();
+  try{
+   const j=await window.raid44({op,target:target44,rid44:id||null,slot44,seconds44:delay44});
+   if(!active||accountId!==user)return;
+   info44=j.ok?({create:'Сбор объявлен альянсу',join:'Флот включён в сбор',leave:'Участие завершено'})[op]:error44[j.error]||'Команда отклонена';
+   if(j.ok)target44=''
+  }catch{info44='Ответ потерян. Сверьте список участников.'}
+  finally{working44=false;if(active&&accountId===user){if(showing44())draw44();list44(true)}}
+ }
+ function draw44(){
+  const g=showing44();if(!g)return;
+  g.replaceChildren();
+  const make=(p,t,label='')=>{const e=document.createElement(t);e.textContent=label;p.append(e);return e};
+  const btn=(p,label,fn,on=false)=>{const b=make(p,'button',label);b.disabled=working44;b.onclick=fn;b.setAttribute('aria-pressed',String(on));return b};
+  const activeRows=rows44.filter(r=>r.status==='forming'),mine=activeRows.some(r=>r.members?.some(x=>x.mine));
+  if(info44)make(g,'output',info44);
+  if(!mine){
+   const bar=make(g,'div');
+   for(const f of live.fleets||[live.fleet])btn(bar,'Флот '+f.no+' · '+f.hp+' HP'+(f.status==='idle'?'':' · занят'),()=>{slot44=f.no;draw44()},slot44===f.no);
+   if(target44&&!activeRows.some(r=>r.node===target44)){
+    const c=make(g,'article');make(c,'strong','Осада · '+nick(target44));
+    const t=make(c,'div');
+    for(const min of [1,3,5,10,30])btn(t,min+' мин',()=>{delay44=min*60;draw44()},delay44===min*60);
+    btn(c,'Объявить сбор',()=>do44('create'),true)
+   }
+  }
+  if(!target44&&!activeRows.length)make(g,'p','Нет активных сборов. Выберите город противника на карте и нажмите «Сбор флотов».');
+  for(const r of [...activeRows,...rows44.filter(r=>r.status!=='forming').slice(-3).reverse()]){
+   const c=make(g,'article'),members=r.members||[],joined=members.some(x=>x.mine);
+   make(c,'strong',r.city+' · '+members.length+' фл.');
+   if(r.status==='forming')make(c,'b').dataset.until44=r.deadline;
+   else make(c,'b',r.status==='sent'?'Вылетели':'Отмена · '+(error44[r.reason]||'Цель или маршрут недоступны'));
+   make(c,'p',members.map(x=>(x.chief?'★ ':'')+x.name+' · №'+x.slot+(x.mine?' (вы)':'')).join('  /  '));
+   if(r.status==='forming'){
+    if(joined)btn(c,r.leader?'Отменить сбор':'Выйти',()=>do44('leave',r.id));
+    else if(!mine)btn(c,'Присоединиться · №'+slot44,()=>do44('join',r.id),true)
+   }
+   btn(c,'На карте',()=>{panel34.close();jump9(r.node)})
+  }
+  btn(g,'Обновить',()=>list44(true));btn(g,'Рейды на острова',()=>{panel34.close();openStage('rallies')});clocks44()
+ }
+ function show44(node=''){
+  target44=node;slot44=live.fleet.no||1;delay44=180;info44='';
+  const g=sheet34('Сбор флотов','От двух игроков. Вылет автоматический, время прибытия зависит от маршрута. Другой вылет снимает флот со сбора. Для залпа откройте осаду у цели.');
+  g.className='siege44';draw44();list44(true);
+  clearInterval(timer44);timer44=setInterval(()=>{if(!showing44()){clearInterval(timer44);return}clocks44();list44()},500)
+ }
+
  function war34(){
   const g=sheet34('Совместный бой',live.chapter<6?'Для войны нужна глава 6. Пока можно собирать флот и искать союзников.':!live.alliance?'Вступите в альянс, чтобы захватывать территории и участвовать в осадах.':'Захват длится 3 минуты. Для осады нужна активная война. Подведите флоты к одному городу.');
   tile34(g,'battle','В бой',()=>$('atlasWing').click(),'Флагман и эскорт');
   tile34(g,'beacon','Захват',()=>front34('lands'),'Точки и таймеры');
-  tile34(g,'friends','Сбор флотов',()=>openStage('rallies'),'Создать или вступить');
+  tile34(g,'friends','Сбор флотов',()=>show44(),'Осады и рейды');
   tile34(g,'alliance','Войны',()=>openStage('wars'),'Вызовы альянсов');
   tile34(g,'home','Оборона',()=>openStage('defense'),'Гарнизон и помощь');
   tile34(g,'map','Метки союзников',()=>open9('pin'),'К месту сбора');
@@ -2064,14 +2146,14 @@ const HarborUI=(()=>{
  }
  const friendBtn34=tile34(dock34,'friends','Друзья',ready34(()=>open9('friends')));
  tile34(dock34,'alliance','Альянс',ready34(()=>$('atlasAllianceBtn').click()));
- tile34(dock34,'battle','Бой',ready34(war34));
+ const warButton44=tile34(dock34,'battle','Бой',ready34(war34));
  tile34(dock34,'more','Ещё',more34);
  const side34=document.createElement('nav');side34.id='side34';dock34.after(side34);
  tile34(side34,'home','Город',ready34(()=>goHome()));
  tile34(side34,'fleet','Флот',ready34(focusFleet));
  tile34(side34,'search','Поиск',ready34(search34));
  const samples34=new Map();
- function refresh34(j){
+ function refresh34(j){if(j.alliance||rows44.length)list44();
   const now=performance.now(),next=new Map();
   for(const f of j.others||[]){
    if(!f.position)continue;
