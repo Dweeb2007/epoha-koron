@@ -653,15 +653,15 @@ function onEvents(ev, boot) {
     if (e.type === 'trip.arrived') { siteMap = false; if (p.at === 'H' && view === 'map' && !boot) { view = 'port'; sel = null; } if (p.at !== 'K') MS = { found: false, hook: false, until: 0 }; }
     else if (e.type === 'trip.started') { siteMap = false; MS = { found: false, hook: false, until: 0 }; }
     else if (boot) continue;
-    else if (e.type === 'dock.repaired') toast('Ворота починен.');
+    else if (e.type === 'dock.repaired') toast('Ворота восстановлены.');
     else if (e.type === 'build.done') toast('Готово: ' + B[p.kind].n + ', уровень ' + ROM[p.to] + '.');
     else if (e.type === 'cargo.unloaded') toast('Разгрузка: +' + p.n + ' на склад.');
     else if (e.type === 'mine.loaded') toast('Груз загружен: ' + (p.r === 'wood' ? 'древесина ' + p.n : 'металл ' + p.metal) + '. Идём домой.');
     else if (e.type === 'research.done') {sfx('build_research_done');toast('Исследование завершено: '+GD.TECH[p.id].n+' · ур. '+(p.level||1));}
     else if (e.type === 'market.done') toast('Караван доставил заказ: '+resLine(p.got)+', опыт +'+p.xp+'.');
     else if (e.type === 'craft.done') toast('Готово: ' + IT[p.item].n.toLowerCase() + '.');
-    else if (e.type === 'port.ready') toast('Длинный гудок: путь готов у ' + p.n + ' из 6.');
-    else if (e.type === 'port.saved') toast('Порт доведён: ' + p.n + ' из ' + S.pe.length + '.');
+    else if (e.type === 'port.ready') toast('Дорога подготовлена у ' + p.n + ' из 6.');
+    else if (e.type === 'port.saved') toast('Дорога открыта: ' + p.n + ' из ' + S.pe.length + '.');
     else if (e.type === 'item.granted') toast('Получено: ' + IT[p.id].n + '.');
     else if (e.type === 'chapter.reward') toast('Глава ' + p.n + ' пройдена: ' + resLine(p.c) + ', опыт +' + p.xp + '.' + (p.got.some((x, i) => x < p.c[i]) ? ' Часть ждёт на почте.' : ''));
     else if (e.type === 'mail.claimed') toast('Забрано с почты: ' + resLine(p.got) + '.');
@@ -703,7 +703,7 @@ function frame(t) { if (started && S && !document.hidden && !$('earth35')?.open)
       if(!$('game').hidden)Crown36.draw(t,camP.c);
     }else if(window.Sky28)try { if($('sky28'))$('sky28').hidden=true; }
     catch(err){ console.warn('Atmosphere disabled',err); Sky28.stop(); window.Sky28=null; }
-     if ($('atlas').hidden) { if (view === 'map') { placeShip(); fxWake(); } if (!$('mission').hidden) gangMove(); } } requestAnimationFrame(frame); }
+     if ($('atlas').hidden) { if (view === 'map' && $('mission').hidden && !$('map').hidden) { if(!window.Campaign45?.draw(S,R,camM.c,t,now(),sel,hintKey())){placeShip();fxWake();} } if (!$('mission').hidden) gangMove(); } } requestAnimationFrame(frame); }
 requestAnimationFrame(frame);
 
 /* ---------- камера сцены: тянуть пальцем, щипок или колесо — масштаб ---------- */
@@ -725,15 +725,15 @@ function Cam(viewEl, world, mxF, myF, minMul, cb) {
       c.min = Math.min(vw() / 2150, vh() / 1400);
       c.def = crowns()?Math.min(vw()/1660,vh()/945):Math.min(vw()/1680,vh()/900);
     } else {
-      c.min = (minMul || 1) * Math.min(cover, Math.max(vh() / 1024, vw() / 1900));
-      c.def = Math.min(cover, Math.max(vh() / 786, vw() / 1700));
+      c.min = Math.min(vw()/1610,vh()/1095);
+      c.def = Math.min(vw()/1460,vh()/950);
     }
-    c.max = Math.max(cover * 2.2, 1.15);
+    c.max = Math.max(cover * 2.2, viewEl.id==='map'?2.05:1.15);
     if (!c.s) c.s = c.def;
     clamp(); apply();
   };
   /* точка мира (wx, wy) встаёт в долю экрана (sx, sy); anim — плавно */
-  const center = (wx, wy, sx, sy, anim) => { if (anim) { world.style.transition = 'transform .35s ease'; clearTimeout(tm); tm = setTimeout(() => { world.style.transition = ''; }, 400); } c.x = vw() * (sx == null ? .5 : sx) - wx * c.s; c.y = vh() * (sy == null ? .5 : sy) - wy * c.s; clamp(); apply(); };
+  const center = (wx, wy, sx, sy, anim) => { if (anim && !(viewEl.id==='map' && window.Campaign45?.active)) { world.style.transition = 'transform .35s ease'; clearTimeout(tm); tm = setTimeout(() => { world.style.transition = ''; }, 400); } c.x = vw() * (sx == null ? .5 : sx) - wx * c.s; c.y = vh() * (sy == null ? .5 : sy) - wy * c.s; clamp(); apply(); };
   const zoomAt = (px, py, k) => { const s0 = c.s; c.s = Math.min(c.max, Math.max(c.min, c.s * k)); c.x = px - (px - c.x) * c.s / s0; c.y = py - (py - c.y) * c.s / s0; clamp(); apply(); };
   const pd = () => { const a = [...P.values()]; return Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); };
   viewEl.addEventListener('pointerdown', e => { world.style.transition = ''; P.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (P.size === 1) moved = 0; if (P.size === 2) d0 = pd(); });
@@ -753,11 +753,11 @@ const camP = Cam($('port'), $('pw'), .04, .08, 1, (c, w, h) => {
   if(crowns())Crown36.dirty();else if (G3) G3D.view('port', c.x, c.y, c.s, w, h);
   $('portZoomOut').disabled = c.s <= c.min + .001;
   $('portZoomIn').disabled = c.s >= c.max - .001;
-}), camM = Cam($('map'), $('mw'), .025, .025, .93, (c, w, h) => { if (G3) G3D.view('map', c.x, c.y, c.s, w, h); });
+}), camM = Cam($('map'), $('mw'), .18, .13, .93, (c, w, h) => { window.Campaign45?.dirty(); $('portZoomOut').disabled = c.s <= c.min+.001; $('portZoomIn').disabled = c.s >= c.max-.001; });
 const portCenter = () => camP.center(crowns()?768:G3?720:768,crowns()?468:G3?550:512);
 const portZoom = k => {
-  if (view !== 'port' || !$('mission').hidden) return;
-  camP.zoomAt($('port').clientWidth / 2, $('port').clientHeight / 2, k);
+  if (!$('mission').hidden) return;
+  const e=$(view==='map'?'map':'port'),cam=view==='map'?camM:camP;cam.zoomAt(e.clientWidth/2,e.clientHeight/2,k);
 };
 $('portZoomOut').onclick = () => portZoom(1 / 1.2);
 $('portZoomIn').onclick = () => portZoom(1.2);
@@ -789,7 +789,7 @@ function goStep(s) {   // нажатие на задание сюжета вед
   else if (s.at) { if (atSite()) siteMap = true; toMap(s.at); }
   else openSheet('Журнал', shJournal);
 }
-function toPort() { view = 'port'; sel = null; render(); }
+function toPort() { if(atSite())siteMap=true; view = 'port'; sel = null; render(); }
 function toMap(n) { closeSheet(); view = 'map'; sel = n || null; render(); if (n) focusNode(n); }
 function mapHome(anim) { camM.c.s = camM.c.min; camM.center(768, 570, .5, .5, anim); }
 function focusNode(n, anim) { const N = R.nodes(S)[n]; if (N) camM.center(N.x, N.y - 40, .34, .55, anim); }
@@ -963,7 +963,10 @@ function renderHud() {
   $('worldButton').querySelector('span').textContent='Мир';
   $('worldButton').hidden=!AUTHORITY||!$('mission').hidden;
   $('quick35').hidden=$('worldButton').hidden||S.chapter<4;
-  $('portZoom').hidden = view !== 'port' || !$('mission').hidden;
+  $('portZoom').hidden = !$('mission').hidden;
+  $('portZoom').setAttribute('aria-label',view==='map'?'Масштаб карты похода':'Масштаб города');
+  const zm=view==='map'?'карту':'город'; $('portZoomIn').title='Приблизить '+zm; $('portZoomIn').setAttribute('aria-label','Приблизить '+zm); $('portZoomOut').title='Отдалить '+zm; $('portZoomOut').setAttribute('aria-label','Отдалить '+zm);
+  const cam=view==='map'?camM:camP; $('portZoomIn').disabled=cam.c.s>=cam.c.max-.001; $('portZoomOut').disabled=cam.c.s<=cam.c.min+.001;
   renderRes(); lastW = S.w.wood + '/' + S.w.metal + '/' + S.w.crystal;
   const inM = !$('mission').hidden, fetch = S.run.rescued === 6, NN = R.nodes(S);
   const mt = AS ? 'Помощь командиру ' + (AS.owner_name || '') : inM && atSite() ? NN[S.ship.at].name : inM ? (fetch ? 'Тайник у заставы' : 'Спасательная миссия') : '';
@@ -980,7 +983,7 @@ function renderHud() {
   const un = S.mail.filter(m => !m.read).length; $('mailDot').hidden = !un; $('mailDot').textContent = un;
   const o = R.objectives(S), nx = o.next;
   $('obj').innerHTML = nx ? `${I(objIc(nx))}<span><small>ГЛАВА ${o.chapter} · ${esc(o.title).toUpperCase()}</small><b>${esc(nx.text)}</b></span><i>›</i>`
-    : `${I('ui/action_home')}<span><small>СЮЖЕТ ПРОЙДЕН · СВОБОДНЫЙ ПОХОД</small><b>Все 21 глава позади. Город и отряд остаются вашими</b></span>`;
+    : `${I('ui/action_home')}<span><small>СЮЖЕТ ПРОЙДЕН · СВОБОДНЫЙ ПОХОД</small><b>Все 21 главы пройдены. Город и отряд остаются вашими</b></span>`;
   $('obj').dataset.go = nx ? nx.id : '';
   if(nx&&o.chapter<=3&&hints33[nx.id]){
     $('obj').title=hints33[nx.id];
@@ -1393,7 +1396,7 @@ function renderSite() {
   $('mission').classList.remove('fog');
   const far = !mine && s && s.at && R.nodes(S)[s.at] && !S.st.job;   // следующий шаг — в другом месте главы
   const remote = !mine && s && (s.k === 'craft' || s.k === 'build');   // шаг делается в городе, а отряд пока здесь: мастерская и стройка работают и без него
-  const pn = mine ? stepPanel(v, true) : remote ? { html: `<p>${esc(s.t)}<small class="sd">${s.k === 'craft' ? esc(IT[s.item].n) + ': есть ' + (S.items[s.item] | 0) + ' из ' + s.n + '. Мастерская работает и без отряда.' : 'Стройка идёт в городе и без отряда.'}</small></p>`, btn: s.k === 'craft' ? '<button class="btn go" data-m="s-shop">Мастерская</button>' : '<button class="btn go" data-m="s-port">В город</button>' } : far ? { html: `<p>Здесь всё сделано.<small class="sd">Дальше — ${esc(R.nodes(S)[s.at].name)}: ${esc(s.t.charAt(0).toLowerCase() + s.t.slice(1))}.</small></p>`, btn: `<button class="btn go" data-m="s-fly" data-v="${s.at}">Отправиться</button>` }
+  const pn = mine ? stepPanel(v, true) : remote ? { html: `<p>${esc(s.t)}<small class="sd">${s.k === 'craft' ? esc(IT[s.item].n) + ': есть ' + (S.items[s.item] | 0) + ' из ' + s.n + '. Мастерская работает и без отряда.' : 'Стройка идёт в городе и без отряда.'}</small></p>`, btn: s.k === 'craft' ? '<button class="btn go" data-m="s-shop">Мастерская</button>' : '<button class="btn go" data-m="s-city">В город</button>' } : far ? { html: `<p>Здесь всё сделано.<small class="sd">Дальше — ${esc(R.nodes(S)[s.at].name)}: ${esc(s.t.charAt(0).toLowerCase() + s.t.slice(1))}.</small></p>`, btn: `<button class="btn go" data-m="s-fly" data-v="${s.at}">Отправиться</button>` }
     : { html: `<p>${s && s.k === 'home' ? 'Здесь всё сделано. Пора домой.' : 'Сейчас здесь нет дел по сюжету.'}</p>`, btn: `<button class="btn go" data-m="s-home">В город</button>` };
   const sig = JSON.stringify([n, pn.html, pn.btn, pn.side]);
   if (renderMission.sig !== sig) { renderMission.sig = sig; $('mB').innerHTML = `${pn.html}<div class="acts">${pn.side || ''}<button class="btn lnk" data-m="s-map">Карта</button><span class="sbtn${(pn.btn.match(/<button/g) || []).length > 2 ? ' n3' : ''}">${pn.btn}</span></div>`; }
@@ -1463,12 +1466,12 @@ $('mB').addEventListener('click', async e => {
   if (m === 's-pick') return void act('story.do', { opt: b.dataset.v });
   if (m === 's-port') return void act('story.do', { port: b.dataset.v });
   if (m === 's-shop') { siteMap = true; view = 'port'; sel = null; render(); return void openB('workshop'); }
-  if (m === 's-port') { siteMap = true; view = 'port'; sel = null; return void render(); }
+  if (m === 's-city') { toPort(); return; }
   if (m === 's-done') {   // исход необратим — если взято не всё, сначала спросить
     const st = R.story(S).step, eq = st && st.mode === 'eq', part = eq ? S.pe.length < 6 : S.ports.length < S.pe.length;
     if (!part) return void act('story.do', { done: 1 });
     return void openSheet(eq ? 'Подать сигналы?' : 'Записать исход?', () => (eq
-      ? `<p>Путь готов у ${S.pe.length} из 6 портов. Жителей остальных поселений выведет стража Марен, дороги останутся закрыты. Потом этого не изменить.</p>`
+      ? `<p>Путь готов у ${S.pe.length} из 6 поселений. Жителей остальных поселений выведет стража Марен, дороги останутся закрыты. Потом этого не изменить.</p>`
       : `<p>Дороги открыты ${S.ports.length} из ${S.pe.length} поселений с открытым проходом. Остальные станут временными лагерями. Жителей вывезут в любом случае.</p>`)
       + `<div class="acts"><button class="btn lnk" data-a="close">Ещё подождать</button><button class="btn go" data-a="ports-go">${eq ? 'Подать сигналы' : 'Записать исход'}</button></div>`, 1);
   }
@@ -1791,7 +1794,7 @@ function capital26(){
  return h+'</div>'
 }
 function shStore() {
-  return (S.chapter>=4?'<button class="btn go" data-a="page26" data-v="Город">Развитие города</button>':'')+(AUTHORITY&&S.chapter>=4?'<button class="btn" data-a="shared-research" data-v="stage-journal">Журнал походов</button><button class="btn" data-a="shared-research" data-v="stage-bag">Инвентарь</button><button class="btn" data-a="shared-research" data-v="stage-festival">Фестиваль</button><button class="btn" data-a="shared-research" data-v="stage-raids">Рейды</button><button class="btn" data-a="shared-research" data-v="stage-smith">Кузница</button><button class="btn" data-a="shared-research" data-v="stage-trade">Рынок</button>':'')+`<div class="list">${R.RES.map(r => { const k = Object.keys(R.BAL.prod).find(x => R.BAL.prod[x][0] === r), per = R.production(S,k); return `<div class="li">${I(RI[r])}<div><b>${RN[r]}: ${nf(S.w[r])} из ${nf(R.cap(S, r))}</b><small>${per ? '+' + per + ' в час (' + B[k].n.toLowerCase() + ')' : 'Пока не добывается: ' + NEED[r]}</small></div></div>`; }).join('')}</div><p class="note">${(S.b.warehouse | 0) ? 'Склад уровня ' + ROM[R.cityLevel(S,'warehouse')] + '.' : 'Склада ещё нет.'} Пока вас нет, порт копит добычу не дольше 8 часов.</p>`+(S.chapter>=4?'<div class="acts"><button class="btn" data-a="city-building" data-v="academy">Академия</button><button class="btn" data-a="city-building" data-v="market">Рынок</button><button class="btn" data-a="city-building" data-v="warehouse">Улучшить склад</button></div>':'');
+  return (S.chapter>=4?'<button class="btn go" data-a="page26" data-v="Город">Развитие города</button>':'')+(AUTHORITY&&S.chapter>=4?'<button class="btn" data-a="shared-research" data-v="stage-journal">Журнал походов</button><button class="btn" data-a="shared-research" data-v="stage-bag">Инвентарь</button><button class="btn" data-a="shared-research" data-v="stage-festival">Фестиваль</button><button class="btn" data-a="shared-research" data-v="stage-raids">Рейды</button><button class="btn" data-a="shared-research" data-v="stage-smith">Кузница</button><button class="btn" data-a="shared-research" data-v="stage-trade">Рынок</button>':'')+`<div class="list">${R.RES.map(r => { const k = Object.keys(R.BAL.prod).find(x => R.BAL.prod[x][0] === r), per = R.production(S,k); return `<div class="li">${I(RI[r])}<div><b>${RN[r]}: ${nf(S.w[r])} из ${nf(R.cap(S, r))}</b><small>${per ? '+' + per + ' в час (' + B[k].n.toLowerCase() + ')' : 'Пока не добывается: ' + NEED[r]}</small></div></div>`; }).join('')}</div><p class="note">${(S.b.warehouse | 0) ? 'Склад уровня ' + ROM[R.cityLevel(S,'warehouse')] + '.' : 'Склада ещё нет.'} Пока вас нет, город копит добычу не дольше 8 часов.</p>`+(S.chapter>=4?'<div class="acts"><button class="btn" data-a="city-building" data-v="academy">Академия</button><button class="btn" data-a="city-building" data-v="market">Рынок</button><button class="btn" data-a="city-building" data-v="warehouse">Улучшить склад</button></div>':'');
 }
 function shJournal() {
   const o = R.objectives(S), m = R.m1(S), EN = { aboard: 'в обозе', tethered: 'в тайнике', carried: 'в пути', port: 'в городе', installed: 'в башне' };
@@ -1799,7 +1802,7 @@ function shJournal() {
   const strip = `<div class="chs">${nums.map(n => n <= Math.min(o.chapter, CHPIC) ? `<button class="chc${n === o.chapter ? ' on' : ''}" data-a="chap" data-v="${n}">${I(chImg(n))}<small>Глава ${n}</small><b>${esc(CHT[n])}</b></button>` : `<div class="chc lock">${I('x/ui/icon_button_lock')}<small>Глава ${n}</small><b>впереди</b></div>`).join('')}</div>`;
   const v = R.story(S), home = v && v.step && !v.step.at && (v.step.k === 'pick' || v.step.k === 'pay') ? stepPanel(v) : null;   // шаг, который решают дома
   const items = Object.keys(S.items).filter(k => S.items[k] > 0 && IT[k]), lv = R.level(S);
-  return (AUTHORITY&&S.chapter>=4?'<div class="acts"><button class="btn go" data-a="stage4" data-v="goals">Задания и подарки</button><button class="btn" data-a="stage4" data-v="events">События</button><button class="btn" data-a="stage4" data-v="achievements">Достижения</button><button class="btn" data-a="stage4" data-v="arena">Арена 4×4</button></div>':'')+strip + (o.end ? `<h3>Сюжет пройден</h3><p class="note">Все 21 глава позади. Город, отряд и совет остаются вашими.</p>` : `<h3>Глава ${o.chapter}. ${esc(o.title)}</h3><div class="list">${o.list.map(x => `<div class="li${x.done ? ' done' : ''}">${I(objIc(x))}<div><b>${esc(x.text)}</b></div>${x.done ? '<span class="mk">✓</span>' : ''}</div>`).join('')}</div>`)
+  return (AUTHORITY&&S.chapter>=4?'<div class="acts"><button class="btn go" data-a="stage4" data-v="goals">Задания и подарки</button><button class="btn" data-a="stage4" data-v="events">События</button><button class="btn" data-a="stage4" data-v="achievements">Достижения</button><button class="btn" data-a="stage4" data-v="arena">Арена 4×4</button></div>':'')+strip + (o.end ? `<h3>Сюжет пройден</h3><p class="note">Все 21 главы пройдены. Город, отряд и совет остаются вашими.</p>` : `<h3>Глава ${o.chapter}. ${esc(o.title)}</h3><div class="list">${o.list.map(x => `<div class="li${x.done ? ' done' : ''}">${I(objIc(x))}<div><b>${esc(x.text)}</b></div>${x.done ? '<span class="mk">✓</span>' : ''}</div>`).join('')}</div>`)
    + (home ? `<div class="hstep">${home.html}<div class="acts">${home.btn}</div></div>` : '')
    + (items.length ? `<h3 style="margin-top:1rem">Предметы</h3><div class="its">${items.map(k => `<span>${I(IT[k].ic)}${esc(IT[k].n)}${S.items[k] > 1 ? ' × ' + S.items[k] : ''}</span>`).join('')}</div>` : '')
    + `<h3 style="margin-top:1rem">Журнал похода</h3><div class="rec"><div><small>Спасено</small><b>${m.rescued} из 6</b></div><div><small>Механизм</small><b>${EN[m.engine]}</b></div><div><small>Склад</small><b>${ROM[m.warehouse]}</b></div><div><small>Походная мастерская</small><b>${ROM[m.shipyard]}</b></div><div><small>${S.chapter > 12 ? 'Поселения' : 'Глава'}</small><b>${S.chapter > 12 ? S.ports.length + ' из 6' : Math.min(m.chapter, KS.LAST)}</b></div><div><small>Уровень</small><b>${lv.lv}</b></div></div><p class="note">Опыт командира: ${nf(lv.xp)}${lv.next ? ' из ' + nf(lv.next) + ' до уровня ' + (lv.lv + 1) : ''}. Опыт дают главы сюжета.</p>${SKY && SKY.assists ? `<p class="note">Помощь другим командирам: доставлено механизмов — ${SKY.assists}.</p>` : ''}`;

@@ -301,7 +301,7 @@ function mineSite(g,kind,random,detail){
  if(!stone){for(let i=0;i<3;i++)rock(g,ore,-.69+i*.115,.12,.50+(i%2)*.13,.115,.095,.10,i)}
 }
 const woodOr=()=>0x84623f;
-function model(kind,land,season,v=0,simple=false){
+export function model(kind,land,season,v=0,simple=false){
  const key=[kind,land,season,v,+simple].join('/');if(models.has(key))return models.get(key);
  const g=new T.Group(),random=rng(v+7323),cold=season==='winter',p=foliage[season]||foliage.summer;
  if(kind==='grove'){
