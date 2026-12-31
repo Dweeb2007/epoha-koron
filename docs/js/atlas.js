@@ -1463,7 +1463,7 @@ const HarborUI=(()=>{
  }
  function openStage(mode='fleet'){if(mode==='journal'){book27=null;attempt27=false}stageView=[...stageTabs,...stage5Tabs].some(([v])=>v===mode)?mode:'fleet';stageSignature='';$('atlasAlliance').hidden=true;$('atlasStage4').hidden=false;$('atlasStage4').scrollTop=0;stagePanel(true)}
  function stagePanel(force=false){
-  const panel=$('atlasStage4');if(panel.hidden)return;
+  const panel=$('atlasStage4');if(panel.hidden)return;panel.dataset.audioScene=stageView;
   const root=$('atlasStage4Content'),d=live?.stage4,f=live?.fleet,busy=busyStage();
   if(!force&&root.contains(document.activeElement)&&['INPUT','SELECT'].includes(document.activeElement.tagName))return;
   const is5=stage5Tabs.some(([v])=>v===stageView)&&stageView!=='front';
@@ -1821,7 +1821,7 @@ const HarborUI=(()=>{
   if(!active||commandBusy||!live)return;
   if(!pending){pending={op:'map_action',id:'map-'+crypto.randomUUID(),action,args:chosenFleet===1?args:{...args,fleet:String(chosenFleet)}};savePending(pending)}else if(action!==pending.action)return tell('Сначала повторите запрос');
   commandBusy=true;const gen=turn;updateBar();if(selected)select(selected);stagePanel(true);
-  try{const j=await request(pending);if(!active||gen!==turn)return;if(j.code==='RATE_LIMIT'){tell('Слишком частые запросы. Повторите через 10 секунд.');return;}pending=null;savePending(null);nextPoll=Date.now()+pollDelay();applyLive(j.live);tell((msgCodes[j.code]|| (j.ok?'Готово':'Команда отклонена'))+(j.targets18?' · целей '+j.targets18:'')+(j.flank18?' · охват +25%':'')+(Number.isFinite(j.damage)?' · урон '+j.damage+' · потери HP '+j.lost:'')+(j.duration?' · '+Math.ceil(j.duration/1000)+' с':''));alliancePanel(true);stagePanel(true);return j}
+  try{const j=await request(pending);if(!active||gen!==turn)return;if(j.code==='RATE_LIMIT'){tell('Слишком частые запросы. Повторите через 10 секунд.');return;}const confirmed=pending;pending=null;savePending(null);nextPoll=Date.now()+pollDelay();applyLive(j.live);window.dispatchEvent(new CustomEvent('sky-command29',{detail:{action:confirmed.action,args:confirmed.args,result:j}}));tell((msgCodes[j.code]|| (j.ok?'Готово':'Команда отклонена'))+(j.targets18?' · целей '+j.targets18:'')+(j.flank18?' · охват +25%':'')+(Number.isFinite(j.damage)?' · урон '+j.damage+' · потери HP '+j.lost:'')+(j.duration?' · '+Math.ceil(j.duration/1000)+' с':''));alliancePanel(true);stagePanel(true);return j}
   catch(e){if(active&&gen===turn)tell('Ответ потерян. Повторите тот же запрос без двойного действия.')}
   finally{if(active&&gen===turn){commandBusy=false;updateBar();if(selected)select(selected);alliancePanel(true);stagePanel(true);drawSoon()}}
  }

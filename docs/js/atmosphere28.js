@@ -41,6 +41,7 @@ function tier(g,x,y,r,n=1,t){
  }
  g.restore();
 }
+let climate={};
 let last=-1000,wardId,fire=0,burning=false,flashes=[],rate=0;
 function burst(k){if(k&&!still())flashes=[...flashes.slice(-7),[k,performance.now()]]}
 function event(e){burst(e.type==='build.done'?e.p?.kind:({'shipyard.restored':'shipyard','dock.repaired':'pier','market.done':'market','craft.done':'workshop','ship.upgraded':'ship'})[e.type])}
@@ -66,6 +67,7 @@ function frame(ms,S,view,gl,cam,plots,R,now,clouds,id,p2w,ship3){
  const step=clock/240,i=Math.floor(step)%skies.length,b=clamp(fract(step)*20);
  const weight=k=>cfg.weather==='auto'?b*(skies[i]===k)+(1-b)*(skies[(i+7)%8]===k):+(cfg.weather===k);
  const storm=weight('storm'),rain=weight('rain')*.62+storm,mist=weight('mist');
+ climate={night:night>=.5,dusk:sunset>.25,morning:Math.sin(clock*tau/1440)<0,weather:storm>.5?'amb_storm':rain>.3?'amb_rain':mist>.5?'amb_high_altitude':null};
  const shade=c.createLinearGradient(0,0,0,h);
  shade.addColorStop(0,`rgba(12,19,76,${.56*night+.23*rain})`);shade.addColorStop(1,`rgba(23,43,98,${.37*night+.12*rain})`);
  c.fillStyle=shade;c.fillRect(0,0,w,h);
@@ -134,5 +136,5 @@ function frame(ms,S,view,gl,cam,plots,R,now,clouds,id,p2w,ship3){
   glow(c,x,0,h*.6,'#cceaff',a*.48);c.strokeStyle=`rgba(245,250,255,${a})`;c.lineWidth=2;c.beginPath();c.moveTo(x,0);c.lineTo(x-22,h*.12);c.lineTo(x-6,h*.11);c.lineTo(x-38,h*.23);c.stroke();c.lineWidth=1
  }
 }
-window.Sky28={frame,menu,set,event,ward,busy,tier,flicker:i=>still()?0:.08*Math.sin(performance.now()*.008+i),stop(){cv.remove();window.G3D?.rate(30)}};
+window.Sky28={climate:()=>climate,frame,menu,set,event,ward,busy,tier,flicker:i=>still()?0:.08*Math.sin(performance.now()*.008+i),stop(){cv.remove();window.G3D?.rate(30)}};
 })();

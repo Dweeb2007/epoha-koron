@@ -34,7 +34,7 @@
   }
   /* Первое касание экрана: браузеры (iPhone особенно) разрешают звук только после действия игрока. */
   function unlock() {
-    if (!AC || !P.on) return;
+    if (!AC || !P.on || document.hidden) return;
     if (!ctx) mk(); if (!ctx) return;
     if (ctx.state !== 'running') {
       try { const s = ctx.createBufferSource(); s.buffer = ctx.createBuffer(1, 1, 22050); s.connect(ctx.destination); s.start(0); } catch (e) { }
@@ -76,7 +76,7 @@
       drop(c); delete ch[k]; if (!id) continue;
       const me = ch[k] = { id, v: w.v, tok: ++seq };
       load(id).then(bf => {
-        if (!bf || ch[k] !== me || ctx.state !== 'running') { if (ch[k] === me && !bf) delete ch[k]; return; }
+        if (!bf || ch[k] !== me || ctx.state !== 'running') { if (ch[k] === me) delete ch[k]; return; }
         const T = ctx.currentTime, p0 = k === 'music' ? posOf[id] || 0 : 0, x = source(id, k === 'music' ? duck : bus.amb, 0, T, p0); x.g.gain.setValueAtTime(0, T); x.g.gain.linearRampToValueAtTime(lin(LIST[id][2]) * me.v, T + 0.9); me.s = x.s; me.g = x.g; me.t0 = T; me.p0 = p0;
         const i = recent.indexOf(id); if (i >= 0) recent.splice(i, 1); recent.unshift(id);
         const keep = {}; for (const q in ch) keep[ch[q].id] = 1; for (const q in want) keep[want[q].id] = 1;
@@ -109,7 +109,7 @@
     if (ctx) for (const k in bus) bus[k].gain.setTargetAtTime(level(k), ctx.currentTime, 0.05);
     if (P.on) unlock(); else sync();
   }
-  document.addEventListener('visibilitychange', () => { if (!ctx) return; try { if (document.hidden) ctx.suspend(); else if (P.on) ctx.resume(); } catch (e) { } });
+  document.addEventListener('visibilitychange', () => { if (!ctx) return; try { if (document.hidden) ctx.suspend().catch(()=>{}); else if (P.on) ctx.resume().then(sync,()=>{}); } catch (e) { } });
   for (const t of ['pointerdown', 'touchend', 'click', 'keydown']) window.addEventListener(t, unlock, { capture: true, passive: true });
 
   window.SND = {

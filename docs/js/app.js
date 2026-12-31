@@ -5,7 +5,7 @@
 const R = KVR, $ = id => document.getElementById(id);
 // Защищённый сервер — основной. Прежний мир только по ?legacy=1, отдельно.
 const AUTHORITY = new URLSearchParams(location.search).get('legacy') !== '1';
-const VER = AUTHORITY ? '0.28 · небо над гаванью' : '0.8 · прежний мир';
+const VER = AUTHORITY ? '0.29 · голос неба' : '0.8 · прежний мир';
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ROM = ['—', 'I', 'II', 'III', 'IV', 'V',...Array.from({length:20},(_,i)=>String(i+6))];
 let OFF = 0, serverClock = 0, serverPerf = 0; const now = () => AUTHORITY && serverClock ? serverClock + Math.max(0,performance.now()-serverPerf) : Date.now() + OFF;
@@ -113,15 +113,64 @@ function siteSnd(sv) {
   if (here && s.hold) return [fx === 'tug' ? 'event_evacuation' : 'battle_beacon', 'amb_lighthouse'];
   return [n >= 19 ? 'event_final' : n >= 16 ? 'event_trade' : n >= 13 ? 'event_lower' : n >= 10 ? 'event_storm' : 'world_frontier', n >= 16 && n <= 18 ? 'amb_market' : 'amb_high_altitude'];
 }
-function sndScene() {   // что должно звучать на этом экране
-  if (!SOK) return; const h = new Date().getHours();
-  if (!started || !S) { SND.music(h >= 19 || h < 6 ? 'menu_starlight' : 'menu_dawn'); SND.amb(null); SND.loop('eng', null); return; }
-  let m, a, eng = null; const n = S.chapter;
-  if (!$('mission').hidden) { const site = !AS && atSite() && !siteMap, q = site ? siteSnd(R.story(S)) : ['event_rescue', 'amb_storm']; m = q[0]; a = q[1]; }
-  else if (view === 'map') { m = n >= 16 ? 'world_golden' : n >= 13 ? 'world_frost' : n >= 10 ? 'world_frontier' : 'world_clouds'; a = 'amb_cloudsea'; if (S.ship.trip) eng = S.ship.tier >= 4 ? 'ship_engine_heavy' : 'ship_engine_cruise'; }
-  else { m = h >= 5 && h < 11 ? 'city_morning' : h >= 11 && h < 15 ? 'city_market' : h >= 15 && h < 18 ? 'city_workshop' : 'city_evening'; a = h >= 21 || h < 5 ? 'amb_port_night' : 'amb_port_day'; }
-  SND.music(m); SND.amb(a, .8); SND.loop('eng', eng, .45);
+// Refresh only the mix, independent of UI redraws and network polling.
+const mixes29={
+ raids:['battle_boss','amb_volcano'],arena:['battle_beacon','amb_lighthouse'],
+ front:['battle_alliance','amb_high_altitude'],wars:['battle_alliance','amb_high_altitude'],
+ trade:['event_trade','amb_market'],smith:['city_workshop','amb_shipyard'],
+ festival:['event_festival','amb_garden'],season:['event_new_season','amb_high_altitude']
+};
+function sndScene() {
+  if(!SOK||document.hidden)return;
+  const climate=window.Sky28?.climate?.()||{},n=S?.chapter;
+  let m,a,eng=null,weather=null;
+  if(!started||!S){
+    const h=new Date().getHours();m=h>=19||h<6?'menu_starlight':'menu_dawn';
+  }else if(!$('atlas').hidden){
+    const stage=$('atlasStage4'),mode=stage.hidden?'':stage.dataset.audioScene;
+    const combat=$('wing8')&&!$('wing8').hidden;
+    [m,a]=combat?['battle_alliance','amb_high_altitude']:mixes29[mode]||['world_frontier','amb_cloudsea'];
+    if(!mode||combat)weather=climate.weather;
+  }else if(!$('mission').hidden){
+    const site=!AS&&atSite()&&!siteMap;
+    [m,a]=site?siteSnd(R.story(S)):['event_rescue','amb_storm'];
+  }else if(view==='map'){
+    m=n>=16?'world_golden':n>=13?'world_frost':n>=10?'world_frontier':'world_clouds';
+    a='amb_cloudsea';weather=climate.weather;
+    if(S.ship.trip)eng=S.ship.tier>=4?'ship_engine_heavy':'ship_engine_cruise';
+  }else{
+    m=climate.night||climate.dusk?'city_evening':S.cj||S.job||S.job2?'city_workshop':climate.morning?'city_morning':'city_market';
+    a=climate.night?'amb_port_night':'amb_port_day';weather=climate.weather;
+  }
+  const key=[m,a,eng,weather].join('/');
+  if(key!==sndScene.key||Date.now()-sndScene.checked>15000){
+    sndScene.key=key;sndScene.checked=Date.now();
+    SND.music(m);SND.amb(a,weather?.43:.8);SND.loop('eng',eng,.45);SND.loop('weather',weather,weather==='amb_storm'?.55:.7);
+  }
   if (n === 11 && !sndScene.horns && SND.stat().state === 'running') { sndScene.horns = 1; SND.preload(['ship_horn_long', 'ship_horn_short']); }   // гудки главы 11 — заранее, чтобы перекличка шла без задержки
+}
+if(SOK){
+  setInterval(()=>{if(started&&!document.hidden)sndScene()},450);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){sndScene.key=null;sndScene()}});
+  const cues={
+    move:'ship_takeoff',return:'battle_retreat',capture:'battle_capture_start',capture_leave:'battle_retreat',
+    repair:'battle_repair',fortify:'build_stone',maneuver:'ship_steer',unload:'ship_cargo_unload',
+    gather:'ship_cargo_load',fleet_build:'build_ship',fleet_upgrade:'build_upgrade_ship',
+    rally_create:'battle_command',rally_launch:'battle_command',rally_join:'ship_dock',
+    trade_accept:'ui_gold',trade_offer:'ui_slot',alliance_join:'ui_friend',captain_hire:'ui_level',
+    goal_claim:'ui_reward',login_claim:'ui_reward',front_claim:'ui_reward',wing_form:'battle_command'
+  };
+  window.addEventListener('sky-command29',({detail:{action,args,result}})=>{
+    if(document.hidden||!started)return;
+    if(!result.ok)return sfx('ui_error');
+    if(action==='wing_power')return sfx(args.power==='shield'?'battle_shield_activate':'ship_boost');
+    if(args.op==='claim'||result.prize)return sfx('ui_reward');
+    if(['attack','attack_player','siege','arena_attack','front_attack','rally_strike'].includes(action)||action==='raid'&&Number.isFinite(result.damage)){
+      sfx(action==='siege'?'battle_cannon_heavy':'battle_cannon_double',{vol:.72});
+      sfx(result.cleared?'battle_explosion_large':result.damage?'battle_hit_metal':'battle_hit_shield',{delay:.31,vol:.65});
+      if(result.cleared)SND.sting('battle_victory');
+    }else if(cues[action])sfx(cues[action]);
+  });
 }
 const EVS = {
   'trip.started': 'ship_takeoff', 'dock.repair.started': 'build_hammer', 'dock.repaired': 'build_complete', 'build.started': 'build_place',
@@ -1312,6 +1361,7 @@ async function doA(a, v) {
     case 'weather28': openSheet('Графика и атмосфера',Sky28.menu); break;
     case 'pref28': Sky28.set(v); portSig=''; render(); break;
     case 'sound': sndMenu = SND.get(); openSheet('Звук', shSound, 1); break;
+    case 'test29': sfx('ship_horn_short'); break;
     case 'snd-on': SND.set({ on: SND.get().on ? 0 : 1 }); sndMenu = SND.get(); sndScene(); if (sheetFn) sheetFn(); break;
     case 'logout': logout(); break;
   }
@@ -1524,9 +1574,9 @@ function shMenu() {
 function shSound() {
   const P = sndMenu, pc = v => Math.round(v * 100);
   const sl = (k, t, d) => `<label><span>${t}<small>${d}</small></span><input type="range" min="0" max="100" step="5" value="${pc(P[k])}" data-snd="${k}" aria-label="${t}"><b>${pc(P[k])}%</b></label>`;
-  return `<div class="snd${P.on ? '' : ' off'}">${sl('music', 'Музыка', 'гавань, карта, сюжет')}${sl('sfx', 'Эффекты', 'корабль, стройка, кнопки')}${sl('amb', 'Окружение', 'ветер, гавань, шторм')}</div>
+  return `<div class="snd${P.on ? '' : ' off'}">${sl('music', 'Музыка', 'гавань, карта, сюжет')}${sl('sfx', 'Эффекты', 'корабль, стройка, кнопки')}${sl('amb', 'Окружение', 'гавань, дождь, шторм, двигатели')}</div>
    ${/iPhone|iPad|iPod/.test(navigator.userAgent) ? '<p class="note">На iPhone игра молчит, пока включён беззвучный режим — переключатель на боковой грани.</p>' : ''}
-   <div class="acts"><button class="btn lnk" data-a="snd-on">${P.on ? 'Выключить весь звук' : 'Включить звук'}</button><button class="btn" data-a="close">Готово</button></div>`;
+   <div class="acts"><button class="btn lnk" data-a="test29" ${P.on&&P.sfx?"":"disabled"}>Проверить гудок</button><button class="btn lnk" data-a="snd-on">${P.on ? 'Выключить весь звук' : 'Включить звук'}</button><button class="btn" data-a="close">Готово</button></div>`;
 }
 
 /* ---------- сюжет ---------- */
