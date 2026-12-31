@@ -705,7 +705,7 @@ button.chc:active{transform:scale(.96)}
 }
 </style>
 <style>
-#atlas #skyRadio{inset:calc(5px + var(--st)) calc(5px + var(--sr)) calc(5px + var(--sb)) auto;margin:0;width:min(440px,53vw);height:auto;box-sizing:border-box;box-shadow:-8px 0 20px #03192b66;background:linear-gradient(155deg,#17476b,#071c35 74%);gap:5px}
+#atlas #skyRadio{inset:calc(5px + var(--st)) auto calc(5px + var(--sb)) calc(5px + var(--sl));margin:0;width:min(440px,53vw);height:auto;box-sizing:border-box;box-shadow:8px 0 20px #03192b66;background:linear-gradient(155deg,#17476b,#071c35 74%);gap:5px}
 #skyRadio nav button{min-width:67px;min-height:42px;flex-direction:row;gap:4px}
 #skyRadio nav button:before{width:19px;height:19px}
 #skyRadio nav,#skyRadio .tray20,#atlasStage4Content .cats35{touch-action:pan-x;scrollbar-width:thin;overscroll-behavior:contain}
@@ -730,6 +730,11 @@ button.chc:active{transform:scale(.96)}
 #atlasStage4Content .bag21 button:before{width:37px;height:37px}
 @media(max-width:620px){#atlas #skyRadio{width:min(94vw,365px)}}
 @media(max-height:410px){#atlas #skyRadio{padding:5px;gap:3px}#skyRadio .rhead button{min-height:34px}#skyRadio nav button{min-height:38px}}
+#atlas #radioBtn{order:-1;margin-left:0}
+#atlas #bag35{margin-left:auto}
+#hud #quick35:not([hidden]){flex-direction:row;justify-content:space-between;left:calc(8.6rem + var(--sl));pointer-events:none}
+#hud #quick35 button{pointer-events:auto;min-width:46px}
+#atlas #skyRadio{max-width:calc(100vw - var(--sl) - var(--sr) - 10px)}
 </style></head>
 <body>
 <div id="game" hidden>
@@ -815,25 +820,25 @@ button.chc:active{transform:scale(.96)}
   <div class="pan" id="onb" hidden><h2>Новый капитан</h2><div class="body" id="onbB"></div></div>
 </div>
 <div id="fxui"></div>
-<script src="js/gd.js?v=56"></script>
-<script src="js/story.js?v=56"></script>
-<script src="js/rules.js?v=56"></script>
-<script src="js/sndl.js?v=56"></script>
-<script src="js/snd.js?v=56"></script>
-<script src="js/fxl.js?v=56"></script>
-<script src="js/fx.js?v=56"></script>
-<script src="js/realm3d.js?v=56"></script>
-<script src="js/g3d.js?v=56"></script>
-<script src="js/stage5-data.js?v=56"></script>
-<script src="js/season.js?v=56"></script>
-<script src="js/wings.js?v=56"></script>
-<script src="js/realms.js?v=56"></script>
-<script src="js/book27.js?v=56"></script>
-<script src="js/mobile30.js?v=56"></script>
-<script src="js/atmosphere28.js?v=56"></script>
-<script src="js/atlas.js?v=56"></script>
-<script src="js/admin32.js?v=56"></script>
-<script src="js/app.js?v=56"></script>
+<script src="js/gd.js?v=57"></script>
+<script src="js/story.js?v=57"></script>
+<script src="js/rules.js?v=57"></script>
+<script src="js/sndl.js?v=57"></script>
+<script src="js/snd.js?v=57"></script>
+<script src="js/fxl.js?v=57"></script>
+<script src="js/fx.js?v=57"></script>
+<script src="js/realm3d.js?v=57"></script>
+<script src="js/g3d.js?v=57"></script>
+<script src="js/stage5-data.js?v=57"></script>
+<script src="js/season.js?v=57"></script>
+<script src="js/wings.js?v=57"></script>
+<script src="js/realms.js?v=57"></script>
+<script src="js/book27.js?v=57"></script>
+<script src="js/mobile30.js?v=57"></script>
+<script src="js/atmosphere28.js?v=57"></script>
+<script src="js/atlas.js?v=57"></script>
+<script src="js/admin32.js?v=57"></script>
+<script src="js/app.js?v=57"></script>
 </body>
 </html>
 
