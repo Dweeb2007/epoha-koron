@@ -4,10 +4,10 @@ import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const TAU=2*Math.PI,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const color=(v)=>new T.Color(v);
-const tones={blue:{cloth:0x2d5689,edge:0x8dabc1,crest:0x3070b1},red:{cloth:0x994333,edge:0xcc8a72,crest:0xc0533d},ally:{cloth:0x356c63,edge:0x9ab8a4,crest:0x438a78}};
-const metal=0x9ca4a2,dark=0x4b4b43,wood=0x765537,leather=0x644a36,skin=0xcaa27c,trim=0xb6995d;
+const tones={blue:{cloth:0x285fc3,edge:0xa8ccef,crest:0x3678c5},red:{cloth:0xb92e32,edge:0xe7a295,crest:0xc94438},ally:{cloth:0x2e8b70,edge:0x9bd8b0,crest:0x41a186}};
+const metal=0xc5ccce,dark=0x48505a,wood=0x91643c,leather=0x75513b,skin=0xe0b48c,trim=0xe0b853;
 const shared={
- box:new T.BoxGeometry(1,1,1),sphere:new T.SphereGeometry(1,10,8),rock:new T.IcosahedronGeometry(1,1),
+ box:new T.BoxGeometry(1,1,1),sphere:new T.SphereGeometry(1,14,10),rock:new T.IcosahedronGeometry(1,1),
  cylinder:new T.CylinderGeometry(1,1,1,10),cone:new T.CylinderGeometry(.12,1,1,12),
  torso:new T.CylinderGeometry(.92,.72,1,10),hemisphere:new T.SphereGeometry(1,12,7,0,TAU,0,Math.PI/2),
  bow:new T.TorusGeometry(.31,.027,5,16,Math.PI),
@@ -36,6 +36,7 @@ function soldierBody(palette,cls){
  part('torso',cls===2?0x745b41:metal,0,1.27,.015,.24,.35,.168);
  s(palette.cloth,0,1.43,-.016,.263,.12,.17);
  b.b(leather,0,.91,.016,.45,.083,.34);b.b(trim,0,.91,.192,.087,.068,.025);
+ for(let i of [-1,1]){s(cls===2?palette.cloth:metal,i*.23,1.38,0,.135,.12,.17);b.b(trim,i*.247,1.32,.102,.095,.043,.075);b.b(leather,i*.15,1.13,.186,.035,.40,.035,0,0,-i*.18)}
  // layered tunic, neck, jaw, nose and steel helm
  for(let i of [-1,1])b.b(cls===2?0x70634f:0x777d79,i*.122,1.01,.16,.205,.13,.062,0,0,i*.09);
  cyl(skin,0,1.48,0,.075,.14);s(skin,0,1.62,.016,.129,.165,.124);
@@ -43,7 +44,7 @@ function soldierBody(palette,cls){
  part('hemisphere',cls===2?0x786a54:0x79878c,0,1.67,0,.151,.166,.151);
  cyl(cls===2?0x574a38:0xb3b6aa,0,1.675,0,.157,.043);
  if(cls!==2){b.b(metal,0,1.64,.149,.038,.12,.028);b.b(dark,-.052,1.625,.139,.055,.019,.014);b.b(dark,.052,1.625,.139,.055,.019,.014)}
- if(cls===0){s(palette.crest,0,1.82,-.035,.067,.079,.17);b.b(trim,0,1.845,-.045,.028,.024,.22)}
+ if(cls===0){s(palette.crest,0,1.82,-.035,.067,.079,.17);b.b(trim,0,1.845,-.045,.028,.024,.22);for(let i of [-1,1])b.b(metal,i*.113,1.611,.04,.040,.16,.098)}
  if(cls===2){bar(leather,[-.14,1.04,-.15],[.135,1.53,-.18],.026);cyl(0x67523c,.22,1.19,-.13,.093,.46,0,-.24);for(let j=0;j<3;j++)bar(0xb19463,[.16+j*.025,1.18,-.13],[.23+j*.025,1.58,-.13],.012)}
  return b.finish()
 }
@@ -58,12 +59,14 @@ function soldierArm(palette,cls,side){
  s(cls===2?palette.cloth:metal,0,-.02,0,.113,.105,.115);bar(palette.cloth,[0,-.045,0],[side*.023,-.28,.04],.075);
  s(metal,side*.023,-.27,.045,.077,.073,.074);bar(leather,[side*.023,-.29,.04],[side*.05,-.51,.115],.061);s(skin,side*.05,-.52,.125,.063,.065,.066);
  if(side<0&&cls!==2){
-  part('cylinder',leather,-.07,-.31,.20,.245,.064,.285,Math.PI/2);part('cylinder',palette.cloth,-.07,-.31,.238,.224,.025,.269,Math.PI/2);
+  part('cylinder',trim,-.07,-.31,.20,.245,.064,.285,Math.PI/2);part('cylinder',palette.cloth,-.07,-.31,.238,.221,.025,.261,Math.PI/2);
+  b.b(trim,-.07,-.31,.267,.17,.033,.022,0,0,.785);b.b(trim,-.07,-.31,.268,.17,.033,.022,0,0,-.785);
   part('cylinder',metal,-.07,-.31,.257,.083,.045,.083,Math.PI/2);
   for(let i=0;i<4;i++)s(trim,-.07+Math.sin(i*TAU/4)*.203,-.31+Math.cos(i*TAU/4)*.24,.264,.023,.023,.021);
  }else if(side>0&&cls!==2){
   bar(leather,[.055,-.65,.13],[.065,-.41,.12],.037);b.b(trim,.065,-.39,.12,.20,.049,.06);
-  part('cone',0xb9c3be,.065,-.02,.12,.068,.77,.04);
+  part('cone',0xd8e0e4,.065,-.02,.12,.068,.77,.04);
+  if(cls===0){bar(wood,[.11,-.62,.13],[.11,.62,.13],.021);part('cone',0xdde1e5,.11,.72,.13,.048,.23,.029)}
  }else if(side>0){
   part('bow',wood,.027,-.42,.39,1.01,1.01,1.01,0,0,-Math.PI/2);
   bar(0xd2c8aa,[.033,-.728,.39],[.033,-.115,.39],.009);

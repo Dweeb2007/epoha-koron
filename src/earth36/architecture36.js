@@ -11,7 +11,7 @@ const schemes=[
  [0xbc2830,0xe53527,0xffebba,0x9c392a],
  [0x178785,0x177d85,0xffe4ae,0xc68b59]
 ];
-const tau=Math.PI*2, gold=0xffbd37, brass=0xbb6d1b, light=0xfff6d4, shade=0x825238,
+const tau=Math.PI*2, gold=0xeab449, brass=0xb48042, light=0xf8ebd3, shade=0x735238,
  dark=0x332836, wood=0x81412a, glass=0x355574;
 
 function atelier(T,land) {
@@ -25,7 +25,7 @@ function atelier(T,land) {
    if(c===glass)m.name='lit';
    materials.set(c,m);
   }
-  const m=new T.Mesh(g,materials.get(c));m.position.set(x,y,z);m.rotation.y=r;
+  const m=new T.Mesh(g,materials.get(c));m.userData.craft=[roof,rim,gloss].includes(c)?"roof":[wall,trim,light].includes(c)?"stone":c===wood?"wood":"";m.position.set(x,y,z);m.rotation.y=r;
   m.castShadow=true;m.receiveShadow=true;cap.add(m);return m;
  }
  function box(x,y,z,w,h,d,c,a=0){return mesh(new T.BoxGeometry(w,h,d),c,x,y,z,a)}
@@ -643,6 +643,7 @@ export function tower(T,land,isGate=false){
  } else {
   body(.67,0,1.93,.61,wall);
   body(.72,0,.22,.72,trim);
+  for(let row=0;row<5;row++)for(let j=0;j<10;j++){const a=(j+(row%2)*.5)*tau/10;const m=box(Math.sin(a)*.650,.37+row*.285,Math.cos(a)*.650,.36,.267,.048,j%3===0?trim:wall,a);m.userData.craft="stone"}
   body(.62,1.75,.18,.77,trim);
   body(.77,1.93,.45,.77,wall);
   windows(.732,2.13,10,.245);

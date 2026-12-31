@@ -83,14 +83,15 @@ function menu(inWorld=false){
    <p>Сутки в игре длятся 24 минуты. Погода меняется каждые 4 минуты, время года — раз в день по UTC. Это не влияет на походы и сроки войны.</p>
    ${Object.entries(groups).map(([k,[label,m]])=>`<h4>${label}</h4><nav>${Object.entries(m).map(([v,name])=>`<button data-setting="${k}:${v}" aria-pressed="${cfg[k]===v}">${name}</button>`).join('')}</nav>`).join('')}
    ${inWorld?'':`<h4>Облик города · ${lands[s.land]}</h4><select aria-label="Архитектура города"><option value="-1">${home==null?'До выбора страны · Киев':'Моя страна · '+cap[home]}</option>${keys.map(i=>`<option value="${i}" ${preview===i?'selected':''}>${lands[i]} · ${cap[i]}</option>`).join('')}</select><p>Примерка доступна до выхода на карту. Страна, здания и прогресс сохраняются.</p>`}
-   <footer><button data-reset>Вернуть авто</button><button data-end class="go36">Готово</button></footer>`;
+   <footer><button data-sun>Солнечный вид</button><button data-reset>Вернуть авто</button><button data-end class="go36">Готово</button></footer>`;
   d.scrollTop=old;
  }
  d.onchange=e=>{if(e.target.tagName==='SELECT'){const i=Number(e.target.value);preview=keys.includes(i)?i:null;refresh();draw()}};
  d.onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.hasAttribute('data-end')){d.close();return}
-  if(b.hasAttribute('data-reset')){Object.keys(cfg).forEach(k=>cfg[k]='auto');preview=null}
+  if(b.hasAttribute('data-sun')){cfg.season='summer';cfg.light='day';cfg.weather='clear'}
+  else if(b.hasAttribute('data-reset')){Object.keys(cfg).forEach(k=>cfg[k]='auto');preview=null}
   else if(b.dataset.setting){const [k,v]=b.dataset.setting.split(':');cfg[k]=v}
   refresh();draw()
  };
@@ -116,11 +117,11 @@ function effects(root,before){
    for(let i=0;i<6;i++){
     const x=(fract(t*.012+i*.618)*1.8-.4)*w,y=fract(i*.414+.11)*h;
     c.save();c.translate(x,y);c.scale(2.1,.8);const r=h*.53,g=c.createRadialGradient(0,0,0,0,0,r);
-    g.addColorStop(0,kind==='mist'?'rgba(231,246,250,.32)':'rgba(23,44,72,.17)');g.addColorStop(1,'rgba(219,236,255,0)');c.fillStyle=g;c.fillRect(-r,-r,r*2,r*2);c.restore()
+    g.addColorStop(0,kind==='mist'?'rgba(231,246,250,.17)':'rgba(31,53,65,.07)');g.addColorStop(1,'rgba(219,236,255,0)');c.fillStyle=g;c.fillRect(-r,-r,r*2,r*2);c.restore()
    }
   }
   if(kind==='storm'||kind==='rain'){
-   c.fillStyle=kind==='storm'?'#09274b49':'#13385c22';c.fillRect(0,0,w,h);
+   c.fillStyle=kind==='storm'?'#09274b29':'#13385c12';c.fillRect(0,0,w,h);
    c.strokeStyle='#d9f4ffa3';c.lineWidth=1;c.beginPath();
    for(let i=0;i<n*(kind==='storm'?2:1);i++){
     const y=fract(i*.61+t*(.86+i%7*.066))*h,x=fract(i*.753-t*.07-y*.32/w)*w;

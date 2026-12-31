@@ -18,7 +18,7 @@ export function quarter(T,land,kind,level=1){
   root.name='district36:'+kind;
   kind=aliases36[kind]||kind;
   let holder=root;
-  const timber=0x794122, wood=0xba7136, plank=0xe39949, gold=0xffbd37, bright=0xffdf81, ivory=0xffedc8, shade=0x452a23, iron=0x475267, light=0xffb934, coal=0x392c30, red=0xce3829, slate=0x83838a;
+  const timber=0x7d5637, wood=0xb48248, plank=0xd1a260, gold=0xe5b54a, bright=0xf4d888, ivory=0xf3e4c7, shade=0x452a23, iron=0x475267, light=0xffb934, coal=0x392c30, red=0xce3829, slate=0x83838a;
   const rich=level>=3, crest=rich?gold:plank;
   const Q=Math.PI/2;
   function mesh(g,c,x,y,z){
@@ -27,7 +27,7 @@ export function quarter(T,land,kind,level=1){
       if(c===light){m.name='lit';m.emissive.setHex(0x5b2100)}
       cache.set(c,m);
     }
-    const v=new T.Mesh(g,cache.get(c));v.position.set(x,y,z);holder.add(v);return v
+    const v=new T.Mesh(g,cache.get(c));v.userData.craft=c===roof||c===trim?"roof":c===wall||c===stone||c===ivory?"stone":[timber,wood,plank].includes(c)?"wood":"";v.position.set(x,y,z);holder.add(v);return v
   }
   const box=(x,y,z,w,h,d,c)=>mesh(new T.BoxGeometry(w,h,d),c,x,y,z);
   const round=(x,y,z,r,h,c,t=r,s=8)=>mesh(new T.CylinderGeometry(t,r,h,s),c,x,y,z);

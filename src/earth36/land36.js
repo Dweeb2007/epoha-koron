@@ -1,4 +1,5 @@
-import './world37-3d.js';
+import {tree41} from './world37-3d.js';
+import {grass41,surface41,decorate41} from './craft41.js';
 // Home town renderer. The old game uses a 1536 x 1024 pan/zoom plane; keep its event coordinates.
 import * as TH from 'three';
 import {palace,tower} from './architecture36.js';
@@ -9,9 +10,9 @@ const lots={P01:[-14,-10.8],P02:[8.3,-10.9],P03:[14.4,-10.8],P04:[-8.1,-11],P05:
 const polygon=[[-22,-7.8],[-14.8,-16.9],[0,-16.9],[14.8,-16.9],[22,-7.8],[22,6.2],[14.6,16.3],[2.7,16.3],[-2.7,16.3],[-14.6,16.3],[-22,6.2]];
 const colours=[0x3559aa,0x1a9167,0x2559c1,0x1754d4,0xbb4330,0x127b90,0xc74122,0xe02d1d,0x168080];
 const style={
- spring:['#93bd41','#c4dc63','#80b847',0x54a938,0xff91b1,0x7ece30,0xffc0ca,0x389744],
- summer:['#86ad35','#c3d746','#73ab42',0x467c22,0x86b724,0x479d31,0x649829,0x3d9028],
- autumn:['#988330','#e9ba48','#98a243',0xe27014,0xffb71c,0x9a411d,0xff8a19,0x6c9537],
+ spring:['#94bf50','#b5d66b','#75a83e',0x55962f,0xffa3a6,0x78b749,0xffced1,0x3d8b34],
+ summer:['#89b549','#b5ca5c','#6f9f3d',0x47792b,0x87b643,0x519831,0x70a53d,0x396e30],
+ autumn:['#b2a353','#d5bb58','#91a34c',0xc28b35,0xe5b243,0xa76d30,0xce9c36,0x779139],
  winter:['#dceaf6','#fffbf2','#b4cbe0',0x759e95,0xb8d7e2,0x648799,0xf8ffff,0x85b2b3]
 };
 let seed=7;const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
@@ -33,7 +34,7 @@ function cyl(p,x,y,z,r,h,c,n=12,t=1){
  const a=put(p,new T.Mesh(shape('c'+n+':'+t,()=>new T.CylinderGeometry(t,1,1,n)),mat(c)),x,y,z);a.scale.set(r,h,r);return a
 }
 function ball(p,x,y,z,r,c,sy=1){
- const m=put(p,new T.Mesh(shape('o',()=>new T.IcosahedronGeometry(1,0)),mat(c)),x,y,z,rnd()*tau,r);
+ const m=put(p,new T.Mesh(shape('o',()=>new T.IcosahedronGeometry(1,1)),mat(c)),x,y,z,rnd()*tau,r);
  m.scale.y*=sy;m.rotation.x=rnd()*.36;return m
 }
 // One vertex-coloured draw per opaque batch plus a shared emissive batch.
@@ -48,22 +49,23 @@ function bake(src,nightMat,mainMat){
  });
  for(let i=0;i<2;i++){
   if(!counts[i])continue;
-  const positions=new Float32Array(3*counts[i]),normals=new Float32Array(3*counts[i]),colors=new Uint8Array(3*counts[i]);
+  const positions=new Float32Array(3*counts[i]),normals=new Float32Array(3*counts[i]),colors=new Uint8Array(3*counts[i]),craft=new Float32Array(counts[i]);
   const p=new T.Vector3(),u=new T.Vector3(),nm=new T.Matrix3();let at=0;
   for(const mesh of parts[i]){
    const g=mesh.geometry,idx=g.index,pos=g.attributes.position;if(!g.attributes.normal)g.computeVertexNormals();
-   const norm=g.attributes.normal,c=mesh.material.color;
+   const norm=g.attributes.normal,c=mesh.material.color,category=surface41(c,'home',mesh.userData.craft||mesh.material.name);
    nm.getNormalMatrix(mesh.matrixWorld);
    for(let k=0;k<(idx?.count||pos.count);k++){
     const j=idx?idx.getX(k):k;
     p.fromBufferAttribute(pos,j).applyMatrix4(mesh.matrixWorld).toArray(positions,at);
     u.fromBufferAttribute(norm,j).applyNormalMatrix(nm).toArray(normals,at);
-    const shade=Math.min(1,.88+Math.max(0,p.y)*.08);
-    colors[at++]=Math.round(255*c.r*shade);colors[at++]=Math.round(255*c.g*shade);colors[at++]=Math.round(255*c.b*shade)
+    const shade=Math.min(1,.87+Math.max(0,p.y)*.08);
+    craft[Math.floor(at/3)]=category;colors[at++]=Math.round(255*c.r*shade);colors[at++]=Math.round(255*c.g*shade);colors[at++]=Math.round(255*c.b*shade)
    }
   }
   const g=new T.BufferGeometry();
   for(const [key,array]of [['position',positions],['normal',normals],['color',colors]])g.setAttribute(key,new T.BufferAttribute(array,3,key==='color'));
+  g.setAttribute('craft',new T.BufferAttribute(craft,1));
   const m=new T.Mesh(g,i?nightMat:mainMat);m.castShadow=!i;m.receiveShadow=!i;root.add(m)
  }return root
 }
@@ -90,7 +92,8 @@ function base36(s,buildings){
   const x=rnd()*78-39,y=rnd()*78-39,r=.6+2.6*rnd(),v=pal[j%3];
   const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,v+'be');g.addColorStop(1,v+'00');circ(c,x,y,r,g)
  }
- for(let j=0;j<28000;j++){
+ if(grass41.tile){const pat=c.createPattern(grass41.tile,'repeat');if(pat){c.save();c.globalCompositeOperation='soft-light';c.globalAlpha=cold?.30:.78;pat.setTransform(new DOMMatrix().scale(18/grass41.tile.width));c.fillStyle=pat;c.fillRect(-39,-39,78,78);c.restore()}}
+ for(let j=0;j<18000;j++){
   const x=rnd()*64-32,z=rnd()*55-27.5;
   c.fillStyle=j%2?'#fffec953':'#35523c30';c.fillRect(x,z,.025+.07*rnd(),.04+.055*rnd())
  }
@@ -131,27 +134,11 @@ function shadow(c,x,z,r,stretch=.72){
 function nature(root,c,s){
  const pal=style[s.season],cold=s.season==='winter';
  function tree(x,z,r,large=false){
-  const pine=rnd()<.28;
+  const kind=rnd()<.31?0:1+Math.floor(rnd()*3);
   shadow(c,x,z,r*1.65);
-  const h=r*(.89+rnd()*.48);
-  cyl(root,x,h*.61,z,r*.146,h*1.2,0x82502a,6,.6);
-  if(pine){
-   for(let i=0;i<3;i++){
-    const w=r*(.89-.18*i),y=h*(.85+.5*i);
-    cyl(root,x,y,z,w,h*1.42,[0x175b43,0x25704a,0x428941][i],8,.02);
-    if(cold)cyl(root,x,y+h*.24,z,w*.78,h*1.1,0xe6f8ff,8,.02)
-   }
-  }else{
-   const shade=pick(pal.slice(3)),lim=large?6:4;
-   for(let j=0;j<lim;j++){
-    const a=j*2.4,dy=j===0?.52:0;
-    const tx=x+Math.cos(a)*r*(j?.54:0),tz=z+Math.sin(a)*r*(j?.53:0);
-    ball(root,tx,h*(1.45+dy),tz,r*(j===0?.82:.68),j===0?new T.Color(shade).lerp(new T.Color(0xfffcbc),.13).getHex():shade);
-    if(cold&&j%2===0)ball(root,tx,h*(1.45+dy)+.42*r,tz,.65*r,0xfbffff,.65)
-   }
-  }
+  tree41(root,x,z,r,kind,s.season,rnd,s.eco||!large)
  }
- for(let i=0;i<(s.eco?140:262);i++){
+ for(let i=0;i<(s.eco?103:185);i++){
   const x=(rnd()-.5)*69,z=(rnd()-.5)*56;
   if(Math.abs(x)<23.35&&Math.abs(z)<18.6&&Math.abs(x)+Math.abs(z)<34.1||Math.abs(x)<4&&z>10)continue;
   tree(x,z,.7+1.15*rnd())
@@ -167,7 +154,7 @@ function nature(root,c,s){
  }
 }
 function citadel(root,land,wallLevel,snow,lights){
- const stone=land===5||land===6?0xe5aa67:0xead0ac,edge=snow?0xf5fbff:0xffe7c1;
+ const stone=land===5||land===6?0xe3bc86:0xd6c7a4,edge=snow?0xf5fbff:0xeedec0;
  const rows=.09*wallLevel,h=1.58+rows;
  for(let i=0;i<polygon.length;i++){
   const [a,b]=polygon[i],[c,d]=polygon[(i+1)%polygon.length],L=Math.hypot(c-a,d-b),yaw=-Math.atan2(d-b,c-a);
@@ -176,8 +163,9 @@ function citadel(root,land,wallLevel,snow,lights){
   if(i===7)continue;
   if(L>10)put(root,tower(T,land,false),(a+c)/2,0,(b+d)/2,yaw,.91);
   const g=put(root,new T.Group(),(a+c)/2,0,(b+d)/2,yaw);
-  box(g,0,h/2,0,L,h,.58,stone);box(g,0,h-.11,0,L,.23,.73,0xb78e69);
-  box(g,0,h,0,L,.12,.78,edge);box(g,0,.21,0,L,.45,.78,0xc8a583);
+  box(g,0,h/2,0,L,h,.58,stone);box(g,0,h-.11,0,L,.23,.73,0xb7a184);
+  box(g,0,h,0,L,.12,.78,edge);box(g,0,.21,0,L,.45,.78,0xbfae92);
+  const blocks=Math.ceil(L/.69);for(let row=0;row<3;row++)for(let j=0;j<=blocks;j++){const x=-L/2+(j+(row%2?.5:0))*L/blocks;if(Math.abs(x)>L/2-.05)continue;const col=[stone,0xd5c5ab,0xc6b99c,0xe1d3b6][(i+j+row)%4];box(g,x,.48+(row+.5)*(h-.55)/3,.305,Math.min(L/blocks-.018,L-2*Math.abs(x)),(h-.55)/3-.024,.045,col)}
   const n=Math.floor(L/.68);
   for(let j=0;j<n;j++){
    const x=-L/2+.34+j*L/n;
@@ -334,7 +322,7 @@ function glowing(){
 }
 const sunDay=new T.Color(0xfff4de),sunset=new T.Color(0xff9549),sunrise=new T.Color(0xffc2a5),moon=new T.Color(0xa3c7ff);
 function lightRig(scene,eco){
- const ambient=new T.HemisphereLight(0xfff6ef,0xefe6cf,1.86),sun=new T.DirectionalLight(0xfff1d8,2.15);
+ const ambient=new T.HemisphereLight(0xfff9ed,0xc8d29b,1.56),sun=new T.DirectionalLight(0xfff3dc,2.52);
  sun.position.set(-27,44,20);scene.add(ambient,sun);
  sun.castShadow=!eco;sun.shadow.mapSize.set(1536,1536);
  Object.assign(sun.shadow.camera,{left:-30,right:30,bottom:-28,top:28,near:.2,far:96});
@@ -346,10 +334,10 @@ function light(scene,s){
  const {sun,ambient,nightMat,halo,floor}=scene.userData;
  const overcast=['storm','cloud','rain','snow'].includes(s.weather),v=s.night,a=s.dusk;
  sun.color.copy(sunDay).lerp(moon,v).lerp(s.dawn?sunrise:sunset,a);
- sun.intensity=(2.28-1.52*v+.18*a)*(overcast?.54:1);
- ambient.intensity=(1.78-v*.82)*(overcast?.94:1);
+ sun.intensity=(2.52-1.53*v+.17*a)*(overcast?.79:1);
+ ambient.intensity=(1.55-v*.65)*(overcast?.98:1);
  ambient.color.set(0xfffbf3).lerp(new T.Color(0x6685dc),v);
- ambient.groundColor.set(0xe3c395).lerp(new T.Color(0x7b6391),v);
+ ambient.groundColor.set(0xbecb90).lerp(new T.Color(0x7b83a2),v);
  const glow=Math.min(1,1.05*v+.16*a);
  nightMat.emissive.set(0xff8d26);nightMat.emissiveIntensity=glow*1.85;
  halo.opacity=glow*.59;floor.opacity=glow*.31;
@@ -358,6 +346,7 @@ function light(scene,s){
 function build(s,buildings,city){
  const scene=new T.Scene(),normal=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),
  nightMat=normal.clone(),batch=new T.Group(),lamps=[],windows=[],spins=[],halo=glowing(),floor=halo.clone();
+ decorate41(normal,.72);decorate41(nightMat,.72);
  const floorTex=base36(s,buildings),c=floorTex.getContext('2d');
  nature(batch,c,s);citadel(batch,s.land,city.wall||0,s.season==='winter',lamps);decorations(batch,lamps,s,city);
  for(const b of buildings){
@@ -462,6 +451,7 @@ function init(){
  }
  cam=new T.OrthographicCamera(-24,24,16,-16,.1,256);
  if(renderer){
+  renderer.outputColorSpace=TH.SRGBColorSpace;renderer.toneMapping=TH.ACESFilmicToneMapping;renderer.toneMappingExposure=1.17;
   renderer.shadowMap.type=T.PCFSoftShadowMap;
   cv.addEventListener('webglcontextlost',e=>{e.preventDefault();restoring=true});
   cv.addEventListener('webglcontextrestored',()=>{restoring=false;dirty=true;stamp='';dims=''})
@@ -555,7 +545,7 @@ function draw(ms,camera){
  const s=Air.state(),quality=s.eco?1:Math.min(2,window.Mobile30?.ratio?.(w,h)||1.5);
  const plate=$('plate'),name=(Air.home==null&&s.land===3?'Киев':Air.cap[s.land])+'  ·  '+Air.title(s);
  if(plate.textContent!==name)plate.textContent=name;
- const size=[w,h,quality].join(),key=[sig,s.land,s.season,s.eco].join('|'),phase=[Math.round(s.night*100),Math.round(s.dusk*100),s.dawn,s.weather,s.reduced].join();
+ const size=[w,h,quality].join(),key=[sig,s.land,s.season,s.eco,grass41.revision].join('|'),phase=[Math.round(s.night*100),Math.round(s.dusk*100),s.dawn,s.weather,s.reduced].join();
  if(size!==dims){
   const width=Math.round(w*quality),height=Math.round(h*quality);
   if(renderer)renderer.setSize(width,height,false);else{cv.width=width;cv.height=height}
