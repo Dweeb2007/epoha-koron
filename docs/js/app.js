@@ -5,7 +5,7 @@
 const R = KVR, $ = id => document.getElementById(id);
 // Защищённый сервер — основной. Прежний мир только по ?legacy=1, отдельно.
 const AUTHORITY = new URLSearchParams(location.search).get('legacy') !== '1';
-const VER = AUTHORITY ? '0.37.4 · вместе в небе' : '0.8 · прежний мир';
+const VER = AUTHORITY ? '0.37.5 · вместе в небе' : '0.8 · прежний мир';
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ROM = ['—', 'I', 'II', 'III', 'IV', 'V',...Array.from({length:20},(_,i)=>String(i+6))];
 let OFF = 0, serverClock = 0, serverPerf = 0; const now = () => AUTHORITY && serverClock ? serverClock + Math.max(0,performance.now()-serverPerf) : Date.now() + OFF;
@@ -991,7 +991,7 @@ async function openWorld(researchScope=null) {
  if(!window.KVAtlas){toast('Обновите страницу, чтобы открыть карту.',1);return;}
  if(joining34)return;
  const url=new URL(location.href),ticket=url.searchParams.get('crew34');
- if(ticket){
+ if(ticket&&researchScope===null){
   if(!/^[0-9a-f-]{36}$/i.test(ticket)||!confirm('Открыть мир друга? При первом входе на карту город получит ближайший свободный участок вашей школы. Уже построенный город останется на месте.')){
    url.searchParams.delete('crew34');history.replaceState(null,'',url);return
   }
@@ -1585,7 +1585,7 @@ async function doA(a, v) {
     case 'craft': act('craft.start', { item: v }); break;
     case 'city-building': openB(v);break;
     case 'research-tab': techTab=v;if(sheetFn)sheetFn();break;
-    case 'shared-research': openWorld(v);break;
+    case 'shared-research': if(v)openWorld(v);break;
     case 'stage4': if(AUTHORITY)openWorld('stage-'+v);break;
     case 'research': await act('research.start',{id:v});break;
     case 'market-tier': marketTier=+v;if(sheetFn)sheetFn();break;
