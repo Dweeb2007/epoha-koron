@@ -1684,7 +1684,9 @@ const HarborUI=(()=>{
  function update9(){
   const s=social();if(!s)return;
   marked9.clear();for(const m of s.feed)if(m.kind==='pin')marked9.add(m.loc);
-  radioBtn.disabled=false;if(cityChat35){cityChat35=false;open9('world')}
+  radioBtn.disabled=false;const recent36=stream20().filter(x=>channels20.includes(x.kind)).slice(-2).map(x=>({kind:x.kind,name:x.nick||nick(x.src),text:x.text,peer:x.kind==='group'?x.room:x.kind==='dm'?(x.src===s.me?x.dst:x.src):''}));
+  paint36(peek36,recent36);
+  if(cityChat35){cityChat35=false;const row=city36._selected||city36._row;city36._selected=null;open9(row?.kind||'world',row?.peer||'')}
   const fresh=s.mail.filter(x=>x.dst===s.me&&x.id>s.seen),count=unread20()+fresh.length+s.players.filter(x=>x.rel==='invite').length;
   radioBtn.textContent='Чат'+(count?' · '+count:'');
   const call=s.feed.filter(x=>x.src!==s.me&&x.kind==='pin'&&['Сбор на осаду','Нужны подкрепления'].includes(x.text)).pop();
@@ -1845,7 +1847,7 @@ const HarborUI=(()=>{
   catch(e){if(active&&gen===turn)tell('Ответ потерян. Повторите тот же запрос без двойного действия.')}
   finally{if(active&&gen===turn){commandBusy=false;updateBar();if(selected)select(selected);alliancePanel(true);stagePanel(true);drawSoon()}}
  }
- function close(){panel34.close();samples34.clear();board10.close();choosing=false;reset9();wings?.close();canvas.width=canvas.height=1;active=false;turn++;loading=false;tickBusy=false;commandBusy=false;clearInterval(poll);clearInterval(anim);clearTimeout(messageTimer);el.hidden=true;snapshot=null;live=null;pending=null;selected=null;nodes.clear();cities.clear();pointers.clear();$('atlasFleetBar').hidden=true;$('atlasMessage').hidden=true;$('atlasAlliance').hidden=true;$('atlasStage4').hidden=true;if(frame){cancelAnimationFrame(frame);frame=0}}
+ function close(){paint36(peek36,[]);panel34.close();samples34.clear();board10.close();choosing=false;reset9();wings?.close();canvas.width=canvas.height=1;active=false;turn++;loading=false;tickBusy=false;commandBusy=false;clearInterval(poll);clearInterval(anim);clearTimeout(messageTimer);el.hidden=true;snapshot=null;live=null;pending=null;selected=null;nodes.clear();cities.clear();pointers.clear();$('atlasFleetBar').hidden=true;$('atlasMessage').hidden=true;$('atlasAlliance').hidden=true;$('atlasStage4').hidden=true;if(frame){cancelAnimationFrame(frame);frame=0}}
  async function refresh(initial=false){
   if(!active||loading||commandBusy)return;loading=true;const current=++turn;tickBusy=false;$('atlasReload').disabled=true;$('atlasStatus').textContent='Получаем карту с сервера…';
   try{const j=await request({op:'map'});if(!active||current!==turn)return;
@@ -1956,5 +1958,21 @@ const HarborUI=(()=>{
   if(!slot)return tell('Свободных участков вашей школы пока нет');
   jump9(slot.id);tell('Ближайший доступный участок · '+Math.round(dist(slot))+' ед. до друга. Перенос нужно подтвердить.')
  }
- window.KVAtlas={open,close,invite34:id=>{invited=id}};
+ const peek36=document.createElement('button'),city36=$('cityChat35');
+ peek36.id='peek36';peek36.type='button';$('atlasFleetBar').before(peek36);
+ function paint36(btn,rows){
+  const key=JSON.stringify(rows);if(btn._key===key)return;
+  btn._key=key;if(!rows.length)btn._selected=null;btn._row=rows.at(-1);btn.replaceChildren();
+  btn.setAttribute('aria-label','Открыть чат · '+(tabs9[btn._row?.kind]?.[0]||'Мир'));
+  if(!rows.length){btn.textContent='Чат · Написать сообщение';return}
+  for(const r of rows){
+   const line=document.createElement('span'),tag=document.createElement('i'),who=document.createElement('b');
+   line._row=r;line.className='peekLine36';tag.textContent='['+tabs9[r.kind][0]+'] ';who.textContent=r.name+'  ';
+   line.append(tag,who,document.createTextNode(r.text||'Вложение'));btn.append(line)
+  }
+ }
+ paint36(peek36,[]);paint36(city36,[]);
+ city36.addEventListener('click',e=>{city36._selected=e.target.closest('.peekLine36')?._row||city36._row},true);
+ peek36.onclick=e=>{if(!live)return tell('Подключаем чат…');const row=e.target.closest('.peekLine36')?._row||peek36._row;open9(row?.kind||'world',row?.peer||'')};
+ window.KVAtlas={open,close,preview36:rows=>paint36(city36,rows),invite34:id=>{invited=id}};
 })();

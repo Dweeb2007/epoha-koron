@@ -5,7 +5,7 @@
 const R = KVR, $ = id => document.getElementById(id);
 // Защищённый сервер — основной. Прежний мир только по ?legacy=1, отдельно.
 const AUTHORITY = new URLSearchParams(location.search).get('legacy') !== '1';
-const VER = AUTHORITY ? '0.34.3 · вместе в небе' : '0.8 · прежний мир';
+const VER = AUTHORITY ? '0.34.4 · вместе в небе' : '0.8 · прежний мир';
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ROM = ['—', 'I', 'II', 'III', 'IV', 'V',...Array.from({length:20},(_,i)=>String(i+6))];
 let OFF = 0, serverClock = 0, serverPerf = 0; const now = () => AUTHORITY && serverClock ? serverClock + Math.max(0,performance.now()-serverPerf) : Date.now() + OFF;
@@ -863,6 +863,20 @@ async function openWorld(researchScope=null) {
  closeSheet();KVAtlas.open(payload=>secureFetch(payload,["map_tick","map_action"].includes(payload.op)?"kv-wing":"kv-game"),()=>{toPort();secureSync();},researchScope,SESS?.id);
 }
 $('worldButton').onclick=()=>openWorld();
+let owner36='',busy36=false,next36=0;
+async function poll36(){
+ const id=SESS?.id||'';
+ if(owner36!==id){owner36=id;next36=0;window.KVAtlas?.preview36([])}
+ if(!id||busy36||document.hidden||!navigator.onLine||!$('atlas').hidden||!$('quick35').getClientRects().length||Date.now()<next36)return;
+ busy36=true;
+ try{
+  const rows=await sbRest('POST','rpc/chat_preview36',{});
+  if(id===SESS?.id&&Array.isArray(rows))window.KVAtlas?.preview36(rows);
+  next36=Date.now()+8000
+ }catch{next36=Date.now()+22000}finally{busy36=false}
+}
+setInterval(poll36,1500);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){next36=0;poll36()}});
 $('cityChat35').onclick=()=>openWorld('chat35');
 $('cityBag35').onclick=()=>openWorld('stage-bag');
 $('side').addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (!b) return; ({ sky: () => openSheet('Общее небо', shSky), journal: () => openSheet('Журнал', shJournal), mail: () => openSheet('Письма', shMail), crew: () => openSheet('Экипаж', shCrew), menu: () => openSheet('Меню', shMenu, 1) })[b.dataset.open](); });
