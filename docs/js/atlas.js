@@ -478,7 +478,7 @@ const HarborUI=(()=>{
     button(actions,'Разведать гарнизон',()=>send9('scout',id),'',busy);
     if(live.social.intel?.port===id)line(actions,intel13(live.social.intel)+' · '+when(live.social.intel.time));
    }
-   if(person(id))button(actions,'Профиль',()=>open9('people',id));
+   if(person(id)){avatar42(actions,person(id));button(actions,'Профиль',()=>visit42(person(id)))}
    if(live.guild14?.grade>=3)button(actions,'Приказ / сбор',()=>{mode14='order';target14=id;$('atlasAllianceBtn').click();allianceView='board';alliancePanel(true);$('atlasAlliance').scrollTop=0});
    button(actions,'В чат',()=>{open9(live.alliance?'guild':'world');attach20={loc:id};composer20()});
    if(live.alliance)button(actions,'Метка альянса',()=>open9('pin','',id));
@@ -1595,6 +1595,53 @@ const HarborUI=(()=>{
   sel.onchange=()=>{const val=sel.value;sel.selectedIndex=0;if(val)fn(val)};
   parent.append(sel);return sel
  }
+ const guest42=document.createElement('dialog');guest42.id='guest42';guest42.ariaLabel='Профиль игрока';document.body.append(guest42);
+ let seq42=0;
+ Object.assign(msgCodes,{WAIT42:'Дождитесь ответа или повторите через сутки.'});
+ function avatar42(parent,p){
+  const b=document.createElement('button');b.className='face42';b.type='button';b.ariaLabel='Профиль · '+p.nick;
+  badge20(b,{...p,style20:p.style20?[p.style20[0],p.style20[1],'',p.style20[3]]:[0,0,'',0]});
+  b.onclick=e=>{e.stopPropagation();visit42(p)};parent.prepend(b);return b
+ }
+ async function visit42(p){
+  if(!p)return;
+  if(p.rel==='me')return window.open41();
+  if(p.blocked20)return tell('Игрок заблокирован');
+  const seq=++seq42;
+  guest42.replaceChildren();
+  const make=(tag,label,parent=guest42)=>{const e=document.createElement(tag);e.textContent=label;parent.append(e);return e};
+  const head=make('header',''),name=make('div','',head);
+  make('strong',p.nick,name);make('small',(p.online?'В сети':'Не в сети')+(p.remote?' · другой мир':'')+' · Зал '+p.hall+' · Глава '+p.chapter,name);
+  const portrait=avatar42(head,p);portrait.disabled=true;
+  const x=make('button','×',head);x.ariaLabel='Закрыть';x.onclick=()=>guest42.close();
+  const guild=make('p',p.tag?'['+p.tag+'] '+p.guild:'Без альянса');guild.className='tag42';
+  make('b','Мощь '+Number(p.score).toLocaleString('ru-RU'));
+  if(p.style20?.[2])make('p',p.style20[2]);
+  const area=make('section','Получаем боевые донесения…'),foot=make('footer','');
+  const mail=make('button','Написать',foot);
+  mail.onclick=()=>{guest42.close();open9('dm',p.port);entry.focus()};
+  const add=make('button',({friend:'В друзьях',invite:'Принять заявку',sent:'Заявка отправлена'})[p.rel]||'В друзья',foot);
+  add.disabled=['friend','sent'].includes(p.rel);
+  add.onclick=async()=>{
+   const current=person(p.port);
+   if(!current||current.token!==p.token||current.rel!==p.rel)return visit42(current?.token===p.token?current:p);
+   add.disabled=true;
+   const j=await send9(p.rel==='invite'?'accept':'friend',p.port);
+   if(j?.ok)add.textContent=p.rel==='invite'?'В друзьях':'Заявка отправлена';
+   else{add.disabled=false;add.textContent='Повторить'}
+  };
+  if(!p.remote){const town=make('button','К городу',foot);town.onclick=()=>{guest42.close();jump9(p.port)}}
+  if(!guest42.open)guest42.showModal();guest42.scrollTop=0;
+  try{
+   const a=await window.stats42(p.token);if(seq!==seq42)return;
+   if(!a)throw Error();
+   area.textContent='';
+   for(const [label,n] of [['Всего боёв',a.total],['Победы',a.wins],['Поражения',a.losses],['Взаимные потери',a.mutual],['Без уничтожения',a.total-a.wins-a.losses-a.mutual],['Осады',a.siege],['Урон',a.damage],['Потеряно HP',a.lost],['Победы, %',a.total?Math.round(a.wins*100/a.total):0]]){
+    const card=make('div','',area);make('strong',Number(n).toLocaleString('ru-RU'),card);make('small',label,card)
+   }
+  }catch{area.textContent='Статистика временно недоступна'}
+ }
+
  function badge20(parent,p){
   const [a,b,bio]=p.style20||[0,0,''];const badge=document.createElement('span');badge.className='badge20';if(Number.isInteger(p.style20?.[3])){const img=document.createElement('img');img.src='kv/cap/'+['nika','bram','iva','tikhon','klim','mira','maren','yara'][p.style20[3]]+'.webp';img.width=32;img.height=32;badge.append(img)}else badge.textContent=avatars20[a];badge.style.borderColor=frames20[b];parent.prepend(badge);
   if(bio)line(parent.firstElementChild.nextElementSibling,bio)
@@ -1698,7 +1745,7 @@ const HarborUI=(()=>{
   list.replaceChildren();const people=[...s.players].sort((a,b)=>b.score-a.score||a.port.localeCompare(b.port)),me=person(s.me);
   const guild=live.alliance?.tag;
   const chat=channels20.includes(tab9),z=extra();
-  status9.textContent=tab9==='dm'&&peer9?nick(peer9):people.filter(p=>p.online).length+' на карте';
+  status9.textContent=tab9==='dm'&&peer9?nick(peer9):people.filter(p=>!p.remote&&p.online).length+' на карте';
   Array.from(nav.children).forEach((b,i)=>b.setAttribute('aria-pressed',String(Object.keys(tabs9)[i]===tab9)));
   function row(title,sub='',icon=''){
    const card=document.createElement('article'),text=document.createElement('div'),h=document.createElement('b');h.textContent=title;text.append(h);
@@ -1707,18 +1754,18 @@ const HarborUI=(()=>{
   }
   function profile(p){
    const c=row((p.online?'● ':'○ ')+(p.tag?'['+p.tag+'] ':'')+p.nick+(p.rel==='me'?' · Вы':''),'Зал '+p.hall+' · глава '+p.chapter+' · '+p.score+' очк. · атак '+p.battles+' · побед '+p.wins+' · '+(p.online?'на карте':'вне карты'),'action_captain');
-   badge20(c,p);line(c.querySelector('div'),honours20(p)+(p.last20&&!p.online?' · был '+when(p.last20):''));
+   avatar42(c,p);line(c.querySelector('div'),(p.remote?'Другой мир · ':'')+(p.style20?.[2]||'')+' '+honours20(p)+(p.last20&&!p.online?' · был '+when(p.last20):''));
    if(p.rel!=='me'&&p.token)button(c,p.blocked20?'Разблокировать':'Блокировать',()=>tx20(p.blocked20?'unblock':'block','',p.token));
    if(p.blocked20)return;
-   button(c,'К городу',()=>jump9(p.port));
+   if(!p.remote)button(c,'К городу',()=>jump9(p.port));
    if(p.rel==='me')return;
-   if(p.rel==='friend'&&live.chapter>=6)button(c,'Переехать ближе',()=>near34(p.port));
-   if(p.rel==='friend'&&p.tag&&p.tag===live.alliance?.tag)button(c,'Позвать на помощь',()=>send9('pin',live.fleet.home,'Нужны подкрепления'));
-   if(p.rel==='friend')button(c,'Написать',()=>open9('dm',p.port),'primary');
+   if(!p.remote&&p.rel==='friend'&&live.chapter>=6)button(c,'Переехать ближе',()=>near34(p.port));
+   if(!p.remote&&p.rel==='friend'&&p.tag&&p.tag===live.alliance?.tag)button(c,'Позвать на помощь',()=>send9('pin',live.fleet.home,'Нужны подкрепления'));
+   if(p.token)button(c,'Написать',()=>open9('dm',p.port),'primary');
    if(!p.rel)button(c,'В друзья',()=>send9('friend',p.port));
    if(p.rel==='invite')button(c,'Принять',()=>send9('accept',p.port),'primary');
    if(p.rel)button(c,({sent:'Отозвать',invite:'Отклонить',friend:'Убрать из друзей'})[p.rel],()=>send9('remove',p.port));
-   if(guild&&p.tag&&guild!==p.tag&&live.chapter>=6)button(c,'Разведка',()=>send9('scout',p.port));
+   if(!p.remote&&guild&&p.tag&&guild!==p.tag&&live.chapter>=6)button(c,'Разведка',()=>send9('scout',p.port));
    if(s.intel?.port===p.port)row('Разведка · '+when(s.intel.time),intel13(s.intel),'action_scout')
   }
   form9.hidden=true;tray20.hidden=true;
@@ -1733,7 +1780,7 @@ const HarborUI=(()=>{
      try{await navigator.clipboard.writeText(url.href);tell('Ссылка скопирована')}catch{const i=document.createElement('input');i.readOnly=true;i.value=url.href;c.append(i);i.select()}
     })
    }
-   const visible=people.filter(p=>tab9==='people'?(!peer9||p.port===peer9):tab9==='dm'?p.rel==='friend':p.rel&&p.rel!=='me');
+   const visible=people.filter(p=>tab9==='people'?(!peer9||p.port===peer9):tab9==='dm'?p.rel==='friend'||s.feed.some(x=>x.kind==='dm'&&(x.src===p.port||x.dst===p.port)&&p.rel!=='me'):p.rel&&p.rel!=='me');
    if(peer9)button(list,'Все игроки',()=>open9('people'));
    if(!visible.length)button(row('Добавьте друзей через список игроков'),'Игроки',()=>open9('people'));
    if(tab9==='friends'||tab9==='people'&&!peer9){
@@ -1747,7 +1794,8 @@ const HarborUI=(()=>{
   }else if(chat||tab9==='pin'){
    if(tab9==='dm')button(list,'‹ К беседам',()=>open9('dm'));
    if(tab9==='pin')row(pin9?'Метка · '+where9(pin9):'Выберите остров на карте и нажмите «Метка альянса»');
-   form9.hidden=tab9==='pin'?!pin9:tab9==='dm'&&person(peer9)?.rel!=='friend';
+   form9.hidden=tab9==='pin'?!pin9:tab9==='dm'&&(!person(peer9)?.token||person(peer9)?.blocked20);
+   if(tab9==='dm'&&person(peer9)?.rel!=='friend')row('До ответа можно отправить одно сообщение в сутки.');
    entry.placeholder=tab9==='pin'?'Название метки':'Сообщение · '+(tab9==='dm'?nick(peer9):tabs9[tab9][0]);
    if(tab9==='group'){
     const g=z.rooms.find(r=>r.id===peer9);
@@ -1761,8 +1809,9 @@ const HarborUI=(()=>{
    const items=stream20().filter(x=>scope20(x)===here20());
    if(!items.length&&chat)row('Сообщений пока нет');
    for(const x of items){
-    const author=x.nick||nick(x.src),p=person(x.src);
+    const author=x.nick||nick(x.src),p=person(x.src)||s.players.find(q=>x.token&&q.token===x.token);
     const c=row(x.text,(x.title27?'«'+titles27[x.title27]+'» ':'')+author+(x.kind==='global'?' · мир '+x.world.slice(-2):'')+' · '+when(x.time)+(x.loc?' · '+where9(x.loc):''));
+    if(p)avatar42(c,p);
     if(stickers20.includes(x.text)){HarborUI.paint(c,stampArt20[stickers20.indexOf(x.text)]);c.classList.add('sticker20')}
     if(x.report)line(c.querySelector('div'),'⚔ '+when(x.report.time)+' · урон '+(x.report.damage||0)+' · потери '+(x.report.lost||0));
     if(x.src===s.me)c.classList.add('s9mine');
@@ -1770,7 +1819,7 @@ const HarborUI=(()=>{
      if(x.text.includes('@'+me.nick))c.classList.add('mention20');
      button(c,'@',()=>{entry.value+='@'+author+' ';entry.focus()});
      choice20(c,'Ещё',[['flag','Пожаловаться'],['block','Блокировать'],...(p?[['person','Профиль']]:[])],op=>{
-      if(op==='person')open9('people',x.src);
+      if(op==='person')visit42(p);
       else if(op==='flag')tx20('flag',x.id,'','Нарушение правил чата');
       else tx20('block','',x.token||p?.token)
      })
@@ -1813,7 +1862,7 @@ const HarborUI=(()=>{
  function savePending(p){const key=pendingMapKey();if(!key)return;try{p?sessionStorage.setItem(key,JSON.stringify(p)):sessionStorage.removeItem(key)}catch{}}
  function loadPending(){const key=pendingMapKey();if(!key)return null;try{const p=JSON.parse(sessionStorage.getItem(key)||'null');return p?.op==='map_action'&&typeof p.id==='string'&&typeof p.action==='string'&&p.args&&typeof p.args==='object'?p:null}catch{return null}}
  function pollDelay(){
-  const online=live?.social?.players?.filter(p=>p.online).length||1;
+  const online=live?.social?.players?.filter(p=>!p.remote&&p.online).length||1;
   // Leave time for writes while a world serializes fleet transactions.
   const floor=Math.min(7500,online*160);
   return Math.max(floor,basePoll34())+Math.random()*240
@@ -1841,7 +1890,7 @@ const HarborUI=(()=>{
   catch(e){if(active&&gen===turn)tell('Ответ потерян. Повторите тот же запрос без двойного действия.')}
   finally{if(active&&gen===turn){commandBusy=false;updateBar();if(selected)select(selected);alliancePanel(true);stagePanel(true);drawSoon()}}
  }
- function close(){window.mapHeader38?.();paint36(peek36,[]);panel34.close();samples34.clear();board10.close();choosing=false;reset9();wings?.close();canvas.width=canvas.height=1;active=false;turn++;loading=false;tickBusy=false;commandBusy=false;clearInterval(poll);clearInterval(anim);clearTimeout(messageTimer);el.hidden=true;snapshot=null;live=null;pending=null;selected=null;nodes.clear();cities.clear();pointers.clear();$('atlasFleetBar').hidden=true;$('atlasMessage').hidden=true;$('atlasAlliance').hidden=true;$('atlasStage4').hidden=true;if(frame){cancelAnimationFrame(frame);frame=0}}
+ function close(){guest42.close();window.mapHeader38?.();paint36(peek36,[]);panel34.close();samples34.clear();board10.close();choosing=false;reset9();wings?.close();canvas.width=canvas.height=1;active=false;turn++;loading=false;tickBusy=false;commandBusy=false;clearInterval(poll);clearInterval(anim);clearTimeout(messageTimer);el.hidden=true;snapshot=null;live=null;pending=null;selected=null;nodes.clear();cities.clear();pointers.clear();$('atlasFleetBar').hidden=true;$('atlasMessage').hidden=true;$('atlasAlliance').hidden=true;$('atlasStage4').hidden=true;if(frame){cancelAnimationFrame(frame);frame=0}}
  async function refresh(initial=false){
   if(!active||loading||commandBusy)return;loading=true;const current=++turn;tickBusy=false;$('atlasReload').disabled=true;$('atlasStatus').textContent='Получаем карту с сервера…';
   try{const j=await request({op:'map'});if(!active||current!==turn)return;
@@ -1858,7 +1907,7 @@ const HarborUI=(()=>{
  }
  function nearest(kind){const p=fleetPos(live?.fleet)||nodes.get(snapshot.home);if(!p)return;let best=null,d=Infinity;for(const n of nodes.values()){if(n.kind!==kind)continue;const x=Math.hypot(n.x-p.x,n.z-p.z);if(x<d){best=n;d=x}}if(best){filter='all';$('atlasFilter').value='all';$('atlasFilter').syncChoice();view={x:best.x,z:best.z,s:Math.max(minScale(),Math.min(.6,Math.min(W,H)/800))};clamp();select(best.id);drawSoon()}}
  function focusFleet(){const f=live?.fleet,p=fleetPos(f);if(!p)return;view={x:p.x,z:p.z,s:Math.max(minScale(),Math.min(.65,Math.min(W,H)/950))};clamp();select(f.node);drawSoon()}
- $('atlasClose').onclick=close;$('atlasHome').onclick=goHome;$('atlasFleet').onclick=focusFleet;$('atlasCommandBtn').onclick=()=>openStage('fleet');$('atlasEventsBtn').onclick=()=>openStage('goals');$('atlasStage4Close').onclick=()=>{$('atlasStage4').hidden=true};$('atlasAllianceBtn').onclick=()=>{$('atlasStage4').hidden=true;page14=0;allianceView='members';$('atlasAlliance').hidden=false;alliancePanel(true);$('atlasAlliance').scrollTop=0};$('atlasAllianceClose').onclick=()=>{$('atlasAlliance').hidden=true};$('atlasReturn').onclick=()=>command('return');$('atlasRetry').onclick=()=>{if(pending)command(pending.action,pending.args)};$('atlasOverview').onclick=overview;$('atlasReload').onclick=()=>refresh(!snapshot);$('atlasPlus').onclick=()=>zoom(1.4);$('atlasMinus').onclick=()=>zoom(1/1.4);$('atlasInfoClose').onclick=()=>{$('atlasInfo').hidden=true;selected=null;drawSoon()};$('atlasInfoHome').onclick=()=>{close();onReturn()};$('atlasFilter').onchange=e=>{filter=e.target.value;drawSoon()};window.addEventListener('resize',window.Mobile30?Mobile30.resize(()=>{if(active)resize()}):()=>{if(active)resize()});document.addEventListener('keydown',e=>{if(board10.open||panel34.open)return;if(active&&e.key==='Escape'){if(!radio.hidden)return hide9();if(!$('atlasStage4').hidden)$('atlasStage4').hidden=true;else if(!$('atlasAlliance').hidden)$('atlasAlliance').hidden=true;else close()}});
+ $('atlasClose').onclick=close;$('atlasHome').onclick=goHome;$('atlasFleet').onclick=focusFleet;$('atlasCommandBtn').onclick=()=>openStage('fleet');$('atlasEventsBtn').onclick=()=>openStage('goals');$('atlasStage4Close').onclick=()=>{$('atlasStage4').hidden=true};$('atlasAllianceBtn').onclick=()=>{$('atlasStage4').hidden=true;page14=0;allianceView='members';$('atlasAlliance').hidden=false;alliancePanel(true);$('atlasAlliance').scrollTop=0};$('atlasAllianceClose').onclick=()=>{$('atlasAlliance').hidden=true};$('atlasReturn').onclick=()=>command('return');$('atlasRetry').onclick=()=>{if(pending)command(pending.action,pending.args)};$('atlasOverview').onclick=overview;$('atlasReload').onclick=()=>refresh(!snapshot);$('atlasPlus').onclick=()=>zoom(1.4);$('atlasMinus').onclick=()=>zoom(1/1.4);$('atlasInfoClose').onclick=()=>{$('atlasInfo').hidden=true;selected=null;drawSoon()};$('atlasInfoHome').onclick=()=>{close();onReturn()};$('atlasFilter').onchange=e=>{filter=e.target.value;drawSoon()};window.addEventListener('resize',window.Mobile30?Mobile30.resize(()=>{if(active)resize()}):()=>{if(active)resize()});document.addEventListener('keydown',e=>{if(board10.open||panel34.open||guest42.open)return;if(active&&e.key==='Escape'){if(!radio.hidden)return hide9();if(!$('atlasStage4').hidden)$('atlasStage4').hidden=true;else if(!$('atlasAlliance').hidden)$('atlasAlliance').hidden=true;else close()}});
  document.addEventListener('visibilitychange',()=>{if(active&&!document.hidden){nextPoll=0;tick(true)}});window.addEventListener('online',()=>{if(active){nextPoll=0;pollFailures=0;if(!snapshot)refresh(true);else tick(true)}});
  const wings=window.Wings?.setup({root:el,get:()=>live,send:command,srv,sprite:shipSprite,node:id=>nodes.get(id),busy:busyStage,tell});
  $('atlasWing').onclick=()=>wings?.open();
