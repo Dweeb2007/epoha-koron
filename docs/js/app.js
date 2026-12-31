@@ -5,7 +5,7 @@
 const R = KVR, $ = id => document.getElementById(id);
 // Защищённый сервер — основной. Прежний мир только по ?legacy=1, отдельно.
 const AUTHORITY = new URLSearchParams(location.search).get('legacy') !== '1';
-const VER = AUTHORITY ? '0.34.1 · вместе в небе' : '0.8 · прежний мир';
+const VER = AUTHORITY ? '0.34.2 · вместе в небе' : '0.8 · прежний мир';
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ROM = ['—', 'I', 'II', 'III', 'IV', 'V',...Array.from({length:20},(_,i)=>String(i+6))];
 let OFF = 0, serverClock = 0, serverPerf = 0; const now = () => AUTHORITY && serverClock ? serverClock + Math.max(0,performance.now()-serverPerf) : Date.now() + OFF;
@@ -802,6 +802,7 @@ function renderRes() {
 function renderHud() {
   $('worldButton').querySelector('span').textContent=S.chapter<4?'Мир · гл. 4':'Мир';
   $('worldButton').hidden=!AUTHORITY||!$('mission').hidden;
+  $('quick35').hidden=$('worldButton').hidden||S.chapter<4;
   $('portZoom').hidden = view !== 'port' || !$('mission').hidden;
   renderRes(); lastW = S.w.wood + '/' + S.w.metal + '/' + S.w.crystal;
   const inM = !$('mission').hidden, fetch = S.run.rescued === 6, NN = R.nodes(S);
@@ -862,6 +863,8 @@ async function openWorld(researchScope=null) {
  closeSheet();KVAtlas.open(payload=>secureFetch(payload,["map_tick","map_action"].includes(payload.op)?"kv-wing":"kv-game"),()=>{toPort();secureSync();},researchScope,SESS?.id);
 }
 $('worldButton').onclick=()=>openWorld();
+$('cityChat35').onclick=()=>openWorld('chat35');
+$('cityBag35').onclick=()=>openWorld('stage-bag');
 $('side').addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (!b) return; ({ sky: () => openSheet('Общее небо', shSky), journal: () => openSheet('Журнал', shJournal), mail: () => openSheet('Письма', shMail), crew: () => openSheet('Экипаж', shCrew), menu: () => openSheet('Меню', shMenu, 1) })[b.dataset.open](); });
 
 /* ---------- порт ---------- */
