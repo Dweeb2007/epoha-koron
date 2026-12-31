@@ -1596,7 +1596,7 @@ const HarborUI=(()=>{
   parent.append(sel);return sel
  }
  function badge20(parent,p){
-  const [a,b,bio]=p.style20||[0,0,''];const badge=document.createElement('span');badge.className='badge20';badge.textContent=avatars20[a];badge.style.borderColor=frames20[b];parent.prepend(badge);
+  const [a,b,bio]=p.style20||[0,0,''];const badge=document.createElement('span');badge.className='badge20';if(Number.isInteger(p.style20?.[3])){const img=document.createElement('img');img.src='kv/cap/'+['nika','bram','iva','tikhon','klim','mira','maren','yara'][p.style20[3]]+'.webp';img.width=32;img.height=32;badge.append(img)}else badge.textContent=avatars20[a];badge.style.borderColor=frames20[b];parent.prepend(badge);
   if(bio)line(parent.firstElementChild.nextElementSibling,bio)
  }
  function honours20(p){
@@ -1620,13 +1620,7 @@ const HarborUI=(()=>{
  function private20(row,me,z){
   if(tab9==='profile'){
    const [a,b,bio]=me.style20||[0,0,''];const c=row(me.nick,honours20(me));badge20(c,me);
-   let av=a,fr=b;
-   const pick=row('Аватар и рамка','Выбери значок и цвет, затем сохрани профиль');
-   avatars20.forEach((v,i)=>button(pick,v,()=>{av=i;c.querySelector('.badge20').textContent=v}));
-   const ring=row('Рамка');
-   frames20.forEach((v,i)=>{const el=button(ring,'◉',()=>{fr=i;c.querySelector('.badge20').style.borderColor=v});el.style.color=v;el.setAttribute('aria-label','Рамка '+(i+1))});
-   const field=document.createElement('input');field.maxLength=80;field.placeholder='О себе';field.value=bio;ring.append(field);
-   button(ring,'Сохранить',()=>tx20('profile',''+av+fr,'',field.value),'primary');
+   button(c,'Изменить профиль',()=>{hide9();window.open41()},'primary');
    row('Морской журнал','Победы и поражения в последних донесениях');
    for(const x of social().mail.filter(x=>['attack','attack_player','intercept','siege'].includes(x.kind))){
     const own=x.src===social().me,d=x.detail,lost=(own?d.left:d.enemyLeft)===0,win=(own?d.enemyLeft:d.left)===0;
@@ -1860,7 +1854,7 @@ const HarborUI=(()=>{
   finally{if(active&&current===turn){loading=false;$('atlasReload').disabled=false;tick(true)}}
  }
  function open(fetchSnapshot,back,researchScope=null,uid=null){
-  cityMail37=researchScope==='mail37';if(cityMail37)researchScope=null;cityChat35=researchScope==='chat35';if(cityChat35)researchScope=null;book27=null;loading27=attempt27=false;section27='story';page27=0;tab25=0;filter25='all';bids25={};note25=tag25='';smith24='';slot24=0;mode23='fort';focus23=news23='';draft23={};tab22=0;boards22=null;notice22='';pick21=notice21=dest21='';show21=false;cat21='Всё';preview19=0;tactical18=false;seen18.clear();region15=0;target14='';date14='';draft14='';mode14='';page14=0;request=fetchSnapshot;onReturn=back;active=true;accountId=uid;nextPoll=0;pollFailures=0;chosenFleet=1;stageSignature='';const stage=typeof researchScope==='string'&&researchScope.startsWith('stage-');allianceView=researchScope==='season'?'season':researchScope==='alliance'?'alliance':'members';$('atlasAlliance').hidden=!researchScope||stage;$('atlasStage4').hidden=!stage;if(stage)stageView=researchScope.slice(6);snapshot=null;live=null;pending=loadPending();if(pending?.args?.fleet)chosenFleet=Number(pending.args.fleet);nodes.clear();cities.clear();filter='all';allianceSignature='';$('atlasFilter').value='all';$('atlasFilter').syncChoice();$('atlasTitle').textContent='Глобальная карта';$('atlasInfo').hidden=true;$('atlasHome').disabled=true;$('atlasOverview').disabled=true;el.hidden=false;resize();canvas.focus({preventScroll:true});if(stage)stagePanel(true);else if(researchScope)alliancePanel(true);refresh(true);clearInterval(poll);clearInterval(anim);poll=setInterval(()=>tick(),1000);anim=setInterval(()=>{if(active&&live&&!document.hidden){updateBar();if(live.others?.some(o=>o.status==='travel')||['travel','tow','rescued','trade','contract','mission'].includes(live.fleet?.status))drawSoon()}},180)
+  const medals41=researchScope==='stage-medals41';if(medals41)researchScope='stage-journal';cityMail37=researchScope==='mail37';if(cityMail37)researchScope=null;cityChat35=researchScope==='chat35';if(cityChat35)researchScope=null;book27=null;loading27=attempt27=false;section27=medals41?'medal':'story';page27=0;tab25=0;filter25='all';bids25={};note25=tag25='';smith24='';slot24=0;mode23='fort';focus23=news23='';draft23={};tab22=0;boards22=null;notice22='';pick21=notice21=dest21='';show21=false;cat21='Всё';preview19=0;tactical18=false;seen18.clear();region15=0;target14='';date14='';draft14='';mode14='';page14=0;request=fetchSnapshot;onReturn=back;active=true;accountId=uid;nextPoll=0;pollFailures=0;chosenFleet=1;stageSignature='';const stage=typeof researchScope==='string'&&researchScope.startsWith('stage-');allianceView=researchScope==='season'?'season':researchScope==='alliance'?'alliance':'members';$('atlasAlliance').hidden=!researchScope||stage;$('atlasStage4').hidden=!stage;if(stage)stageView=researchScope.slice(6);snapshot=null;live=null;pending=loadPending();if(pending?.args?.fleet)chosenFleet=Number(pending.args.fleet);nodes.clear();cities.clear();filter='all';allianceSignature='';$('atlasFilter').value='all';$('atlasFilter').syncChoice();$('atlasTitle').textContent='Глобальная карта';$('atlasInfo').hidden=true;$('atlasHome').disabled=true;$('atlasOverview').disabled=true;el.hidden=false;resize();canvas.focus({preventScroll:true});if(stage)stagePanel(true);else if(researchScope)alliancePanel(true);refresh(true);clearInterval(poll);clearInterval(anim);poll=setInterval(()=>tick(),1000);anim=setInterval(()=>{if(active&&live&&!document.hidden){updateBar();if(live.others?.some(o=>o.status==='travel')||['travel','tow','rescued','trade','contract','mission'].includes(live.fleet?.status))drawSoon()}},180)
  }
  function nearest(kind){const p=fleetPos(live?.fleet)||nodes.get(snapshot.home);if(!p)return;let best=null,d=Infinity;for(const n of nodes.values()){if(n.kind!==kind)continue;const x=Math.hypot(n.x-p.x,n.z-p.z);if(x<d){best=n;d=x}}if(best){filter='all';$('atlasFilter').value='all';$('atlasFilter').syncChoice();view={x:best.x,z:best.z,s:Math.max(minScale(),Math.min(.6,Math.min(W,H)/800))};clamp();select(best.id);drawSoon()}}
  function focusFleet(){const f=live?.fleet,p=fleetPos(f);if(!p)return;view={x:p.x,z:p.z,s:Math.max(minScale(),Math.min(.65,Math.min(W,H)/950))};clamp();select(f.node);drawSoon()}
@@ -1998,5 +1992,5 @@ const HarborUI=(()=>{
   })
  }
  shortcuts37(el,false);shortcuts37($('hud'),true);
- window.KVAtlas={open,close,refresh40:()=>tick(true),preview36:rows=>paint36(city36,rows),invite34:id=>{invited=id}};
+ window.KVAtlas={open,close,medals41:()=>{hide9();section27='medal';page27=0;openStage('journal')}, refresh40:()=>tick(true),preview36:rows=>paint36(city36,rows),invite34:id=>{invited=id}};
 })();

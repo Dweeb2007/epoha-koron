@@ -5,7 +5,7 @@
 const R = KVR, $ = id => document.getElementById(id);
 // Защищённый сервер — основной. Прежний мир только по ?legacy=1, отдельно.
 const AUTHORITY = new URLSearchParams(location.search).get('legacy') !== '1';
-const VER = AUTHORITY ? '0.35 · вместе в небе' : '0.8 · прежний мир';
+const VER = AUTHORITY ? '0.36 · вместе в небе' : '0.8 · прежний мир';
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ROM = ['—', 'I', 'II', 'III', 'IV', 'V',...Array.from({length:20},(_,i)=>String(i+6))];
 let OFF = 0, serverClock = 0, serverPerf = 0; const now = () => AUTHORITY && serverClock ? serverClock + Math.max(0,performance.now()-serverPerf) : Date.now() + OFF;
@@ -854,6 +854,70 @@ vipBox.onclick=e=>{
 };
 setInterval(()=>{if(started&&!document.hidden&&S&&SESS?.at&&(owner40!==S.uid||Date.now()>=check40))vipRequest()},3000);
 
+const face41=['🦅','🦊','🐉','🦉','🦁','🐺','🐙','🐬','nika','bram','iva','tikhon','klim','mira','maren','yara'];
+const rings41=['#c6d7dd','#ffce54','#4decca','#ff8592','#bf90ff','#72c3ff'];
+const icon41=(a,r)=>'<b class="badge38" style="border-color:'+rings41[r]+'">'+(a<8?face41[a]:I('cap/'+face41[a]))+'</b>';
+const box41=document.createElement('dialog');box41.id='profile41';box41.ariaLabel='Профиль игрока';document.body.append(box41);
+let user41,tab41,stamp41=0;
+function draw41(msg=''){
+ const p=user41,a=p.stats,m=window.Book27,done=new Set(p.done),medals=p.done.filter(i=>i>=301&&i<=500).length;
+ const power=p.hall*100+p.chapter*10+p.tiers*25;
+ const cards=arr=>'<section>'+arr.map(([label,n])=>'<div><strong>'+nf(n)+'</strong>'+label+'</div>').join('')+'</section>';
+ let body='';
+ if(tab41===0)body=cards([['Мощь',power],['Опыт',p.xp],['Глава',p.chapter],['Зал',p.hall],['Бои',a.total],['Медали',medals]])+
+ '<p>'+esc(p.bio||'Добавьте описание в разделе «Изменить».')+'</p><small>Мощь · зал '+p.hall*100+' + главы '+p.chapter*10+' + флоты '+p.tiers*25+'</small>';
+ if(tab41===1)body=cards([['Всего боёв',a.total],['Победы',a.wins],['Поражения',a.losses],['Взаимные потери',a.mutual],['Без уничтожения',a.total-a.wins-a.losses-a.mutual],['Осады',a.siege],['Урон',a.damage],['Потеряно HP',a.lost],['Победы, %',a.total?Math.round(100*a.wins/a.total):0]])+'<small>По сохранённым донесениям глобальной карты, включая атаки и оборону. Каждый отчёт считается отдельно.</small>';
+ if(tab41===2)body='<p>Медали · '+medals+' / 200　'+(p.chapter>=4?'<button data-journal>К наградам</button>':'Награды с главы 4')+'</p>'+(m?m.metrics.map(([key,label,title],i)=>{
+ const start=301+5*i,ids=[0,1,2,3,4].map(j=>j+start),next=ids.find(id=>!done.has(id)),v=Number(p.life[key]||0);
+ return '<article><b>'+esc(title)+'　'+ids.filter(id=>done.has(id)).length+'/5</b><small>'+esc(label)+' · '+(next?nf(v)+' / '+nf(m.rows[next-1][2])+(v>=m.rows[next-1][2]?' · Выполнено':''):'Все медали получены')+'</small></article>'
+ }).join(''):'Обновите страницу, чтобы загрузить каталог.');
+ if(tab41===3)body='<form><label>Ник · 2–20 символов<input name="nick" required minlength="2" maxlength="20"></label><label>О себе<input name="bio" maxlength="80"></label><p>Аватарка</p><div class="faces41">'+face41.map((x,i)=>'<button type="button" aria-label="Аватар '+(i+1)+'" data-face="'+i+'">'+icon41(i,p.frame)+'</button>').join('')+'</div><p>Рамка</p><div class="rings41">'+rings41.map((c,i)=>'<button type="button" aria-label="Рамка '+(i+1)+'" data-ring="'+i+'" style="color:'+c+'">◉</button>').join('')+'</div><footer><output></output><button type="submit">Сохранить</button></footer></form>';
+ box41.innerHTML='<header><span id="face41">'+icon41(p.avatar,p.frame)+'</span><div><strong>'+esc(p.name)+'</strong><small>Ур. '+R.level({xp:p.xp}).lv+' · Мощь '+nf(power)+'</small></div><button data-vip>'+vipLabel()+'</button><button data-x aria-label="Закрыть">×</button></header><nav>'+['Профиль','Бои','Достижения','Изменить'].map((t,i)=>'<button data-tab="'+i+'" aria-pressed="'+(tab41===i)+'">'+t+'</button>').join('')+'</nav><main>'+msg+body+'</main>';
+ box41.scrollTop=0;
+ const form=box41.querySelector('form');if(!form)return;
+ let av=p.avatar,ring=p.frame;
+ form.elements.nick.value=p.name;form.elements.bio.value=p.bio;
+ const preview=()=>{
+  $('face41').innerHTML=icon41(av,ring);
+  for(const btn of form.querySelectorAll('[data-face],[data-ring]'))btn.setAttribute('aria-pressed',String(+btn.dataset.face===av||+btn.dataset.ring===ring))
+ };
+ preview();
+ form.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-face'))av=+b.dataset.face;if(b.hasAttribute('data-ring'))ring=+b.dataset.ring;preview()};
+ form.onsubmit=async e=>{
+  e.preventDefault();const out=form.querySelector('output'),btn=form.querySelector('[type=submit]'),uid=S.uid;
+  if(btn.disabled)return;
+  btn.disabled=true;out.textContent='Сохраняем…';
+  try{
+   const data=await sbRest('POST','rpc/profile41',{nick:form.elements.nick.value.trim(),av,ring,about:form.elements.bio.value.trim()});
+   if(uid!==S?.uid)return;
+   if(data.error){out.textContent=({TAKEN:'Ник уже занят',NAME:'Допустимы буквы, цифры, пробел, дефис и _'})[data.error]||'Проверьте данные';return}
+   S.name=data.name;
+   try{localStorage.setItem('sky38:tiers:'+uid+'badge',JSON.stringify([av%8,ring,data.bio,av>=8?av-8:null]))}catch{}
+   header38();$('mapHero38').innerHTML=$('hero38').innerHTML;$('mapHero38')._html='';
+   if(!$('atlas').hidden)window.KVAtlas?.refresh40();
+   if(box41.open&&user41===p){user41=data;tab41=0;draw41('<p>Профиль сохранён</p>')}
+   secureSync()
+  }catch{out.textContent='Нет подтверждения. Откройте профиль заново.'}
+  finally{btn.disabled=false}
+ }
+}
+window.open41=async()=>{
+ const seq=++stamp41,uid=S.uid;
+ box41.innerHTML='<header>Профиль игрока<button data-x>×</button></header><p>Получаем данные…</p>';if(!box41.open)box41.showModal();
+ try{
+  const p=await sbRest('POST','rpc/profile41',{});
+  if(seq!==stamp41||uid!==S?.uid)return;
+  user41=p;tab41=0;draw41()
+ }catch{box41.querySelector('p').textContent='Не удалось загрузить профиль. Проверьте связь.'}
+};
+box41.onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.hasAttribute('data-x'))box41.close();
+ if(b.hasAttribute('data-vip')){box41.close();open40()}
+ if(b.hasAttribute('data-tab')){tab41=+b.dataset.tab;draw41()}
+ if(b.hasAttribute('data-journal')){box41.close();if($('atlas').hidden)openWorld('stage-medals41');else KVAtlas.medals41()}
+};
+
 const amount38=new Intl.NumberFormat('ru-RU',{notation:'compact',maximumFractionDigits:1});
 const fmt38=n=>n>=10000?amount38.format(n):nf(n);
 function header38(j){
@@ -869,12 +933,12 @@ function header38(j){
  const score=me?.score??((S.b.hall||0)*100+S.chapter*10+tiers*25);
  const pilot=CAP[S.ship.pilot]||CAP.nika,lv=R.level(S).lv;
  const emblem38=['🦅','🦊','🐉','🦉','🦁','🐺','🐙','🐬'][style38?.[0]];
- const portrait38=emblem38?'<b class="badge38" style="border-color:'+(['#c6d7dd','#ffce54','#4decca','#ff8592','#bf90ff','#72c3ff'][style38[1]]||'#edc371')+'">'+emblem38+'</b>':I(pilot.img);
+ const portrait38=Number.isInteger(style38?.[3])?icon41(8+style38[3],style38[1]):emblem38?'<b class="badge38" style="border-color:'+(['#c6d7dd','#ffce54','#4decca','#ff8592','#bf90ff','#72c3ff'][style38[1]]||'#edc371')+'">'+emblem38+'</b>':I(pilot.img);
  const avatar=portrait38+'<span><i>Ур. '+lv+'</i><em>'+vipLabel()+'</em><strong>Мощь '+fmt38(score)+'</strong></span>';
  if(hero._html!==avatar){hero.innerHTML=avatar;hero._html=avatar;hero.title=S.name+' · '+pilot.n+' · Мощь '+nf(score);hero.setAttribute('aria-label',hero.title+' · Уровень '+lv+' · '+vipLabel())}
  const html=R.RES.map(r=>'<span title="'+RN[r]+' '+nf(wallet[r])+'" class="'+(!j&&wallet[r]>=R.cap(S,r)?'full':'')+'">'+I(RI[r])+fmt38(wallet[r])+'</span>').join('');
  if(bar._html!==html){bar.innerHTML=html;bar._html=html}
- hero.onclick=e=>{if(AUTHORITY&&e.target.closest('em'))return open40();openSheet('Профиль игрока',()=>'<div class="row">'+(emblem38?portrait38:I(pilot.img,'pic s'))+'<div><h3>'+esc(S.name)+'</h3><p>Уровень '+lv+' · Опыт '+nf(S.xp)+' · Мощь '+nf(score)+'</p>'+(AUTHORITY?'<button class="btn go" id="club40">'+vipLabel()+' · Привилегии и сундуки</button>':'')+'<p class="note">Мощь учитывает уровень зала, главу и ранги флотов. В городе берутся последние данные флотов с карты.</p></div></div>',1)};
+ hero.onclick=e=>{if(AUTHORITY&&e.target.closest('em'))return open40();if(AUTHORITY)return window.open41();openSheet('Профиль игрока',()=>'<div class="row">'+(emblem38?portrait38:I(pilot.img,'pic s'))+'<div><h3>'+esc(S.name)+'</h3><p>Уровень '+lv+' · Опыт '+nf(S.xp)+' · Мощь '+nf(score)+'</p>'+(AUTHORITY?'<button class="btn go" id="club40">'+vipLabel()+' · Привилегии и сундуки</button>':'')+'<p class="note">Мощь учитывает уровень зала, главу и ранги флотов. В городе берутся последние данные флотов с карты.</p></div></div>',1)};
  if(j)bar.onclick=()=>openSheet('Ресурсы карты',()=>R.RES.map(r=>'<div class="row">'+I(RI[r],'pic s')+RN[r]+' · '+nf(wallet[r])+'</div>').join(''),1)
 }
 window.mapHeader38=header38;
