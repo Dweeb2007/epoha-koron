@@ -857,6 +857,25 @@ button.chc:active{transform:scale(.96)}
 #skyRadio button.face42,#guest42 button.face42,#atlasActions button.face42{padding:0;background:none;border:0;min-width:44px;min-height:44px;flex:none;cursor:pointer}
 .face42 .badge20,#skyRadio .face42 .badge20{display:grid;place-items:center;border:2px solid;border-radius:50%;width:42px;height:42px;font-size:24px;padding:0;background:#0b3053}
 #skyRadio article:has(.face42) div{flex:1 1 145px}
+#atlas #atlasInfo.city43{width:min(455px,94vw);box-sizing:border-box;bottom:calc(10px + var(--sb));max-height:calc(100% - 25px - var(--st) - var(--sb));padding:10px 12px;border-radius:20px;z-index:3;overscroll-behavior:contain}
+.city43 #atlasInfoText{display:none}
+.city43 #atlasInfoTitle{margin:1px 0;max-width:85%;overflow-wrap:anywhere;font-size:17px}
+.city43 #atlasInfoKind,.city43 #atlasInfoCoord{font:600 12px system-ui;color:#b4e7ff}
+.city43 #atlasInfoClose{width:38px;height:38px}
+.cityGrid43{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px 3px;width:100%}
+#atlasActions .cityGrid43 button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:0;min-width:0;background:none;border:0;color:#fff5d5;font:700 11px/1.2 system-ui;overflow-wrap:anywhere;cursor:pointer}
+.cityGrid43 img,.cityGrid43 .badge20{box-sizing:border-box;display:grid;place-items:center;font-size:25px;width:52px;height:52px;border-radius:50%;background:radial-gradient(ellipse at top,#3b86ab,#0a2a50);border:2px solid #efc673;box-shadow:inset 0 0 0 2px #092440,0 3px 4px #05162a99;object-fit:contain;padding:6px}
+.cityGrid43 .badge20 img{width:38px;height:38px;padding:0;border:0;box-shadow:none;background:none}
+.cityGrid43 button:nth-child(3) img{background:linear-gradient(#dc6845,#802235)}
+.cityGrid43 button:active{transform:scale(.94)}
+#orders34 .gift43{display:block}
+.gift43 label{display:flex;align-items:center;gap:8px;margin:6px 0}
+.gift43 input,.gift43 button{color:white;background:#0b395e;border:1px solid #dea657;border-radius:10px;width:106px;font-size:16px;min-height:40px;margin-left:auto}
+.gift43 button{display:block;background:#08716b}
+.gift43 button[hidden]{display:none}
+.gift43 output{color:#ffdf8d}
+@media(max-width:430px){.cityGrid43{grid-template-columns:repeat(3,1fr)}}
+#atlas:has(.city43:not([hidden])) #atlasMessage{top:auto;bottom:calc(4px + var(--sb));pointer-events:none;max-width:83vw}
 </style></head>
 <body>
 <div id="game" hidden>
@@ -942,25 +961,25 @@ button.chc:active{transform:scale(.96)}
   <div class="pan" id="onb" hidden><h2>Новый капитан</h2><div class="body" id="onbB"></div></div>
 </div>
 <div id="fxui"></div>
-<script src="js/gd.js?v=63"></script>
-<script src="js/story.js?v=63"></script>
-<script src="js/rules.js?v=63"></script>
-<script src="js/sndl.js?v=63"></script>
-<script src="js/snd.js?v=63"></script>
-<script src="js/fxl.js?v=63"></script>
-<script src="js/fx.js?v=63"></script>
-<script src="js/realm3d.js?v=63"></script>
-<script src="js/g3d.js?v=63"></script>
-<script src="js/stage5-data.js?v=63"></script>
-<script src="js/season.js?v=63"></script>
-<script src="js/wings.js?v=63"></script>
-<script src="js/realms.js?v=63"></script>
-<script src="js/book27.js?v=63"></script>
-<script src="js/mobile30.js?v=63"></script>
-<script src="js/atmosphere28.js?v=63"></script>
-<script src="js/atlas.js?v=63"></script>
-<script src="js/admin32.js?v=63"></script>
-<script src="js/app.js?v=63"></script>
+<script src="js/gd.js?v=64"></script>
+<script src="js/story.js?v=64"></script>
+<script src="js/rules.js?v=64"></script>
+<script src="js/sndl.js?v=64"></script>
+<script src="js/snd.js?v=64"></script>
+<script src="js/fxl.js?v=64"></script>
+<script src="js/fx.js?v=64"></script>
+<script src="js/realm3d.js?v=64"></script>
+<script src="js/g3d.js?v=64"></script>
+<script src="js/stage5-data.js?v=64"></script>
+<script src="js/season.js?v=64"></script>
+<script src="js/wings.js?v=64"></script>
+<script src="js/realms.js?v=64"></script>
+<script src="js/book27.js?v=64"></script>
+<script src="js/mobile30.js?v=64"></script>
+<script src="js/atmosphere28.js?v=64"></script>
+<script src="js/atlas.js?v=64"></script>
+<script src="js/admin32.js?v=64"></script>
+<script src="js/app.js?v=64"></script>
 </body>
 </html>
 

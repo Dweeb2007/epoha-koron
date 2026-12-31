@@ -449,6 +449,94 @@ const HarborUI=(()=>{
   if(board10.open&&frontMode==='sky'&&j.sky&&board10.dataset.sky!==JSON.stringify(j.sky)){board10.dataset.sky=JSON.stringify(j.sky);openFront()}
   if(!choosing){const n=enemies10().length;frontBtn.textContent=tactical18?'Бой · '+n:n?'Перехват · '+n:'Территории';if(!board10.open&&(n||tactical18))frontMode='air';else if(!n&&frontMode==='air'&&!board10.open)frontMode='lands'}
  }
+ let marks43=new Set(),saving43=false;
+ async function load43(){
+  const owner=accountId;marks43.clear();
+  try{const j=await window.city43({op:'list'});if(active&&owner===accountId){marks43=new Set(j.tokens||[]);if(selected&&nodes.has(selected))select(selected)}}catch{}
+ }
+ function saved43(){
+  const g=sheet34('Закладки','Города игроков в вашем мире. Выберите город для перехода.');
+  for(const p of social().players)if(!p.remote&&marks43.has(p.token))tile34(g,'home',p.nick,()=>jump9(p.port),p.guild||'Без альянса');
+  if(!g.children.length)g.textContent='Откройте город и нажмите «В закладки».'
+ }
+ function gift43(p){
+  const g=sheet34('Передача · '+p.nick,'Друзьям и союзникам своего мира. Если склад заполнен, остаток поступит при освобождении места.');
+  g.className='gift43';
+  const form=document.createElement('form');g.append(form);
+  const fields=['wood','metal','crystal'];
+  for(const [i,k] of fields.entries()){
+   const l=document.createElement('label'),img=document.createElement('img'),n=document.createElement('input');
+   img.src='kv/ui/resource_'+k+'.webp';img.alt='';n.type='number';n.inputMode='numeric';n.min='0';n.max=live.wallet[k];n.name=k;n.placeholder='0';
+   l.append(img,['Дерево','Металл','Кристаллы'][i]+' · '+live.wallet[k],n);form.append(l)
+  }
+  const out=document.createElement('output'),send=document.createElement('button');send.textContent='Передать';form.append(out,send);
+  let payload;
+  form.onsubmit=async e=>{
+   e.preventDefault();if(saving43)return;
+   if(!payload){
+    const q=fields.map(k=>Number(form.elements[k].value));
+    if(!q.some(Boolean)){out.textContent='Укажите количество';return}
+    if(!confirm('Передать игроку '+p.nick+'? Дерево '+q[0]+', металл '+q[1]+', кристаллы '+q[2]+'.'))return;
+    payload={op:'send',target:p.token,receipt_id:crypto.randomUUID(),wood:q[0],metal:q[1],crystal:q[2]};
+    for(const k of fields)form.elements[k].readOnly=true
+   }
+   saving43=true;send.disabled=true;
+   try{
+    const j=await window.city43(payload);
+    if(j.ok){out.textContent='Груз отправлен · '+p.nick;send.hidden=true;tick(true);return}
+    out.textContent=({FUNDS:'Недостаточно ресурсов',ALLY:'Нужна дружба или общий альянс',TARGET:'Игрок недоступен'})[j.error]||'Перевод отклонён';
+    payload=null;for(const k of fields)form.elements[k].readOnly=false
+   }catch{out.textContent='Ответ не получен. Повторите здесь с тем же номером перевода.';send.textContent='Проверить перевод'}
+   finally{saving43=false;send.disabled=false}
+  }
+ }
+ function menu43(actions,p,at,idle,busy){
+  const id=p.port,ally=!!live.alliance&&p.tag===live.alliance.tag,marked=marks43.has(p.token);
+  const grid=document.createElement('div');grid.className='cityGrid43';actions.append(grid);
+  function tile(label,art,fn){
+   const b=document.createElement('button'),img=document.createElement('img'),caption=document.createElement('span');
+   b.type='button';img.src='kv/ui/'+art+'.webp';img.alt='';caption.textContent=label;b.append(img,caption);grid.append(b);
+   b.onclick=()=>{if(person(id)?.token!==p.token)return tell('Город переместился. Обновите карту.');fn()};return b
+  }
+  const portrait=tile('Профиль','action_captain',()=>visit42(p));portrait.firstChild.remove();
+  badge20(portrait,{...p,style20:p.style20?[p.style20[0],p.style20[1],'',p.style20[3]]:[0,0,'',0]});
+  const guard=()=>{if(live.chapter<6)return 'Военные действия с главы 6';if(!live.alliance)return 'Вступите в альянс';if(!p.tag)return 'У города нет альянса';if(busy)return 'Дождитесь ответа сервера'};
+  const deploy=help=>{
+   const why=guard();if(why)return tell(why);
+   if(ally!==help)return tell(help?'Можно помочь только своему альянсу':'Нельзя атаковать союзника');
+   if(at){
+    if(help)return tell('Флот уже у города союзника');
+    if(live.fort?.blocked)return tell('Город под защитой');
+    return wings?.open()
+   }
+   if(!idle||!live.fleet.hp)return tell('Нужен свободный исправный флот');
+   if(confirm((help?'Отправить подкрепление к ':'Вылететь к городу для осады · ')+p.nick+'? Требуется активная война.'))command('move',{node:id})
+  };
+  tile('Разведка','item_compass',async()=>{const why=guard();if(why||ally)return tell(why||'Это союзный город');const j=await send9('scout',id);if(j?.ok&&social().intel?.port===id)sheet34('Разведка · '+p.nick,intel13(social().intel))});
+  tile(at?'Осада':'Атака','stat_attack',()=>deploy(false));
+  tile('Сбор флотов','action_rally',async()=>{
+   const why=guard();if(why||ally)return tell(why||'Нельзя объявить осаду союзника');
+   if(!confirm('Позвать альянс на осаду города '+p.nick+'? Каждый участник отдаёт приказ на вылет самостоятельно.'))return;
+   if((await send9('pin',id,'Сбор на осаду'))?.ok)open9('pin')
+  });
+  tile('Помощь','stat_armor',()=>deploy(true));
+  tile('Ресурсы','item_chest',()=>ally||p.rel==='friend'?gift43(p):tell('Передача доступна друзьям и союзникам'));
+  tile('Написать','action_mail',()=>{if(p.blocked20)return tell('Игрок заблокирован');open9('dm',id);entry.focus()});
+  tile(({friend:'В друзьях',invite:'Принять',sent:'Заявка'})[p.rel]||'В друзья','action_alliance',()=>p.rel==='friend'||p.rel==='sent'?open9('people',id):send9(p.rel==='invite'?'accept':'friend',id));
+  tile('В чат','action_map',()=>{open9(live.alliance?'guild':'world');attach20={loc:id};composer20()});
+  tile(marked?'Убрать ★':'В закладки','map_beacon_icon',async()=>{
+   const owner=accountId;
+   try{const j=await window.city43({op:marked?'remove':'mark',target:p.token});if(!active||accountId!==owner)return;if(!j.ok)throw Error();
+    if(marked)marks43.delete(p.token);else marks43.add(p.token);
+    if(selected===id)select(id);tell(marked?'Закладка удалена':'Добавлено · Поиск → Закладки')
+   }catch{tell('Не удалось изменить закладки')}
+  });
+  if(social().intel?.port===id)line(actions,intel13(social().intel));
+  if(at&&live.fort?.blocked)line(actions,'Город под защитой');
+  if(live.guild14?.grade>=3)button(actions,'Приказ',()=>{mode14='order';target14=id;$('atlasAllianceBtn').click();allianceView='board';alliancePanel(true)});
+  if(ally)button(actions,'Позвать подкрепления',()=>send9('pin',id,'Нужны подкрепления'))
+ }
+
  function select(id){
   if(nodes.has(id)&&hidden15(nodes.get(id)))return tell('Сначала пройдите лабиринт');
   selected=id;const n=nodes.get(id),city=cities.get(id);if(!n)return;const own=id===snapshot.home,f=live?.fleet,at=f?.node===id&& !['travel','tow','rescued','trade','contract','mission'].includes(f.status),idle=f?.status==='idle'&&f.until<=srv(),busy=commandBusy||!!pending;
@@ -467,6 +555,9 @@ const HarborUI=(()=>{
   }
   $('atlasInfoText').textContent=text;$('atlasInfoCoord').textContent='X '+n.x+' · Z '+n.z;$('atlasInfoHome').hidden=!own;
   const actions=$('atlasActions');actions.replaceChildren();
+  const peer43=city&&!own&&live?.social&&person(id);
+  $('atlasInfo').classList.toggle('city43',!!peer43);
+  if(peer43){$('atlasInfoKind').textContent=(peer43.tag?'['+peer43.tag+'] ':'')+'Мощь '+peer43.score+' · Зал '+peer43.hall;menu43(actions,peer43,at,idle,busy);drawSoon();return}
   if(live?.sky&&at&&visit15[n.sky]){
    const used=live.sky.visited.includes(id),need=n.sky==='vault'&&!live.sky.visited.includes(id.replace('_vault','_secret'));
    button(actions,used?'Выполнено сегодня':need?'Сначала тайный остров':visit15[n.sky],()=>command('sky_visit'),'primary',busy||used||need||!idle||n.sky==='gate'&&live.sky.weather===4);
@@ -1890,7 +1981,7 @@ const HarborUI=(()=>{
   catch(e){if(active&&gen===turn)tell('Ответ потерян. Повторите тот же запрос без двойного действия.')}
   finally{if(active&&gen===turn){commandBusy=false;updateBar();if(selected)select(selected);alliancePanel(true);stagePanel(true);drawSoon()}}
  }
- function close(){guest42.close();window.mapHeader38?.();paint36(peek36,[]);panel34.close();samples34.clear();board10.close();choosing=false;reset9();wings?.close();canvas.width=canvas.height=1;active=false;turn++;loading=false;tickBusy=false;commandBusy=false;clearInterval(poll);clearInterval(anim);clearTimeout(messageTimer);el.hidden=true;snapshot=null;live=null;pending=null;selected=null;nodes.clear();cities.clear();pointers.clear();$('atlasFleetBar').hidden=true;$('atlasMessage').hidden=true;$('atlasAlliance').hidden=true;$('atlasStage4').hidden=true;if(frame){cancelAnimationFrame(frame);frame=0}}
+ function close(){guest42.close();$('atlasInfo').classList.remove('city43');window.mapHeader38?.();paint36(peek36,[]);panel34.close();samples34.clear();board10.close();choosing=false;reset9();wings?.close();canvas.width=canvas.height=1;active=false;turn++;loading=false;tickBusy=false;commandBusy=false;clearInterval(poll);clearInterval(anim);clearTimeout(messageTimer);el.hidden=true;snapshot=null;live=null;pending=null;selected=null;nodes.clear();cities.clear();pointers.clear();$('atlasFleetBar').hidden=true;$('atlasMessage').hidden=true;$('atlasAlliance').hidden=true;$('atlasStage4').hidden=true;if(frame){cancelAnimationFrame(frame);frame=0}}
  async function refresh(initial=false){
   if(!active||loading||commandBusy)return;loading=true;const current=++turn;tickBusy=false;$('atlasReload').disabled=true;$('atlasStatus').textContent='Получаем карту с сервера…';
   try{const j=await request({op:'map'});if(!active||current!==turn)return;
@@ -1903,7 +1994,7 @@ const HarborUI=(()=>{
   finally{if(active&&current===turn){loading=false;$('atlasReload').disabled=false;tick(true)}}
  }
  function open(fetchSnapshot,back,researchScope=null,uid=null){
-  const medals41=researchScope==='stage-medals41';if(medals41)researchScope='stage-journal';cityMail37=researchScope==='mail37';if(cityMail37)researchScope=null;cityChat35=researchScope==='chat35';if(cityChat35)researchScope=null;book27=null;loading27=attempt27=false;section27=medals41?'medal':'story';page27=0;tab25=0;filter25='all';bids25={};note25=tag25='';smith24='';slot24=0;mode23='fort';focus23=news23='';draft23={};tab22=0;boards22=null;notice22='';pick21=notice21=dest21='';show21=false;cat21='Всё';preview19=0;tactical18=false;seen18.clear();region15=0;target14='';date14='';draft14='';mode14='';page14=0;request=fetchSnapshot;onReturn=back;active=true;accountId=uid;nextPoll=0;pollFailures=0;chosenFleet=1;stageSignature='';const stage=typeof researchScope==='string'&&researchScope.startsWith('stage-');allianceView=researchScope==='season'?'season':researchScope==='alliance'?'alliance':'members';$('atlasAlliance').hidden=!researchScope||stage;$('atlasStage4').hidden=!stage;if(stage)stageView=researchScope.slice(6);snapshot=null;live=null;pending=loadPending();if(pending?.args?.fleet)chosenFleet=Number(pending.args.fleet);nodes.clear();cities.clear();filter='all';allianceSignature='';$('atlasFilter').value='all';$('atlasFilter').syncChoice();$('atlasTitle').textContent='Глобальная карта';$('atlasInfo').hidden=true;$('atlasHome').disabled=true;$('atlasOverview').disabled=true;el.hidden=false;resize();canvas.focus({preventScroll:true});if(stage)stagePanel(true);else if(researchScope)alliancePanel(true);refresh(true);clearInterval(poll);clearInterval(anim);poll=setInterval(()=>tick(),1000);anim=setInterval(()=>{if(active&&live&&!document.hidden){updateBar();if(live.others?.some(o=>o.status==='travel')||['travel','tow','rescued','trade','contract','mission'].includes(live.fleet?.status))drawSoon()}},180)
+  const medals41=researchScope==='stage-medals41';if(medals41)researchScope='stage-journal';cityMail37=researchScope==='mail37';if(cityMail37)researchScope=null;cityChat35=researchScope==='chat35';if(cityChat35)researchScope=null;book27=null;loading27=attempt27=false;section27=medals41?'medal':'story';page27=0;tab25=0;filter25='all';bids25={};note25=tag25='';smith24='';slot24=0;mode23='fort';focus23=news23='';draft23={};tab22=0;boards22=null;notice22='';pick21=notice21=dest21='';show21=false;cat21='Всё';preview19=0;tactical18=false;seen18.clear();region15=0;target14='';date14='';draft14='';mode14='';page14=0;request=fetchSnapshot;onReturn=back;active=true;accountId=uid;load43();nextPoll=0;pollFailures=0;chosenFleet=1;stageSignature='';const stage=typeof researchScope==='string'&&researchScope.startsWith('stage-');allianceView=researchScope==='season'?'season':researchScope==='alliance'?'alliance':'members';$('atlasAlliance').hidden=!researchScope||stage;$('atlasStage4').hidden=!stage;if(stage)stageView=researchScope.slice(6);snapshot=null;live=null;pending=loadPending();if(pending?.args?.fleet)chosenFleet=Number(pending.args.fleet);nodes.clear();cities.clear();filter='all';allianceSignature='';$('atlasFilter').value='all';$('atlasFilter').syncChoice();$('atlasTitle').textContent='Глобальная карта';$('atlasInfo').hidden=true;$('atlasHome').disabled=true;$('atlasOverview').disabled=true;el.hidden=false;resize();canvas.focus({preventScroll:true});if(stage)stagePanel(true);else if(researchScope)alliancePanel(true);refresh(true);clearInterval(poll);clearInterval(anim);poll=setInterval(()=>tick(),1000);anim=setInterval(()=>{if(active&&live&&!document.hidden){updateBar();if(live.others?.some(o=>o.status==='travel')||['travel','tow','rescued','trade','contract','mission'].includes(live.fleet?.status))drawSoon()}},180)
  }
  function nearest(kind){const p=fleetPos(live?.fleet)||nodes.get(snapshot.home);if(!p)return;let best=null,d=Infinity;for(const n of nodes.values()){if(n.kind!==kind)continue;const x=Math.hypot(n.x-p.x,n.z-p.z);if(x<d){best=n;d=x}}if(best){filter='all';$('atlasFilter').value='all';$('atlasFilter').syncChoice();view={x:best.x,z:best.z,s:Math.max(minScale(),Math.min(.6,Math.min(W,H)/800))};clamp();select(best.id);drawSoon()}}
  function focusFleet(){const f=live?.fleet,p=fleetPos(f);if(!p)return;view={x:p.x,z:p.z,s:Math.max(minScale(),Math.min(.65,Math.min(W,H)/950))};clamp();select(f.node);drawSoon()}
@@ -1938,6 +2029,7 @@ const HarborUI=(()=>{
  function search34(){
   if(choosing){openFront();tell('Выбор точки отменён');return}
   const g=sheet34('Найти на карте','Выберите цель. Карта покажет ближайший открытый остров или город игрока.');
+  tile34(g,'beacon','Закладки',saved43,'Сохранённые города');
   tile34(g,'captain','Игроки',()=>open9('people'),'Ник или альянс');
   tile34(g,'friends','Мои друзья',()=>open9('friends'),'Статус и приглашения');
   for(const [key,label,test] of [['beacon','Маяки',n=>live.beacons?.some(x=>x.node===n.id)||isBeacon(n)],['alliance','Территории',n=>live.claims?.some(x=>x.node===n.id)],['battle','Пираты',n=>n.kind==='pirate_base'],['chest','Ресурсы',n=>n.kind==='resource']]){
