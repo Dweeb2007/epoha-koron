@@ -105,7 +105,7 @@ function setup({root,get,send,srv,sprite,node,busy,tell}){
  box.innerHTML=`<canvas aria-label="Поле боя армий"></canvas><header><button data-x>‹ Карта</button><strong></strong><button data-arm>Казармы и строй</button></header><div class="w8fleet"><img src="kv/cap/nika.webp" alt=""><div><b></b><progress></progress><small></small></div></div><div class="w8nav"><button data-auto>Авто</button><button data-fire>Залп</button><button data-power="shield">Щит</button><button data-power="boost">Форсаж</button><button data-back>Отход</button></div><aside hidden role="dialog" aria-label="Казармы и строй"></aside>`;
  const $=q=>box.querySelector(q),canvas=$('canvas'),c=canvas.getContext('2d'),panel=$('aside');
  const ships=Object.keys(types);
- const roles=['Против перехватчиков','Скорость и охота на пушки','Против тяжёлой пехоты','Против стен и боссов','Спасают эскорт','Больше обзор','Больше трюм','Против транспорта и пушек'];
+ const roles=['Против перехватчиков','Скорость и охота на пушки','Против тяжёлой пехоты','Против стен и боссов','Спасают эскорт','Больше обзор','Больше обоз','Против транспорта и пушек'];
  const names=['Тяжёлый пехотинец','Перехватчик','Артиллерия','Осадный мастер','Ремонтник','Разведчик','Транспорт','Штурмовик'];
  function diagram(k){
   const dots=Array.from({length:8},(_,i)=>{
@@ -171,7 +171,7 @@ function setup({root,get,send,srv,sprite,node,busy,tell}){
     btn(actions,!q?(build?'Резерв заполнен':'Нет тяжёлых повреждений'):(build?'Построить ':'Ремонт ')+q+' · '+wood+' дер. / '+metal+' мет. · '+Math.ceil(5+q*(build?.1:.05))+' с'+(poor?' · Мало ресурсов':''),()=>yard(op,batch),lock||!q||poor||y.jobs.length>=3);
    }
    for(const job of y.jobs)make(area,'div',(job.op==='build'?'Постройка':'Ремонт')+' × '+job.qty+' · '+Math.max(0,Math.ceil((job.end-srv())/1000))+' с до готовности');
-   make(area,'small','Казармы и ремонтный док отправляют отряды в резерв. Пополнение в порту. Лёгкие повреждения устраняются там бесплатно. В PvP, перехватах и осадах часть отрядов теряется навсегда. Зал 5 и академия 25 дают 200 000 мест.');
+   make(area,'small','Казармы и ремонтный док отправляют отряды в резерв. Пополнение в городе. Лёгкие повреждения устраняются там бесплатно. В PvP, перехватах и осадах часть отрядов теряется навсегда. Зал 5 и академия 25 дают 200 000 мест.');
   }else if(tab==='sets'){
    make(area,'div','Сохраняются оба класса, поколение и построение текущего армии.');
    for(let i=1;i<=3;i++){
@@ -213,9 +213,9 @@ function setup({root,get,send,srv,sprite,node,busy,tell}){
   }
   $('aside p').textContent=busy()?'Сохраняем…':formation?(!ready?'Сменить строй можно после остановки и перезарядки.':'Выберите строй. Золотая стрелка — ваш флагман.') : !dock?'Сменить класс можно в родном порту после остановки.':aux?'Второй получает половину эскорта.':'Смена основного класса уберёт второй. Выбор сохраняется сразу.';
   draw12(j,w,dock);
-  if(['log','sets','dock'].includes(tab))$('aside p').textContent=!dock&&tab!=='log'?'Для изменений вернитесь в порт.':'';
+  if(['log','sets','dock'].includes(tab))$('aside p').textContent=!dock&&tab!=='log'?'Для изменений вернитесь в город.':'';
   const roster=j.stage4?.captains||[],lead=roster.find(r=>r.id===w.pilot),mate=roster.find(r=>r.assistant===f.no);
-  $('aside em').textContent=(({nika:'Ника · манёвр каждую секунду',bram:'Брам · перезарядка 35 с',iva:'Ива · −10% входящего урона',klim:'Клим · +10% урона',tikhon:'Тихон · ремонт дешевле',mira:'Мира · +18% урона с фланга'})[w.pilot]|| (lead?lead.name+' · ур. '+lead.level:'Полководца можно назначить в порту'))+(mate?' · Помощник '+mate.name:'');
+  $('aside em').textContent=(({nika:'Ника · манёвр каждую секунду',bram:'Брам · перезарядка 35 с',iva:'Ива · −10% входящего урона',klim:'Клим · +10% урона',tikhon:'Тихон · ремонт дешевле',mira:'Мира · +18% урона с фланга'})[w.pilot]|| (lead?lead.name+' · ур. '+lead.level:'Полководца можно назначить в городе'))+(mate?' · Помощник '+mate.name:'');
  }
  const positions=new Map();
  let raf,aim='',auto=false,units=[],last=0,after=0,point=null,from='',page=0;

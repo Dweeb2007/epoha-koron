@@ -79,7 +79,7 @@ const HarborUI=(()=>{
  let snapshot=null, request=null, turn=0, loading=false, active=false,live=null,clock0=0,clockLocal=0,poll=null,anim=null,messageTimer=null,tickBusy=false,commandBusy=false,pending=null,allianceSignature='',nextPoll=0,pollFailures=0,accountId=null;
  const statusNames={idle:'На стоянке',travel:'В рейсе',gather:'Добыча',combat:'Бой',repair:'Ремонт',rescued:'Спасательная буксировка',capture:'Контроль участка',tow:'Буксировка маяка',building:'Строится',upgrading:'Модернизация',trade:'Торговый рейс',contract:'Доставка альянса',season:'Межмировой фронт',mission:'Экспедиция'};
  const resName={wood:'Дерево',metal:'Металл',crystal:'Кристаллы'};
- const msgCodes={PORT_SAFE:'Порт защищён. Проверьте купол и разведданные.',BREACH:'Стены разрушены. Итоги в почте.',DEF_OK:'Оборона обновлена',CHIEF_BUSY:'Сначала освободите коменданта в разделе «Оборона».',DOME_ACTIVE:'Сначала снимите купол',DEF_WAIT:'Действие пока недоступно',PORT_BUSY:'Порт синхронизируется. Повторите залп.',DOME_HOME:'Верните все армии домой и дождитесь остановки.',YARD_LIMIT:'Проверьте очередь, вместимость и уровень академии.',PAIR_BUSY:'Полководец уже назначен. Сначала снимите его с должности.',CAP_LIMIT:'Проверьте уровень и материалы.',CAP_UPDATED:'Полководец обновлён',DEPARTED:'Отряд отправлен',GATHERING:'Добыча началась',VICTORY:'Победа! Награда доступна в порту',SALVO:'Залп завершён',DEFEAT:'Армия выведен из строя. Возврат в порт',PVP_SALVO:'Сражение армий',REPAIRING:'Ремонт начат',ALLIANCE_CREATED:'Альянс создан',ALLIANCE_JOINED:'Вы вступили в альянс',ALLIANCE_LEFT:'Вы вышли из альянса',CAPTURING:'Удерживайте участок до конца окна',CAPTURE_LEFT:'Армия покинул зону контроля',VOTED:'Голос принят',ALREADY_OWNED:'Этот участок уже ваш',FLEET_BUSY:'Армия занят. Дождитесь завершения',REPAIR_REQUIRED:'Сначала отремонтируйте отряд',CARGO_FULL:'Трюм полон. Вернитесь домой',DEPLETED:'Ресурс исчерпан',RESPAWNING:'Враг восстанавливается',MAP_LOCKED:'Доступ откроется в следующей главе',BAD_TARGET:'Недоступная цель',NO_ROUTE:'Нет открытого маршрута',NOT_ENOUGH_METAL:'Недостаточно металла для ремонта',AT_HOME_REQUIRED:'Нужно вернуться в порт',FULL_HP:'Отряд уже исправен',BAD_NAME:'Тег: 3–5 латинских букв/цифр. Название: 2–24 символа',TAG_TAKEN:'Тег уже занят',NO_ALLIANCE:'Альянс не найден',ALLIANCE_FULL:'В альянсе нет мест',ALREADY_MEMBER:'Вы уже в альянсе',JOIN_ALLIANCE:'Сначала вступите в альянс',TRANSFER_LEADERSHIP:'Сначала передайте лидерство',LEADER_ONLY:'Доступно лидеру',PVP_LOCKED:'С главы 6 нужен активный захват или война альянсов',SAFE_ZONE:'Здесь бой с игроком запрещён',FRIENDLY:'Союзников атаковать нельзя',INACTIVE_BEACON:'Маяк сейчас на другой стоянке',BEACON_BUSY:'Идёт голосование или доставка маяка',NO_VOTE:'Голосование закрыто',NO_TOW:'Буксировка недоступна',TOW_TOO_LATE:'Не успеть доставить маяк в срок',RATE_LIMIT:'Подождите несколько секунд',ID_REUSED:'Команда уже использована'};
+ const msgCodes={PORT_SAFE:'Порт защищён. Проверьте купол и разведданные.',BREACH:'Стены разрушены. Итоги в почте.',DEF_OK:'Оборона обновлена',CHIEF_BUSY:'Сначала освободите коменданта в разделе «Оборона».',DOME_ACTIVE:'Сначала снимите купол',DEF_WAIT:'Действие пока недоступно',PORT_BUSY:'Порт синхронизируется. Повторите залп.',DOME_HOME:'Верните все армии домой и дождитесь остановки.',YARD_LIMIT:'Проверьте очередь, вместимость и уровень академии.',PAIR_BUSY:'Полководец уже назначен. Сначала снимите его с должности.',CAP_LIMIT:'Проверьте уровень и материалы.',CAP_UPDATED:'Полководец обновлён',DEPARTED:'Отряд отправлен',GATHERING:'Добыча началась',VICTORY:'Победа! Награда доступна в городе',SALVO:'Залп завершён',DEFEAT:'Армия выведен из строя. Возврат в порт',PVP_SALVO:'Сражение армий',REPAIRING:'Ремонт начат',ALLIANCE_CREATED:'Альянс создан',ALLIANCE_JOINED:'Вы вступили в альянс',ALLIANCE_LEFT:'Вы вышли из альянса',CAPTURING:'Удерживайте участок до конца окна',CAPTURE_LEFT:'Армия покинул зону контроля',VOTED:'Голос принят',ALREADY_OWNED:'Этот участок уже ваш',FLEET_BUSY:'Армия занят. Дождитесь завершения',REPAIR_REQUIRED:'Сначала отремонтируйте отряд',CARGO_FULL:'Обоз полон. Вернитесь домой',DEPLETED:'Ресурс исчерпан',RESPAWNING:'Враг восстанавливается',MAP_LOCKED:'Доступ откроется в следующей главе',BAD_TARGET:'Недоступная цель',NO_ROUTE:'Нет открытого маршрута',NOT_ENOUGH_METAL:'Недостаточно металла для ремонта',AT_HOME_REQUIRED:'Нужно вернуться в порт',FULL_HP:'Отряд уже исправен',BAD_NAME:'Тег: 3–5 латинских букв/цифр. Название: 2–24 символа',TAG_TAKEN:'Тег уже занят',NO_ALLIANCE:'Альянс не найден',ALLIANCE_FULL:'В альянсе нет мест',ALREADY_MEMBER:'Вы уже в альянсе',JOIN_ALLIANCE:'Сначала вступите в альянс',TRANSFER_LEADERSHIP:'Сначала передайте лидерство',LEADER_ONLY:'Доступно лидеру',PVP_LOCKED:'С главы 6 нужен активный захват или война альянсов',SAFE_ZONE:'Здесь бой с игроком запрещён',FRIENDLY:'Союзников атаковать нельзя',INACTIVE_BEACON:'Маяк сейчас на другой стоянке',BEACON_BUSY:'Идёт голосование или доставка маяка',NO_VOTE:'Голосование закрыто',NO_TOW:'Буксировка недоступна',TOW_TOO_LATE:'Не успеть доставить маяк в срок',RATE_LIMIT:'Подождите несколько секунд',ID_REUSED:'Команда уже использована'};
  const srv=()=>clock0+Math.max(0,performance.now()-clockLocal);
  const totalCargo=f=>Object.values(f?.cargo||{}).reduce((a,b)=>a+(Number(b)||0),0);
  const timeLeft=t=>{let sec=Math.max(0,Math.ceil((t-srv())/1000));return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')};
@@ -314,11 +314,11 @@ const HarborUI=(()=>{
  function free10(x,y){
   choosing=false;frontBtn.textContent='Территории';start10();
   const [a,b]=world(x,y).map(Math.round);
-  const c=info10('Патруль · X '+a+' / Z '+b,'10 минут на позиции, затем автоматическое возвращение в порт. Курс можно изменить в походе.');
+  const c=info10('Патруль · X '+a+' / Z '+b,'10 минут на позиции, затем автоматическое возвращение в город. Курс можно изменить в походе.');
   button(c,'Лететь сюда',()=>course10(a,b),'primary')
  }
  function relocate10(id){
-  start10();const c=info10('Перенести город?',where9(id)+' · Бесплатно раз в 24 часа. Все армии должны быть в порту. Во время войны и активных сделок перенос закрыт.');
+  start10();const c=info10('Перенести город?',where9(id)+' · Бесплатно раз в 24 часа. Все армии должны быть в городе. Во время войны и активных сделок перенос закрыт.');
   for(const [code,n] of Object.entries(live.bag?.stock||{}))if(code.startsWith('22.')&&n)button(c,'Телепорт · '+grade21[code.split('.')[1]],()=>{board10.close();dest21=id;pick21=code;openStage('bag')});
   button(c,'Подтвердить перенос',()=>run10('relocate',{node:id}),'primary')
  }
@@ -377,7 +377,7 @@ const HarborUI=(()=>{
     board10.querySelector('nav').after(a);board10.scrollTop=0
    }
   };
-  if(!d.id)info10('Выберите королевскую державу','Выбор бесплатный и постоянный. Все армии должны быть готовы в порту. Город, школа, полководцы и уровень отрядов сохранятся.');
+  if(!d.id)info10('Выберите королевскую державу','Выбор бесплатный и постоянный. Все армии должны быть готовы в городе. Город, школа, полководцы и уровень отрядов сохранятся.');
   const grid=document.createElement('div');grid.className='r19grid';board10.append(grid);
   for(const r of d.options){
    if(preview19&&!d.id&&preview19!==r.id)continue;
@@ -388,7 +388,7 @@ const HarborUI=(()=>{
     const img=new Image();img.src=(kind==='flag'?RealmArt.art(r.id,kind):Realm3D.icon(r.id,kind,live.fleet.tier)).toDataURL();img.alt=kind==='hall'?r.city:kind==='ship'?r.ship:'Флаг';art.append(img)
    }
    const w=d.war||0,e=d.eco||0;
-   for(const text of [r.city+' · «'+r.ship+'»','Полководец · '+r.hero,'Атака +'+(r.atk+2*w)+'% · броня +'+(r.def+2*w)+'%','Скорость +'+(r.spd+e)+'% · трюм +'+(r.hold+3*e)+'%',(r.wood*(1+e))+' дерева и '+(r.iron*(1+e))+' металла ежедневно']){
+   for(const text of [r.city+' · «'+r.ship+'»','Полководец · '+r.hero,'Атака +'+(r.atk+2*w)+'% · броня +'+(r.def+2*w)+'%','Скорость +'+(r.spd+e)+'% · обоз +'+(r.hold+3*e)+'%',(r.wood*(1+e))+' дерева и '+(r.iron*(1+e))+' металла ежедневно']){
     const l=document.createElement('small');l.textContent=text;a.append(l)
    }
    if(!d.id){
@@ -401,12 +401,12 @@ const HarborUI=(()=>{
    }else{
     button(a,d.taken?'Доход собран':'Собрать доход',()=>send('income'),'primary',d.taken);
     button(a,'Полководец',()=>{board10.close();capPick='realm'+r.id;capMode=0;openStage('captains')});
-    for(const [key,name,lvl,desc] of [['war',r.wartech,w,'Атака и броня +2 п. п.'],['eco',r.trade,e,'Скорость +1 п. п., трюм +3 п. п. и ещё одна базовая порция дохода']]){
+    for(const [key,name,lvl,desc] of [['war',r.wartech,w,'Атака и броня +2 п. п.'],['eco',r.trade,e,'Скорость +1 п. п., обоз +3 п. п. и ещё одна базовая порция дохода']]){
      const n=lvl+1;
      const c=info10(name+' · '+lvl+'/3',lvl===3?'Полностью изучено':desc+' · академия '+n+' · '+200*n+' дерева, '+120*n+' металла');
      if(lvl<3)button(c,'Изучить',()=>send(key,n),'primary')
     }
-    info10('Снабжение','Доход обновляется в 00:00 UTC. Улучшения распространяются на армии глобальной карты. Переназначить полководца можно в порту.')
+    info10('Снабжение','Доход обновляется в 00:00 UTC. Улучшения распространяются на армии глобальной карты. Переназначить полководца можно в городе.')
    }
   }
  }
@@ -620,7 +620,7 @@ const HarborUI=(()=>{
  canvas.addEventListener('wheel',e=>{e.preventDefault();const p=local(e);zoom(Math.exp(-e.deltaY*.0015),p.x,p.y)},{passive:false});
  canvas.addEventListener('keydown',e=>{if(e.key==='+'||e.key==='=')zoom(1.3);else if(e.key==='-')zoom(1/1.3);else if(e.key==='ArrowLeft')view.x-=100/view.s;else if(e.key==='ArrowRight')view.x+=100/view.s;else if(e.key==='ArrowUp')view.z-=100/view.s;else if(e.key==='ArrowDown')view.z+=100/view.s;else return;e.preventDefault();clamp();drawSoon()});
  let onReturn=()=>{};
- function updateBar(){retryState46();if(!live?.fleet)return;const f=live.fleet;const rem=f.until>srv()? ' '+timeLeft(f.until):'';const prizes=Object.values(live.prizes||{}).some(n=>n>0)?' · награда ждёт в порту':'';$('atlasFleetReadout').textContent='Армия №'+(f.no||1)+' · T'+f.tier+' · '+f.hp+'/'+f.maxHp+' HP · груз '+totalCargo(f)+'/'+f.capacity+' · '+(statusNames[f.status]||f.status)+rem+prizes;$('atlasReturn').hidden=f.node===f.home||f.status!=='idle';$('atlasReturn').disabled=commandBusy||!!pending;$('atlasRetry').hidden=!pending;$('atlasFleetBar').hidden=false}
+ function updateBar(){retryState46();if(!live?.fleet)return;const f=live.fleet;const rem=f.until>srv()? ' '+timeLeft(f.until):'';const prizes=Object.values(live.prizes||{}).some(n=>n>0)?' · награда ждёт в городе':'';$('atlasFleetReadout').textContent='Армия №'+(f.no||1)+' · T'+f.tier+' · '+f.hp+'/'+f.maxHp+' HP · груз '+totalCargo(f)+'/'+f.capacity+' · '+(statusNames[f.status]||f.status)+rem+prizes;$('atlasReturn').hidden=f.node===f.home||f.status!=='idle';$('atlasReturn').disabled=commandBusy||!!pending;$('atlasRetry').hidden=!pending;$('atlasFleetBar').hidden=false}
  let allianceView='members',sharedBranch={alliance:'supply',season:'supply'};
  const sharedNames={supply:'Снабжение',fleet:'Армия',war:'Военное дело',support:'Поддержка',explore:'Разведка',hull:'Корпус',arms:'Вооружение',wind:'Навигация',rescue:'Спасение',repair:'Ремонт',hunt:'Охота',beacon:'Маяки'};
  const techMessages={TECH_SELECTED:'Выбрана технология альянса',TECH_DONATED:'Вклад принят',TECH_SEASON_STARTED:'Сезонное исследование начато',TECH_BUSY:'Очередь исследований занята',TECH_MAX:'Максимальный уровень',TECH_PRE:'Не изучена предыдущая технология',TECH_NO_FUNDING:'Нет активного сбора для этой технологии',TECH_DAILY_LIMIT:'Лимит 10 вкладов в сутки',TECH_RESOURCES:'Не хватает ресурсов',TECH_POINTS:'Не хватает эфирных знаков',TECH_ACADEMY:'Повысьте уровень академии',TECH_SEASON_END:'До конца сезона недостаточно времени',OFFICER_ONLY:'Выбор делает лидер или офицер'};
@@ -696,7 +696,7 @@ const HarborUI=(()=>{
    if(chief)act(c,'+20 мест · 500 / 250',()=>run('expand'),z.seats>=150);
    const b=card(grid,'Зарплата · '+z.effort+' / 2','За взнос, помощь или вклад в исследование — 5 знаков. Два действия открывают выплату из казны до полуночи UTC.','action_quests');
    act(b,z.paid?'Получено':'Получить 60 / 30',()=>run('salary'),z.paid||z.effort<2,'primary');
-   const shop=card(grid,'Магазин · '+z.medals+' знаков','Товары выдаются со склада альянса. Излишек придёт при освобождении места в порту.','resource_wood');
+   const shop=card(grid,'Магазин · '+z.medals+' знаков','Товары выдаются со склада альянса. Излишек придёт при освобождении места в городе.','resource_wood');
    for(const [id,label,cost] of [['wood','70 дерева',10],['metal','35 металла',10],['supply','100 дерева и 50 металла',20]])act(shop,label+' · '+cost+' зн.',()=>run('shop','',id),z.medals<cost);
    const lab=card(grid,'Мастерская · '+z.workshop+'/5','Каждый уровень увеличивает предел помощи на 6 секунд.','item_hammer');
    if(admin&&z.workshop<5)act(lab,'Улучшить · '+300*(z.workshop+1)+' / '+150*(z.workshop+1),()=>run('lab'));
@@ -782,22 +782,22 @@ const HarborUI=(()=>{
  let stageView='fleet',chosenFleet=1,stageSignature='',contractTier=1;
  const crewNames={deck:'Палубная команда',marines:'Канониры',navigator:'Разведчики',engineers:'Инженеры',traders:'Грузчики'};
  const crewEffects={marines:'Урон',navigator:'Скорость',engineers:'Прочность и броня',traders:'Вместимость'};
- const capEffects={attack:'Урон',armor:'Броня',hp:'Прочность',cargo:'Трюм',speed:'Скорость'};
+ const capEffects={attack:'Урон',armor:'Броня',hp:'Прочность',cargo:'Обоз',speed:'Скорость'};
  const stageMessages={
   FLEET_BUILDING:'Строительство армии начато',FLEET_UPGRADING:'Модернизация начата',FLEET_SLOT_LOCKED:'Нет свободного места армии',FLEET_TIER_LOCKED:'Улучшите флагман и казармы',FLEET_MISSING:'Этот армия ещё не построен',SHIP_QUEUE:'Казармы занята другим армией',NOT_ENOUGH_RESOURCES:'Не хватает ресурсов',CAPTAIN_HIRED:'Полководец нанят',CAPTAIN_OWNED:'Полководец уже в команде',CAPTAIN_LOCKED:'Нужны таверна и нужная глава',CAPTAIN_ASSIGNED:'Назначение: проверьте список армий',CAPTAIN_REMOVED:'Полководец освобождён',CREW_TRAINED:'Команда обучена',CREW_LOCKED:'Повысьте таверну',
-  RALLY_LOCKED:'Нужен штаб и глава 6',RALLY_CREATED:'Сбор армии открыт',RALLY_JOINED:'Вы вступили в армию',RALLY_LEFT:'Армия покинута / распущена',RALLY_MEMBER:'Армия в армии: сначала покиньте её',RALLY_NEUTRAL:'Соберите армию на нейтральном острове',RALLY_MISSING:'Армия недоступна',RALLY_STAGE:'Нужна готовая армия на точке сбора',RALLY_FULL:'Армия заполнена',RALLY_NEED_TWO:'Нужно хотя бы два участника',RALLY_LAUNCHED:'Армия отправлена',RALLY_CAPTURING:'Армия захватывает цель',RALLY_SALVO:'Совместный залп',RALLY_VICTORY:'Победа армии',RALLY_NO_TARGET:'Нет готовых армий или противников',
-  TRADE_LOCKED:'Постройте рынок',TRADE_LIMIT:'Достигнут лимит сделок',TRADE_MISSING:'Сделка недоступна',TRADE_EMPTY_HOLD:'Нужен здоровый отряд с пустым трюмом',TRADE_POSTED:'Предложение опубликовано, груз зарезервирован',TRADE_CANCELLED:'Предложение отменено, средства возвращены',TRADE_DEPARTED:'Торговый рейс отправлен',
+  RALLY_LOCKED:'Нужен штаб и глава 6',RALLY_CREATED:'Сбор армии открыт',RALLY_JOINED:'Вы вступили в армию',RALLY_LEFT:'Армия покинута / распущена',RALLY_MEMBER:'Армия в армии: сначала покиньте её',RALLY_NEUTRAL:'Соберите армию на нейтральной территории',RALLY_MISSING:'Армия недоступна',RALLY_STAGE:'Нужна готовая армия на точке сбора',RALLY_FULL:'Армия заполнена',RALLY_NEED_TWO:'Нужно хотя бы два участника',RALLY_LAUNCHED:'Армия отправлена',RALLY_CAPTURING:'Армия захватывает цель',RALLY_SALVO:'Совместный залп',RALLY_VICTORY:'Победа армии',RALLY_NO_TARGET:'Нет готовых армий или противников',
+  TRADE_LOCKED:'Постройте рынок',TRADE_LIMIT:'Достигнут лимит сделок',TRADE_MISSING:'Сделка недоступна',TRADE_EMPTY_HOLD:'Нужен здоровый отряд без груза',TRADE_POSTED:'Предложение опубликовано, груз зарезервирован',TRADE_CANCELLED:'Предложение отменено, средства возвращены',TRADE_DEPARTED:'Торговый рейс отправлен',
   CONTRACT_LOCKED:'Нужны рынок, глава и ратуша требуемого уровня',CONTRACT_DONE:'Альянс уже принял этот заказ сегодня',CONTRACT_LIMIT:'Заняты места альянсовых доставок',CONTRACT_ITEMS:'Не хватает товаров',CONTRACT_DEPARTED:'Доставка альянса началась',
   FRONT_LOCKED:'Постройте штаб и откройте главу 6',FRONT_DEPLOYED:'Армия отправлен на межмировой фронт',FRONT_RETURNING:'Армия возвращается',FRONT_NOT_DEPLOYED:'Армия не находится на фронте',FRONT_SALVO:'Межмировой залп',FRONT_REWARD:'Награда уже получена или вклад ещё мал',FRONT_REWARDED:'Сезонная награда получена'
  };
  Object.assign(msgCodes,stageMessages);
  // Inventory ids are shared with kv.use21. Server checks costs and grants.
- const goods21=['','Древесина','Металл','Кристаллы','Караван ресурсов','Сундук порта','Сундук полководца','Сундук небес','Стройка','Исследование','Ремонт эскорта','Улучшение флагмана','Мастерская','Боевой порох','Бронепластины','Попутный ветер','Расширение трюма','Фрагменты полководца','Книги опыта','Материалы кузницы','Чертежи дружины','Защитный купол','Телепорт города','Ремкомплект','Наставник','Талон выбора'];
+ const goods21=['','Древесина','Металл','Кристаллы','Караван ресурсов','Сундук порта','Сундук полководца','Сундук небес','Стройка','Исследование','Ремонт эскорта','Улучшение флагмана','Мастерская','Боевой порох','Бронепластины','Попутный ветер','Расширение обоза','Фрагменты полководца','Книги опыта','Материалы кузницы','Чертежи дружины','Защитный купол','Телепорт города','Ремкомплект','Наставник','Талон выбора'];
  const grade21=['','Обычная','Необычная','Редкая','Эпическая','Легендарная','Мифическая'];
  const icons21=['','resource_wood','resource_metal','resource_crystal','item_chest','item_chest','action_captain','item_chest','item_hammer','tech_crystal','stat_health','action_fleet','item_speedup','stat_attack','stat_armor','stat_speed','item_chest','action_captain','action_quests','item_hammer','action_fleet','stat_armor','action_map','stat_health','action_captain','action_mail'];
  const categories21={'Всё':[],Сундуки:[5,6,7,25],Ресурсы:[1,2,3,4],Время:[8,9,10,11,12],Армия:[13,14,15,16,20,23],Полководцы:[17,18,19,24],Город:[21,22]};
  let pick21='',cat21='Всё',show21=false,notice21='',dest21='';
- Object.assign(msgCodes,{EMPTY21:'Не хватает предметов',TIMER21:'Нет подходящей задачи. Проверьте первую позицию очереди.',EXCESS21:'Выберите меньше ускорителей',LIMIT21:'Достигнут предел или предмет пока недоступен',HEAL21:'Нужен повреждённый армия в порту. Проверьте количество.'});
+ Object.assign(msgCodes,{EMPTY21:'Не хватает предметов',TIMER21:'Нет подходящей задачи. Проверьте первую позицию очереди.',EXCESS21:'Выберите меньше ускорителей',LIMIT21:'Достигнут предел или предмет пока недоступен',HEAL21:'Нужен повреждённый армия в городе. Проверьте количество.'});
  const title21=id=>{const [k,r]=id.split('.');return goods21[k]+' · '+grade21[r]};
  async function use21(op,id='1.1',qty=1,target=''){
   const [kind,rank]=id.split('.');
@@ -816,7 +816,7 @@ const HarborUI=(()=>{
   const btn=(el,label,fn,off=false)=>button(el,label,fn,'primary',busy||off);
   if(pick21){
    const [k,r]=pick21.split('.').map(Number),m=2**(r-1),count=b.stock[pick21]||0;
-   const desc=['',100*m+' дерева',60*m+' металла',m+' крист.',100*m+' дерева и '+60*m+' металла','Ресурсы или ускоритель','Фрагменты, книги, опыт или материалы','Кристаллы, усиление, чертежи, купол, перенос или ремонт',...['стройка','исследование','ремонт эскорта','улучшение отряда','изготовление'].map((v,i)=>v+' · −'+(i===2?10*m+' с':m+' мин')+' с текущего таймера. Излишек времени сгорает.'),...['Атака','Броня','Скорость','Трюм'].map(x=>x+' +10% на '+5*m+' мин. Продление до 24 ч.'),m+' фрагм. для повышения звёзд',m+' книг для обучения',m+' планов ковки снаряжения',m+' черт. · каждые 10 дают +1% к атаке всех армий. Собрано '+b.plans+'/100.',[0,3,4,6,8,12,18][r]+' ч защиты с главы 6. Все армии дома. Общий перерыв между куполами 24 ч.','Перенос на свободный участок с главы 6, даже в период ожидания. До бесплатного переноса после него '+[0,24,22,20,16,12,0][r]+' ч. Во время войны недоступен.',100*m+' HP выбранному армии в порту',100*m+' опыта полководцу','Получите один предмет той же редкости на выбор.'];
+   const desc=['',100*m+' дерева',60*m+' металла',m+' крист.',100*m+' дерева и '+60*m+' металла','Ресурсы или ускоритель','Фрагменты, книги, опыт или материалы','Кристаллы, усиление, чертежи, купол, перенос или ремонт',...['стройка','исследование','ремонт эскорта','улучшение отряда','изготовление'].map((v,i)=>v+' · −'+(i===2?10*m+' с':m+' мин')+' с текущего таймера. Излишек времени сгорает.'),...['Атака','Броня','Скорость','Обоз'].map(x=>x+' +10% на '+5*m+' мин. Продление до 24 ч.'),m+' фрагм. для повышения звёзд',m+' книг для обучения',m+' планов ковки снаряжения',m+' черт. · каждые 10 дают +1% к атаке всех армий. Собрано '+b.plans+'/100.',[0,3,4,6,8,12,18][r]+' ч защиты с главы 6. Все армии дома. Общий перерыв между куполами 24 ч.','Перенос на свободный участок с главы 6, даже в период ожидания. До бесплатного переноса после него '+[0,24,22,20,16,12,0][r]+' ч. Во время войны недоступен.',100*m+' HP выбранному армии в городе',100*m+' опыта полководцу','Получите один предмет той же редкости на выбор.'];
    const c=stageCard(root,title21(pick21)+' ×'+count,desc[k]);HarborUI.paint(c.querySelector('h3'),icons21[k]);
    if(k>=5&&k<=7)line(c,'Один случайный предмет. Шанс на ступень выше 10%, кроме мифических.');
    const select=(label,items)=>{const s=document.createElement('select');s.setAttribute('aria-label',label);for(const [key,name] of items)s.add(new Option(name,key));c.append(s);return s};
@@ -984,7 +984,7 @@ const HarborUI=(()=>{
   stageText(root,'Совместный залп даёт +12% за каждого другого полководца, ударившего за последние 30 с, до +48%. Цели меняются в 00:00 UTC. После победы приз доступен до конца следующего дня.')
  }
  const relics24=['','Клык дракона','Панцирь Левиафана','Сердце грифона'];
- const forgeStats=['','Урон','Броня','Корпус','Скорость','Трюм'];
+ const forgeStats=['','Урон','Броня','Корпус','Скорость','Обоз'];
  const items24=['Фуражка','Мундир','Сабля','Перчатки','Сапоги','Талисман'];
  const sets24=['','Гроза','Бастион','Попутный ветер'];
  const gems24=['','Рубин','Сапфир','Изумруд','Опал','Янтарь'];
@@ -993,7 +993,7 @@ const HarborUI=(()=>{
  function forge24(g,a,train,lock){
   if(!a.sets24)return stageText(g,'Обновите данные полководца');
   const i=slot24,n=a.gear[i],p=a.polish24[i],set=a.sets24[i],gem=a.gems24[i];
-  const b=stageCard(g,'Снаряжение · '+a.plans+' черт.','Ранг ограничен звёздами. За 250 опыта в рейсах и боях вы получаете чертёж.');
+  const b=stageCard(g,'Снаряжение · '+a.plans+' черт.','Ранг ограничен звёздами. За 250 опыта в походах и боях вы получаете чертёж.');
   HarborUI.paint(b.querySelector('h3'),'item_hammer');
   const nav=document.createElement('div');nav.className='tech-nav';b.append(nav);
   items24.forEach((label,j)=>{
@@ -1042,7 +1042,7 @@ const HarborUI=(()=>{
   sel.value=x.id;sel.onchange=()=>{smith24=sel.value;stagePanel(true)};top.append(sel);
   line(top,x.growth.stats.map((v,j)=>forgeStats[j+1]+' +'+v/10+'%').join(' · '));
   const assigned=x.fleet||x.assistant,wrong=assigned&&assigned!==f.no,chief=x.id===live.defense?.chief;
-  if(!eligible||wrong||chief)line(top,chief?'Сначала снимите коменданта.':wrong?'Выберите армия №'+assigned:'Верните свободный армия в порт.');
+  if(!eligible||wrong||chief)line(top,chief?'Сначала снимите коменданта.':wrong?'Выберите армия №'+assigned:'Верните свободную армию в город.');
   button(top,'Развитие полководца',()=>{capPick=x.id;capMode=0;openStage('captains')});
   forge24(stageGrid(root),x.growth,(kind,i=0)=>command('captain_train',{kind,slot:String(i),captain:x.id}),busy||!eligible||wrong||chief)
  }
@@ -1127,7 +1127,7 @@ const HarborUI=(()=>{
    const p=progress(id),m=metrics[p.i],box=p.cat.endsWith('box'),hidden=p.cat==='secret'&&!p.done&&!p.ready;
    const prefix=p.cat==='story'?arcs[Math.floor((id-1)/10)][0]+' · '+((id-1)%10+1):p.cat==='medal'?m[2]+' · '+['I','II','III','IV','V'][p.r-1]:p.cat==='secret'?'Тайна '+(id-280):p.cat.startsWith('day')?'День':'Неделя';
    const name=hidden?'Запечатано · '+m[2]:box?'Сундук активности':p.cat==='medal'?prefix:m[1];
-   const c=stageCard(g,name,hidden?'Подсказка · '+['Маршруты','Сбор','Доставка','Урон','Залпы','Инвентарь','Рейды','Рейсы','Ремонт','Разбойники','Академия','Строительство','Арена босса','Армии','Маяки','Пассажиры','Союзники','Аукцион','Подземелья','Мировые боссы'][p.i]:p.cat==='medal'?m[1]:prefix);
+   const c=stageCard(g,name,hidden?'Подсказка · '+['Маршруты','Сбор','Доставка','Урон','Залпы','Инвентарь','Рейды','Походы','Ремонт','Разбойники','Академия','Строительство','Арена босса','Армии','Маяки','Жители','Союзники','Аукцион','Подземелья','Мировые боссы'][p.i]:p.cat==='medal'?m[1]:prefix);
    c.id='log27-'+id;HarborUI.paint(c.querySelector('h3'),icons21[p.k]);
    if(hidden)return;
    if(p.ready)c.classList.add('capital17');
@@ -1144,17 +1144,17 @@ const HarborUI=(()=>{
   if(period){const boxes=stageGrid(root);for(const id of days?[501,502,503]:[504,505,506])render(boxes,id)}
   const g=stageGrid(root);for(const id of list.slice(page27*10,page27*10+10))render(g,id)
  }
- const stageTabs=[['journal','Бортовой журнал'],['smith','Кузница'],['raids','Рейды'],['festival','Фестиваль'],['bag','Инвентарь'],['fleet','Армии'],['defense','Оборона'],['captains','Полководцы'],['crew','Экипажи'],['rallies','Армии'],['trade','Торговля'],['contracts','Контракты'],['front','Межмировой фронт']];
- const stage5Tabs=[['season','Сезон'],['cup','Плей-офф'],['pacts','Договоры'],['arena','Арена 4×4'],['goals','Задания'],['achievements','Достижения'],['events','События'],['missions','Рейсы'],['skills','Навыки'],['wars','Войны'],['front','KvK']];
+ const stageTabs=[['journal','Журнал походов'],['smith','Кузница'],['raids','Рейды'],['festival','Фестиваль'],['bag','Инвентарь'],['fleet','Армии'],['defense','Оборона'],['captains','Полководцы'],['crew','Экипажи'],['rallies','Армии'],['trade','Торговля'],['contracts','Контракты'],['front','Межмировой фронт']];
+ const stage5Tabs=[['season','Сезон'],['cup','Плей-офф'],['pacts','Договоры'],['arena','Арена 4×4'],['goals','Задания'],['achievements','Достижения'],['events','События'],['missions','Походы'],['skills','Навыки'],['wars','Войны'],['front','KvK']];
  let goalKind='daily',achievementTier=1,skillTarget='',warTarget='',frontPick='crown';
  const goalCatalog=window.KVStage5Data?.catalog||[],skillCatalog=window.KVStage5Data?.skills||[];
- const s5Names={rescue:'Спасение пассажиров',scout:'Разведка разбойников',storm:'Штормовая экспедиция',auria:'Почта к Аурии',help:'Помощь союзнику'};
+ const s5Names={rescue:'Спасение жителей',scout:'Разведка разбойников',storm:'Экспедиция через перевал',auria:'Почта к Аурии',help:'Помощь союзнику'};
  const skillInfo={
  nika_quiet_passage:'Сокращает остаток текущего перелёта на 20% один раз за рейс.',nika_route_reader:'Пассивно +15 к радиусу обзора.',nika_hidden_star:'+80 к обзору на 12 секунд.',nika_star_wake:'+5% к скорости похода.',
  bram_tow_boost:'Ускоряет текущую буксировку или спасательный возврат на 20%.',bram_tension_limit:'+10% к скорости буксировки.',bram_station_guard:'Сокращает оставшееся время буксировки на 10%.',bram_winch_master:'+20% к скорости буксировки.',
- iva_field_repair:'Восстанавливает 15% прочности своей или союзной цели на позиции.',iva_workshop:'Время ремонта в порту −15%.',iva_hull_patch:'Восстанавливает 10% собственного максимума HP.',iva_aether_arc:'Получаемое полевое лечение +5%.',
- tikhon_rescue_launch:'Ускоряет возвращение спасательного рейса / буксира на 25%.',tikhon_recovery:'Время спасательной буксировки −20%.',tikhon_triage:'Восстанавливает 10% прочности цели на той же позиции.',tikhon_safe_boarding:'Посадка пассажиров в спасательном рейсе на 15% быстрее.',
- klim_intercept:'Ускоряет текущий рейс на 10% либо даёт скорость +15% на 6 секунд.',klim_ropes:'+10% к скорости буксировки.',klim_decoy:'Броня +25% на 10 секунд.',klim_safe_deal:'Рейсы альянсовых контрактов на 10% быстрее.',
+ iva_field_repair:'Восстанавливает 15% прочности своей или союзной цели на позиции.',iva_workshop:'Время ремонта в городе −15%.',iva_hull_patch:'Восстанавливает 10% собственного максимума HP.',iva_aether_arc:'Получаемое полевое лечение +5%.',
+ tikhon_rescue_launch:'Ускоряет возвращение спасательного рейса / буксира на 25%.',tikhon_recovery:'Время спасательной буксировки −20%.',tikhon_triage:'Восстанавливает 10% прочности цели на той же позиции.',tikhon_safe_boarding:'Посадка жителей в спасательном рейсе на 15% быстрее.',
+ klim_intercept:'Ускоряет текущий рейс на 10% либо даёт скорость +15% на 6 секунд.',klim_ropes:'+10% к скорости буксировки.',klim_decoy:'Броня +25% на 10 секунд.',klim_safe_deal:'Походы альянсовых контрактов на 10% быстрее.',
  mira_signal:'+15 к обзору на 10 секунд.',mira_weather_report:'Пассивно +15 к радиусу обзора.',mira_echo:'+60 к обзору на 60 секунд.',mira_homing:'Урон +2% (адаптация дальности).'
  };
  Object.assign(msgCodes,{ARENA_QUEUED:'Вы в очереди: ждём восемь игроков',ARENA_STARTED:'Тренировочный матч начался',ARENA_MOVING:'Отряд направлен к станции',ARENA_SHOT:'Залп арены',ARENA_BUSY:'Дождитесь прибытия, возрождения или перезарядки',ARENA_ACTIVE:'У вас уже идёт матч',ARENA_MISSING:'Нет активного матча',ARENA_LEFT:'Вы покинули матч',ARENA_CANCELLED:'Очередь отменена',LIVEOPS_REWARD:'Награда получена',LOGIN_REWARD:'Ежедневный подарок получен',REWARD_LOCKED:'Задание ещё недоступно',REWARD_CLAIMED:'Награда уже получена',REWARD_PREVIOUS:'Сначала получите предыдущую ступень',REWARD_INCOMPLETE:'Задание ещё не выполнено',MISSION_STARTED:'Экспедиция началась',MISSION_LOCKED:'Сначала откройте нужную главу или вступите в альянс',MISSION_LIMIT:'Дневной лимит рейсов исчерпан',SKILL_LOCKED:'Навык ещё закрыт или полководец не назначен',SKILL_CONTEXT:'Навык недоступен в текущей ситуации',SKILL_COOLDOWN:'Навык перезаряжается',SKILL_USED:'Навык уже применён в этом рейсе',SKILL_USED_OK:'Навык применён',PORT_CONTESTED:'Порт оспаривают другие миры',PORT_COMPLETE:'Все три этапа порта завершены',PORT_WORK:'Вклад в восстановление принят',WAR_LOCKED:'Война доступна альянсу после главы 6',WAR_BUSY:'У одного из альянсов уже есть война или вызов',WAR_INVITED:'Вызов отправлен',WAR_STARTED:'Война началась на 24 часа',WAR_DECLINED:'Вызов отклонён',WAR_TRUCE:'Решение о перемирии записано',WAR_MISSING:'Война недоступна',NAV_VOTED:'Голос принят',VOTE_CAST:'Вы уже проголосовали',VOTE_LOCKED:'Голосование откроется в главе 19',STAGE5_LOCKED:'Откроется после главы 3'});
@@ -1226,9 +1226,9 @@ const HarborUI=(()=>{
    const flags=document.createElement('div');flags.className='s5-flags';for(const [w,n] of Object.entries(site.forces||{})){const flag=document.createElement('span');flag.className='world-'+w.split('_').pop();flag.textContent=w.split('_').pop()+': '+n;flags.append(flag)}if(dep?.site===site.id){const flag=document.createElement('span');flag.className='mine-flag';flag.textContent='Ваш армия';flags.append(flag)}b.append(flags);board.append(b);
   }
   const site=front.sites?.find(x=>x.id===frontPick)||front.sites?.[0];if(!site)return;
-  const c=stageCard(parent,site.name,'Вес контроля ×'+site.weight+' · '+(Object.keys(site.forces||{}).length?'Миры: '+Object.entries(site.forces).map(([w,n])=>w.split('_').pop()+' ('+n+' армий)').join(' · '):'Порт свободен'));
+  const c=stageCard(parent,site.name,'Вес контроля ×'+site.weight+' · '+(Object.keys(site.forces||{}).length?'Миры: '+Object.entries(site.forces).map(([w,n])=>w.split('_').pop()+' ('+n+' армий)').join(' · '):'Крепость свободна'));
   const f=live.fleet;
-  if(!dep)button(c,'Отправить армия №'+f.no,()=>command('front_deploy',{site:site.id}),'primary',busy||!eligible||!live.stage4.commandLevel||live.chapter<6||f.hp<=0);
+  if(!dep)button(c,'Отправить армию №'+f.no,()=>command('front_deploy',{site:site.id}),'primary',busy||!eligible||!live.stage4.commandLevel||live.chapter<6||f.hp<=0);
   if(dep&&dep.site===site.id&&!dep.return){line(c,dep.arrival>srv()?'Прибытие через '+timeLeft(dep.arrival):'Ваш армия на позиции: '+dep.hp+'/'+dep.maxHp+' HP');const own=live.stage5?.portWork?.find(x=>x.site===site.id&&x.world===live.world)?.work||0;s5Progress(c,own,300);line(c,'Восстановление: три этапа по 100 работы · вклад 20 дерева / 10 металла');
    button(c,'Внести 20 работы',()=>command('port_supply'),'primary',busy||live.chapter<9||dep.arrival>srv()||dep.hp<=0||Object.keys(site.forces||{}).some(w=>w!==live.world)||own>=300||(live.stage5?.portToday||0)>=3);
    for(const enemy of site.enemies||[]){line(c,enemy.name+' · мир '+enemy.world.split('_').pop()+' · '+enemy.hp+'/'+enemy.maxHp+' HP');button(c,'Атаковать '+enemy.name,()=>command('front_attack',{enemy:enemy.id}),'danger',busy||dep.cooldown>srv()||enemy.cooldown>srv()||dep.arrival>srv()||dep.hp<=0);}
@@ -1255,7 +1255,7 @@ const HarborUI=(()=>{
     const winner=z.previous.find(x=>x.place===1);if(winner)line(c,'Чемпион прошлой недели · '+winner.player);
     button(c,'На арену',()=>openStage('arena'),'primary');return
    }
-   stageCard(root,'Торговля и ненападение','Лидеры заключают договор на 7 дней. Рейсы между партнёрами на 20% короче. Предложение действует сутки.');
+   stageCard(root,'Торговля и ненападение','Лидеры заключают договор на 7 дней. Походы между партнёрами на 20% короче. Предложение действует сутки.');
    if(!z.partners.length)stageText(root,live.alliance?'Других альянсов в этом мире пока нет.':'Вступите в альянс.');
    for(const x of z.partners){const c=stageCard(root,x.name,x.expires?(x.active?'Действует':x.incoming?'Входящее':'Отправлено')+' · '+timeLeft(x.expires):'Нет договора');
     if(z.leader){const act=(id,title)=>button(c,title,()=>command(id,{alliance:x.id}),'primary',busy);
@@ -1282,13 +1282,13 @@ const HarborUI=(()=>{
    if(!a.ranking.length)line(rank,'Рейтинг появится после первого матча восьми игроков.');
    const cup=stageCard(g,'Еженедельный кубок','Победы в завершённых рейтинговых матчах этой недели.');for(const [i,x] of a.cup.entries())line(cup,(i+1)+'. '+x.name+' — '+x.wins+' побед / '+x.played+' матчей');if(!a.cup.length)line(cup,'Матчей на этой неделе пока нет.');
   }else if(mode==='goals'){
-   button(root,'Бортовой журнал · 300 заданий',()=>{section27='story';page27=0;openStage('journal')},'primary');
+   button(root,'Журнал походов · 300 заданий',()=>{section27='story';page27=0;openStage('journal')},'primary');
    const c=stageCard(root,'Ежедневный подарок','Семидневный цикл · пропуск не сбрасывает серию.');const gift=window.KVStage5Data?.login.find(x=>x.day_index===d.login.day);if(gift)line(c,'Следующий день '+d.login.day+' · '+s5Prize(gift.reward));button(c,d.login.claimed?'Получено сегодня':'Забрать подарок',()=>command('login_claim'),'primary',busy||d.login.claimed||live.chapter<4);
    const nav=document.createElement('div');nav.className='tech-nav';for(const [v,n] of [['daily','Ежедневные'],['weekly','Еженедельные']])button(nav,n,()=>{goalKind=v;stagePanel(true)},goalKind===v?'primary':'');root.append(nav);
    stageText(root,'Обновление через '+(goalKind==='daily'?Math.max(1,Math.ceil((d.nextDay-srv())/3600000))+' ч.':Math.max(1,Math.ceil((d.nextWeek-srv())/86400000))+' д.'));
    const g=stageGrid(root);for(const def of goalCatalog.filter(x=>x.kind===goalKind&&byId.has(x.id)))s5Goal(g,def,byId.get(def.id),busy);
   }else if(mode==='achievements'){
-   button(root,'Бортовой журнал · 200 достижений',()=>{section27='medal';page27=0;openStage('journal')},'primary');
+   button(root,'Журнал походов · 200 достижений',()=>{section27='medal';page27=0;openStage('journal')},'primary');
    const all=goalCatalog.filter(x=>x.kind==='achievement');stageText(root,'Получено '+all.filter(x=>byId.get(x.id)?.claimed).length+' из '+all.length+' достижений. Каждая ступень открывается после предыдущей.');
    const nav=document.createElement('div');nav.className='tech-nav';for(let i=1;i<=5;i++)button(nav,'Ступень '+i,()=>{achievementTier=i;stagePanel(true)},achievementTier===i?'primary':'');root.append(nav);
    const g=stageGrid(root);for(const def of all.filter(x=>x.band===achievementTier))s5Goal(g,def,byId.get(def.id),busy);
@@ -1298,15 +1298,15 @@ const HarborUI=(()=>{
    const cal=stageCard(root,'Календарь событий');for(let i=1;i<=10;i++){const def=goalCatalog.find(x=>x.kind==='rotating'&&x.band===5+(d.rotation-5+i)%11);let date=new Date(d.nextWeek+(i-1)*604800000);line(cal,date.toLocaleDateString('ru-RU',{timeZone:'UTC',day:'numeric',month:'long'})+' · '+def.name_ru)}
    const v=stageCard(root,'Голосование миров','Открывается в главе 19. Выбор навигации на следующий цикл.');line(v,'Диспетчерская: '+(d.vote.counts.dispatcher||0)+' · прямые маршруты: '+(d.vote.counts.direct||0));for(const [k,n] of [['dispatcher','Диспетчерская'],['direct','Прямые маршруты']])button(v,d.vote.choice===k?n+' ✓':n,()=>command('navigation_vote',{choice:k}),'',busy||live.chapter<19||!!d.vote.choice);line(v,'Итог предыдущего цикла: '+(d.vote.previous==='dispatcher'?'диспетчерская':d.vote.previous==='mixed'?'смешанный режим':'прямые маршруты'));
   }else if(mode==='missions'){
-   stageText(root,'Рейсы проходят по настоящему маршруту глобальной карты. Выбранный отряд должен быть дома с пустым трюмом. Награды и прогресс — после возвращения.');
+   stageText(root,'Походы проходят по настоящему маршруту глобальной карты. Выбранный отряд должен быть дома без груза. Награды и прогресс — после возвращения.');
    const g=stageGrid(root);for(const [kind,name] of Object.entries(s5Names)){
-    const rows=d.missions.filter(x=>x.kind===kind),count=rows.length,desc={rescue:'Забрать и доставить шесть пассажиров.',scout:'Облететь разбойничью базу и передать разведданные альянсу.',storm:'Пройти Ворота Бури; корпус получит 100 урона.',auria:'Доставить одну почтовую посылку к воротам Аурии.',help:'Доставить 40 древесины в порт союзника.'}[kind];
-    const c=stageCard(g,name,desc);line(c,'Рейсов сегодня: '+count+'/4');const locked=kind==='storm'&&live.chapter<8||kind==='auria'&&live.chapter<10||['scout','help'].includes(kind)&&!live.alliance;button(c,'Отправить армия №'+f.no,()=>command('mission_start',{kind}),'primary',busy||!eligible||f.hp<=0||totalCargo(f)>0||count>=4||locked);if(locked)line(c,'Нужна следующая глава или альянс.');
+    const rows=d.missions.filter(x=>x.kind===kind),count=rows.length,desc={rescue:'Забрать и доставить шесть жителей.',scout:'Разведать лагерь разбойников и передать разведданные альянсу.',storm:'Пройти горный перевал; отряд получит 100 урона.',auria:'Доставить одну почтовую посылку к воротам Аурии.',help:'Доставить 40 древесины в город союзника.'}[kind];
+    const c=stageCard(g,name,desc);line(c,'Походов сегодня: '+count+'/4');const locked=kind==='storm'&&live.chapter<8||kind==='auria'&&live.chapter<10||['scout','help'].includes(kind)&&!live.alliance;button(c,'Отправить армию №'+f.no,()=>command('mission_start',{kind}),'primary',busy||!eligible||f.hp<=0||totalCargo(f)>0||count>=4||locked);if(locked)line(c,'Нужна следующая глава или альянс.');
     for(const row of rows.filter(x=>!x.completed))line(c,'Армия №'+row.fleet+' → '+siteName(row.target)+' · '+timeLeft(row.eta));
    }
    if(d.reports.length){const c=stageCard(root,'Разведданные альянса');for(const r of d.reports)line(c,siteName(r.target)+' · HP '+(r.summary.remaining??'—')+' · волна '+(r.summary.generation??'—'));}
   }else if(mode==='skills'){
-   const cap=live.stage4.captains.find(c=>c.id===f.captain);stageText(root,cap?cap.name+' · уровень '+cap.level+' · армия №'+f.no:'Выберите полководца в штабе и назначьте его на армия.');if(!cap)button(root,'Назначить полководца',()=>openStage('captains'),'primary');
+   const cap=live.stage4.captains.find(c=>c.id===f.captain);stageText(root,cap?cap.name+' · уровень '+cap.level+' · армия №'+f.no:'Выберите полководца в штабе и назначьте его в армию.');if(!cap)button(root,'Назначить полководца',()=>openStage('captains'),'primary');
    if(cap){button(root,'Таланты и навыки · '+cap.name,()=>{capPick=cap.id;capMode=3;openStage('captains')},'primary');if(!skillCatalog.some(z=>z.captain_id===cap.id))return;}
    const choices=[['|'+f.no,'Этот армия']];for(const z of live.fleets||[])if(z.no!==f.no)choices.push(['|'+z.no,'Мой армия №'+z.no]);for(const z of live.others||[])if(live.alliance&&z.alliance===live.alliance.tag&&z.node===f.node)choices.push([z.home+'|'+z.no,z.name+' №'+z.no]);if(!choices.some(x=>x[0]===skillTarget))skillTarget=choices[0][0];stageSelect(root,'Цель лечения или спасения',choices,skillTarget,v=>skillTarget=v);
    const g=stageGrid(root);for(const def of skillCatalog.filter(x=>!cap||x.captain_id===cap.id)){const status=d.skills.find(x=>x.id===def.id);const c=stageCard(g,def.name_ru,skillInfo[def.id]);line(c,(def.slot==='helper'?'Пассивный':'Активный')+' · уровень '+def.unlock_captain_level);if(def.slot==='active')button(c,status?.ready>srv()?'Перезарядка '+timeLeft(status.ready):status?.level>=def.unlock_captain_level?'Применить':'Закрыто',()=>{const [target,slot]=skillTarget.split('|');command('captain_skill',{skill:def.id,target,targetFleet:slot})},'primary',busy||!status||status.level<def.unlock_captain_level||status.ready>srv());else line(c,status?.level>=def.unlock_captain_level?'Активен':'Не открыт');}
@@ -1322,11 +1322,11 @@ const HarborUI=(()=>{
  }
 
  let tab25=0,time25='10',tag25='',note25='',filter25='all',bids25={};
- Object.assign(msgCodes,{OFFICER25:'Нужен ранг R4 или R5',BID25:'Проверьте текущую ставку. Свои лоты и ставки перебивать нельзя.',DENY25:'Нужна глава 6, свободный трюм и дистанция до 180. Проверьте купол, груз и союзы.'});
+ Object.assign(msgCodes,{OFFICER25:'Нужен ранг R4 или R5',BID25:'Проверьте текущую ставку. Свои лоты и ставки перебивать нельзя.',DENY25:'Нужна глава 6, свободный обоз и дистанция до 180. Проверьте купол, груз и союзы.'});
  async function market25(op,ref,value='',more={}){
   const j=await command('market',{op,ref,value,ask:'',qty:'',minutes:'',...more});
   if(!j?.ok)return;
-  note25=j.loot?'В трюме добыча · '+j.loot:({post:'Лот выставлен',cancel:'Груз возвращён',bid:'Ставка принята',invite:'Предложение отправлено',accept:'Союз заключён',end:'Договор закрыт',fast:'Караван в пути'})[op];
+  note25=j.loot?'В обозе добыча · '+j.loot:({post:'Лот выставлен',cancel:'Груз возвращён',bid:'Ставка принята',invite:'Предложение отправлено',accept:'Союз заключён',end:'Договор закрыт',fast:'Караван в пути'})[op];
   if(op==='fast')tab25=2;
   if(stageView==='trade')stagePanel(true)
  }
@@ -1336,8 +1336,8 @@ const HarborUI=(()=>{
   if(note25)stageText(root,note25);
   if(!m)return;
   if(tab25===2){
-   stageText(root,'Экспресс-рейсы · ваши и в радиусе 600. Для перехвата нужен свободный армия в радиусе 180, глава 6 и снятый купол. Один налёт за рейс. После атаки армия занят на 30 с.');
-   if(!m.routes.length)stageText(root,'Рядом нет караванов. Откройте «Обмен» и выберите экспресс-рейс.');
+   stageText(root,'Экспресс-походы · ваши и в радиусе 600. Для перехвата нужен свободная армия в радиусе 180, глава 6 и снятый купол. Один налёт за рейс. После атаки армия занят на 30 с.');
+   if(!m.routes.length)stageText(root,'Рядом нет караванов. Откройте «Обмен» и выберите срочную доставку.');
    for(const x of m.routes){
     const c=stageCard(root,(x.own?'Ваш караван':'Караван рядом')+' · '+resName[x.give]+' ×'+x.qty,x.done?'Доставлено · '+(x.qty-x.loss):'Прибытие через '+timeLeft(x.eta)+' · '+(x.guard?'С охраной':'Без охраны'));
     if(x.loss)line(c,'Похищено · '+x.loss);
@@ -1406,7 +1406,7 @@ const HarborUI=(()=>{
    if(!o.own&&o.status==='open'){
     const off=busy||!d.marketLevel||!eligible||f.hp<=0||totalCargo(f)>0||Math.max(o.giveQty,o.askQty)>f.capacity;
     button(c,'Принять · отправить армия №'+current(),()=>command('trade_accept',{offer:o.id}),'primary',off);
-    const fast=n=>{if(confirm('Экспресс-рейс. При ограблении можно потерять до '+(n?5:20)+'% груза. Отправить?'))market25('fast',o.id,String(n))};
+    const fast=n=>{if(confirm('Срочная доставка. При ограблении можно потерять до '+(n?5:20)+'% груза. Отправить?'))market25('fast',o.id,String(n))};
     button(c,'Экспресс без охраны',()=>fast(0),'',off);
     for(const e of live.fleets||[])if(e.no!==current()&&e.status==='idle'&&e.hp>0)button(c,'Экспресс · охрана №'+e.no,()=>fast(e.no),'',off)
    }
@@ -1443,7 +1443,7 @@ const HarborUI=(()=>{
  let capPick='',capFilter=0,capMode=0;
  const ranks=['Все','Обычный','Необычный','Редкий','Эпический','Легендарный','Мои'];
  const paths11=['Атака','Защита','Поддержка','Артиллерия','Манёвренность','Сбор','Осада','Командование','Охота','Торговля'];
- const traits11=['Залп веером','Стальной борт','Живучесть','Двойное ядро','Второй ветер','Глубокий трюм','Пробой','Авангард','Погоня','Караван'];
+ const traits11=['Залп веером','Стальной щит','Живучесть','Двойное ядро','Второй ветер','Вместительный обоз','Пробой','Авангард','Погоня','Караван'];
  const colors11=['','#cee1ee','#8deb99','#60ceff','#e4a2ff','#ffce58'];
  function captainPanel(root,d,f,busy,eligible){
   const list=d.captains,main=list.find(x=>x.fleet===f.no),helper=list.find(x=>x.assistant===f.no);
@@ -1459,7 +1459,7 @@ const HarborUI=(()=>{
   };
   const x=list.find(z=>z.id===capPick);
   if(!x){
-   stageText(box,'Состав '+list.filter(z=>z.owned).length+' / '+list.length+' · Помощник даёт 50% бонусов и получает полный опыт. Менять состав можно в порту.');
+   stageText(box,'Состав '+list.filter(z=>z.owned).length+' / '+list.length+' · Помощник даёт 50% бонусов и получает полный опыт. Менять состав можно в городе.');
    const nav=document.createElement('div');nav.className='tech-nav';box.append(nav);
    ranks.forEach((label,i)=>button(nav,label,()=>{capFilter=i;go()},capFilter===i?'primary':''));
    const g=stageGrid(box);
@@ -1482,8 +1482,8 @@ const HarborUI=(()=>{
   }
   const train=(kind,i=0)=>command('captain_train',{kind,slot:String(i),captain:x.id});
   line(c,'★'.repeat(a.stars)+'☆'.repeat(6-a.stars)+' · Ур. '+x.level+' / 60 · '+x.xp+(x.level<60?' / '+50*x.level*(x.level+1):'')+' опыта');
-  line(c,a.stats.map((v,i)=>v?['Урон','Броня','Корпус','Скорость','Трюм'][i]+' +'+v/10+'%':'').filter(Boolean).join(' · ')+' (основной)');
-  if(!eligible)line(c,'Верните свободный армия в порт.');
+  line(c,a.stats.map((v,i)=>v?['Урон','Броня','Корпус','Скорость','Обоз'][i]+' +'+v/10+'%':'').filter(Boolean).join(' · ')+' (основной)');
+  if(!eligible)line(c,'Верните свободную армию в город.');
   if(slot&&slot!==f.no)line(c,'Выберите армия №'+slot+' для изменений.');
   if(x.fleet===f.no)button(c,helper?'Снять обоих':'Снять полководца',()=>command('captain_unassign'),'',lock);
   else if(x.assistant===f.no)button(c,'Снять помощника',()=>train('remove'),'',lock);
@@ -1496,10 +1496,10 @@ const HarborUI=(()=>{
   ['Звёзды','Таланты','Снаряжение','Навыки'].forEach((label,i)=>button(nav,label,()=>go(x.id,i),capMode===i?'primary':''));
   const g=stageGrid(box);
   if(capMode===0){
-   const b=stageCard(g,'Книги · '+a.books,'За каждые 500 опыта в рейсах и боях даётся книга.');
+   const b=stageCard(g,'Книги · '+a.books,'За каждые 500 опыта в походах и боях даётся книга.');
    button(b,'Читать · +500 опыта',()=>train('read'),'primary',lock||!a.books||x.level>=60);
    button(b,'Купить · 120 дерева, 60 металла, 2 кристалла',()=>train('study'),'',lock||x.level>=60);
-   const h=stageCard(g,'Осколки · '+a.shards,'За каждые 100 опыта в рейсах и боях даётся осколок.');
+   const h=stageCard(g,'Осколки · '+a.shards,'За каждые 100 опыта в походах и боях даётся осколок.');
    if(a.stars<6){
     button(h,'★ Повысить · ур. '+10*a.stars+' и '+5*a.stars+' оск.',()=>train('star'),'primary',lock||x.level<10*a.stars||a.shards<5*a.stars);
     button(h,'+5 оск. · 60 дерева, 30 металла, 3 кристалла',()=>train('shard'),'',lock);
@@ -1509,7 +1509,7 @@ const HarborUI=(()=>{
    const b=stageCard(g,'Свободно очков · '+free,'Одно очко за уровень. Сброс бесплатный.');
    button(b,'Вернуть все очки',()=>train('reset'),'',lock||free===x.level);
    x.branches.forEach((v,i)=>{
-    const n=a.talents[i],h=stageCard(g,paths11[v]+' · '+n+'/30',['Урон','Броня','Корпус','Урон','Скорость','Трюм','Урон','Броня','Скорость','Трюм'][v]+' +'+(n*3/10)+'%');
+    const n=a.talents[i],h=stageCard(g,paths11[v]+' · '+n+'/30',['Урон','Броня','Корпус','Урон','Скорость','Обоз','Урон','Броня','Скорость','Обоз'][v]+' +'+(n*3/10)+'%');
     button(h,'Улучшить +0,3%',()=>train('talent',i+1),'primary',lock||!free||n===30);
    });
   }else if(capMode===2){
@@ -1518,7 +1518,7 @@ const HarborUI=(()=>{
    [...x.branches,10,11].forEach((v,i)=>{
     const on=a.stars>=i+2&&(i<4||x.level===60);
     const h=stageCard(g,(on?'◆ ':'◇ ')+([...traits11,'Железная воля','Пробуждение · '+x.name][v]),(i+2)+' ★'+(i===4?' · ур. 60':'')+' · '+(on?'Действует':'Закрыто'));
-    line(h,(['Урон','Броня','Корпус','Урон','Скорость','Трюм','Урон','Броня','Скорость','Трюм','Корпус',capEffects[x.bonus]][v])+' +'+(i<3?(10+2*x.rarity)/10:i===3?3:6)+'%');
+    line(h,(['Урон','Броня','Корпус','Урон','Скорость','Обоз','Урон','Броня','Скорость','Обоз','Корпус',capEffects[x.bonus]][v])+' +'+(i<3?(10+2*x.rarity)/10:i===3?3:6)+'%');
    });
   }
  }
@@ -1543,7 +1543,7 @@ const HarborUI=(()=>{
   line(gun,'Башня даёт +12 урона и усиливает стены за уровень. Пушки дают +20 урона.');
   if(z.guns<5)button(gun,'Улучшить · '+150*(1+z.guns)+' дер. / '+100*(1+z.guns)+' мет.',()=>send('guns'),'primary',busy||burning);
   const allies=card('Подкрепления · '+z.aid.length,'Свои армии в обороне · '+z.home+' · Союзники · '+(z.aid.join(', ')||'пока нет'),'action_alliance');
-  line(allies,'До трёх союзников усиливают оборону на 20% каждый. Для помощи прилетите к порту союзника во время войны.');
+  line(allies,'До трёх союзников усиливают оборону на 20% каждый. Для помощи отправьтесь к городу союзника во время войны.');
   if(live.alliance)button(allies,'Позвать союзников',()=>send9('pin',live.fleet.home,'Нужны подкрепления'),'primary',busy);
   const store=card('Защищённый склад','Под защитой по '+z.safe+' дерева и металла. Кристаллы и здания сохраняются.','item_chest');
   line(store,z.lootAfter>now?'Повторный грабёж через '+timeLeft(z.lootAfter):'При прорыве можно потерять 10% излишка, до 2 000 дерева и 1 000 металла за сутки.');
@@ -1585,7 +1585,7 @@ const HarborUI=(()=>{
     let c=stageCard(g,(ship.no===1?'Флагман':'Армия №'+ship.no)+' · T'+ship.tier,(statusNames[ship.status]||ship.status)+(ship.until>srv()?' · '+timeLeft(ship.until):''));
     HarborUI.paint(c.querySelector('h3'),'ship/frigate_'+ship.tier);
     const hp=document.createElement('progress');hp.max=Math.max(1,ship.maxHp);hp.value=ship.hp;hp.setAttribute('aria-label','Прочность');c.append(hp);
-    line(c,ship.hp+'/'+ship.maxHp+' HP · урон '+ship.attack+' · броня '+ship.armor);line(c,'Скорость '+Number(ship.speed.toFixed(1))+' · трюм '+totalCargo(ship)+'/'+ship.capacity);
+    line(c,ship.hp+'/'+ship.maxHp+' HP · урон '+ship.attack+' · броня '+ship.armor);line(c,'Скорость '+Number(ship.speed.toFixed(1))+' · обоз '+totalCargo(ship)+'/'+ship.capacity);
     const mate=d.captains.find(z=>z.assistant===ship.no);if(mate)line(c,'Помощник · '+mate.name);
     line(c,(d.captains.find(x=>x.id===ship.captain)?.name||'Без полководца')+' · '+(crewNames[ship.crew]||'Команда')+' '+ship.crewLevel);
     button(c,ship.no===current()?'Выбран':'Выбрать',()=>selectFleet(ship.no),ship.no===current()?'primary':'',busy||ship.no===current());
@@ -1598,19 +1598,19 @@ const HarborUI=(()=>{
   }else if(stageView==='captains'){
    captainPanel(root,d,f,busy,eligible);
   }else if(stageView==='crew'){
-   stageText(root,'Таверна: уровень '+d.tavernLevel+'. Выбранный армия: '+crewNames[f.crew]+' '+f.crewLevel+'. Обучение и смена специальности выполняются в порту.');
+   stageText(root,'Таверна: уровень '+d.tavernLevel+'. Выбранная армия: '+crewNames[f.crew]+' '+f.crewLevel+'. Обучение и смена специальности выполняются в городе.');
    const g=stageGrid(root);for(const k of Object.keys(crewEffects)){const lv=f.crew===k?f.crewLevel+1:1;const c=stageCard(g,crewNames[k],crewEffects[k]+' +'+(2.5*Math.min(5,lv))+'% на уровне '+Math.min(5,lv));line(c,'Цена: '+60*lv+' дерева, '+40*lv+' металла, '+4*lv+' кристалла');
     button(c,f.crew===k?'Повысить до '+lv:'Обучить',()=>command('crew_train',{crew:k}),'primary',busy||!eligible||lv>d.tavernLevel||lv>5);}
   }else if(stageView==='rallies'){
-   stageText(root,'Собирайте участников на одном нейтральном острове. Лидер запускает общий рейс; скорость группы определяется самым медленным отрядом.');
+   stageText(root,'Собирайте участников на одном нейтральной территории. Лидер запускает общий рейс; скорость группы определяется самым медленным отрядом.');
    if(!live.alliance){stageText(root,'Для армии нужен альянс.');button(root,'Создать или вступить',()=>{$('atlasStage4').hidden=true;allianceView='members';$('atlasAlliance').hidden=false;alliancePanel(true)},'primary');}
    else{
     const target=nodes.get(selected);if(target&&['pirate_base','boss','boss_site','alliance_site','beacon','beacon_stop'].includes(target.kind)||target&&(live.claims||[]).some(z=>z.node===target.id)||(target&&(live.beacons||[]).some(z=>z.node===target.id))){button(root,'Собрать армию к цели «'+target.name+'»',()=>command('rally_create',{node:target.id}),'primary',busy||!d.commandLevel||f.status!=='idle'||f.hp<=0||f.node===f.home||!!stageMember(f));}
     else stageText(root,'Выберите на карте разбойников, босса, маяк или территорию как цель.');
-    for(const r of d.rallies||[]){const me=r.members?.find(m=>m.mine),c=stageCard(root,siteName(r.target),(r.status==='forming'?'Сбор':r.status==='march'?'Общий рейс':'Сражение')+' · '+(r.members?.length||0)+'/'+r.capacity+' · лидер '+r.leaderName);line(c,'Точка сбора: '+siteName(r.stage)+' · '+timeLeft(r.deadline));for(const m of r.members||[])line(c,(m.mine?'Вы':m.name)+' · армия '+m.fleet+' · '+(statusNames[m.status]||m.status)+' · '+m.hp+' HP');
+    for(const r of d.rallies||[]){const me=r.members?.find(m=>m.mine),c=stageCard(root,siteName(r.target),(r.status==='forming'?'Сбор':r.status==='march'?'Общий поход':'Сражение')+' · '+(r.members?.length||0)+'/'+r.capacity+' · лидер '+r.leaderName);line(c,'Точка сбора: '+siteName(r.stage)+' · '+timeLeft(r.deadline));for(const m of r.members||[])line(c,(m.mine?'Вы':m.name)+' · армия '+m.fleet+' · '+(statusNames[m.status]||m.status)+' · '+m.hp+' HP');
      if(r.status==='forming'&&!me){if(f.node!==r.stage){button(c,'Показать сбор',()=>{if(harborChat.open)return jump9(r.stage);panel.hidden=true;select(r.stage);const n=nodes.get(r.stage);if(n){view.x=n.x;view.z=n.z;drawSoon()}},'');button(c,'Лететь к сбору',()=>command('move',{node:r.stage}),'primary',busy||f.status!=='idle'||!!stageMember(f));}else button(c,'Вступить выбранным армией',()=>command('rally_join',{rally:r.id}),'primary',busy||f.status!=='idle'||!!stageMember(f));}
      if(me&&r.status!=='march')button(c,r.leader?'Распустить':'Покинуть',()=>command('rally_leave',{rally:r.id}),'',busy||me.fleet!==current());
-     if(r.leader&&r.status==='forming')button(c,'Начать совместный рейс',()=>command('rally_launch',{rally:r.id}),'primary',busy||(r.members?.length||0)<2);
+     if(r.leader&&r.status==='forming')button(c,'Начать совместный поход',()=>command('rally_launch',{rally:r.id}),'primary',busy||(r.members?.length||0)<2);
      if(r.leader&&r.status==='battle'){button(c,'Совместный залп',()=>command('rally_strike',{rally:r.id}),'danger',busy);if((live.claims||[]).some(z=>z.node===r.target)||(live.beacons||[]).some(z=>z.node===r.target))button(c,'Общий захват',()=>command('rally_capture',{rally:r.id}),'primary',busy);}
     }
     if(!d.rallies?.length)stageText(root,'Активных армий пока нет.');
@@ -1618,20 +1618,20 @@ const HarborUI=(()=>{
   }else if(stageView==='trade'){
    exchange25(root,f,d,busy,eligible,current);
   }else if(stageView==='contracts'){
-   stageText(root,'50 ежедневных заказов альянса. Один заказ — один участник, две точки доставки и возврат. Товары расходуются при отправлении, награда — после рейса.');
+   stageText(root,'50 ежедневных заказов альянса. Один заказ — один участник, две точки доставки и возврат. Товары расходуются при отправлении, награда — после похода.');
    const levels=document.createElement('div');levels.className='tech-nav';for(let i=1;i<=5;i++)button(levels,'Уровень '+i,()=>{contractTier=i;stagePanel(true)},contractTier===i?'primary':'');root.append(levels);
    if(!live.alliance)stageText(root,'Вступите в альянс для выполнения заказов.');const g=stageGrid(root);
-   for(const c of (d.contracts||[]).filter(z=>z.tier===contractTier)){const x=stageCard(g,c.name.replace('Доставка: ',''),'Товар: '+(window.KVG?.ITEM?.[c.item]?.n||c.item)+' · '+c.available+'/'+c.qty);line(x,'Награда: '+c.wood+' дерева / '+c.metal+' металла / '+c.crystal+' кристаллов · опыт '+c.xp);if(c.status){line(x,c.status==='complete'?'Доставлено альянсом':'В пути · '+timeLeft(c.eta));if(c.mine&&c.first)line(x,siteName(c.first)+' → '+siteName(c.second));}
-    else button(x,'Отправить армия №'+current(),()=>command('contract_start',{contract:c.id}),'primary',busy||!live.alliance||!eligible||!d.marketLevel||d.hall<c.hall||live.chapter<c.chapter||c.available<c.qty||f.hp<=0||totalCargo(f)>0);}
+   for(const c of (d.contracts||[]).filter(z=>z.tier===contractTier)){const x=stageCard(g,(window.KVG?.CONTRACT?.[c.id]?.n||c.name).replace('Доставка: ',''),'Товар: '+(window.KVG?.ITEM?.[c.item]?.n||c.item)+' · '+c.available+'/'+c.qty);line(x,'Награда: '+c.wood+' дерева / '+c.metal+' металла / '+c.crystal+' кристаллов · опыт '+c.xp);if(c.status){line(x,c.status==='complete'?'Доставлено альянсом':'В пути · '+timeLeft(c.eta));if(c.mine&&c.first)line(x,siteName(c.first)+' → '+siteName(c.second));}
+    else button(x,'Отправить армию №'+current(),()=>command('contract_start',{contract:c.id}),'primary',busy||!live.alliance||!eligible||!d.marketLevel||d.hall<c.hall||live.chapter<c.chapter||c.available<c.qty||f.hp<=0||totalCargo(f)>0);}
   }else if(stageView==='front'){
    const front=d.front;if(!front){stageText(root,'Межмировой фронт недоступен.');return;}
-   stageText(root,'Сезон '+front.cycle+' · до конца '+Math.max(0,Math.ceil((front.end-srv())/86400000))+' д. Четыре мира борются за шесть портов: время бесспорного контроля приносит очки миру и участникам.');
+   stageText(root,'Сезон '+front.cycle+' · до конца '+Math.max(0,Math.ceil((front.end-srv())/86400000))+' д. Четыре мира борются за шесть крепостей: время бесспорного контроля приносит очки миру и участникам.');
    const overview=document.createElement('div');root.append(overview);kvk17(overview,front,busy);
    const rank=stageCard(root,'Рейтинг миров');for(const q of front.ranking||[])line(rank,'Мир '+q.world.split('_').pop()+(q.world===live.world?' (ваш)':'')+' · '+Math.floor(q.score/1000)+' очков');
    for(const p of front.personal||[]){const c=stageCard(root,'Личный вклад · сезон '+p.cycle,Math.floor(p.score/1000)+' очков контроля · '+p.damage+' урона');button(c,p.claimed?'Награда получена':'Получить награду',()=>command('front_claim',{cycle:String(p.cycle)}),'primary',busy||p.claimed||(p.score<60000&&p.damage<100));}
    const dep=front.deployments?.find(z=>z.fleet===current());if(dep){const c=stageCard(root,'Армия №'+current()+' на фронте',dep.return?'Возвращается · '+timeLeft(dep.return):dep.arrival>srv()?'Прибытие · '+timeLeft(dep.arrival):'На посту · '+dep.hp+'/'+dep.maxHp+' HP');if(!dep.return)button(c,'Вернуться в порт',()=>command('front_return'),'primary',busy);}
    if(live.stage5){const map=document.createElement("div");overview.before(map);frontBoard(map,front,dep,busy,eligible);panel.scrollTop=scroll;return;}
-   const g=stageGrid(root);for(const s of front.sites||[]){const c=stageCard(g,s.name,'Вес контроля ×'+s.weight);line(c,Object.keys(s.forces||{}).length?Object.entries(s.forces).map(([w,n])=>'Мир '+w.split('_').pop()+': '+n+' фл.').join(' · '):'Нет прибывших армий');if(Object.keys(s.scores||{}).length)line(c,Object.entries(s.scores).map(([w,n])=>'Мир '+w.split('_').pop()+' '+Math.floor(n/1000)).join(' · '));
+   const g=stageGrid(root);for(const s of front.sites||[]){const c=stageCard(g,s.name,'Вес контроля ×'+s.weight);line(c,Object.keys(s.forces||{}).length?Object.entries(s.forces).map(([w,n])=>'Мир '+w.split('_').pop()+': '+n+' арм.').join(' · '):'Нет прибывших армий');if(Object.keys(s.scores||{}).length)line(c,Object.entries(s.scores).map(([w,n])=>'Мир '+w.split('_').pop()+' '+Math.floor(n/1000)).join(' · '));
     if(!dep)button(c,'Отправить выбранный армия',()=>command('front_deploy',{site:s.id}),'primary',busy||!eligible||!d.commandLevel||live.chapter<6||f.hp<=0);
     if(dep&&dep.site===s.id&&!dep.return&&dep.arrival<=srv())for(const e of s.enemies||[]){line(c,e.name+' · мир '+e.world.split('_').pop()+' · '+e.hp+'/'+e.maxHp+' HP');button(c,'Атаковать '+e.name,()=>command('front_attack',{enemy:e.id}),'danger',busy||dep.cooldown>srv()||e.cooldown>srv()||dep.hp<=0);}
    }
@@ -1648,7 +1648,7 @@ const HarborUI=(()=>{
  const allTabs35={global:['Общий','action_map'],coal:['Коалиция','action_alliance'],group:['Группы','action_rally'],profile:['Профиль','action_captain'],inbox:['Почта','action_mail'],moderate:['Жалобы','action_mail'],world:['Мир','action_map'],guild:['Альянс','action_alliance'],dm:['Личные','action_mail'],people:['Игроки','action_captain'],friends:['Друзья','action_rally'],rank:['Рейтинг','resource_crystal'],mail:['Донесения','action_quests'],wars:['Войны','stat_attack'],pin:['Метки','item_compass']};
  const tabs9={world:allTabs35.world,guild:allTabs35.guild,dm:allTabs35.dm,group:allTabs35.group,...allTabs35};
  const avatars20=['🦅','🦊','🐉','🦉','🦁','🐺','🐙','🐬'],frames20=['#c6d7dd','#ffce54','#4decca','#ff8592','#bf90ff','#72c3ff'];
- const stickers20=['⚓ В порт!','🚀 В атаку!','🛡️ Держим строй!','🔭 Вижу врага!','💎 Отличная добыча!','🏆 Победа!'];
+ const stickers20=['🏰 В город!','⚔️ В атаку!','🛡️ Держим строй!','🔭 Вижу врага!','💎 Отличная добыча!','🏆 Победа!'];
  Object.assign(msgCodes,{MUTED20:'Публикации временно ограничены',SLOW_CHAT:'До 5 сообщений за 10 секунд',ONLY_FRIENDS:'Можно выбрать только друзей'});
  let last20=0,read20={},search20='',lastScope20='',attach20=null;
  const extra=()=>live?.radio20||{messages:[],rooms:[],blocked:[]};
@@ -1743,7 +1743,7 @@ const HarborUI=(()=>{
   if(bio)line(parent.firstElementChild.nextElementSibling,bio)
  }
  function honours20(p){
-  return [[p.hall>=3,'🏗 Зодчий'],[p.wins>=1,'⚔ Первая победа'],[p.wins>=10,'🏅 Ас'],[p.chapter>=7,'🧭 Исследователь'],[p.tag,'⚓ Союзник']].filter(x=>x[0]).map(x=>x[1]).join(' · ')||'Пока нет медалей'
+  return [[p.hall>=3,'🏗 Зодчий'],[p.wins>=1,'⚔ Первая победа'],[p.wins>=10,'🏅 Ас'],[p.chapter>=7,'🧭 Исследователь'],[p.tag,'🏰 Союзник']].filter(x=>x[0]).map(x=>x[1]).join(' · ')||'Пока нет медалей'
  }
  const tray20=document.createElement('div');tray20.className='tray20';form9.before(tray20);
  function composer20(){
@@ -1933,7 +1933,7 @@ const HarborUI=(()=>{
    button(row('Сначала вступите в альянс'),'Альянсы',()=>{enterMenu49();$('atlasAllianceBtn').click()})
   }else if(chat||tab9==='pin'){
    if(tab9==='dm')button(list,'‹ К беседам',()=>open9('dm'));
-   if(tab9==='pin')row(pin9?'Метка · '+where9(pin9):'Выберите остров на карте и нажмите «Метка альянса»');
+   if(tab9==='pin')row(pin9?'Метка · '+where9(pin9):'Выберите точку на карте и нажмите «Метка альянса»');
    form9.hidden=tab9==='pin'?!pin9:tab9==='dm'&&(!person(peer9)?.token||person(peer9)?.blocked20);
    if(tab9==='dm'&&person(peer9)?.rel!=='friend')row('До ответа можно отправить одно сообщение в сутки.');
    entry.placeholder=tab9==='pin'?'Название метки':'Сообщение · '+(tab9==='dm'?nick(peer9):tabs9[tab9][0]);
@@ -2039,7 +2039,7 @@ const HarborUI=(()=>{
  async function refresh(initial=false){
   if(!active||loading||commandBusy)return;loading=true;const current=++turn;tickBusy=false;$('atlasReload').disabled=true;$('atlasStatus').textContent='Получаем карту с сервера…';
   try{const j=await request({op:'map'});if(!active||current!==turn)return;
-   if(!j.ok){$('atlasStatus').textContent=({MAP_LOCKED:'Карта откроется после 3-й главы.',WORLD_FULL:'В стартовом архипелаге нет свободных участков.',RATE_LIMIT:'Подождите несколько секунд и обновите карту.',NO_PORT:'Сначала создайте порт.'})[j.code]||'Карта пока недоступна.';return}
+   if(!j.ok){$('atlasStatus').textContent=({MAP_LOCKED:'Карта откроется после 3-й главы.',WORLD_FULL:'В стартовой области нет свободных участков.',RATE_LIMIT:'Подождите несколько секунд и обновите карту.',NO_PORT:'Сначала создайте порт.'})[j.code]||'Карта пока недоступна.';return}
    if(!Array.isArray(j.nodes)||!Array.isArray(j.regions)||!Array.isArray(j.edges)||!Array.isArray(j.cities))throw Error('snapshot');
    snapshot=j;nodes=new Map(j.nodes.map(n=>[n.id,n]));cities=new Map(j.cities.map(c=>[c.node,c]));
    $('atlasTitle').textContent=j.name+' · мир '+j.world.split('_').pop();$('atlasStatus').textContent='Подключаем экспедиционный армия…';$('atlasHome').disabled=!nodes.has(j.home);$('atlasOverview').disabled=false;
@@ -2089,7 +2089,7 @@ const HarborUI=(()=>{
  function front34(tab){choosing=false;frontMode=tab;openFront()}
  function search34(){
   if(choosing){openFront();tell('Выбор точки отменён');return}
-  const g=sheet34('Найти на карте','Выберите цель. Карта покажет ближайший открытый остров или город игрока.');
+  const g=sheet34('Найти на карте','Выберите цель. Карта покажет ближайший открытый участок или город игрока.');
   tile34(g,'beacon','Закладки',saved43,'Сохранённые города');
   tile34(g,'captain','Игроки',()=>open9('people'),'Ник или альянс');
   tile34(g,'friends','Мои друзья',()=>open9('friends'),'Статус и приглашения');
@@ -2099,7 +2099,7 @@ const HarborUI=(()=>{
    tile34(g,key,label,()=>choices.length?jump9(choices[0].id):tell('Пока нет открытых целей'),choices[0]?.name||'Нет доступных целей')
   }
   tile34(g,'map','Весь мир',overview,'Обзор архипелагов');
-  tile34(g,'search','Слои карты',()=>$('atlasFilter').parentElement.nextElementSibling.click(),'Фильтр островов')
+  tile34(g,'search','Слои карты',()=>$('atlasFilter').parentElement.nextElementSibling.click(),'Фильтр объектов')
  }
  const error44={TEAM:'Вступите в альянс',CHAPTER:'Требуется глава 6',DOME:'Участник или цель под защитой купола',WAR:'Нужна активная война с альянсом цели',FLEET:'Армия занят или сменил позицию',NO_ROUTE:'Нет доступного маршрута',MOVED:'Город переместился',EXISTS:'Сбор уже идёт',FEW:'Не набралось двух участников',EXPIRED:'Время сбора вышло',LEADER:'Командир отменил сбор',BUSY:'Вы уже участвуете в сборе',PORT_SAFE:'Город под защитой',RATE_LIMIT:'Слишком много команд'};
  let rows44=[],target44='',slot44=1,delay44=180,seq44=0,next44=0,timer44,working44=false,info44='',offset44=0;
@@ -2165,7 +2165,7 @@ const HarborUI=(()=>{
   if(!target44&&!activeRows.length)make(g,'p','Нет активных сборов. Выберите город противника на карте и нажмите «Сбор армий».');
   for(const r of [...activeRows,...rows44.filter(r=>r.status!=='forming').slice(-3).reverse()]){
    const c=make(g,'article'),members=r.members||[],joined=members.some(x=>x.mine);
-   make(c,'strong',r.city+' · '+members.length+' фл.');
+   make(c,'strong',r.city+' · '+members.length+' арм.');
    if(r.status==='forming')make(c,'b').dataset.until44=r.deadline;
    else make(c,'b',r.status==='sent'?'Выступили':'Отмена · '+(error44[r.reason]||'Цель или маршрут недоступны'));
    make(c,'p',members.map(x=>(x.chief?'★ ':'')+x.name+' · №'+x.slot+(x.mine?' (вы)':'')).join('  /  '));
@@ -2175,7 +2175,7 @@ const HarborUI=(()=>{
    }
    btn(c,'На карте',()=>{panel34.close();jump9(r.node)})
   }
-  btn(g,'Обновить',()=>list44(true));btn(g,'Рейды на острова',()=>{panel34.close();openStage('rallies')});clocks44()
+  btn(g,'Обновить',()=>list44(true));btn(g,'Совместные походы',()=>{panel34.close();openStage('rallies')});clocks44()
  }
  function show44(node=''){
   target44=node;slot44=live.fleet.no||1;delay44=180;info44='';
@@ -2198,7 +2198,7 @@ const HarborUI=(()=>{
  function more34(){
   const g=sheet34('Навигация',live?'Видимые армии · '+(live.others?.length||0)+'   •   '+(live.alliance?.name||'Без альянса'):'Подключение к карте');
   tile34(g,'map','Обновить',()=>refresh(!snapshot),'Запросить карту');
-  tile34(g,'journal','Задания',ready34(()=>openStage('journal')),'Бортовой журнал');
+  tile34(g,'journal','Задания',ready34(()=>openStage('journal')),'Журнал походов');
   tile34(g,'chest','События',ready34(()=>openStage('events')),'Турниры и награды');
   tile34(g,'captain','Полководцы',ready34(()=>openStage('captains')),'Назначение и таланты');
   tile34(g,'home','Переезд',ready34(()=>front34('city')),'Свободные участки');
