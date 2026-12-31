@@ -1543,7 +1543,7 @@ const HarborUI=(()=>{
   panel.scrollTop=scroll;
  }
  // Stage 9. Only server-confirmed data is displayed. User text never enters markup.
- let cityChat35=false;const radio=document.createElement('section'),radioBtn=document.createElement('button');
+ let cityMail37=false,cityChat35=false;const radio=document.createElement('section'),radioBtn=document.createElement('button');
  radio.id='skyRadio';radio.hidden=true;radio.setAttribute('aria-label','Связь');
  radioBtn.className='atlasBtn';radioBtn.id='radioBtn';radioBtn.textContent='Чат';radioBtn.disabled=true;
  $('atlasClose').before(radioBtn);el.append(radio);
@@ -1686,7 +1686,7 @@ const HarborUI=(()=>{
   marked9.clear();for(const m of s.feed)if(m.kind==='pin')marked9.add(m.loc);
   radioBtn.disabled=false;const recent36=stream20().filter(x=>channels20.includes(x.kind)).slice(-2).map(x=>({kind:x.kind,name:x.nick||nick(x.src),text:x.text,peer:x.kind==='group'?x.room:x.kind==='dm'?(x.src===s.me?x.dst:x.src):''}));
   paint36(peek36,recent36);
-  if(cityChat35){cityChat35=false;const row=city36._selected||city36._row;city36._selected=null;open9(row?.kind||'world',row?.peer||'')}
+  if(cityMail37){cityMail37=false;open9('inbox')}else if(cityChat35){cityChat35=false;const row=city36._selected||city36._row;city36._selected=null;open9(row?.kind||'world',row?.peer||'')}
   const fresh=s.mail.filter(x=>x.dst===s.me&&x.id>s.seen),count=unread20()+fresh.length+s.players.filter(x=>x.rel==='invite').length;
   radioBtn.textContent='Чат'+(count?' · '+count:'');
   const call=s.feed.filter(x=>x.src!==s.me&&x.kind==='pin'&&['Сбор на осаду','Нужны подкрепления'].includes(x.text)).pop();
@@ -1860,7 +1860,7 @@ const HarborUI=(()=>{
   finally{if(active&&current===turn){loading=false;$('atlasReload').disabled=false;tick(true)}}
  }
  function open(fetchSnapshot,back,researchScope=null,uid=null){
-  cityChat35=researchScope==='chat35';if(cityChat35)researchScope=null;book27=null;loading27=attempt27=false;section27='story';page27=0;tab25=0;filter25='all';bids25={};note25=tag25='';smith24='';slot24=0;mode23='fort';focus23=news23='';draft23={};tab22=0;boards22=null;notice22='';pick21=notice21=dest21='';show21=false;cat21='Всё';preview19=0;tactical18=false;seen18.clear();region15=0;target14='';date14='';draft14='';mode14='';page14=0;request=fetchSnapshot;onReturn=back;active=true;accountId=uid;nextPoll=0;pollFailures=0;chosenFleet=1;stageSignature='';const stage=typeof researchScope==='string'&&researchScope.startsWith('stage-');allianceView=researchScope==='season'?'season':researchScope==='alliance'?'alliance':'members';$('atlasAlliance').hidden=!researchScope||stage;$('atlasStage4').hidden=!stage;if(stage)stageView=researchScope.slice(6);snapshot=null;live=null;pending=loadPending();if(pending?.args?.fleet)chosenFleet=Number(pending.args.fleet);nodes.clear();cities.clear();filter='all';allianceSignature='';$('atlasFilter').value='all';$('atlasFilter').syncChoice();$('atlasTitle').textContent='Глобальная карта';$('atlasInfo').hidden=true;$('atlasHome').disabled=true;$('atlasOverview').disabled=true;el.hidden=false;resize();canvas.focus({preventScroll:true});if(stage)stagePanel(true);else if(researchScope)alliancePanel(true);refresh(true);clearInterval(poll);clearInterval(anim);poll=setInterval(()=>tick(),1000);anim=setInterval(()=>{if(active&&live&&!document.hidden){updateBar();if(live.others?.some(o=>o.status==='travel')||['travel','tow','rescued','trade','contract','mission'].includes(live.fleet?.status))drawSoon()}},180)
+  cityMail37=researchScope==='mail37';if(cityMail37)researchScope=null;cityChat35=researchScope==='chat35';if(cityChat35)researchScope=null;book27=null;loading27=attempt27=false;section27='story';page27=0;tab25=0;filter25='all';bids25={};note25=tag25='';smith24='';slot24=0;mode23='fort';focus23=news23='';draft23={};tab22=0;boards22=null;notice22='';pick21=notice21=dest21='';show21=false;cat21='Всё';preview19=0;tactical18=false;seen18.clear();region15=0;target14='';date14='';draft14='';mode14='';page14=0;request=fetchSnapshot;onReturn=back;active=true;accountId=uid;nextPoll=0;pollFailures=0;chosenFleet=1;stageSignature='';const stage=typeof researchScope==='string'&&researchScope.startsWith('stage-');allianceView=researchScope==='season'?'season':researchScope==='alliance'?'alliance':'members';$('atlasAlliance').hidden=!researchScope||stage;$('atlasStage4').hidden=!stage;if(stage)stageView=researchScope.slice(6);snapshot=null;live=null;pending=loadPending();if(pending?.args?.fleet)chosenFleet=Number(pending.args.fleet);nodes.clear();cities.clear();filter='all';allianceSignature='';$('atlasFilter').value='all';$('atlasFilter').syncChoice();$('atlasTitle').textContent='Глобальная карта';$('atlasInfo').hidden=true;$('atlasHome').disabled=true;$('atlasOverview').disabled=true;el.hidden=false;resize();canvas.focus({preventScroll:true});if(stage)stagePanel(true);else if(researchScope)alliancePanel(true);refresh(true);clearInterval(poll);clearInterval(anim);poll=setInterval(()=>tick(),1000);anim=setInterval(()=>{if(active&&live&&!document.hidden){updateBar();if(live.others?.some(o=>o.status==='travel')||['travel','tow','rescued','trade','contract','mission'].includes(live.fleet?.status))drawSoon()}},180)
  }
  function nearest(kind){const p=fleetPos(live?.fleet)||nodes.get(snapshot.home);if(!p)return;let best=null,d=Infinity;for(const n of nodes.values()){if(n.kind!==kind)continue;const x=Math.hypot(n.x-p.x,n.z-p.z);if(x<d){best=n;d=x}}if(best){filter='all';$('atlasFilter').value='all';$('atlasFilter').syncChoice();view={x:best.x,z:best.z,s:Math.max(minScale(),Math.min(.6,Math.min(W,H)/800))};clamp();select(best.id);drawSoon()}}
  function focusFleet(){const f=live?.fleet,p=fleetPos(f);if(!p)return;view={x:p.x,z:p.z,s:Math.max(minScale(),Math.min(.65,Math.min(W,H)/950))};clamp();select(f.node);drawSoon()}
@@ -1974,5 +1974,29 @@ const HarborUI=(()=>{
  paint36(peek36,[]);paint36(city36,[]);
  city36.addEventListener('click',e=>{city36._selected=e.target.closest('.peekLine36')?._row||city36._row},true);
  peek36.onclick=e=>{if(!live)return tell('Подключаем чат…');const row=e.target.closest('.peekLine36')?._row||peek36._row;open9(row?.kind||'world',row?.peer||'')};
+ function shortcuts37(parent,city){
+  const wrap=document.createElement('div'),row=document.createElement('nav'),arrow=document.createElement('button');
+  wrap.className='short37';row.id=city?'portRow37':'mapRow37';row.setAttribute('aria-label','Быстрое меню');
+  arrow.type='button';arrow.className='toggle37';arrow.setAttribute('aria-controls',row.id);
+  arrow.innerHTML='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M22 5 10 16l12 11" fill="none" stroke="#ffdf85" stroke-linecap="round" stroke-linejoin="round" stroke-width="5"/></svg>';
+  function show(on){row.hidden=!on;arrow.setAttribute('aria-expanded',String(on));arrow.ariaLabel=on?'Свернуть меню':'Открыть меню'}
+  show(false);arrow.onclick=()=>show(row.hidden);
+  wrap.append(row,arrow);parent.append(wrap);
+  document.addEventListener('pointerdown',e=>{if(!row.hidden&&!wrap.contains(e.target))show(false)},true);
+  document.addEventListener('keydown',e=>{if(!row.hidden&&e.key==='Escape'){e.stopPropagation();show(false);arrow.focus()}},true);
+  for(const [key,title,scope,run] of [
+   ['chest','Инвентарь','stage-bag',()=>bag35.click()],
+   ['captain','Капитаны','stage-captains',()=>openStage('captains')],
+   ['alliance','Альянс','alliance',()=>$('atlasAllianceBtn').click()],
+   ['mail','Почта','mail37',()=>open9('inbox')],
+   ['more','Настройки','settings',null]
+  ])tile34(row,key,title,()=>{
+   show(false);
+   if(city||!run)return window.portShortcut37(scope);
+   if(!live)return tell('Получаем данные карты…');
+   hide9();$('atlasInfo').hidden=true;selected=null;run()
+  })
+ }
+ shortcuts37(el,false);shortcuts37($('hud'),true);
  window.KVAtlas={open,close,preview36:rows=>paint36(city36,rows),invite34:id=>{invited=id}};
 })();
