@@ -5,7 +5,7 @@
 const R = KVR, $ = id => document.getElementById(id);
 // Защищённый сервер — основной. Прежний мир только по ?legacy=1, отдельно.
 const AUTHORITY = new URLSearchParams(location.search).get('legacy') !== '1';
-const VER = AUTHORITY ? '0.37.5 · вместе в небе' : '0.8 · прежний мир';
+const VER = AUTHORITY ? '0.38.0 · Земля' : '0.8 · прежний мир';
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ROM = ['—', 'I', 'II', 'III', 'IV', 'V',...Array.from({length:20},(_,i)=>String(i+6))];
 let OFF = 0, serverClock = 0, serverPerf = 0; const now = () => AUTHORITY && serverClock ? serverClock + Math.max(0,performance.now()-serverPerf) : Date.now() + OFF;
@@ -309,7 +309,7 @@ const DECO = [[0, 'tr1', 'live/tree_deciduous', [19, 0, -12.6], 0, 1.15, 'env_tr
 /* ---------- аккаунты (Supabase Auth; тот же сервер и те же учётные записи, что были у «Короны») ---------- */
 const SB_URL = 'https://qbmgppgibffqimfaqcrf.supabase.co', SB_KEY = 'sb_publishable_CmILbfYqJrjom8irS3nVSA_0fobAkh4', AKEY = 'epoha-auth', LKEY = 'kv-save';
 function sGet() { try { return JSON.parse(localStorage.getItem(AKEY) || 'null'); } catch (e) { return null; } }
-function sSet(x) { SESS = x; try { x ? localStorage.setItem(AKEY, JSON.stringify(x)) : localStorage.removeItem(AKEY); } catch (e) { } }
+function sSet(x) { if(!x||x.id!==SESS?.id)window.World35?.close(); SESS = x; try { x ? localStorage.setItem(AKEY, JSON.stringify(x)) : localStorage.removeItem(AKEY); } catch (e) { } }
 async function sbAuth(path, body, tok, method = 'POST') {
   const h = { 'Content-Type': 'application/json', apikey: SB_KEY }; if (tok) h.Authorization = 'Bearer ' + tok;
   const r = await fetch(SB_URL + '/auth/v1/' + path, { method, headers: h, body: JSON.stringify(body || {}) }); let j = {}; try { j = await r.json(); } catch (e) { } return { ok: r.ok, status: r.status, j };
@@ -414,7 +414,7 @@ async function cloudPull() { const rows = await sbRest('GET', 'saves?select=data
 /* одна игра — одно устройство: кто зашёл последним, тот и играет */
 async function otherDev() { try { const r = await sbRest('GET', 'saves?select=dev:data->>dev&limit=1'); const d = r && r[0] && r[0].dev; return d && d !== DEV; } catch (e) { return false; } }
 function kick() {
-  if (KICKED) return; KICKED = 1; cloudDirty = 0; const o = document.createElement('div'); o.id = 'kicked';
+  if (KICKED) return; window.World35?.close(); KICKED = 1; cloudDirty = 0; const o = document.createElement('div'); o.id = 'kicked';
   o.innerHTML = '<div class="pan"><div class="body" style="padding:1.6rem"><h3>Игра открыта на другом устройстве</h3><p>Чтобы прогресс не потерялся, играть можно только в одном месте. Здесь игра остановлена.</p><div class="acts"><button class="btn go" id="kickBtn">Играть здесь</button></div></div></div>';
   document.body.appendChild(o); $('kickBtn').onclick = () => { try { localStorage.removeItem(LKEY); } catch (e) { } location.reload(); };
 }
@@ -685,11 +685,11 @@ function live() {
 }
 const pbar = (t0, end) => `<span class="pb" data-t0="${t0}" data-end="${end}"><i></i><b></b></span>`;
 function show30(){
- if(G3)G3D.show(document.hidden||!$('atlas').hidden?null:!$('mission').hidden?'mission':view);
+ if(G3)G3D.show(document.hidden||$('earth35')?.open||!$('atlas').hidden?null:!$('mission').hidden?'mission':view);
 }
 new MutationObserver(show30).observe($('atlas'),{attributes:true,attributeFilter:['hidden']});
 document.addEventListener('visibilitychange',show30);
-function frame(t) { if (started && S && !document.hidden) {
+function frame(t) { if (started && S && !document.hidden && !$('earth35')?.open) {
     if(window.Sky28)try { Sky28.frame(t,S,view,G3,camP.c,PLOT,R,now(),CLOUDS,SESS?.id,p2w,ship3); }
     catch(err){ console.warn('Atmosphere disabled',err); Sky28.stop(); window.Sky28=null; }
      if ($('atlas').hidden) { if (view === 'map') { placeShip(); fxWake(); } if (!$('mission').hidden) gangMove(); } } requestAnimationFrame(frame); }
@@ -947,7 +947,7 @@ function header38(j){
 window.mapHeader38=header38;
 function renderRes(){header38()}
 function renderHud() {
-  $('worldButton').querySelector('span').textContent=S.chapter<4?'Мир · гл. 4':'Мир';
+  $('worldButton').querySelector('span').textContent='Мир';
   $('worldButton').hidden=!AUTHORITY||!$('mission').hidden;
   $('quick35').hidden=$('worldButton').hidden||S.chapter<4;
   $('portZoom').hidden = view !== 'port' || !$('mission').hidden;
@@ -1009,12 +1009,22 @@ async function openWorld(researchScope=null) {
  }
  closeSheet();KVAtlas.open(payload=>secureFetch(payload,["map_tick","map_action"].includes(payload.op)?"kv-wing":"kv-game"),()=>{toPort();secureSync();},researchScope,SESS?.id);
 }
-$('worldButton').onclick=()=>openWorld();
+$('worldButton').onclick=()=>{
+ if(!AUTHORITY||!S||!SESS?.id)return;
+ if(new URLSearchParams(location.search).has('crew34'))return openWorld();
+ if(!window.World35||!window.Map35||!window.Earth35||!window.March35){toast('Загрузите карту при подключении к сети.',1);return}
+ closeSheet();
+ const active35=SESS.id;
+ World35.open(payload=>{
+  if(SESS?.id!==active35)throw Error('no token');
+  return sbRest('POST','rpc/world35',{payload});
+ },()=>openWorld(),()=>$('hero38')?.querySelector('img')?.getAttribute('src'),show30);
+};
 let owner36='',busy36=false,next36=0;
 async function poll36(){
  const id=SESS?.id||'';
  if(owner36!==id){owner36=id;next36=0;window.KVAtlas?.preview36([])}
- if(!id||busy36||$('harborChat')?.open||document.hidden||!navigator.onLine||!$('atlas').hidden||!$('quick35').getClientRects().length||Date.now()<next36)return;
+ if(!id||busy36||$('earth35')?.open||$('harborChat')?.open||document.hidden||!navigator.onLine||!$('atlas').hidden||!$('quick35').getClientRects().length||Date.now()<next36)return;
  busy36=true;
  try{
   const rows=await sbRest('POST','rpc/chat_preview36',{});
@@ -1488,7 +1498,7 @@ function myCard() { const tr = S.ship.trip, e = tr && tr.t[tr.t.length - 1]; ret
 function stamp(run) { if (run) { const t = now(); run.homeAt = run.home_ms == null ? null : t + run.home_ms; run.members.forEach(m => { m.at = t + m.eta_ms; }); } return run; }   // сроки сервера → наши часы
 function skyTake(run) { if (SKY && run && SKY.assist && SKY.assist.id === run.id) { SKY.assist = AS = stamp(run); renderMission.sig = ''; render(); } }
 async function skySync() {
-  if(AUTHORITY){if(Date.now()-secureAt<(!$('atlas').hidden&&!AS&&!SKY?.run?15000:2500))return;return secureSync();}
+  if(AUTHORITY){if(Date.now()-secureAt<((!$('atlas').hidden||$('earth35')?.open)&&!AS&&!SKY?.run?15000:2500))return;return secureSync();}
   if (!started || !S || KICKED || !SESS || skyBusy || (skyOK === false && Date.now() - skyAt < 60000)) return;
   skyBusy = true; skyAt = Date.now();
   try { const r = await rpc('kv_sync', { p: myCard() }); if (r && r.ok) { skyOK = true; skyOff = Date.now() - r.now; stamp(r.run); stamp(r.assist); SKY = r; onSky(); } }
