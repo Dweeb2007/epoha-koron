@@ -219,7 +219,7 @@ function setup({root,get,send,srv,sprite,node,busy,tell}){
  }
  const positions=new Map();
  let raf,aim='',auto=false,units=[],last=0,after=0,point=null,from='',page=0;
- function close(){positions.clear();box.hidden=true;cancelAnimationFrame(raf);auto=false;point=null;aim='';panel.hidden=true}
+ function close(){positions.clear();box.hidden=true;canvas.width=canvas.height=1;cancelAnimationFrame(raf);auto=false;point=null;aim='';panel.hidden=true}
  function open(){if(!get()?.fleet?.wing)return tell('Эскадра загружается');close();box.hidden=false;from=get().fleet.node;page=0;last=0;raf=requestAnimationFrame(render)}
  let flare=-10000;
  function fire(){const o=units.find(z=>z.id===aim&&z.red);if(!o||busy())return;
@@ -243,9 +243,9 @@ function setup({root,get,send,srv,sprite,node,busy,tell}){
   c.fillStyle='#122138';c.fillRect(x-w/2,y+8,w,5);c.fillStyle=red?'#ff6754':'#69ed86';c.fillRect(x-w/2,y+8,w*hp,4)
  }
  function render(t){
-  if(box.hidden)return;raf=requestAnimationFrame(render);if(t-last<33||document.hidden)return;last=t;
+  if(box.hidden)return;raf=requestAnimationFrame(render);if(t-last<(window.Mobile30?.eco()?48:33)||document.hidden)return;last=t;
   const j=get(),f=j?.fleet,w=f?.wing;if(!w)return close();
-  const W=box.clientWidth,H=box.clientHeight,d=Math.min(2,devicePixelRatio||1);
+  const W=box.clientWidth,H=box.clientHeight,d=window.Mobile30?.ratio(W,H)||Math.min(2,devicePixelRatio||1);
   if(canvas.width!==Math.round(W*d)||canvas.height!==Math.round(H*d)){canvas.width=Math.round(W*d);canvas.height=Math.round(H*d)}
   c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,H);
   const now=srv(),here=f.node,stationary=['idle','capture','combat'].includes(f.status),cap=j.capture?.find(x=>x.node===here&&x.end>now);

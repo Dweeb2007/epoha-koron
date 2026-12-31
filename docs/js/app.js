@@ -5,7 +5,7 @@
 const R = KVR, $ = id => document.getElementById(id);
 // Защищённый сервер — основной. Прежний мир только по ?legacy=1, отдельно.
 const AUTHORITY = new URLSearchParams(location.search).get('legacy') !== '1';
-const VER = AUTHORITY ? '0.29 · голос неба' : '0.8 · прежний мир';
+const VER = AUTHORITY ? '0.30 · мобильная версия' : '0.8 · прежний мир';
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ROM = ['—', 'I', 'II', 'III', 'IV', 'V',...Array.from({length:20},(_,i)=>String(i+6))];
 let OFF = 0, serverClock = 0, serverPerf = 0; const now = () => AUTHORITY && serverClock ? serverClock + Math.max(0,performance.now()-serverPerf) : Date.now() + OFF;
@@ -455,7 +455,7 @@ function secureApply(j,boot=false) {
   if(j.revision<secureRevision)return;
   if(j.state&&(!R.ok(j.state)||j.state.uid!==SESS?.id))throw Error('BAD_SNAPSHOT');
   secureRevision=j.revision;serverClock=j.serverTime;serverPerf=performance.now();secureLegacy=!!j.legacy;
-  secureReady=true;pulled=true;secureAt=Date.now();cloudAt=secureAt;cloudErr='';
+  retry30=fail30=0;secureReady=true;pulled=true;secureAt=Date.now();cloudAt=secureAt;cloudErr='';
   S=j.state||null;if(S)secureCache();
   if(j.sky){skyOK=true;skyOff=Date.now()-j.sky.now;stamp(j.sky.run);stamp(j.sky.assist);SKY=j.sky;}
   if(started&&S&&!boot){onEvents(j.events||[]);if(SKY)onSky();else render();}
@@ -486,13 +486,15 @@ async function secureStart() {
     return null;
   }finally{secureBusy=false;}
 }
+let retry30=0,fail30=0;
+addEventListener('online',()=>{retry30=fail30=0});
 async function secureSync(){
-  if(!started||!S||!SESS||secureBusy||document.hidden)return;
+  if(!started||!S||!SESS||secureBusy||document.hidden||navigator.onLine===false||Date.now()<retry30)return;
   secureBusy=true;
   try{
     await secureRecover();
     const j=await secureFetch({op:'sync'});if(!j.ok)throw Error('NET');secureApply(j);
-  }catch{secureReady=false;cloudErr='нет связи · только просмотр';}
+  }catch{retry30=Date.now()+Math.min(30000,2000*2**Math.min(4,fail30++));secureReady=false;cloudErr='нет связи · только просмотр';}
   finally{secureBusy=false;}
 }
 async function secureAction(payload){
@@ -582,7 +584,7 @@ function init3d() {   // включаем 3D-сцены; если видеока
   if (!G3) { $('pbg').src = 'kv/bg/port.webp'; return; }
   G3D.resize(); camP.c.mx = .1; camP.c.my = .22;
   $('load').hidden = false; const t0 = Date.now(), iv = setInterval(() => { if (!G3D.busy() || Date.now() - t0 > 9000) { clearInterval(iv); $('load').hidden = true; } }, 200);
-  setTimeout(() => G3D.preload(['campaign/kromka_station', 'ships/repair_tug', 'props/spare_engine', 'props/tow_cable', 'world/city_blue', 'world/relay_beacon', 'world/metal_node', 'campaign/empty_dock', 'characters/postal_worker', 'characters/shipwright', 'characters/dock_engineer', 'characters/lea', 'characters/passenger_m', 'characters/passenger_f', 'characters/dockworker', 'decor/storm_cloud', 'decor/wooden_pier', 'buildings/construction_site', 'buildings/warehouse_t1']), 2500);
+  setTimeout(() => (!window.Mobile30||Mobile30.preload()) && G3D.preload(['campaign/kromka_station', 'ships/repair_tug', 'props/spare_engine', 'props/tow_cable', 'world/city_blue', 'world/relay_beacon', 'world/metal_node', 'campaign/empty_dock', 'characters/postal_worker', 'characters/shipwright', 'characters/dock_engineer', 'characters/lea', 'characters/passenger_m', 'characters/passenger_f', 'characters/dockworker', 'decor/storm_cloud', 'decor/wooden_pier', 'buildings/construction_site', 'buildings/warehouse_t1']), 2500);
 }
 function enter(claim) {
   $('splash').hidden = true; $('splash').classList.remove('ob', 'kb'); $('onb').hidden = true; $('game').hidden = false; document.body.classList.add('ingame');
@@ -591,7 +593,7 @@ function enter(claim) {
   const ev = AUTHORITY?[]:R.advance(S, now()); locSave(); camP.c.s = 0; camP.fit(); portCenter(); render(); onEvents(ev, true);
   if (SESS && !AUTHORITY) { cloudDirty = 1; cloudPush(true, false, claim); } if(AUTHORITY&&SKY)onSky();
   setTimeout(preload, 600); unreadWas = S.mail.filter(m => !m.read).length; if (SOK) setTimeout(() => SND.preload(['ui_click', 'ui_open', 'ui_close', 'ui_page', 'ui_confirm', 'ui_error', 'ui_quest', 'ui_reward']), 1500);
-  if (G3) setTimeout(() => { const C = KS.CH[S.chapter]; if (C) G3D.preload(Object.keys(C.nodes).map(k => C.nodes[k].m)); }, 2500);
+  if (G3) setTimeout(() => { if(window.Mobile30&&!Mobile30.preload())return; const C = KS.CH[S.chapter]; if (C) G3D.preload(Object.keys(C.nodes).map(k => C.nodes[k].m)); }, 2500);
 }
 
 /* ---------- команды и время ---------- */
@@ -632,8 +634,8 @@ function onEvents(ev, boot) {
 }
 let lastW = '', lastProdPush = 0;
 function tick() {
-  if (!S || !started || KICKED) return;
-  if(AUTHORITY){if(MS.until&&now()>=MS.until){MS.until=0;MS.found=true;render();}live();return;}
+  if (!S || !started || KICKED || document.hidden) return;
+  if(AUTHORITY){if(MS.until&&now()>=MS.until){MS.until=0;MS.found=true;render();}if($('atlas').hidden)live();return;}
   const ev = R.advance(S, now());
   if (ev.length) { onEvents(ev); dirty(); render(); }
   else {
@@ -650,10 +652,15 @@ function live() {
   document.querySelectorAll('.pb[data-end]').forEach(e => { const t0 = +e.dataset.t0, en = +e.dataset.end, k = Math.min(1, Math.max(0, (t - t0) / Math.max(1, en - t0))); e.firstElementChild.style.width = (k * 100) + '%'; e.lastElementChild.textContent = fmt((en - t) / 1000); });
 }
 const pbar = (t0, end) => `<span class="pb" data-t0="${t0}" data-end="${end}"><i></i><b></b></span>`;
-function frame(t) { if (started && S) {
+function show30(){
+ if(G3)G3D.show(document.hidden||!$('atlas').hidden?null:!$('mission').hidden?'mission':view);
+}
+new MutationObserver(show30).observe($('atlas'),{attributes:true,attributeFilter:['hidden']});
+document.addEventListener('visibilitychange',show30);
+function frame(t) { if (started && S && !document.hidden) {
     if(window.Sky28)try { Sky28.frame(t,S,view,G3,camP.c,PLOT,R,now(),CLOUDS,SESS?.id,p2w,ship3); }
     catch(err){ console.warn('Atmosphere disabled',err); Sky28.stop(); window.Sky28=null; }
-     if (view === 'map') { placeShip(); fxWake(); } if (!$('mission').hidden) gangMove(); } requestAnimationFrame(frame); }
+     if ($('atlas').hidden) { if (view === 'map') { placeShip(); fxWake(); } if (!$('mission').hidden) gangMove(); } } requestAnimationFrame(frame); }
 requestAnimationFrame(frame);
 
 /* ---------- камера сцены: тянуть пальцем, щипок или колесо — масштаб ---------- */
@@ -711,11 +718,12 @@ const portZoom = k => {
 };
 $('portZoomOut').onclick = () => portZoom(1 / 1.2);
 $('portZoomIn').onclick = () => portZoom(1.2);
-addEventListener('resize', () => { if (!started) return; if (G3) G3D.resize(); if (view === 'port') {
+const fit30=() => { if (!started) return; if (G3) G3D.resize(); if (view === 'port') {
   const ratio = camP.c.s / camP.c.def || 1;
   camP.c.s = 0; camP.fit();
   camP.c.s = camP.c.def * ratio; portCenter();
-} else { camM.c.s = 0; camM.fit(); mapHome(); } });
+} else { camM.c.s = 0; camM.fit(); mapHome(); } };
+addEventListener('resize',window.Mobile30?Mobile30.resize(fit30):fit30);
 
 /* ---------- куда ведёт текущее задание ---------- */
 function hintKey() {
@@ -748,7 +756,7 @@ function render() {
   if (!started || !S) return;
   const site = !AS && atSite() && !siteMap, inM = !!AS || (S.ship.at === 'K' && !S.ship.trip) || site, sv = site && R.story(S), calm = site && !(sv && sv.step && sv.step.at === S.ship.at && sv.step.fx === 'storm');
   $('game').classList.toggle('inm', inM); $('mission').hidden = !inM; $('mission').classList.toggle('calm', !!calm);
-  if (G3) { G3D.show(inM ? 'mission' : view); $('sky').className = inM && !calm ? 'storm' : ''; }
+  if (G3) { show30(); $('sky').className = inM && !calm ? 'storm' : ''; }
   const pv = $('port').hidden, mv = $('map').hidden; $('port').hidden = view !== 'port' || (G3 && inM); $('map').hidden = view !== 'map' || (G3 && inM);
   if (view === 'port' && pv) { const oldDef = camP.c.def; camP.fit(); if (oldDef !== camP.c.def) { camP.c.s *= camP.c.def / oldDef; portCenter(); } } if (view === 'map' && mv) { camM.fit(); if (!camM.inited) { camM.inited = 1; mapHome(); } }
   if (inM) renderMission();
@@ -1250,7 +1258,7 @@ function myCard() { const tr = S.ship.trip, e = tr && tr.t[tr.t.length - 1]; ret
 function stamp(run) { if (run) { const t = now(); run.homeAt = run.home_ms == null ? null : t + run.home_ms; run.members.forEach(m => { m.at = t + m.eta_ms; }); } return run; }   // сроки сервера → наши часы
 function skyTake(run) { if (SKY && run && SKY.assist && SKY.assist.id === run.id) { SKY.assist = AS = stamp(run); renderMission.sig = ''; render(); } }
 async function skySync() {
-  if(AUTHORITY){if(Date.now()-secureAt<2500)return;return secureSync();}
+  if(AUTHORITY){if(Date.now()-secureAt<(!$('atlas').hidden&&!AS&&!SKY?.run?15000:2500))return;return secureSync();}
   if (!started || !S || KICKED || !SESS || skyBusy || (skyOK === false && Date.now() - skyAt < 60000)) return;
   skyBusy = true; skyAt = Date.now();
   try { const r = await rpc('kv_sync', { p: myCard() }); if (r && r.ok) { skyOK = true; skyOff = Date.now() - r.now; stamp(r.run); stamp(r.assist); SKY = r; onSky(); } }

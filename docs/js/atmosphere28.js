@@ -49,10 +49,11 @@ function ward(id,d){if(!d)return;if(id!==wardId)burning=false;wardId=id;fire=d.f
 const skies=['clear','mist','clear','rain','storm','rain','clear','mist'];
 function frame(ms,S,view,gl,cam,plots,R,now,clouds,id,p2w,ship3){
  if(document.hidden||ms-last<32)return;
- const atlas=!$('atlas').hidden,quiet=still(),eco=cfg.quality==='eco'||(cfg.quality==='auto'&&gl&&G3D.stat().q>=2);
+ const atlas=!$('atlas').hidden,quiet=still(),eco=window.Mobile30?.eco()||cfg.quality==='eco'||(cfg.quality==='auto'&&gl&&G3D.stat().q>=2);
  const gap=atlas?180:cfg.quality==='eco'?48:30;
  if(gl&&gap!==rate){G3D.rate(gap);rate=gap}
  if(ms-last<(quiet?90:eco?65:40))return;
+ if(atlas&&(!$('atlasStage4').hidden||!$('atlasAlliance').hidden||$('wing8')&&!$('wing8').hidden)){cv.hidden=true;last=ms;return;}
  last=ms;
  cv.hidden=!atlas&&!$('mission').hidden;if(cv.hidden)return;
  const root=$(atlas?'atlas':'game');
@@ -136,5 +137,5 @@ function frame(ms,S,view,gl,cam,plots,R,now,clouds,id,p2w,ship3){
   glow(c,x,0,h*.6,'#cceaff',a*.48);c.strokeStyle=`rgba(245,250,255,${a})`;c.lineWidth=2;c.beginPath();c.moveTo(x,0);c.lineTo(x-22,h*.12);c.lineTo(x-6,h*.11);c.lineTo(x-38,h*.23);c.stroke();c.lineWidth=1
  }
 }
-window.Sky28={climate:()=>climate,frame,menu,set,event,ward,busy,tier,flicker:i=>still()?0:.08*Math.sin(performance.now()*.008+i),stop(){cv.remove();window.G3D?.rate(30)}};
+window.Sky28={quality:()=>cfg.quality,climate:()=>climate,frame,menu,set,event,ward,busy,tier,flicker:i=>still()?0:.08*Math.sin(performance.now()*.008+i),stop(){cv.remove();window.G3D?.rate(30)}};
 })();
