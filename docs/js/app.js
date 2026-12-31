@@ -5,7 +5,7 @@
 const R = KVR, $ = id => document.getElementById(id);
 // Защищённый сервер — основной. Прежний мир только по ?legacy=1, отдельно.
 const AUTHORITY = new URLSearchParams(location.search).get('legacy') !== '1';
-const VER = AUTHORITY ? '0.37.1 · вместе в небе' : '0.8 · прежний мир';
+const VER = AUTHORITY ? '0.37.2 · вместе в небе' : '0.8 · прежний мир';
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ROM = ['—', 'I', 'II', 'III', 'IV', 'V',...Array.from({length:20},(_,i)=>String(i+6))];
 let OFF = 0, serverClock = 0, serverPerf = 0; const now = () => AUTHORITY && serverClock ? serverClock + Math.max(0,performance.now()-serverPerf) : Date.now() + OFF;
@@ -1014,7 +1014,7 @@ let owner36='',busy36=false,next36=0;
 async function poll36(){
  const id=SESS?.id||'';
  if(owner36!==id){owner36=id;next36=0;window.KVAtlas?.preview36([])}
- if(!id||busy36||document.hidden||!navigator.onLine||!$('atlas').hidden||!$('quick35').getClientRects().length||Date.now()<next36)return;
+ if(!id||busy36||$('harborChat')?.open||document.hidden||!navigator.onLine||!$('atlas').hidden||!$('quick35').getClientRects().length||Date.now()<next36)return;
  busy36=true;
  try{
   const rows=await sbRest('POST','rpc/chat_preview36',{});
