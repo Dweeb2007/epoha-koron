@@ -1246,15 +1246,29 @@ window.Map35=function(canvas,onPick=()=>{},onMove=()=>{}){
     marchHits.push({obj:o,x,y,r:9});
     continue
    }
+   const size=bounded((use3?19:17)*z,31,use3?Math.min(Math.min(w,h)*.45,238):85),r=size/140;
+   // Separate rally members and defenders by their projected formation size,
+   // not a fixed 33px radius. The authoritative coordinates and routes stay intact.
+   const gap=Math.max(33,size*.76),clear=(px,py)=>packed.every(p=>Math.hypot(px-p[0],(py-p[1])*1.45)>=gap);
+   const pad=Math.min(size*.33,Math.min(w,h)*.12);
    let u=x,v=y;
    if(!moving&&o.target)u+=(o.tx>=o.x?-1:1)*bounded(13*z,32,88);
-   for(let i=0;i<8&&packed.some(p=>Math.hypot(u-p[0],v-p[1])<33);i++){
-    const sign=i%2===0?1:-1;
-    u=x+sign*(35+14*Math.floor(i/2));v=y+(i%3-1)*27
+   if(!clear(u,v)){
+    let found=false;
+    for(let ring=1;ring<=4&&!found;ring++){
+     const samples=8*ring;
+     for(let i=0;i<samples;i++){
+      const theta=i*Math.PI*2/samples;
+      const px=x+Math.cos(theta)*gap*ring,py=y+Math.sin(theta)*gap*ring/1.45;
+      if(px<pad||px>w-pad||py<pad||py>h-pad||!clear(px,py))continue;
+      u=px;v=py;found=true;break
+     }
+    }
+    // At extreme crowding a selectable marker is preferable to overlapping models.
+    if(!found){spot(ctx,x,y,5.2,'#fffac9');spot(ctx,x,y,4,color);marchHits.push({obj:o,x,y,r:9});continue}
    }
    packed.push([u,v]);
    if(u!==x||v!==y){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.lineWidth=1.5;ctx.strokeStyle=color;ctx.stroke()}
-   const size=bounded((use3?19:17)*z,31,use3?Math.min(Math.min(w,h)*.45,238):85),r=size/140;
    if(own||active){ctx.strokeStyle=active?'#fff495':'#84e3ff';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(u,v,r*80,r*32,0,0,Math.PI*2);ctx.stroke()}
    if(use3){const shown=view3.army(u,v,size,bounded(+o.kind||0,0,3),own?'blue':friendly(o)?'ally':'red',Math.atan2(o.tx-o.x,o.ty-o.y),o,fighting?'fight':moving?'walk':'idle',ms);if(!shown){spot(ctx,u,v,5.2,'#fffac9');spot(ctx,u,v,4,color)}}
    else drawSquad(ctx,u,v,sky.reduced?0:ms/1000,friendly(o)?'blue':'red',o.kind,o.tx>=o.x?1:-1,fighting?'fight':moving?'walk':'idle',r);

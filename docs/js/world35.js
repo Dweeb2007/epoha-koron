@@ -135,7 +135,7 @@ window.World35={close:()=>current?.(),open:async(rpc,legacy,portrait,scene)=>{
   }
   airTimer=setInterval(paintWeather,80)
  }
- let data,dead=false,panel='',country=3,code=rawCode(),tick,toastId,job=null,busy=false,last=0,until=0,target=null,redirect=0,layer='all',read=0,failed=false;
+ let armyPanelState='',data,dead=false,panel='',country=3,code=rawCode(),tick,toastId,job=null,busy=false,last=0,until=0,target=null,redirect=0,layer='all',read=0,failed=false;
  const now=()=>data?data.now+performance.now()-last:0,
  mine=()=>data.marches.filter(m=>m.pid===data.me),
  myRallies=()=>data.marches.filter(m=>m.team===data.self.team&&m.mode==='rally'&&m.id===m.raid),
@@ -196,6 +196,13 @@ window.World35={close:()=>current?.(),open:async(rpc,legacy,portrait,scene)=>{
   if(!march(redirect))redirect=0;el('.retarget').hidden=!redirect;
   if(panel==='chat')fillChat();
   if(panel==='armies'||panel==='team'&&!el('input:focus')){const pos=el('.inner').scrollTop;panel==='team'?team():armies();el('.inner').scrollTop=pos}
+  // A rally may leave or a battle finish while the player is reading this panel.
+  // Use the latest server snapshot; never offer an expired join or recall.
+  if(panel==='army'){
+   const m=march(target?.id),signature=m?armyState(m):'';
+   if(!m||signature!==armyPanelState){const pos=el('.inner').scrollTop;army(m);if(el('.inner'))el('.inner').scrollTop=pos}
+   else target=m
+  }
   timers()
  }
  const timer=m=>m.eta>m.started?`<small data-eta="${m.eta}"></small>`:'';
@@ -274,8 +281,12 @@ window.World35={close:()=>current?.(),open:async(rpc,legacy,portrait,scene)=>{
   `<p>${a.length?'Выберите отряд, чтобы отдать приказ.':'Коснитесь лагеря, крепости или участка земли. Можно отправить две армии.'}</p>
   ${btn('quick','Быстрый приказ','primary')}${btn('hq','Город и лазарет')}`,'right')
  }
+ function armyState(m){return JSON.stringify([m.id,m.mode,m.target,m.eta,m.count,m.composition,m.raid,
+   data.marches.filter(x=>m.raid&&x.raid===m.raid).map(x=>[x.id,x.pid,x.mode]),
+   m.team,data.self.team,m.pid,name(dest(m))])}
  function army(m){
   if(!m)return armies();
+  armyPanelState=armyState(m);
   const own=m.pid===data.me,join=m.mode==='rally'&&m.team===data.self.team&&!mine().some(y=>y.raid===m.raid),canMove=own&&!m.raid&&['walk','idle','guard','farm'].includes(m.mode);
   const currentPoint=()=>{
    const a=march(m.id)||m,moving=a.mode==='walk'||a.mode==='back',waiting=a.mode==='rally';
