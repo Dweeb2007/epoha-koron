@@ -5,7 +5,7 @@
 const R = KVR, $ = id => document.getElementById(id);
 // Защищённый сервер — основной. Прежний мир только по ?legacy=1, отдельно.
 const AUTHORITY = new URLSearchParams(location.search).get('legacy') !== '1';
-const VER = AUTHORITY ? '0.30 · мобильная версия' : '0.8 · прежний мир';
+const VER = AUTHORITY ? '0.32 · управление миром' : '0.8 · прежний мир';
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ROM = ['—', 'I', 'II', 'III', 'IV', 'V',...Array.from({length:20},(_,i)=>String(i+6))];
 let OFF = 0, serverClock = 0, serverPerf = 0; const now = () => AUTHORITY && serverClock ? serverClock + Math.max(0,performance.now()-serverPerf) : Date.now() + OFF;
@@ -489,7 +489,7 @@ async function secureStart() {
 let retry30=0,fail30=0;
 addEventListener('online',()=>{retry30=fail30=0});
 async function secureSync(){
-  if(!started||!S||!SESS||secureBusy||document.hidden||navigator.onLine===false||Date.now()<retry30)return;
+  if(!started||!S||!SESS||secureBusy||document.getElementById('desk32')?.open||document.hidden||navigator.onLine===false||Date.now()<retry30)return;
   secureBusy=true;
   try{
     await secureRecover();
@@ -543,6 +543,7 @@ function goFull() { if (isApp() || !isMobile) return; const d = document.documen
 /* ---------- запуск ---------- */
 let starting = 0;
 async function startGame() {
+  window.Desk32?.check();
   if (starting || started) return; starting = 1; goFull(); const pb = $('play'), pm = $('playMsg'); pb.disabled = true; pb.textContent = 'Загружаем…'; pm.textContent = '';
   try {
     S = (await Promise.all([pickState(), Promise.race([m3p, new Promise(r => setTimeout(r, 6000))])]))[0];
@@ -588,7 +589,7 @@ function init3d() {   // включаем 3D-сцены; если видеока
 }
 function enter(claim) {
   $('splash').hidden = true; $('splash').classList.remove('ob', 'kb'); $('onb').hidden = true; $('game').hidden = false; document.body.classList.add('ingame');
-  started = true; view = 'port'; sel = null; S.uid = SESS && SESS.id || S.uid; closeSheet(); objWas = '';
+  started = true; window.Desk32?.check(); view = 'port'; sel = null; S.uid = SESS && SESS.id || S.uid; closeSheet(); objWas = '';
   init3d();
   const ev = AUTHORITY?[]:R.advance(S, now()); locSave(); camP.c.s = 0; camP.fit(); portCenter(); render(); onEvents(ev, true);
   if (SESS && !AUTHORITY) { cloudDirty = 1; cloudPush(true, false, claim); } if(AUTHORITY&&SKY)onSky();
@@ -1330,6 +1331,7 @@ $('sheet').addEventListener('change', e => { const k = e.target.dataset.snd; if 
 $('sheet').addEventListener('click', e => { if (e.target === $('sheet')) return closeSheet(); const m = e.target.closest('[data-m]'); if (m) return void (m.dataset.m === 's-pick' ? act('story.do', { opt: m.dataset.v }) : m.dataset.m === 's-do' ? act('story.do') : 0); const a = e.target.closest('[data-a]'); if (a) doA(a.dataset.a, a.dataset.v); });
 async function doA(a, v) {
   switch (a) {
+    case 'desk32': closeSheet();window.Desk32?.open();break;
     case 'page26':page26=v;pick26='';openSheet('Развитие города',capital26);break;
     case 'plot26':if(!pick26){pick26=v;openSheet('Развитие города',capital26)}else{const from=pick26;pick26='';if(from!==v)await act('capital.manage',{op:'move',key:from,value:v});openSheet('Развитие города',capital26)}break;
     case 'civic26':{const [op,key,value]=v.split(':');await act('capital.manage',{op,key,value});break}
@@ -1576,7 +1578,7 @@ function shCrew() {
 function shMenu() {
   const s = SCH[S.school] || SCH.blue;
   return `<div class="row"><img class="pic s" src="kv/${s.em}.webp" alt=""><div class="txt"><h3>Капитан ${esc(S.name)}</h3><p>${s.n}. ${s.p}: ${s.d}</p><p class="note">Облако: ${esc(cloudStat())}. Версия ${VER}.${SESS && SESS.email ? '<br>Аккаунт: ' + esc(SESS.email) : ''}</p></div></div>
-   <div class="acts">${window.Sky28?'<button class="btn lnk" data-a="weather28">Графика и атмосфера</button>':''}${SOK ? '<button class="btn lnk" data-a="sound">Звук</button>' : ''}${$('install').hidden ? '' : '<button class="btn lnk" data-a="install-app">Установить на телефон</button>'}${AUTHORITY?'<button class="btn lnk" data-a="beta">Закрытый тест · помощь</button>':'<button class="btn lnk" data-a="reset">Начать заново</button><a class="btn lnk" href="./">Защищённый сервер</a>'}<button class="btn bad" data-a="logout">Выйти</button></div>`;
+   <div class="acts">${window.Desk32?.allowed()?'<button class="btn go" data-a="desk32">Управление миром</button>':''}${window.Sky28?'<button class="btn lnk" data-a="weather28">Графика и атмосфера</button>':''}${SOK ? '<button class="btn lnk" data-a="sound">Звук</button>' : ''}${$('install').hidden ? '' : '<button class="btn lnk" data-a="install-app">Установить на телефон</button>'}${AUTHORITY?'<button class="btn lnk" data-a="beta">Закрытый тест · помощь</button>':'<button class="btn lnk" data-a="reset">Начать заново</button><a class="btn lnk" href="./">Защищённый сервер</a>'}<button class="btn bad" data-a="logout">Выйти</button></div>`;
 }
 /* Громкость хранится на устройстве. Значения ползунков берём из снимка sndMenu: пока палец тянет ползунок, окно не перерисовывается. */
 function shSound() {
@@ -1705,7 +1707,8 @@ document.addEventListener('contextmenu', e => { if (!e.target.closest('input,.le
 function preload() { ['bg/storm', 'cap/nika', 'cap/bram', 'cap/tikhon', 'cap/mira', 'cap/lea', 'x/item/spare_engine', 'x/face/lea', 'x/face/passenger_m', 'x/face/passenger_f', 'x/face/dockworker', 'b/warehouse', 'ui/f_btn_gold', 'ui/f_btn_red'].concat(S ? [S.chapter, S.chapter + 1].filter(n => n <= CHPIC).map(chImg) : []).concat(G3 ? [] : ['map/city_blue', 'map/relay_beacon', 'map/lighthouse', 'map/stone_node', 'map/island_rocky', 'ship/repair_tug', 'b/construction_site']).forEach(n => { const i = new Image(); i.src = 'kv/' + n + '.webp'; }); }
 
 /* ---------- старт страницы ---------- */
-SESS = sGet(); if (SESS && SESS.at) showSigned(); else showLogin(); if(AUTHORITY)showInvite(); updInst(); sndScene();
+window.Desk32?.init((op,p)=>sbRest('POST','rpc/sky32',{op,p}),()=>AUTHORITY&&SESS?.id);
+SESS = sGet(); window.Desk32?.check(); if (SESS && SESS.at) showSigned(); else showLogin(); if(AUTHORITY)showInvite(); updInst(); sndScene();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
 if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.__kv = { get S() { return S; }, R, act, snd: () => SOK ? SND.stat() : null, fx: () => FOK ? FX.stat() : null, story: () => R.story(S), sky: () => SKY, sync: skySync, g3: () => G3 ? G3D.stat() : null, skip: ms => { if(!AUTHORITY){OFF += ms;tick();} }, view: () => view };
 })();
