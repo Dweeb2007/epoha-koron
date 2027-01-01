@@ -721,6 +721,44 @@ body.rtsActive .inCombat #dispatchNet:not([hidden]):not(:empty)~#netInfo{bottom:
 @media(max-height:600px) and (max-width:850px){
  .networkMode #rtsBar{top:62px;bottom:auto}
 }
+
+#cityTacticalNav{position:fixed;z-index:6;left:14px;bottom:calc(var(--bottom) + 22px);display:grid;gap:5px;padding:6px;width:185px;border:1px solid #75b0cd80;border-radius:11px;background:linear-gradient(145deg,#143450ed,#06162bf5);box-shadow:0 6px 25px #03142b69;pointer-events:auto;user-select:none}
+.networkMode #cityTacticalNav{z-index:9;width:211px;bottom:91px}
+#cityTacticalNav[hidden]{display:none}
+#cityTacticalNav>div{display:flex;gap:4px}
+#cityTacticalNav button{display:inline-flex;align-items:center;justify-content:center;flex:auto;min-height:33px;padding:4px;gap:3px;color:#e6f7ff;font:600 12px 'Segoe UI',sans-serif;line-height:1;background:#25678a4d;border:1px solid #75bed45f;border-radius:6px}
+#cityTacticalNav button svg{width:15px;height:15px;stroke:currentColor;stroke-width:1.55;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#cityTacticalNav #cityOverviewBtn{border-color:#ddbb7e85;color:#ffe2a4;background:#6953317a}
+#cityTacticalNav button:hover,#cityTacticalNav button:focus-visible,#cityTacticalNav button[aria-pressed=true]{box-shadow:0 0 0 1px #82e3ff;background:#13547d}
+#cityTacticalNav #cityRadar{display:block;width:100%;height:auto;border-radius:6px;outline:1px solid #90c4de52;cursor:crosshair;touch-action:none}
+body.cityFromAbove .inCombat #netInfo:not(.fail),body.cityFromAbove.battling #toast{opacity:0}
+@media(min-width:1100px) and (min-height:696px){
+ body.rtsActive .inCombat #dispatchNet{max-height:66px;overflow:auto}
+ body.networkMode.rtsActive #netPlayers{max-height:calc(100% - 405px)}
+}
+@media(max-width:1099px),(max-height:695px){
+ #cityTacticalNav #cityRadar{display:none}
+ #cityTacticalNav,.networkMode #cityTacticalNav{left:50%;transform:translateX(-50%);bottom:calc(var(--bottom) + 66px);width:auto;padding:3px;border-radius:8px}
+ .networkMode #cityTacticalNav{top:167px;bottom:auto;left:calc(50% - 143px)}
+ #cityTacticalNav button{padding:4px 8px;min-height:28px}
+}
+@media(max-width:739px){
+ .networkMode #cityTacticalNav{top:auto;left:50%;bottom:182px}
+ body:not(.networkMode) #cityTacticalNav{bottom:calc(var(--bottom) + 72px);left:9px;transform:none}
+ body.rtsActive:not(.networkMode) .pad{top:auto;bottom:calc(var(--bottom) + 72px);right:9px;transform:none;display:flex;padding:2px 6px}
+ body.rtsActive .inCombat #dispatchNet{bottom:224px}
+ .networkMode:has(#netOrders .conflictNet) #cityTacticalNav{display:none}
+}
+@media(max-height:600px){
+ #cityTacticalNav,.networkMode #cityTacticalNav{left:8px;top:118px;bottom:auto;transform:none}
+ #cityTacticalNav button{min-height:26px}
+ #cityTacticalNav button svg{width:13px;height:13px}
+}
+@media(max-width:550px) and (max-height:600px){
+ .networkMode #cityTacticalNav{top:142px;bottom:auto}
+ #cityTacticalNav>div{flex-direction:column}
+ #cityTacticalNav button span{display:none}
+}
 </style></head>
 <body><canvas id="screen"></canvas><canvas id="overlay" aria-label="Трёхмерная карта мира с переходом к Киеву"></canvas>
 <div id="wrap">
@@ -1304,9 +1342,9 @@ function buildCity(g,place=0) {
     const s=x===104?-1:1;
     B(x,-3,0,2,6.4,2800,'#918a7d');
     floor(x+s*7.8,0,15,2800,.115,stone,.23);
-    for(let z of [-650,470]){
-      B(x,.59,z===470?445:-681,1.2,.96,z===470?1090:1100,'#c0b5a1');
-      B(x,1.12,z===470?445:-681,1.38,.17,z===470?1090:1100,pale)
+    for(let [a,b] of [[-1231,-788],[-762,-131],[-100,532],[558,990]]){
+      B(x,.59,(a+b)/2,1.2,.96,b-a,'#c0b5a1');
+      B(x,1.12,(a+b)/2,1.38,.17,b-a,pale)
     }
     for(let z=-315;z<405;z+=24){if(Math.abs(z+115)<17)continue;
       B(x,.81,z,1.5,1.8,1.55,stone);B(x,1.8,z,1.64,.27,1.66,light,0,4);
@@ -1646,9 +1684,17 @@ function buildCity(g,place=0) {
     let h=(10+(Math.sin(x+z)*.5+.5)**4*72)*(capital?1:.26);
     B(x,h/2,z,25+rng()*24,h,25+rng()*29,pick(masonry),(rng()-.5)*.39,rng()>.81?2:1)
   }
-  // Long perspective down the avenue ends at a bronze monument.
-  C(0,3,-568,10,8,6,10,stone);C(0,22,-568,2.8,2,34,10,pale);
-  S(0,42,-568,4.2,4.2,4.2,gold);
+  // Keep access to the north avenue open past the junction.
+  C(-20,3,-578,9,7,6,10,stone);C(-20,22,-578,2.8,2,34,10,pale);
+  S(-20,42,-578,4.2,4.2,4.2,gold);
+  // Paved service lanes along the plaza and through the park.
+  for(const [x,z,w,d] of [[45,-5,11,210],[27,-16,43,11],[27,25,43,11],
+    [-32,-70,11,90],[-19,-25,37,11],[-31,65.5,11,79],[-18,26,37,11]]){
+    floor(x,z,w+1.6,d+1.6,.20,stone,.06);
+    floor(x,z,w,d,.214,'#6c6a64',.043);
+    for(let i=-Math.max(w,d)/2+4;i<Math.max(w,d)/2;i+=10)
+      floor(x+(w>d?i:0),z+(d>w?i:0),w>d?3:.13,d>w?3:.13,.232,'#d2cbb7',.012)
+  }
   // A double-fan bridge over the river.
   const bridgeZ=-115;
   B(242,-.6,bridgeZ,285,1.31,25,metal);
@@ -1677,7 +1723,13 @@ function buildCity(g,place=0) {
     B(x,59,bridgeZ,3.1,3,12,pale);B(x,63.6,bridgeZ,2.9,1,10,light,0,4)
   }
   for(let z of [-775,545]){
-    B(244,-.9,z,290,2.6,24,road);
+    B(244,-1.12,z,290,2.6,24,road);
+    floor(244,z,355,17,.192,road);
+    for(let i=0;i<34;i++)floor(77+10*i,z,5,.22,.208,pale,.02);
+    for(const k of [-1,1]){
+      B(244,.47,z+k*11.3,290,.6,.78,metal);
+      B(244,.83,z+k*11.3,290,.13,.9,stone)
+    }
     for(let x=121;x<382;x+=42)B(x,-4,z,7,7,22,stone)
   }
   // A small marina for sailboats and water taxis.
@@ -2650,31 +2702,209 @@ function foundTown(p,label){if(sim.war.result==='loss')return;
  pay(newCityCost);sim.towns.push(initTown(settlement(sim.towns.length,name,p[0],p[1])));
  order='';openTown(sim.towns.length-1);notify('Основан город '+name)
 }
-// Street graph, including the three river crossings. Endpoints snap to roads.
-const vertical=[-633,-425,-217,0,460,656],horizontal=[-555,-335,-115,105,325,545],streets=[];
-for(let x of vertical)streets.push([[x,-555],[x,545]]);
-for(let y of horizontal)if(y===-115)streets.push([[-633,y],[656,y]]);else streets.push([[-633,y],[60,y]],[[402,y],[656,y]]);
-const d2=(p,q)=>Math.hypot(q[0]-p[0],q[1]-p[1]);
-function nearestRoad(p){
- let best=null,cost=1e8;
- for(let [a,b] of streets){
- let pos=p.map((v,i)=>cl(v,a[i],b[i])),d=d2(p,pos);
- if(d<cost){cost=d;best=pos}
- }return best
-}
-function routeOnRoad(from,to){
- let ns=[from,to];for(let x of vertical)for(let y of horizontal)ns.push([x,y]);
- let cost=ns.map(()=>Infinity),prev=[],done=[];cost[0]=0;
- function valid(p,q){return streets.some(([a,b])=>[p,q].every(v=>v[0]>=a[0]-.01&&v[0]<=b[0]+.01&&v[1]>=a[1]-.01&&v[1]<=b[1]+.01))}
- for(let i=0;i<ns.length;i++){
-  let u=-1;cost.forEach((c,k)=>{if(!done[k]&&(u<0||c<cost[u]))u=k});
-  if(u===1||u<0||!isFinite(cost[u]))break;done[u]=1;
-  for(let j=0;j<ns.length;j++)if(!done[j]&&valid(ns[u],ns[j])){
-   let c=cost[u]+d2(ns[u],ns[j]);if(c<cost[j]){cost[j]=c;prev[j]=u}
+// World X/Z in metres. The browser and the authoritative server share the
+// same finite street graph. One edge never runs through a residential plot.
+const cityNav=(()=>{
+ const xs=[-841,-633,-425,-217,0,460,656,852,1048],ys=Array.from({length:10},(_,i)=>-995+i*220);
+ const bridges=[-775,-115,545],roads=[],nodes=[],ids=new Map();
+ const add=(x,y,u,v)=>roads.push([{x,y},{x:u,y:v}]);
+ for(const x of xs)add(x,ys[0],x,ys.at(-1));
+ for(const y of ys){
+  if(bridges.includes(y))add(xs[0],y,xs.at(-1),y);
+  else {add(xs[0],y,80,y);add(400,y,xs.at(-1),y)}
+ }
+ // The park lane and two square entrances join the two nearest junctions.
+ add(45,-115,45,105);add(0,-16,45,-16);add(0,25,45,25);
+ add(-32,-115,-32,-25);add(-32,-25,0,-25);
+ add(-31,26,-31,105);add(-31,26,0,26);
+ const on=(p,[a,b])=>p.x>=a.x-.0001&&p.x<=b.x+.0001&&p.y>=a.y-.0001&&p.y<=b.y+.0001;
+ function node(p){
+  const id=p.x+';'+p.y;
+  if(!ids.has(id)){ids.set(id,nodes.length);nodes.push(p)}
+ }
+ for(const r of roads){
+  node(r[0]);node(r[1]);
+  if(r[0].x!==r[1].x)continue;
+  for(const h of roads){
+   if(h[0].y!==h[1].y)continue;
+   const p={x:r[0].x,y:h[0].y};
+   if(on(p,r)&&on(p,h))node(p)
   }
  }
- if(!isFinite(cost[1]))return [];
- let p=[];for(let u=1;u!==0;u=prev[u])p.unshift(ns[u]);return p
+ const links=roads.map(r=>nodes.map((p,i)=>on(p,r)?i:-1).filter(i=>i>=0));
+ const size=nodes.length;
+ const dist=nodes.map(()=>new Float64Array(size).fill(Infinity));
+ const next=nodes.map(()=>new Int16Array(size).fill(-1));
+ for(const line of links)for(const i of line)for(const j of line){
+  dist[i][j]=Math.hypot(nodes[i].x-nodes[j].x,nodes[i].y-nodes[j].y);next[i][j]=j
+ }
+ // Compute once. Re-routing a moving formation then needs just the nearest
+ // pair of junctions, without repeating a search for every animation frame.
+ for(let k=0;k<size;k++)for(let i=0;i<size;i++){
+  const cost=dist[i][k];if(!Number.isFinite(cost))continue;
+  for(let j=0;j<size;j++)if(cost+dist[k][j]<dist[i][j]){
+   dist[i][j]=cost+dist[k][j];next[i][j]=next[i][k]
+  }
+ }
+ return {roads,nodes,links,dist,next,on}
+})();
+function cityBounds(){return [-841,-995,1048,985]}
+function cityRoads(){return cityNav.roads}
+function cityAnchor(p){
+ let best=Infinity,point,road;
+ for(const [i,[a,b]] of cityNav.roads.entries()){
+  const x=Math.max(a.x,Math.min(b.x,p.x)),y=Math.max(a.y,Math.min(b.y,p.y));
+  const d=(p.x-x)**2+(p.y-y)**2;
+  if(d<best){best=d;point={x,y};road=i}
+ }
+ return {point,road}
+}
+function citySnap(p){
+ if(Math.abs(p.x)<=10.6)return {x:p.x,y:Math.max(-995,Math.min(985,p.y))};
+ return cityAnchor(p).point
+}
+const cityGap=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y);
+function cityPath(from,to){
+ const src=citySnap(from),dest=citySnap(to);
+ if(cityGap(from,dest)<.0001)return [];
+ if(Math.abs(src.x)<=10.6&&Math.abs(dest.x)<=10.6)return [dest];
+ const {roads,nodes,links,dist,next,on}=cityNav;
+ const anchor=p=>Math.abs(p.x)<=10.6?{x:0,y:p.y}:p;
+ const a=anchor(src),b=anchor(dest),path=[];
+ function append(point){
+  if(cityGap(path.at(-1)||from,point)<.00001)return;
+  const u=path.at(-2)||from,v=path.at(-1);
+  if(v&&((point.x===v.x&&u.x===v.x&&(v.y-u.y)*(point.y-v.y)>=0)||
+         (point.y===v.y&&u.y===v.y&&(v.x-u.x)*(point.x-v.x)>=0)))path.pop();
+  path.push({x:point.x,y:point.y})
+ }
+ append(a);
+ if(!roads.some(r=>on(a,r)&&on(b,r))){
+  const entries=p=>roads.flatMap((r,i)=>on(p,r)?links[i]:[]);
+  const ends=entries(b);let best=Infinity,first=-1,last=-1;
+  for(const i of entries(a))for(const j of ends){
+   const d=cityGap(a,nodes[i])+dist[i][j]+cityGap(nodes[j],b);
+   if(d<best){first=i;last=j;best=d}
+  }
+  if(first<0)return [];
+  append(nodes[first]);
+  for(let i=first;i!==last;){
+   i=next[i][last];if(i<0)return [];
+   append(nodes[i])
+  }
+ }
+ append(b);append(dest);
+ return path
+}
+function citySlots(groups,keys,x,y){
+ const selected=groups.filter(g=>keys.includes(g.key));
+ const other=groups.filter(g=>!keys.includes(g.key)).map(g=>g.goal||g);
+ const dest=citySnap({x,y}),center=Math.abs(dest.x)<=10.6;
+ const {road}=cityAnchor(dest),[a,b]=cityNav.roads[road],hor=a.y===b.y&&!center;
+ const slots={};
+ // A boulevard fits three abreast. Else form a column along the
+ // selected street, reserving both the destination and stopping distance.
+ const lanes=center?Math.min(3,selected.length):1,n=selected.length,rows=Math.ceil(n/lanes);
+ selected.sort((a,b)=>center?a.x-b.x:hor?a.x-b.x:a.y-b.y);
+ for(let i=0;i<n;i++){
+  const g=selected[i],row=Math.floor(i/lanes),lane=i%lanes;
+  const delta=21*(row-(rows-1)/2),wide=lane-(lanes-1)/2;
+  const tx=center?Math.max(-10.6+(lanes-1)*4.25,Math.min(10.6-(lanes-1)*4.25,dest.x))+wide*8.5:dest.x+(hor?delta:0);
+  const ty=dest.y+(hor?0:delta);
+  let best=Infinity,spot=dest;
+  function consider(px,py){
+   const p=center?{x:Math.min(10.6,Math.max(-10.6,px)),y:Math.max(-995,Math.min(985,py))}:
+    {x:Math.min(b.x,Math.max(a.x,px)),y:Math.min(b.y,Math.max(a.y,py))};
+   let cost=(tx-p.x)**2+(ty-p.y)**2;
+   for(const q of other){
+    const d=center?Math.hypot((p.x-q.x)/8,(p.y-q.y)/16):cityGap(p,q)/18;
+    if(d<1)cost+=12000*(1-d)**2
+   }
+   if(cost<best){best=cost;spot=p}
+  }
+  consider(tx,ty);
+  if(best>0)for(let j=0;j<=Math.max(24,n*6);j++){
+   for(const k of (j?[j*4,-j*4]:[0])){
+    if(center)for(const u of [tx,0,-8.5,8.5])consider(u,ty+k);
+    else consider(tx+(hor?k:0),ty+(hor?0:k))
+   }
+  }
+  slots[g.key]=spot;other.push(spot)
+ }
+ return slots
+}
+// Clip the entire line against walkable corridors, not just the endpoints.
+// Firing across the central park is possible, through a built block is not.
+function citySight(a,b){
+ const dx=b.x-a.x,dy=b.y-a.y;
+ if(Math.max(Math.abs(a.x),Math.abs(b.x))<=14)return true;
+ const intervals=[];
+ function clip(x0,y0,x1,y1){
+  let lo=0,hi=1;
+  if(dx){const u=(x0-a.x)/dx,v=(x1-a.x)/dx;lo=Math.max(lo,Math.min(u,v));hi=Math.min(hi,Math.max(u,v))}
+  else if(a.x<x0||a.x>x1)return;
+  if(dy){const u=(y0-a.y)/dy,v=(y1-a.y)/dy;lo=Math.max(lo,Math.min(u,v));hi=Math.min(hi,Math.max(u,v))}
+  else if(a.y<y0||a.y>y1)return;
+  if(lo<=hi)intervals.push([lo,hi])
+ }
+ for(const [u,v] of cityNav.roads){
+  const pad=u.x===0&&v.x===0?14:8;
+  clip(u.x-pad,u.y-pad,v.x+pad,v.y+pad)
+ }
+ clip(-20,-103,80,95);clip(-39,-91,0,-11);clip(-39,12,0,99);
+ intervals.sort((i,j)=>i[0]-j[0]);
+ let reach=0;
+ for(const [start,end] of intervals){
+  if(start>reach+1e-6)break;
+  reach=Math.max(reach,end);if(reach>=1-1e-6)return true
+ }
+ return false
+}
+function citySpeed(type){return ({inf:40,tank:52,scout:65})[type]||45}
+function cityCanFire(a,b){
+ const range=({tank:160,inf:106,scout:126,fort:138})[a.type]||120;
+ return cityGap(a,b)<=range&&citySight(a,b)
+}
+function cityCrossfire(a,b,target){
+ const d=cityGap(a,target)*cityGap(b,target);
+ return d>1&&(a.x-target.x)*(b.x-target.x)+(a.y-target.y)*(b.y-target.y)<.34*d
+}
+function cityApproach(from,target){
+ if(cityCanFire(from,target))return [];
+ const route=cityPath(from,target),out=[];
+ let prev=from;
+ // Stop at the first visible firing lane; never steer directly across a roof.
+ for(const p of route){
+  const distance=cityGap(prev,p),steps=Math.max(1,Math.ceil(distance/13));
+  for(let j=1;j<=steps;j++){
+   const q={x:prev.x+(p.x-prev.x)*j/steps,y:prev.y+(p.y-prev.y)*j/steps,type:from.type};
+   if(cityGap(q,target)<=160&&cityCanFire(q,target)){out.push({x:q.x,y:q.y});return out}
+  }
+  out.push(p);prev=p
+ }
+ return out
+}
+function cityAlong(start,route,travel){
+ let p=start;
+ for(let i=0;i<route.length;i++){
+  const point=route[i],d=cityGap(p,point);
+  if(travel<d-.00001){
+   const f=Math.max(0,travel)/d;
+   return {x:p.x+(point.x-p.x)*f,y:p.y+(point.y-p.y)*f,path:route.slice(i)}
+  }
+  travel-=d;p=point
+ }
+ return {x:p.x,y:p.y,path:[]}
+}
+
+// Street graph shared by patrols and in-battle manoeuvres.
+const streets=cityRoads().map(r=>r.map(v=>[v.x,v.y]));
+const d2=(p,q)=>Math.hypot(q[0]-p[0],q[1]-p[1]);
+function nearestRoad(p){
+ const v=citySnap({x:p[0],y:p[1]});return [v.x,v.y]
+}
+function routeOnRoad(from,to){
+ return cityPath({x:from[0],y:from[1]},{x:to[0],y:to[1]}).map(v=>[v.x,v.y])
 }
 function command(u,dst,patrol=false){
  if(!freeUnit(u)||u.city!==sim.id)return;
@@ -2857,7 +3087,7 @@ function go(to,tour=false){
  flight={start:performance.now(),ms,a:z,b:to,tour,from:roam?[lon,lat]:null,cam:[normlon(az/RAD)*RAD,el,dragX,dragZ]};
  goal=to
 }
-function change(v){if(net.lobby)return;if(net.active){cancel();goal=cl(goal+v,0,8);return}
+function change(v){if(net.lobby||cityCameraZoom(v))return;if(net.active){cancel();goal=cl(goal+v,0,8);return}
  cancel();let req=cl(goal+v,0,8);
  if(roam&&v>0&&req>2.15){
    if(dist(freeLon,freeLat)<8){go(max(req,2.62));return}
@@ -3289,8 +3519,8 @@ function actionAt(x,y){if(net.lobby)return;if(net.active){let v=hitAt(x,y);if(v?
 function updateMini(){
  const visible=z>4.82&&z<7.7;$('mapBox').hidden=!visible;
  if(!visible)return;
- let m=$('mini').getContext('2d');m.save();m.setTransform(.236,0,0,.19,150,112);m.fillStyle='#224a40';m.fillRect(-800,-800,1700,1600);
- m.fillStyle='#116087';m.fillRect(104,-800,278,1600);
+ let m=$('mini').getContext('2d');m.save();m.setTransform(.168,0,0,.106,153,111);m.fillStyle='#224a40';m.fillRect(-1050,-1200,2400,2400);
+ m.fillStyle='#116087';m.fillRect(104,-1200,278,2400);
  m.strokeStyle='#aab5a6';m.lineWidth=8;for(let [a,b] of streets){m.beginPath();m.moveTo(...a);m.lineTo(...b);m.stroke()}
  m.fillStyle='#58887a';for(let i=-16;i<=16;i++)for(let j=-13;j<=13;j++){
  let x=40*i,b=40*j;if(x>60&&x<410||Math.abs(b%220+115)<20||Math.abs(x)<20)continue;m.fillRect(x,b,22,24)}
@@ -3299,9 +3529,9 @@ function updateMini(){
  let p=localAt(W/2,H/2);if(p){m.strokeStyle='#ffe4a6';m.lineWidth=7;m.strokeRect(p[0]-85,p[1]-65,170,130)}m.restore()
 }
 $('mini').onclick=e=>{
- let b=e.target.getBoundingClientRect(),x=((e.clientX-b.left)*340/b.width-150)/.236,y=((e.clientY-b.top)*220/b.height-112)/.19;
+ let b=e.target.getBoundingClientRect(),x=((e.clientX-b.left)*340/b.width-153)/.168,y=((e.clientY-b.top)*220/b.height-111)/.106;
  if(tab==='army'&&['move','patrol'].includes(order))command(selected(),[x,y],order==='patrol');
- else{setView(6.16);dragX=cl(x-20,-540,540);dragZ=cl(y+33,-450,300)}
+ else{setView(6.16);dragX=cl(x-20,-870,1070);dragZ=cl(y+33,-1000,1030)}
 };
 
 
@@ -3794,7 +4024,7 @@ function damage(t,u,n){
  u.hp=Math.max(0,u.hp-n);
  if(!u.hp){
   spark(t,u,u,'blast',u.side);
-  if(t.battle.orders)soloPruneOrders(t);
+  if(t.battle.orders||t.battle.routes)soloPruneOrders(t);
   if(!u.side){u.repair=42;u.road=[];u.loop=null;u.moving=false;if(tracking&&selectID===u.id)tracking=false}
   warDirty=true
  }
@@ -3804,7 +4034,9 @@ function skirmish(t,dt){
  b.age+=dt;for(let key of ['guard','power'])b[key]=Math.max(0,b[key]-dt);
  let attackers=garrison(t,b.attack),defenders=garrison(t);
  if(!attackers.length){endFight(t,false);return}
- let occupation=!defenders.length&&t.wall<=0;
+ if(b.orders&&!b.routes)b.routes={}; // Upgrade a saved boulevard order on its first tick.
+ const cleared=!defenders.length&&t.wall<=0;
+ let occupation=cleared&&(!b.routes||attackers.some(u=>Math.hypot(u.x,u.y)<=40&&citySight(u,soloGate)));
  b.hold=occupation?Math.min(1,b.hold+dt/9):Math.max(0,b.hold-dt*.48);
  if(b.hold>=1){endFight(t,true);return}
  const post={x:-24,y:0};
@@ -3814,23 +4046,26 @@ function skirmish(t,dt){
   for(let [i,u] of src.entries()){
    const direction=u.side?-1:1;
    let desired=direction*((invading&&occupation?0:20)+i*24);
-   const manual=!u.side&&b.orders?.[u.id];
    let targeted=primary;
-   if(manual)targeted=soloSteer(b,u,dst,desired,primary,dt);
+   if(b.routes)targeted=soloSteer(b,u,dst,desired,primary,dt,invading);
    else{
     let d=desired-u.y,step=dt*(u.type==='inf'?10:15);
     u.moving=Math.abs(d)>.1;u.y+=cl(d,-step,step)
    }
    u.firing=Math.max(0,u.firing-dt);
-   if(occupation||(i>=4&&manual?.type!=='attack')||b.age<2.8||u.firing>0)continue;
+   if(cleared||(i>=4&&!b.routes)||b.age<2.8||u.firing>0)continue;
    if(!targeted&&!invading)continue;
    const target=targeted||post;
-   if(Math.abs(target.y-u.y)>180&&i>0)continue;
+   if(b.routes ? !cityCanFire(u,targeted||soloGate) : Math.abs(target.y-u.y)>180&&i>0)continue;
    const [,hit,reload]=warStats[u.type];u.firing=reload;
    let n=hit*(u.side?.93:b.power>0?1.65:1);
    if(invading&&t.wall>0&&targeted)n*=.76;
    if(targeted){
     if(!healthy(targeted))continue;
+    if(b.routes){
+     b.routes[u.id].flanking=soloFlank(b,u,targeted,src);
+     if(b.routes[u.id].flanking)n*=1.25
+    }
     if(u.type==='scout'&&targeted.type==='inf'||u.type==='inf'&&targeted.type==='tank'||u.type==='tank'&&targeted.type==='scout')n*=1.19;
     damage(t,targeted,n);
    }else t.wall=Math.max(0,t.wall-n*(u.type==='tank'?1.6:1));
@@ -3841,7 +4076,7 @@ function skirmish(t,dt){
  row(attackers.filter(healthy),defenders.filter(healthy),true);
  if(b.orders)soloPruneOrders(t);
  if(t.wall>0&&(b.gun-=dt)<=0&&b.age>2.8){
-   b.gun=2.2;let victim=attackers.find(healthy);
+   b.gun=2.2;let victim=attackers.find(v=>healthy(v)&&(!b.routes||cityCanFire(soloGate,v)));
    if(victim){spark(t,post,victim,'fort',t.owner);damage(t,victim,8+4*t.fort)}
  }
 }
@@ -4091,13 +4326,13 @@ function warHint(){
 }
 
 let frontClose=false;
-function fitBattle(eye,view,z0){if(net.active&&zone().battle&&Math.abs(z0-6.82)<=.92)return nsBattleCamera(z0);
+function fitBattle(eye,view,z0){const cityCam=cityCameraFit(z0);if(cityCam)return cityCam;if(net.active&&zone().battle&&Math.abs(z0-6.82)<=.92)return nsBattleCamera(z0);
  if(tab!=='front'||sim.id!==targetCity||(!zone().battle&&!zone().report)||Math.abs(z0-6.82)>.92)return {eye,view};
  let d=Math.max(1,1.56/A)*Math.pow(2,(6.82-z0)*1.7), y=cl(.62+el,.08,1.5),l=az-1.18,dist=105*d;
  let v=[C(l),0,S(l),S(l)*S(y),C(y),-C(l)*S(y),S(l)*C(y),-S(y),-C(l)*C(y)];
  return {eye:[dragX-dist*S(l),82*d,dragZ+dist*C(l)],view:v}
 }
-function warMarks(){
+function warMarks(){if(cityWide())return;
  let t=zone();
  if(z<=4.1||tracking||z>=7.7||z<5.03)return;
  if(!t.battle&&own(t)&&tab!=='front')return;
@@ -4208,68 +4443,48 @@ function tacticalGroups(t,clock) {
           moving:approach>0||(push>0&&push<1),wound:field?.wounds[key]||0};
         const order=field?.orders[key];
         if(order?.goal){
-          const p=Math.min(1,Math.max(0,(clock-order.at)/order.duration));
-          g.x=order.sx+(order.goal.x-order.sx)*p;
-          g.y=order.sy+(order.goal.y-order.sy)*p;
-          g.moving=p<1;
+          if(order.path){
+            const p=cityAlong({x:order.sx,y:order.sy},order.path,Math.max(0,clock-order.at)*order.speed);
+            g.x=p.x;g.y=p.y;g.path=p.path;g.moving=p.path.length>0;
+          }else{
+            // In-progress linear orders from the previous release.
+            const p=Math.min(1,Math.max(0,(clock-order.at)/order.duration));
+            g.x=order.sx+(order.goal.x-order.sx)*p;
+            g.y=order.sy+(order.goal.y-order.sy)*p;
+            g.moving=p<1;
+          }
           if(!order.returning)g.goal=order.goal;
+          else g.returnPoint=order.goal;
         }
         if(order?.target)g.target=order.target;
         result.push(g);
       }
     }
   }
-  if(field)for(const g of result){
-    const enemies=result.filter(v=>v.invading!==g.invading);
-    let target=enemies.find(v=>v.key===g.target);
-    if(!target){
-      delete g.target;
-      let best=Infinity;
-      for(const e of enemies){
-        const distance=Math.hypot(e.x-g.x,e.y-g.y);
-        if(distance<best){target=e;best=distance}
+  if(field){
+    for(const g of result){
+      const enemies=result.filter(v=>v.invading!==g.invading);
+      let target=enemies.find(v=>v.key===g.target);
+      if(!target){
+        delete g.target;
+        let best=Infinity;
+        for(const e of enemies){
+          const distance=Math.hypot(e.x-g.x,e.y-g.y);
+          if(distance<best&&cityCanFire(g,e)){target=e;best=distance}
+        }
       }
+      if(target&&cityCanFire(g,target))g.aimKey=target.key;
+      if(g.invading&&t.wall>0&&cityCanFire(g,{x:0,y:0}))g.siege=true;
     }
-    if(target)g.aimKey=target.key;
+    for(const g of result)if(g.aimKey){
+      const victim=result.find(o=>o.key===g.aimKey);
+      g.flanking=result.some(v=>v!==g&&v.aimKey===g.aimKey&&cityCrossfire(g,v,victim))
+    }
   }
   return result;
 }
-function tacticalBounds(t) {
-  const depth=h=>Math.max(0,Object.values(h.army).filter(n=>n>0).length-1);
-  return [-10.6,-22-23.8*depth(t),10.6,22+23.8*depth(t.battle)];
-}
-function tacticalSlots(groups,keys,x,y,bounds) {
-  const [x0,y0,x1,y1]=bounds;
-  const selected=groups.filter(g=>keys.includes(g.key));
-  const reserved=groups.filter(g=>!keys.includes(g.key)).map(g=>g.goal||g);
-  function shift(axis,at,min,max){
-    const coords=selected.map(g=>g[axis]),a=Math.min(...coords),b=Math.max(...coords);
-    return Math.max(min-a,Math.min(max-b,at-(a+b)/2));
-  }
-  const dx=shift('x',x,x0,x1),dy=shift('y',y,y0,y1);
-  const slots={};
-  for(const g of selected){
-    const cx=Math.max(x0,Math.min(x1,g.x+dx)),cy=Math.max(y0,Math.min(y1,g.y+dy));
-    let best=Infinity,spot=null;
-    // Penalise overlap but still allow a move if the street is crowded.
-    function trySpot(x,y){
-      let score=(cx-x)**2+(cy-y)**2;
-      for(const q of reserved){
-        const d=Math.hypot((q.x-x)/7.7,(q.y-y)/14.5);
-        if(d<1)score+=1300*(1-d)**2;
-      }
-      if(score<best){spot={x,y};best=score}
-    }
-    trySpot(cx,cy);
-    if(best>0){
-      for(let u=x0;u<x1+1;u+=1)for(let v=y0;v<y1+1;v+=1)
-        trySpot(Math.min(u,x1),Math.min(v,y1));
-    }
-    slots[g.key]=spot;
-    reserved.push(spot);
-  }
-  return slots;
-}
+function tacticalBounds(){return cityBounds()}
+function tacticalSlots(groups,keys,x,y){return citySlots(groups,keys,x,y)}
 // Multiplayer graphics are derived from the last server snapshot. Visual
 // interpolation never changes the armies, timers, outcomes or city ownership.
 function netSide(pid) {
@@ -4462,7 +4677,7 @@ function nsBearing(u,target){
   return Math.atan2(target.x-u.x,u.y-target.y)
 }
 function nsFace(u,previous,target,blend){
-  const dest=u.goal||u.returnPoint;
+  const dest=u.path?.[0]||u.goal||u.returnPoint;
   const travel=u.moving&&dest&&Math.hypot(dest.x-u.x,dest.y-u.y)>.08;
   u.course=travel?nsBearing(u,dest):u.dir>0?0:PI;
   const angle=travel&&!u.target?u.course:target?nsBearing(u,target):u.course;
@@ -4560,7 +4775,8 @@ function drawNetActive(){
     for(const [i,rows] of pos.entries()){
       const enemy=pos[1-i],guns=(!i&&t.wall>0)?[...rows,fort]:rows;
       for(const [j,u] of guns.entries()){
-        const target=b.hold?null:enemy.find(v=>v.key===u.aimKey)||enemy.find(v=>v.key===u.target)
+        const target=b.hold?null:b.tactics?(u===fort?enemy.find(e=>cityCanFire({x:0,y:0,type:'fort'},e)):
+          enemy.find(e=>e.key===u.aimKey)||(u.siege?fort:null)):enemy.find(v=>v.key===u.aimKey)||enemy.find(v=>v.key===u.target)
           ||enemy.find(v=>v.lane===u.lane&&v.row===u.row)||enemy.find(v=>v.lane===u.lane)||enemy[0]||(i&&t.wall>0?fort:null);
         nsFace(u,previous.get(u.key),target,blend);
         if(!u.aimed)continue;
@@ -4797,6 +5013,7 @@ function paintNetBattle(){
   ctx.save();
   if(b){
     nsFirefight();
+    if(cityWide()){ctx.restore();return}
     // Leave the middle of every formation clear for direct mouse picks.
     for(const u of nsLocal.units){
       const p=cityPt(u.x,1.5,u.y);
@@ -5101,7 +5318,7 @@ function netDialog(kind){
   if(isPair())html='<p><b>1. Действуйте вместе.</b> Вы и '+playerNet(2).name+' играете за «Легион». Напарник сам выбирает цели и помогает отражать атаки. Если для штурма не хватает сил, он может прислать бойцов без сбора. Ваши маршруты отмечены голубым, противники из «Шторма» — красным. '+goalHint+'</p>';
   else html='<p><b>1. Соберите команду.</b> Поделитесь с друзьями ссылкой на комнату. Создайте союз и пригласите игроков. Рядом со свободным ботом нажмите «Взять в союз». '+(hasBots()?goalHint:'')+'</p>';
   html+='<p><b>Выбор войск.</b> Нажмите на портрет в гарнизоне для найма или выберите цель на карте и укажите численность отряда. Пехота сильнее в обороне, танки быстрее разрушают стены, разведка быстрее добирается до цели. Кнопка «Смешанный» собирает отряд из разных родов войск.</p>';
-  html+='<p><b>Управление в бою.</b> Нажмите «Смотреть бой». Выделите свои отряды левой кнопкой или рамкой. С Shift можно изменить выбор, Ctrl+A выбирает всех. Правой кнопкой нажмите на дорогу для марша или на врага для сосредоточенного огня. На телефоне коснитесь отряда, затем цели. «Автобой» возвращает управление выбранными отрядами компьютеру. Esc снимает выделение.</p><p><b>Камера.</b> Для поворота зажмите колёсико или Alt и левую кнопку. Для перемещения удерживайте правую кнопку. Масштаб меняется колёсиком.</p>';
+  html+='<p><b>Бой в городе.</b> Нажмите «Смотреть бой», затем «Весь город». Левой кнопкой выделите свои отряды по одному или рамкой. Для изменения выбора удерживайте Shift. Ctrl+A выбирает всех, Esc снимает выделение.</p><p><b>Манёвр.</b> Правой кнопкой укажите улицу или противника. На телефоне коснитесь отряда, затем цели. Если указать здание, отряд займёт ближайшую улицу. Дома перекрывают огонь. Когда два отряда стреляют по общей цели с разных сторон, оба наносят на 25% больше урона. Для захвата нужно занять площадь у штаба.</p><p><b>Камера.</b> Нажмите «К отряду», чтобы следить за ним. Ctrl+Пробел переключает обзор. Вращайте колёсико для масштаба, удерживайте правую кнопку для перемещения. Зажмите колёсико или Alt и левую кнопку для поворота. «Автобой» возвращает выбранные отряды под управление компьютера.</p>';
   html+='<p><b>2. Объявите сбор.</b> Выберите чужой город без боя. У союзников будет 15 секунд на присоединение. Если у союзного бота есть свободные отряды, он поддержит сбор. Колонны прибудут одновременно.</p><p><b>3. Удержите город.</b> При захвате каждый участник получает 100 очков и 160 монет. Городом управляет лидер штурма. Союзники получают дополнительный доход и могут присылать подкрепления.</p><p><b>4. Защищайтесь.</b> Столицы неприкосновенны. Пополняйте войска и улучшайте стены в захваченных городах. Бои проходят автоматически.</p><p>Когда все игроки отключены, партия приостанавливается. После 7 дней без входа комната станет недоступна. Ключ вашего места хранится в этом браузере.</p>'
   if(hasBots())html+='<p><b>Приказ союзнику.</b> Выберите город и нажмите «Приказ союзнику». Укажите, откуда отправить бойцов и сколько их нужно. В одном отряде до 30 бойцов бота. Вне столицы в гарнизоне останутся хотя бы трое. Из города под угрозой отправлять войска нельзя.</p><p>Для обороны вручную бот оставит на позиции выбранный отряд. В режиме «Авто» бот сам выбирает отряд и пополняет оборону. Подкрепление удерживает позицию 30 секунд после прибытия. Нажмите «Снять приказ», чтобы бот снова действовал сам. Начатые походы продолжатся.</p>';
  }
@@ -5537,9 +5754,9 @@ function directResult(cmd,res){
 }
 
 
-// Campaign orders belong to a single encounter. The units themselves carry
-// their usual simulation positions, health, reload timers and facing.
-const soloBounds=[-10,-118,10,118];
+// Campaign orders and the remaining waypoints are saved on this encounter.
+// Uncommanded battles keep their original timing and automatic formations.
+const soloGate={x:0,y:0,type:'fort'};
 const soloBattles=new WeakMap();
 let soloSerial=0;
 function soloTacticalField(){
@@ -5548,28 +5765,24 @@ function soloTacticalField(){
  if(!b)return null;
  if(!soloBattles.has(b))soloBattles.set(b,'solo/'+t.id+'/'+(++soloSerial));
  const groups=lineup().filter(u=>u.city===t.id&&available(u)).map(u=>{
-  const o=b.orders?.[u.id];
+  const o=b.orders?.[u.id],route=b.routes?.[u.id];
   const g={key:String(u.id),x:u.x,y:u.y,yaw:u.yaw,type:u.type,n:1,
-   hp:u.hp,maxHp:maxLife(u),mine:!u.side,enemy:!!u.side,moving:u.moving};
-  if(o?.goal)g.goal=o.goal;
+   hp:u.hp,maxHp:maxLife(u),mine:!u.side,enemy:!!u.side,moving:u.moving,
+   path:!u.side&&route?.path||[],flanking:!!route?.flanking};
+  if(g.path.length)g.goal=g.path.at(-1);
+  else if(o?.goal)g.goal=o.goal;
   if(o?.type==='attack')g.target=String(o.target);
   return g
  });
- return {stamp:soloBattles.get(b),groups,bounds:soloBounds}
+ return {stamp:soloBattles.get(b),groups,bounds:cityBounds()}
 }
-
-// Only the boulevard is clear of buildings and trees. Use up to three
-// parallel lanes, with enough depth for the longer vehicle formations.
-function soloSlots(x,y,n){
- const [x0,y0,x1,y1]=soloBounds,lanes=Math.min(n,3),rows=Math.ceil(n/lanes);
- const depth=21*(rows-1);
- const start=cl(y-depth/2,y0,y1-depth),slots=[];
- for(let row=0;row<rows;row++){
-  const cols=Math.min(n-row*lanes,lanes),width=9*(cols-1);
-  const left=cl(x-width/2,x0,x1-width);
-  for(let i=0;i<cols;i++)slots.push({x:left+i*9,y:start+21*row})
- }
- return slots
+function soloMarch(u,goal){
+ return {mode:'march',path:cityPath(u,goal)}
+}
+function soloPursuit(b,u,target){
+ const path=cityApproach(u,target);
+ return {mode:'pursue',enemy:target.id,x:target.x,y:target.y,
+  reconsider:b.age+.8,path:path.length||cityCanFire(u,target)?path:cityPath(u,target)}
 }
 function soloTacticalOrder(field,keys,cmd){
  const live=soloTacticalField();
@@ -5577,82 +5790,108 @@ function soloTacticalOrder(field,keys,cmd){
  const t=zone(),b=t.battle,ids=new Set(keys);
  const units=garrison(t,0).filter(u=>ids.has(String(u.id)));
  if(!units.length||units.length!==ids.size)return false;
- const next={};
+ const orders={},routes={};
  if(cmd.type==='move'){
   if(!Number.isFinite(cmd.x)||!Number.isFinite(cmd.y))return false;
-  const slots=soloSlots(cmd.x,cmd.y,units.length);
-  // Fill nearer rows first to reduce units crossing each other.
-  units.sort((a,c)=>a.y-c.y||a.x-c.x);
+  const slots=citySlots(live.groups,[...ids],cmd.x,cmd.y);
   for(const u of units){
-   const distance=p=>Math.hypot(p.x-u.x,p.y-u.y);
-   const best=slots.reduce((p,q)=>distance(p)<=distance(q)?p:q);
-   next[u.id]={type:'move',goal:best};
-   slots.splice(slots.indexOf(best),1)
+   const goal=slots[u.id];
+   if(!goal)return false;
+   routes[u.id]=soloMarch(u,goal);
+   orders[u.id]={type:'move',goal}
   }
  }else if(cmd.type==='attack'){
   const enemy=live.groups.find(g=>g.enemy&&g.key===cmd.target);
   if(!enemy)return false;
-  // Do not steer a firing line through the enemy in order to engage
-  // its rear rank. Spread the selected squads across adjacent lanes.
-  units.sort((a,c)=>a.x-c.x||a.y-c.y);
-  const slots=soloSlots(enemy.x,0,units.length);
-  for(const [i,u] of units.entries()){
-   const from=u.y>=enemy.y?1:-1;
-   // Like the network mode, keep a previously ordered march or position
-   // when changing fire targets. Auto releases both directives.
+  const target={...enemy,id:+enemy.key};
+  for(const u of units){
+   // Keep a useful flank chosen by the player. A distant target beyond
+   // that firing arc replaces the march with a routed pursuit.
    const goal=b.orders?.[u.id]?.goal;
-   next[u.id]={type:'attack',target:+enemy.key,goal,lane:slots[i].x,rank:Math.floor(i/3),from}
+   const keep=goal&&cityCanFire({...u,...goal},target);
+   orders[u.id]={type:'attack',target:target.id};
+   if(keep){
+    orders[u.id].goal=goal;
+    routes[u.id]=soloMarch(u,goal)
+   }else routes[u.id]=soloPursuit(b,u,target)
   }
  }else if(cmd.type==='auto'){
-  for(const u of units)next[u.id]={type:'auto'}
+  for(const u of units){orders[u.id]={type:'auto'};routes[u.id]={path:[]}}
  }else return false;
- b.orders={...b.orders,...next};
- saveNow();
- return true
+ b.orders={...b.orders,...orders};
+ b.routes={...b.routes,...routes};
+ saveNow();return true
 }
 
-// Keep old saves and fully automatic battles on the original combat loop.
 function soloPruneOrders(t){
  const b=t.battle;
- for(const k of Object.keys(b.orders)){
-  if(!sim.units.some(u=>u.id===+k&&u.city===t.id&&available(u)))delete b.orders[k];
-  else if(b.orders[k].type==='attack'&&!sim.foes.some(u=>u.id===b.orders[k].target&&u.city===t.id&&available(u))){
-   const goal=b.orders[k].goal;
-   b.orders[k]=goal?{type:'move',goal}:{type:'auto'}
+ const alive=new Set(lineup().filter(u=>u.city===t.id&&available(u)).map(u=>u.id));
+ for(const k of Object.keys(b.routes||{}))if(!alive.has(+k))delete b.routes[k];
+ for(const [k,o] of Object.entries(b.orders||{})){
+  if(!alive.has(+k)){delete b.orders[k];continue}
+  if(o.type==='attack'&&!alive.has(o.target)){
+   if(o.goal)b.orders[k]={type:'move',goal:o.goal};
+   else{delete b.orders[k];if(b.routes)delete b.routes[k]}
   }
  }
- if(!Object.keys(b.orders).length)delete b.orders
+ if(b.orders&&!Object.keys(b.orders).length)delete b.orders
 }
-function soloSteer(b,u,dst,desired,primary,dt){
- const o=b.orders[u.id],enemies=dst.filter(healthy);
- let target=primary,x=0,y=desired;
- if(o.type==='move'){
-  const range=v=>Math.hypot(v.x-u.x,v.y-u.y);
-  if(enemies.length)target=enemies.reduce((a,c)=>range(a)<=range(c)?a:c)
- }else if(o.type==='attack'){
-  const victim=enemies.find(v=>v.id===o.target);
-  if(victim){
-   target=victim;
-   const distance=u.type==='tank'?47:u.type==='scout'?35:29;
-   const front=Math.max(...enemies.map(v=>o.from*v.y));
-   const stop=Math.max(front+21,o.from*target.y+distance)+21*o.rank;
-   x=o.lane;
-   y=cl(o.from*stop,soloBounds[1],soloBounds[3])
-  }else b.orders[u.id]={type:'auto'}
+function soloWalk(u,route,dt,target){
+ const x=u.x,y=u.y;
+ if(route.path.length){
+  const p=cityAlong(u,route.path,citySpeed(u.type)*dt);
+  u.x=p.x;u.y=p.y;route.path=p.path
  }
- if(o.goal){x=o.goal.x;y=o.goal.y}
- const dx=x-u.x,dy=y-u.y,len=Math.hypot(dx,dy);
- const step=dt*(u.type==='inf'?10:u.type==='scout'?19:15);
- u.moving=len>step;
- const yaw=u.moving?Math.atan2(dx,-dy):target?Math.atan2(target.x-x,y-target.y):0;
+ u.moving=route.path.length>0;
+ let yaw=u.yaw;
+ if(u.moving)yaw=Math.atan2(route.path[0].x-u.x,u.y-route.path[0].y);
+ else if(target)yaw=Math.atan2(target.x-u.x,u.y-target.y);
+ else if(Math.hypot(x-u.x,y-u.y)>.01)yaw=Math.atan2(u.x-x,y-u.y);
  const turn=yaw-u.yaw;
- u.yaw+=cl(Math.atan2(Math.sin(turn),Math.cos(turn)),-5*dt,5*dt);
- if(u.moving){u.x+=dx*step/len;u.y+=dy*step/len}
- else{
-  u.x=x;u.y=y;
-  if(o.type==='auto'){u.yaw=0;delete b.orders[u.id]}
+ u.yaw+=cl(Math.atan2(Math.sin(turn),Math.cos(turn)),-6*dt,6*dt)
+}
+function soloSteer(b,u,dst,desired,primary,dt,invading){
+ const o=b.orders?.[u.id];
+ const enemies=dst.filter(healthy);
+ const distance=v=>Math.hypot(v.x-u.x,v.y-u.y);
+ const nearest=list=>list.length?list.reduce((p,q)=>distance(p)<=distance(q)?p:q):null;
+ const fixed=o?.type==='attack'&&enemies.find(v=>v.id===o.target);
+ const visible=enemies.filter(v=>cityCanFire(u,v));
+ const target=fixed||(visible.includes(primary)?primary:nearest(visible))||nearest(enemies);
+ let route=b.routes[u.id]||{path:[]};
+ if(!target&&invading){
+  // An isolated battalion cannot occupy a city from the far bank.
+  // Regroup at the HQ after the last defending squad has fallen.
+  if(o)delete b.orders[u.id];
+  if(route.mode!=='capture')route={mode:'capture',path:cityPath(u,{x:0,y:cl(desired,-32,32)})}
+ }else if(o?.goal&&(!fixed||cityCanFire({...u,...o.goal},fixed))){
+  // Legacy saves may contain a position order but no path yet.
+  if(route.mode!=='march')route=soloMarch(u,o.goal)
+ }else if(target){
+  if(o?.goal)delete o.goal;
+  if(o?.type==='auto')delete b.orders[u.id];
+  const home={x:0,y:desired};
+  if(!fixed&&Math.abs(u.x)<12&&Math.abs(u.y)<180&&cityCanFire({...u,...home},target)){
+   // A released formation near the boulevard returns to its normal rank.
+   if(route.mode!=='rank'||route.rank!==desired)route={mode:'rank',rank:desired,path:cityPath(u,home)}
+  }else if(cityCanFire(u,target)){
+   if(route.mode!=='hold')route={mode:'hold',path:[]}
+  }else if(route.mode!=='pursue'||route.enemy!==target.id||
+    b.age>=route.reconsider&&(!route.path.length||Math.hypot(target.x-route.x,target.y-route.y)>10)){
+   route=soloPursuit(b,u,target)
+  }
  }
+ b.routes[u.id]=route;
+ soloWalk(u,route,dt,target||soloGate);
+ const aim=target&&cityCanFire(u,target)?target.id:null;
+ if(!aim||route.aim!==aim)route.flanking=false;
+ route.aim=aim;
  return target
+}
+function soloFlank(b,u,target,allies){
+ return allies.some(v=>v!==u&&healthy(v)&&
+  (b.orders?.[v.id]?.target===target.id||b.routes[v.id]?.aim===target.id)&&
+  cityCanFire(v,target)&&cityCrossfire(u,v,target))
 }
 
 // Tactical input is scoped to the current close-up. Commands, unlike the
@@ -5687,6 +5926,7 @@ function rtsSync(field){
  if(field)for(const key of rtsUI.keys)if(!field.groups.some(v=>v.mine&&v.key===key))rtsUI.keys.delete(key);
 }
 function rtsPick(field,x,y){
+ const pin=rtsCityHit(field,x,y);if(pin)return pin;
  if(!net.active){
   const label=hitAt(x,y);
   if(label?.startsWith('enemy')){
@@ -5720,7 +5960,7 @@ function rtsSelect(list,add=false,toggle=false){
  rtsUI.feedback=null
 }
 function rtsInBox(g,d){
- const p=rtsScreen(g);
+ const p=rtsCityMarker(g)||rtsScreen(g);
  return p&&g.mine&&p[0]>=Math.min(d.x,d.mx)&&p[0]<=Math.max(d.x,d.mx)&&
   p[1]>=Math.min(d.y,d.my)&&p[1]<=Math.max(d.y,d.my)
 }
@@ -5758,7 +5998,7 @@ function rtsCommand(field,x,y,pick){
  if(pick?.enemy){rtsSend(field,{type:'attack',target:pick.key});return}
  if(pick&&!pick.mine){rtsFeedback('Это союзный отряд',true);return}
  const p=localAt(x,y);
- if(!p){rtsFeedback('Укажите точку на дороге',true);return}
+ if(!p){rtsFeedback('Укажите точку в городе',true);return}
  const [x0,y0,x1,y1]=field.bounds;
  rtsSend(field,{type:'move',x:cl(p[0],x0,x1),y:cl(p[1],y0,y1)})
 }
@@ -5805,7 +6045,8 @@ function rtsMotion(e){
  e.preventDefault();e.stopImmediatePropagation();
  if(!d.drag&&Math.hypot(x-d.x,y-d.y)>(rtsUI.touch?10:5))d.drag=true;
  if(d.drag&&(d.rotate||d.command)){
-  turn(x-d.mx,y-d.my,d.command);over.style.cursor='grabbing'
+  if(!d.command||!cityCameraPan(x-d.mx,y-d.my))turn(x-d.mx,y-d.my,d.command);
+  over.style.cursor='grabbing'
  }
  d.mx=x;d.my=y
 }
@@ -5846,6 +6087,242 @@ window.addEventListener('keydown',e=>{
  e.stopImmediatePropagation();e.preventDefault()
 },true);
 
+// The battle still runs in the same WebGL scene at every scale. The camera
+// centres the selected ground point in the unobscured part of the viewport.
+const cityLens={stamp:null,active:false,all:false,focus:false,scale:1,x:0,y:0,time:0};
+const cityDock=document.createElement('section');
+cityDock.id='cityTacticalNav';cityDock.hidden=true;
+cityDock.setAttribute('aria-label','Обзор поля боя');
+cityDock.innerHTML='<canvas id="cityRadar" width="400" height="320" aria-label="Мини-карта города" title="ЛКМ — приблизить район · ПКМ — отдать приказ"></canvas>'+
+ '<div><button id="cityOverviewBtn" title="Показать весь город · Ctrl+Пробел">'+
+ '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5L7 2L13 5L18 2V15L13 18L7 15L2 18Z M7 2V15M13 5V18"/></svg><span>Весь город</span></button>'+
+ '<button id="cityFocusBtn" title="Следить за выбранным отрядом">'+
+ '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.2"/><path d="M2 10H7M13 10H18M10 2V7M10 13V18"/></svg><span>К отряду</span></button></div>';
+document.body.append(cityDock);
+const cityRadar=$('cityRadar'),cityOverviewBtn=$('cityOverviewBtn'),cityFocusBtn=$('cityFocusBtn');
+function cityCameraFrame(){
+ const phone=W<740,short=H<601;
+ if(net.active){
+  const left=!phone&&W>=1100?232:6,right=phone?W-6:W-302;
+  const top=short?115:phone?141:W>=1100&&H>=696?171:209;
+  const bottom=H-(phone?215:145);
+  return [left,Math.min(top,H*.37),right,Math.max(H*.59,bottom)]
+ }
+ const left=W>=1100&&H>=696?211:6;
+ return [left,Math.min(phone?163:148,H*.34),W-6,Math.max(H*.55,H-(short?155:phone?287:223))]
+}
+function cityCamScale(){
+ const [x0,y0,x1,y1]=cityBounds(),[l,t,r,b]=cityCameraFrame();
+ return Math.max((x1-x0+105)/Math.max(1,r-l),(y1-y0+105)/Math.max(1,b-t))
+}
+function cityCamShown(){
+ return cityLens.active&&!flight&&z>=5.03&&cityLens.stamp===rtsUI.stamp&&!!zone()?.battle&&Math.abs(z-cityLens.level)<.24
+}
+function cityWide(){
+ return cityCamShown()&&(cityLens.all||cityLens.scale*Math.min(W,H)>330)
+}
+function cityCameraFit(z0){
+ if(!cityCamShown()||z0<5.03)return null;
+ const [l,t,r,b]=cityCameraFrame(),cam=cityLens;
+ const s=cam.all?cityCamScale():cam.scale,f=F*H;
+ const a=az-cam.az,p=cl(1.18+sm(.22,1.8,s)*.37+el-cam.el,.53,PI/2);
+ const view=[C(a),0,S(a),S(a)*S(p),C(p),-C(a)*S(p),S(a)*C(p),-S(p),-C(a)*C(p)];
+ const dx=(W-l-r)*.5*s,dy=(t+b-H)*.5*s;
+ const eye=[cam.x,0,cam.y].map((v,i)=>v+dx*view[i]+dy*view[i+3]-f*s*view[i+6]);
+ return {eye,view}
+}
+function cityCamClamp(){
+ const [x0,y0,x1,y1]=cityBounds();
+ cityLens.x=cl(cityLens.x,x0,x1);cityLens.y=cl(cityLens.y,y0,y1)
+}
+function cityCamAim(x,y,scale,all=false,focus=false){
+ if(!rtsUI.stamp)return;
+ goal=z;
+ Object.assign(cityLens,{x,y,active:true,stamp:rtsUI.stamp,level:z,az,el,scale,all,focus});
+ cityCamClamp()
+}
+function cityCamFollow(f,start=false){
+ const own=f.groups.filter(g=>g.mine),sel=own.filter(g=>rtsUI.keys.has(g.key));
+ const group=sel[0]||own[0];if(!group)return;
+ const [l,t,r,b]=cityCameraFrame();
+ if(start)cityCamAim(group.x,group.y,Math.max(.075,76/Math.max(80,Math.min(r-l,b-t))),false,true);
+ else{cityLens.x=group.x;cityLens.y=group.y}
+}
+function cityCamToggle(){
+ if(rtsBlocked()||!rtsUI.stamp)return;
+ if(cityCamShown()&&cityLens.all){
+  cityLens.active=false;
+  clearMove()
+ }else{
+  const [x0,y0,x1,y1]=cityBounds();
+  cityCamAim((x0+x1)/2,(y0+y1)/2,cityCamScale(),true)
+ }
+}
+function cityCameraPan(dx,dy){
+ if(!cityCamShown())return false;
+ const [l,t,r,b]=cityCameraFrame(),x=(l+r)/2,y=(t+b)/2;
+ const a=localAt(x,y),q=localAt(x-dx,y-dy);
+ if(!a||!q)return true;
+ if(cityLens.all)cityLens.scale=cityCamScale();
+ cityLens.all=cityLens.focus=false;
+ cityLens.x+=q[0]-a[0];cityLens.y+=q[1]-a[1];
+ cityCamClamp();return true
+}
+function cityCameraZoom(v,x,y){
+ if(!cityCamShown()||rtsBlocked())return false;
+ const [l,t,r,b]=cityCameraFrame();
+ x??=(l+r)/2;y??=(t+b)/2;
+ const before=localAt(x,y),fit=cityCamScale(),a=cityLens.all?fit:cityLens.scale;
+ const s=cl(a*Math.exp(-v*1.32),Math.max(.04,28/Math.max(80,Math.min(r-l,b-t))),fit);
+ if(s>=fit-.0001){
+  const [x0,y0,x1,y1]=cityBounds();
+  cityCamAim((x0+x1)*.5,(y0+y1)*.5,fit,true)
+ }else{
+  cityLens.scale=s;cityLens.all=false;
+  const after=localAt(x,y);
+  if(before&&after&&!cityLens.focus){
+   cityLens.x+=before[0]-after[0];cityLens.y+=before[1]-after[1];cityCamClamp()
+  }
+ }
+ return true
+}
+over.addEventListener('wheel',e=>{
+ if(!cityCameraZoom(-cl(e.deltaY*(e.deltaMode?20:1),-220,220)*.0028,e.clientX,e.clientY))return;
+ e.preventDefault();e.stopImmediatePropagation()
+},{capture:true,passive:false});
+window.addEventListener('keydown',e=>{
+ if(!e.ctrlKey||e.code!=='Space'||!rtsUI.stamp||rtsBlocked()||e.target.closest('input,textarea,select'))return;
+ e.stopImmediatePropagation();e.preventDefault();if(!e.repeat)cityCamToggle()
+},true);
+cityOverviewBtn.onclick=cityCamToggle;
+document.querySelector('.viewNet')?.addEventListener('click',()=>{cityLens.active=false},true);
+$('center').addEventListener('click',()=>{cityLens.active=false},true);
+cityFocusBtn.onclick=()=>{
+ const f=rtsField();if(!f||rtsBlocked())return;
+ if(cityCamShown()&&cityLens.focus)cityLens.focus=false;
+ else cityCamFollow(f,true)
+};
+function radarPoint(g){
+ const [x0,y0,x1,y1]=cityBounds();
+ return [12+376*(g.x-x0)/(x1-x0),12+296*(g.y-y0)/(y1-y0)]
+}
+function cityRadarAction(e){
+ const f=rtsField();
+ if(!f||rtsBlocked())return;
+ const rect=cityRadar.getBoundingClientRect();
+ const x=(e.clientX-rect.left)*400/rect.width,y=(e.clientY-rect.top)*320/rect.height;
+ const [x0,y0,x1,y1]=cityBounds(),p={x:cl(mix(x0,x1,(x-12)/376),x0,x1),y:cl(mix(y0,y1,(y-12)/296),y0,y1)};
+ if(e.button===2){
+  if(!rtsUI.keys.size){rtsFeedback('Сначала выберите свои войска',true);return}
+  let enemy=null,dist=13;
+  for(const g of f.groups)if(g.enemy){
+   const [px,py]=radarPoint(g),d=Math.hypot(px-x,py-y);
+   if(d<dist){dist=d;enemy=g}
+  }
+  if(enemy)rtsSend(f,{type:'attack',target:enemy.key});
+  else rtsSend(f,{type:'move',...p})
+ }else if(e.button===0){
+  const [l,t,r,b]=cityCameraFrame();
+  cityCamAim(p.x,p.y,160/Math.max(80,Math.min(b-t,r-l)))
+ }
+}
+cityRadar.onpointerdown=cityRadarAction;
+cityRadar.oncontextmenu=e=>e.preventDefault();
+// Cache the district plan and redraw just the camera and units on each update.
+function cityRadarPlan(){
+ const base=document.createElement('canvas');base.width=400;base.height=320;
+ const c=base.getContext('2d');
+ c.fillStyle='#112c36';c.fillRect(0,0,400,320);
+ const axes=cityRoads().filter(([a,b])=>a.x===b.x&&b.y-a.y>1000).map(([a])=>a.x).sort((a,b)=>a-b);
+ for(const x of axes)for(let y=-995;y<985;y+=220){
+  const next=axes[axes.indexOf(x)+1];if(x===0||!next)continue;
+  const [u,v]=radarPoint({x,y}),[rx,ry]=radarPoint({x:next,y:y+220});
+  const park=sim.id!==0&&(x< -425||x>=656||Math.abs(y+115)>220);
+  for(let i=0;i<3;i++)for(let j=0;j<3;j++){
+   const w=(rx-u-6)/3,h=(ry-v-6)/3;
+   c.fillStyle=park?'#1a403e':(i+j)%3?'#345260':'#253f4f';
+   c.fillRect(u+4+w*i,v+4+h*j,w-2,h-2)
+  }
+ }
+ c.fillStyle='#105577';const west=radarPoint({x:104})[0],east=radarPoint({x:382})[0];
+ c.fillRect(west,0,east-west,320);
+ c.fillStyle='#3c9da5';c.fillRect(west,0,2,320);c.fillRect(east-2,0,2,320);
+ c.lineJoin='round';c.lineCap='round';
+ c.strokeStyle='#426673';c.lineWidth=2.8;c.beginPath();
+ for(const [a,b] of cityRoads()){
+  c.moveTo(...radarPoint(a));c.lineTo(...radarPoint(b))
+ }
+ c.stroke();c.strokeStyle='#c7bc8a';c.lineWidth=3.4;c.beginPath();
+ for(const [a,b] of cityRoads())if(Math.min(a.x,b.x)<=104&&Math.max(a.x,b.x)>=382&&a.y===b.y){
+  c.moveTo(west-2,radarPoint(a)[1]);c.lineTo(east+2,radarPoint(a)[1])
+ }
+ c.stroke();
+ cityLens.plan=base;cityLens.town=sim.id
+}
+function cityDrawRadar(f){
+ if(!cityLens.plan||cityLens.town!==sim.id)cityRadarPlan();
+ const c=cityRadar.getContext('2d');
+ c.drawImage(cityLens.plan,0,0);
+ const [l,t,r,b]=cityCameraFrame();
+ const corners=[[l,t],[r,t],[r,b],[l,b]].map(([u,v])=>localAt(u,v));
+ if(corners.every(Boolean)){
+  c.beginPath();for(let i=0;i<4;i++){
+   const [x,y]=corners[i];c.lineTo(...radarPoint({x,y}))
+  }
+  c.closePath();c.fillStyle='#deeaf51d';c.strokeStyle='#fbe4a8';c.lineWidth=2.5;c.fill();c.stroke()
+ }
+ for(const g of f.groups)if(g.mine&&g.path?.length){
+  c.beginPath();c.moveTo(...radarPoint(g));
+  for(const p of g.path)c.lineTo(...radarPoint(p));
+  c.strokeStyle=rtsUI.keys.has(g.key)?'#8cfff6':'#64d7f2';c.lineWidth=3;c.stroke()
+ }
+ for(const g of f.groups){
+  const [x,cy]=radarPoint(g);
+  // Hostile and friendly markers are on opposite edges of a shared point.
+  const overlap=f.groups.some(v=>v.enemy!==g.enemy&&Math.hypot(g.x-v.x,g.y-v.y)<78);
+  const y=overlap?cy+(g.enemy?-6:6):cy;c.beginPath();
+  const chosen=rtsUI.keys.has(g.key);
+  const col=chosen?'#79ffdc':g.mine?'#4edfff':g.enemy?'#ff876e':'#a1d7ff';
+  if(g.enemy){c.moveTo(x,y-7);c.lineTo(x+7,y);c.lineTo(x,y+7);c.lineTo(x-7,y);c.closePath()}
+  else c.arc(x,y,chosen?7:6,0,2*PI);
+  c.fillStyle=col;c.strokeStyle=chosen?'#fbffed':'#101d31';c.lineWidth=2;c.fill();c.stroke()
+ }
+ c.fillStyle='#081c30bb';c.fillRect(0,0,32,36);
+ c.beginPath();c.moveTo(16,6);c.lineTo(25,29);c.lineTo(16,24);c.lineTo(7,29);c.closePath();
+ c.fillStyle='#f8d585';c.fill()
+}
+function cityCameraDraw(f){
+ const lens=cityLens;
+ if(!f){
+  if(cityDock.hidden&&!lens.active)return;
+  cityDock.hidden=true;
+  if(!rtsUI.stamp||lens.stamp!==rtsUI.stamp)lens.active=false;
+  document.body.classList.remove('cityFromAbove');return
+ }
+ if(lens.active&&!cityCamShown())lens.active=false;
+ if(lens.active&&lens.focus)cityCamFollow(f);
+ const active=lens.active,full=active&&lens.all,following=active&&lens.focus;
+ const time=performance.now(),dt=cl((time-lens.time)/1000,0,.07);lens.time=time;
+ if(active){
+  const u=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);
+  const v=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
+  if(u||v)cityCameraPan(-v*dt*H*.68,u*dt*H*.68)
+ }
+ if(cityDock.hidden)cityDock.hidden=false;
+ document.body.classList.toggle('cityFromAbove',cityWide());
+ const btnState=full+'/'+following;
+ if(lens.last!==btnState){
+  cityOverviewBtn.querySelector('span').textContent=full?'К бою':'Весь город';
+  cityFocusBtn.querySelector('span').textContent=following?'Слежу':'К отряду';
+  cityOverviewBtn.setAttribute('aria-pressed',String(full));
+  cityFocusBtn.setAttribute('aria-pressed',String(following));
+  lens.last=btnState
+ }
+ if(W>=1100&&H>=696&&time-(lens.paint||0)>60){
+  cityDrawRadar(f);lens.paint=time
+ }
+}
+
 // Project the formation footprint through the same camera as the WebGL
 // models. All interactions remain in CSS pixels, including on HiDPI screens.
 function rtsPath(pts,color,width,dash=[],fill=null){
@@ -5884,36 +6361,195 @@ function rtsCross(pos,color,enemy){
  }
  ctx.fillStyle=color;ctx.beginPath();ctx.arc(0,0,2,0,PI*2);ctx.fill();ctx.restore()
 }
+// The markers are laid out once per frame. Both the canvas and the input
+// handlers use their displaced centres, rather than the tiny models below.
+const rtsPins=new Map();
+const rtsBadgeImages=Object.fromEntries(troopIDs.map(k=>{
+ const image=new Image();image.src=troopPortraits[k];return [k,image]
+}));
+function rtsCityMarker(g){
+ const marker=cityWide()&&rtsPins.get(g.key);
+ return marker?[marker.x,marker.y]:null
+}
+function rtsCityHit(f,x,y){
+ if(!cityWide())return null;
+ let hit=null,best=Infinity;
+ for(const g of f.groups){
+  const pin=rtsPins.get(g.key);
+  if(!pin)continue;
+  const dx=Math.abs(pin.x-x),dy=Math.abs(pin.y-y),distance=dx*dx+dy*dy;
+  if(Math.max(dx,dy)<=pin.r+(rtsUI.touch?5:1)&&distance<best){hit=g;best=distance}
+ }
+ return hit
+}
+function rtsArrangePins(f){
+ const [left,top,right,bottom]=cityCameraFrame(),r=W<740?14:16,step=2*r+5;
+ const points=f.groups.map(g=>({g,p:rtsScreen(g)})).filter(({p})=>p&&
+  p[0]>left-8&&p[0]<right+8&&p[1]>top-8&&p[1]<bottom+8);
+ const prior=new Map(rtsPins);
+ rtsPins.clear();
+ const xmin=left+r+3,xmax=right-r-3,ymin=top+r+3,ymax=bottom-r-3;
+ const placed=[],rise=r+24;
+ // Separate the opposing rows even when every squad projects into the
+ // same few pixels. Keep old offsets where possible as the map scrolls.
+ points.sort((a,b)=>+(b.g.mine)-+(a.g.mine)||+(b.g.enemy)-+(a.g.enemy)||a.p[0]-b.p[0]);
+ for(const {g,p} of points){
+  const [px,py]=p,side=g.enemy?-1:1,old=prior.get(g.key);
+  // Preserve the left-to-right order of a tight cluster's leader lines.
+  const near=points.filter(v=>v.g.pid===g.pid&&v.g.enemy===g.enemy&&
+   Math.abs(v.p[0]-px)<step*.69&&Math.abs(v.p[1]-py)<step*.69);
+  const offset=near.length<=4?(near.findIndex(v=>v.g===g)-(near.length-1)*.5)*step:0;
+  let best=Infinity,pin;
+  function consider(dx,dy,previous=false){
+   const x=Math.round(cl(px+dx,xmin,xmax)),y=Math.round(cl(py+dy,ymin,ymax));
+   let score=(x-px-offset)**2+(y-py-side*rise)**2*1.6;
+   if(previous)score-=step*step*.67;
+   if(score>=best)return;
+   if(placed.some(q=>Math.abs(q.x-x)<step-2&&Math.abs(q.y-y)<step-2))return;
+   if(points.some(v=>Math.max(Math.abs(v.p[0]-x),Math.abs(v.p[1]-y))<r+4))score+=4200;
+   if(score<best){best=score;pin={x,y,r,px,py,width:W,height:H}}
+  }
+  if(old&&old.width===W&&old.height===H)consider(old.x-old.px,old.y-old.py,true);
+  consider(offset,side*rise);
+  for(let row=0;row<4;row++)for(const col of [0,-1,1,-2,2,-3,3]){
+   consider(step*col,side*(rise+step*row));
+   if(row<2)consider(step*col,-side*(rise+step*row))
+  }
+  if(!pin)continue;
+  placed.push(pin);rtsPins.set(g.key,pin)
+ }
+}
+function rtsPaintPins(f,d,box,hovered,marked){
+ const pins=[];
+ for(const g of f.groups){
+  const pin=rtsPins.get(g.key);if(!pin)continue;
+  const on=rtsUI.keys.has(g.key)||box&&rtsInBox(g,d),focus=marked.has(g.key);
+  const tint=g.enemy?'#ff8676':on?'#6dffe3':g.mine?'#76d6ff':'#a1dfa2';
+  const {px,py,x,y}=pin;
+  rtsPath([[px,py],[x,y]],'#041425df',3.5);
+  rtsPath([[px,py],[x,y]],tint,1.35);
+  ctx.beginPath();ctx.arc(px,py,on||focus?3.7:2.7,0,PI*2);
+  ctx.fillStyle=tint;ctx.fill();ctx.strokeStyle='#06162c';ctx.lineWidth=1;ctx.stroke();
+  pins.push({g,pin,on,focus,tint})
+ }
+ for(const {g,pin,on,focus,tint} of pins){
+  const {x,y,r}=pin,image=rtsBadgeImages[g.type];
+  ctx.save();ctx.translate(x,y);
+  ctx.beginPath();ctx.roundRect(-r,-r,r*2,r*2,5);
+  ctx.fillStyle='#06182b';ctx.fill();
+  ctx.lineWidth=5;ctx.strokeStyle='#031327db';ctx.stroke();
+  ctx.save();ctx.clip();
+  if(image?.naturalWidth)ctx.drawImage(image,-r,-r,2*r,2*r);
+  const label=net.active?String(g.n):g.enemy?String(Math.ceil(g.hp)):'№'+g.key;
+  ctx.font='bold 10px "Segoe UI"';ctx.textAlign='right';ctx.textBaseline='middle';
+  const w=ctx.measureText(label).width+7;
+  ctx.fillStyle=on||focus?tint:'#051423e8';ctx.fillRect(r-w,r-13,w,13);
+  ctx.fillStyle=on||focus?'#041725':'#fff';ctx.fillText(label,r-3,r-6.5);
+  ctx.restore();
+  ctx.strokeStyle=hovered===g?'#ffffff':tint;ctx.lineWidth=on||focus?2.5:1.45;ctx.stroke();
+  if(on||focus){
+   ctx.strokeStyle=tint;ctx.lineWidth=2;
+   for(let j=0;j<4;j++){
+    ctx.rotate(PI/2);ctx.beginPath();ctx.moveTo(-r-3,-r+2);ctx.lineTo(-r-3,-r-3);ctx.lineTo(-r+2,-r-3);ctx.stroke()
+   }
+  }
+  ctx.restore()
+ }
+}
+// Project the real graph polyline, including turns at bridge entrances.
+// The line is never simplified to a shortcut through an intervening block.
+function rtsWaypoints(g){
+ if(g.path?.length)return g.path;
+ return g.goal&&Math.hypot(g.goal.x-g.x,g.goal.y-g.y)>1.2&&citySight(g,g.goal)?[g.goal]:[]
+}
+function rtsRouteLength(g){
+ let total=0,last=g;
+ for(const p of rtsWaypoints(g)){total+=Math.hypot(p.x-last.x,p.y-last.y);last=p}
+ return total
+}
+function rtsPaintRoute(g,on){
+ const steps=rtsWaypoints(g);
+ if(!steps.length)return;
+ const points=[rtsScreen(g),...steps.map(p=>cityPt(p.x,.42,p.y))];
+ const color=on?'#69f6ff':'#a8e3ed',ink='#001b2fe0';
+ ctx.save();if(!on)ctx.globalAlpha=.58;
+ for(let i=1;i<points.length;i++){
+  const a=points[i-1],b=points[i];
+  if(!a||!b)continue;
+  const dx=b[0]-a[0],dy=b[1]-a[1],dist=Math.hypot(dx,dy);
+  if(dist<1)continue;
+  rtsPath([a,b],ink,on?4.8:3.5);
+  rtsPath([a,b],color,on?2.15:1.6);
+  const count=Math.min(20,Math.floor(dist/73)+1);
+  if(dist<32||!on)continue;
+  for(let j=0;j<count;j++){
+   const progress=(j+.5)/count,x=a[0]+dx*progress,y=a[1]+dy*progress;
+   if(x<-8||x>W+8||y<-8||y>H+8)continue;
+   ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(dy,dx));
+   const arrow=[[-3.5,-4.3],[2,0],[-3.5,4.3]];
+   rtsPath(arrow,ink,4.3);rtsPath(arrow,'#c1fffe',2);ctx.restore()
+  }
+ }
+ if(on)rtsCross(points.at(-1),color,false);
+ ctx.restore()
+}
+function rtsStreetHints(pt){
+ // Keep the street grid distinct from the decorative skyline beyond it.
+ const [left,top,right,bottom]=cityBounds();
+ const corners=[[left-23,top-23],[right+23,top-23],[right+23,bottom+23],[left-23,bottom+23]]
+  .map(([x,y])=>cityPt(x,.2,y));
+ if(corners.every(Boolean)){
+  ctx.beginPath();ctx.rect(0,0,W,H);ctx.moveTo(...corners[0]);
+  for(const p of corners.slice(1))ctx.lineTo(...p);
+  ctx.closePath();ctx.fillStyle='#02142f78';ctx.fill('evenodd');
+  rtsPath([...corners,corners[0]],'#d5ebff8a',1,[5,4])
+ }
+ // One batched stroke avoids bright patches at crossings.
+ const path=new Path2D();
+ for(const [a,b] of cityRoads()){
+  const start=cityPt(a.x,.23,a.y),end=cityPt(b.x,.23,b.y);
+  if(start&&end){path.moveTo(...start);path.lineTo(...end)}
+ }
+ ctx.strokeStyle='#041d32a3';ctx.lineWidth=3.4;ctx.stroke(path);
+ ctx.strokeStyle='#a6ecffa1';ctx.lineWidth=1.15;ctx.stroke(path);
+ if(!pt)return;
+ const pos=localAt(pt.x,pt.y);if(!pos)return;
+ if(pos[0]<left-25||pos[0]>right+25||pos[1]<top-25||pos[1]>bottom+25)return;
+ const spot=citySnap({x:pos[0],y:pos[1]}),pin=cityPt(spot.x,.35,spot.y);
+ if(!pin)return;
+ rtsPath([[pt.x,pt.y],pin],'#041625cc',3);
+ rtsPath([[pt.x,pt.y],pin],'#e6ffff',1.4,[3,4]);rtsCross(pin,'#c4fff6',false)
+}
 function rtsPaintField(f,selected){
  const d=rtsUI.gesture,box=d&&d.drag&&!d.command&&!d.rotate;
+ const wide=cityWide();
+ if(wide)rtsArrangePins(f);else rtsPins.clear();
  const pt=rtsUI.pointer;
  const hovered=!d&&pt&&!rtsUI.touch?rtsPick(f,pt.x,pt.y):null;
  const marked=new Set(selected.map(g=>g.target).filter(Boolean));
  ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
+ if(wide){
+  rtsStreetHints(!hovered&&!d&&!rtsUI.touch&&selected.length?pt:null);
+  for(const g of f.groups)if(g.mine&&!rtsUI.keys.has(g.key))rtsPaintRoute(g,false)
+ }
  for(const g of selected){
   const enemy=g.target&&f.groups.find(v=>v.key===g.target);
   const origin=rtsScreen(g);
-  if(g.goal){
-   const goal=cityPt(g.goal.x,.42,g.goal.y);
-   if(Math.hypot(g.x-g.goal.x,g.y-g.goal.y)>1.2){
-    rtsPath([origin,goal],'#001c2fa3',3.8);
-    rtsPath([origin,goal],'#66f3ff',1.8,[6,5]);
-    rtsCross(goal,'#66f3ff',false)
-   }
-  }
-  if(enemy){
+  rtsPaintRoute(g,true);
+  if(enemy&&cityCanFire(g,enemy)){
    const dest=rtsScreen(enemy);
    rtsPath([origin,dest],'#3c0a05a0',3.4,[6,6]);
-   rtsPath([origin,dest],'#ff9279',1.6,[6,6])
+   rtsPath([origin,dest],g.flanking?'#ffdf80':'#ff9279',1.6,[6,6])
   }
  }
  for(const g of f.groups){
   const aiming=marked.has(g.key),on=rtsUI.keys.has(g.key)||box&&rtsInBox(g,d);
   if(aiming||hovered===g&&g.enemy&&selected.length){
    rtsRing(g,'#ff765e',aiming);
-   rtsCross(rtsScreen(g),'#ff825e',true)
+   if(!wide)rtsCross(rtsScreen(g),'#ff825e',true)
   }else if(on||hovered===g&&g.mine)rtsRing(g,on?'#64ffdf':'#e1fffa',on)
  }
+ if(wide)rtsPaintPins(f,d,box,hovered,marked);
  if(box){
   const w=d.mx-d.x,h=d.my-d.y;
   ctx.fillStyle='#39edd52b';ctx.fillRect(d.x,d.y,w,h);
@@ -5929,7 +6565,8 @@ function rtsDraw(){
  if(rtsBar.hidden===open){
   rtsBar.hidden=!open;document.body.classList.toggle('rtsActive',open)
  }
- if(!open)return;
+ cityCameraDraw(open?f:null);
+ if(!open){rtsPins.clear();return}
  const selected=mine.filter(g=>rtsUI.keys.has(g.key));
  rtsPaintField(f,selected);
  const types=troopIDs.map(kind=>{
@@ -5939,15 +6576,19 @@ function rtsDraw(){
  const aim=selected.map(g=>g.target&&f.groups.find(v=>v.key===g.target)).filter(Boolean);
  const fb=rtsUI.feedback?.until>performance.now()?rtsUI.feedback:null;
  const touch=rtsUI.touch||rtsCoarse.matches;
- const sig=JSON.stringify([types,selected.map(g=>[g.key,g.moving,g.goal?.x,g.target]),fb,touch,W<740]);
+ const flank=(selected.length?selected:mine).some(g=>g.flanking);
+ const distance=Math.round(Math.max(0,...selected.map(rtsRouteLength)));
+ const sig=JSON.stringify([types,selected.map(g=>[g.key,g.moving,g.goal?.x,g.target]),fb,touch,W<740,flank,distance]);
  if(sig===rtsUI.bar)return;
  rtsUI.bar=sig;
  updateBody('rtsRoster',types.map(([k,n,on])=>'<button data-kind="'+k+'" aria-label="Выбрать отряды · '+unitKinds[k]+'" aria-pressed="'+on+'" title="'+unitKinds[k]+' ×'+n+'"><i class="portrait-'+k+'"></i><b>'+n+'</b></button>').join(''));
  const engaged=selected.length>0;
  const title=!engaged?'Выберите войска':selected.length===1?unitKinds[selected[0].type]+(net.active?' ×'+selected[0].n:' №'+selected[0].key):'Выбрано отрядов · '+selected.length;
  const status=aim.length===selected.length&&aim.length&&aim.every(g=>g.key===aim[0].key)?'Цель · '+unitKinds[aim[0].type].toLowerCase():null;
- const hint=engaged?(touch?'Коснитесь дороги или врага':'ПКМ по дороге или противнику'):(touch?'Нажмите на отряд или портрет':'ЛКМ по отряду или рамка');
- $('rtsTitle').textContent=fb?.text||status||title;
+ const marching=distance>1?'Марш · '+(selected.length>1?'до ':'')+distance+' м':'';
+ const hint=engaged?(touch?'Коснитесь улицы или врага':'ПКМ по улице или противнику'):(touch?'Нажмите на отряд или портрет':'ЛКМ по отряду или рамка');
+ $('rtsTitle').textContent=fb?.text||(flank?'Огонь с флангов':marching||status||title);
+ $('rtsTitle').style.color=!fb&&flank?'#ffdc82':'';
  $('rtsTitle').classList.toggle('bad',!!fb?.bad);
  $('rtsHint').textContent=hint;
  $('rtsAll').hidden=engaged&&selected.length===mine.length;
