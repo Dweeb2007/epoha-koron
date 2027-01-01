@@ -1084,6 +1084,80 @@ body.roadCommand #fieldLeave{height:33px;padding:0 12px;font-size:13px}
 @media(max-height:519px) and (max-width:585px){
  #roadCopy,#fieldPanel .fieldTeam span{display:none}
 }
+
+#reliefOpen[hidden],#reliefNote[hidden],#reliefDialog [hidden]{display:none!important}
+#reliefOpen,#reliefNote{
+ position:fixed;z-index:8;height:36px;left:max(12px,env(safe-area-inset-left));width:145px;
+ border-radius:8px;background:linear-gradient(#155062f7,#0b2e44fa);color:#c8ffef;
+ border:1px solid #73dbd4ab;box-shadow:0 3px 12px #041c2b80,inset 0 1px #b8faff1c;
+ font:650 13px/1.12 "Segoe UI",sans-serif;gap:6px;white-space:nowrap;touch-action:manipulation
+}
+#reliefOpen svg{height:20px;flex:none;fill:none;stroke:#8effe4;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
+#reliefOpen:hover,#reliefNote:enabled:hover{background:#176577;border-color:#bcffed}
+#reliefNote{left:calc(max(12px,env(safe-area-inset-left)) + 154px);width:auto;max-width:calc(100vw - 178px);padding:0 14px;white-space:normal;background:#10353bf5}
+#reliefNote:disabled{opacity:1;cursor:default}
+#reliefDialog{
+ width:min(380px,calc(100vw - 20px));max-width:100%;max-height:calc(100dvh - 18px);overscroll-behavior:contain;
+ padding:16px 18px 18px;color:#e5f3ff;background:linear-gradient(145deg,#17374c,#0c2034 56%,#091a2c);
+ border:1px solid #81b4c388;border-radius:16px;box-shadow:0 14px 48px #0009,inset 0 1px #ffffff21;
+ font:500 14px/1.25 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums;scrollbar-width:thin;scrollbar-color:#406078 #0d2436
+}
+#reliefDialog::backdrop{background:#03101d73}
+#reliefDialog button{min-height:34px;border-radius:7px;border:1px solid #749abc65;background:#1d3b54;color:#def3ff;font:600 14px/1.1 "Segoe UI",sans-serif;touch-action:manipulation}
+#reliefDialog button:enabled:hover{background:#2d536d;border-color:#a0deed}
+#reliefDialog button:disabled{opacity:.45;cursor:default}
+#reliefDialog :focus-visible{outline:2px solid #ffd790;outline-offset:1px}
+.rfHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.rfHead h2{font:650 20px/1.2 "Segoe UI",sans-serif;margin:0;color:#ffe2a1}
+#reliefDialog #reliefClose{height:32px;min-height:32px;width:34px;font-size:22px}
+#rfLabel{display:block;color:#abd1e6;font-size:13px;margin-bottom:5px}
+#reliefSource{width:100%;cursor:pointer;height:38px;padding:0 8px;font:600 14px "Segoe UI",sans-serif;color:#e1fafa;border-radius:7px;background:#0b1f32;border:1px solid #648aa4}
+#reliefSource option:disabled{color:#a3afc2}
+#reliefRoster{margin:12px 0 8px;display:grid;gap:5px}
+.rfLine{display:grid;grid-template-columns:45px minmax(0,1fr) 36px 41px 36px;align-items:center;gap:5px;padding:5px 7px 5px 5px;border:1px solid #52758c6b;border-radius:9px;background:#04122577}
+.rfLine.rfSelected{border-color:#6dbeb380;background:#1b49534f}
+.rfLine i{width:42px;height:42px;display:block;border-radius:6px;background-position:center;background-size:cover;box-shadow:inset 0 0 0 1px #ffffff26}
+.rfLine b,.rfLine small{display:block}
+.rfLine b{font-weight:600}.rfLine small{margin-top:2px;color:#a0c4d7;font-size:12px}
+.rfLine.rfWarn small{color:#ffb8a2}
+#reliefDialog .rfLine button{font-size:19px;height:36px;width:100%;padding:0}
+.rfLine input{padding:0;height:36px;width:100%;min-width:0;border-radius:6px;text-align:center;border:1px solid #54799880;background:#081a2a;color:#bdfde9;appearance:textfield;font:600 16px "Segoe UI",sans-serif;user-select:text}
+.rfLine input::-webkit-inner-spin-button,.rfLine input::-webkit-outer-spin-button{-webkit-appearance:none}
+#rfTools{display:flex;gap:6px}
+#rfTools button{flex:1;font-size:12px;padding:0 4px;color:#c8dfec}
+#rfAdvice,#rfError,#rfQueue{font-size:13px;line-height:1.35;color:#bdd7e2;margin:10px 0}
+#rfAdvice.warn,#rfError{color:#ffb59a}
+#rfQueue{color:#92f1d5;max-height:54px;overflow:auto}
+#rfQueue:empty,#rfError:empty{display:none}
+#reliefDialog #reliefSend{width:100%;height:44px;justify-content:space-between;padding:0 14px;background:linear-gradient(#ffdd90,#ecb35c);color:#2b240e;border:1px solid #ffe1a3;font-size:15px}
+#reliefDialog #reliefSend:enabled:hover{background:#ffe29d}
+#reliefSend b{font-weight:600;font-size:13px}
+@media(max-width:585px){
+ #reliefOpen{left:6px;width:105px;font-size:12px;padding:0}
+ #reliefOpen svg{display:none}
+ #reliefNote{left:119px;font-size:12px;max-width:calc(100vw - 125px);padding:0 8px}
+}
+@media(max-width:365px){
+ #reliefDialog{padding:12px}
+ .rfLine{grid-template-columns:35px minmax(0,1fr) 32px 34px 32px;gap:4px;padding:5px}
+ .rfLine i{width:32px;height:36px}.rfLine b{font-size:13px}.rfLine small{font-size:11px}
+ #reliefSource{font-size:13px}
+}
+@media(max-height:519px){
+ #reliefOpen,#reliefNote{height:30px}
+ #reliefDialog{padding:10px 12px;max-height:calc(100dvh - 8px)}
+ .rfHead{margin-bottom:6px}#rfLabel{display:none}
+ #reliefRoster{margin:5px 0;gap:3px}.rfLine{padding-block:3px}.rfLine i{height:34px}
+ #rfAdvice,#rfError,#rfQueue{margin:5px 0;font-size:12px}
+ #reliefDialog #reliefSend{height:36px}
+}
+@media(max-height:440px) and (min-width:620px){
+ #reliefDialog[open]{width:min(690px,98vw);display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;align-items:center}
+ #reliefRoster{grid-column:2;grid-row:1 / span 4;margin:0}
+ #rfTools{grid-column:2;grid-row:5}
+ #reliefDialog>:not(#reliefRoster,#rfTools){grid-column:1}
+ .rfHead{margin:0}
+}
 </style></head>
 <body><canvas id="screen"></canvas><canvas id="overlay" aria-label="Трёхмерная карта мира с переходом к Киеву"></canvas>
 <div id="wrap">
@@ -4086,6 +4160,28 @@ function planBotManeuvers(b,town,clock,groups,bots,solo=false){
 }
 
 
+// Relief columns have the battlefield itself as an endpoint. The ETA in
+// the picker and the authoritative arrival must use precisely the same clock.
+function reliefTravel(town,field,troops){
+ const distance=Math.hypot(.65*(town.l-field.l),town.b-field.b);
+ const seconds=Math.min(14,Math.ceil(4+distance));
+ return troops.scout>0&&!troops.inf&&!troops.tank?Math.max(4,Math.round(seconds*.8)):seconds
+}
+function reliefProgress(m,clock){
+ if(m.state==='joined')return 1;
+ const progress=Math.max(0,Math.min(1,(clock-m.start)/(m.end-m.start)));
+ return m.state==='back'?1-progress:progress
+}
+function reliefReturn(m,clock){
+ if(m.state==='back')return;
+ // Preserve position and speed even when the fight ended mid-route.
+ const duration=m.end-m.start;
+ const elapsed=m.state==='joined'?duration:Math.max(0,Math.min(duration,clock-m.start));
+ m.end=clock+elapsed;
+ m.start=m.end-duration;
+ m.state='back'
+}
+
 // Strategic distance uses the same local projection as travel() and trip().
 // Compare both moving trajectories at the same instant, including between ticks.
 function fieldContact(towns,a,b,clock,dt=1){
@@ -4642,6 +4738,7 @@ function selectList(id,opts){return '<select id="'+id+'" aria-label="'+(id==='to
 function unitStatus(u){
  if(u?.repair)return (u.recall?'Возврат':'Восстановление')+' · '+Math.ceil(u.repair)+' с';
  if(u?.transfer?.field)return 'Встречный бой · '+Math.ceil(u.hp)+' ОЗ';
+ if(u?.transfer?.relief)return soloReliefStatus(u);
  if(u&&!u.transfer&&sim.towns[u.city].battle)return 'В бою · '+Math.ceil(u.hp)+' ОЗ';
 
  if(!u)return 'Нет отряда';
@@ -4672,7 +4769,7 @@ function refresh(){if(net.active||net.lobby)return;if(order==='send'&&(!freeUnit
     text+=groupBox('<div class="row">'+(u.repair?'':act('tofight','К бою','primary'))+act('defence','Фронт')+act('hire','Найм')+'</div>')
    }else if(order==='send'){
     text+=groupBox(selectList('receiver',friendly().filter(v=>v.id!==u.city).map(v=>[v.id,v.name,false]))+'<div class="row">'+act('dispatch','Отправить','primary')+act('back','Отмена')+'</div>')
-    }else text+=groupBox('<div class="row">'+(u.transfer?u.transfer.field?'':act('stop','Вернуть в гарнизон'):act('move','Марш',order==='move'?'on':'')+act('patrol','Патруль',order==='patrol'?'on':'')+act('stop','Стоп')+act('track',tracking?'Сверху':'Следить',tracking?'on':''))+'</div><div class="row">'+act('find','Найти')+(!u.transfer?act('send','В город')+act('war','Атака','danger'):'')+act('hire','Найм','primary')+'</div>',true)
+    }else text+=groupBox('<div class="row">'+(u.transfer?(u.transfer.field||u.transfer.relief)?'':act('stop','Вернуть в гарнизон'):act('move','Марш',order==='move'?'on':'')+act('patrol','Патруль',order==='patrol'?'on':'')+act('stop','Стоп')+act('track',tracking?'Сверху':'Следить',tracking?'on':''))+'</div><div class="row">'+act('find','Найти')+(!u.transfer?act('send','В город')+act('war','Атака','danger'):'')+act('hire','Найм','primary')+'</div>',true)
   }
  }else{
   text=groupBox(townList()+'<div class="row">'+act('visit','Войти','primary')+act('country','Карта')+'</div>');
@@ -4699,6 +4796,7 @@ function gameHint(){let s=warHint();if(s)return s;
  if(order==='recruit')return zone().barracks?'Подготовка в казармах · в очереди до трёх отрядов':'Выберите отряд. Он выйдет из казарм, когда закончится подготовка.';
  if(order==='send')return 'Выберите город назначения и подтвердите отправку';
  if(tracking)return 'Камера следует за отрядом №'+selectID+' · «Сверху» вернёт обзор города';
+ if(tab==='army'&&selected()?.transfer?.relief)return 'Подкрепление в поле · «Найти» покажет отряд на карте';
  if(tab==='army'&&selected()?.transfer)return 'Отряд переходит в другой город · «Найти» покажет его на карте';
  if(tab==='army'&&z>=5.03)return ['patrol','move'].includes(order)?'Укажите точку на дороге':W<700?'Выберите отряд, затем коснитесь улицы':'ЛКМ или рамка — выделить · ПКМ по улице — марш · Shift — добавить к выбору';
  if(tab==='army')return '«Найти» покажет отряд · «В город» отправит его в другой гарнизон';
@@ -5438,6 +5536,7 @@ function backHome(u,t,repair=0){
 }
 function recall(u){
  if(!u.transfer)return;
+ if(u.transfer.relief)return notify('Отряд направлен на помощь');
  if(u.transfer.field)return notify('Отряд уже вступил во встречный бой');
  const to=sim.towns[u.transfer.to],a=sim.towns[u.city],home=own(a)?a:closestHome(to);if(!home)return;
  let elapsed=u.transfer.time-u.transfer.remaining;
@@ -5446,7 +5545,7 @@ function recall(u){
  else backHome(u,home);
  logEvent(home,'Отряд №'+u.id+' отозван в '+home.name,true);order='';refresh()
 }
-function incoming(t){return lineup().filter(u=>healthy(u)&&u.transfer?.to===t.id)}
+function incoming(t){return lineup().filter(u=>healthy(u)&&u.transfer?.to===t.id&&!u.transfer.relief)}
 function danger(t){return own(t)&&!!(t.battle||incoming(t).some(u=>u.side))}
 function soloMarchVisible(t,u){
  if(u.transfer?.field)return false;
@@ -5953,7 +6052,8 @@ function focusTarget(id){
 
 function botSpace(s,id,t) {
   const incoming=s.marches.reduce((sum,m)=>m.player===id&&m.to===t.id?sum+m.n:sum,0);
-  return Math.max(0,40-(t.army[id]||0)-incoming-drillReserved(t,id));
+  const returning=(s.relief||[]).reduce((n,m)=>m.player===id&&m.from===t.id?n+m.n:n,0);
+  return Math.max(0,40-(t.army[id]||0)-incoming-returning-drillReserved(t,id));
 }
 function botDispatch(s,p,t) {
   const allied=id=>id===p.id || !!(id&&p.ally&&s.players.some(v=>v.id===id&&v.ally===p.ally));
@@ -6775,7 +6875,7 @@ function showLevels(){
  for(const b of $('botCount').children)b.setAttribute('aria-pressed',String(b.dataset.net==='count:'+botSetup.count));
  $('freeSeats').textContent=['','Ещё 2 места для друзей','Ещё 1 место для друга','Все места заняты'][botSetup.count];
  if(net.mode==='bots')$('joinNote').textContent=botHints[botSetup.level];
- if(net.mode==='pair')$('joinNote').textContent='Удерживайте вместе 3 города 45 секунд. Обзор общий. Разведка видит на 245 м, замечает засады и гарнизоны в домах за 110 м. Выделите отряды, нажмите «В поход» и щёлкните правой кнопкой по городу. На пути в Вегу выделяйте бойцов рамкой. Правый клик по земле — идти, по врагу — атаковать.';
+ if(net.mode==='pair')$('joinNote').textContent='Удерживайте вместе 3 города 45 секунд. Выделите отряды, нажмите «В поход» и щёлкните правой кнопкой по Веге. В бою на дороге выделяйте бойцов рамкой. Правый клик по земле — идти, по врагу — атаковать. Нажмите «Подкрепление», чтобы вызвать помощь из Львова.';
  if($('addBotHint'))$('addBotHint').textContent=botHints[botSetup.level]
 }
 function modeNet(op){
@@ -6898,6 +6998,7 @@ async function sendNet(cmd){
   if(cmd.type==='drill'||cmd.type==='march'&&cmd.units)rtsFeedback(msg,true);
   if(cmd.type==='march'&&cmd.units)marchFailure(msg);
   if(cmd.type==='road')roadNetworkError(cmd,msg);
+  if(cmd.type==='relief')reliefError(cmd,msg);
   if(cmd.type==='tactic'){if(cmd.action==='deploy')engineUI.pending=null;rtsFeedback(cmd.units?.[0]?.startsWith('eng')?msg:'Приказ не принят',true)}
  }finally{net.busy=false;rtsQueueNext();if(roadPending.length)roadSendNext()}
 }
@@ -7030,6 +7131,7 @@ function netDialog(kind){
   else html='<p><b>1. Соберите команду.</b> Поделитесь с друзьями ссылкой на комнату. Создайте союз и пригласите игроков. Рядом со свободным ботом нажмите «Взять в союз». '+(hasBots()?goalHint:'')+'</p>';
   html+='<p><b>Туман войны.</b> Вы видите то же, что и ваши союзники. Знак «?» на карте означает, что численность врага неизвестна. «≥5» означает, что замечено как минимум пять бойцов. Гарнизон вашего или союзного города замечает вражескую колонну за 5 секунд до её прибытия, а с разведчиками — за 10 секунд. Пустой город не предупредит об атаке.</p>';
   html+='<p><b>Разведка.</b> Отправьте разведчиков вперёд по улице. Они видят отряды на расстоянии до 245 м, а пехоту в домах и засадах замечают с дистанции до 110 м. После выстрела позиция стрелка видна 3 секунды в пределах обзора. Когда враг исчезнет, прикажите разведчикам осмотреть район.</p>';
+  html+='<p><b>Подкрепление в поле.</b> Во время встречного боя нажмите R или «Подкрепление». Выберите город и состав колонны. Отсчёт над полем покажет время в пути. Свои войска можно выделить сразу после прибытия. Бойцы союзного бота действуют сами. Выжившие из подкрепления вернутся в гарнизон. Если бой завершится раньше, колонна развернётся в пути.</p>';
   html+='<p><b>Встречный бой.</b> Если противники одновременно оказываются на одном участке пути, колонны останавливаются и открывают огонь. Нажмите на схватку на карте или «Смотреть бой». При слежении за отрядом бой откроется сам. В открытом бою выберите бойцов кликом или рамкой. Shift меняет состав группы, Ctrl+A выбирает всех ваших бойцов. Правой кнопкой укажите место или цель. На телефоне коснитесь своего бойца, затем земли или врага. «Стоп» оставляет бойцов на месте под прикрытием их огня, «Автобой» возвращает автоматическое управление выбранной группе. Через 75 секунд затяжной бой переходит в автоматическую атаку. Кнопка «К карте» вернёт обзор. Победители продолжат путь. Танки сильнее на открытой местности, а разведка усиливает огонь смешанного отряда.'+(isPair()?' В начале партии отправьте отряд из Киева в Вегу, чтобы встретить дозор.':'')+'</p>';
   html+='<p><b>Казармы.</b> Выберите портрет и нажмите «Нанять». Через 5 секунд отряд выйдет на улицу. Можно поставить в очередь три заказа. Выделите нужные отряды и нажмите «В поход» или «Карта». Щёлкните правой кнопкой по городу, а на телефоне коснитесь его. Чужой город будет атакован, дружественный получит подмогу. Камера покажет колонну и её вход в город. Кнопка «Не следить» оставит вас на карте. Для движения внутри города укажите улицу правой кнопкой мыши или коснитесь её на телефоне.</p>';
   html+='<p><b>Выбор войск.</b> Нажмите на портрет в гарнизоне для найма или выберите цель на карте и укажите численность отряда. Пехота сильнее в обороне, танки быстрее разрушают стены, разведка быстрее добирается до цели. Кнопка «Смешанный» собирает отряд из разных родов войск.</p>';
@@ -8069,7 +8171,7 @@ rtsBar.onclick=e=>{
  if(btn.id==='rtsAuto')rtsSend(field,{type:'auto'});
  if(btn.dataset.kind){rtsSelect(field.groups.filter(g=>g.type===btn.dataset.kind),e.shiftKey,e.shiftKey);if(field.drill)drillFrameSelection(field)}
 };
-function rtsBlocked(){return drillDialog.open||(net.active?!!net.modal:!$('info').hidden)}
+function rtsBlocked(){return drillDialog.open||reliefDialog.open||(net.active?!!net.modal:!$('info').hidden)}
 function rtsDown(e){
  // A second finger hands the gesture to the existing pinch camera.
  const first=rtsUI.gesture;
@@ -10573,6 +10675,124 @@ drillDialog.addEventListener('click',e=>{if(e.target===drillDialog){
 }});
 
 
+// Campaign relief uses existing squad IDs throughout. Their transfer flag
+// reserves them for the road without creating a second city-bound march.
+const soloReliefKinds=['inf','tank','scout'];
+function soloReliefGuards(t){
+ return own(t)&&!t.battle?garrison(t,0).filter(freeUnit):[]
+}
+function soloReliefStock(t){
+ const troops={inf:0,tank:0,scout:0};
+ for(const u of soloReliefGuards(t))troops[u.type]++;
+ return troops
+}
+function soloReliefStatus(u){
+ const m=sim.relief?.find(v=>v.id===u.transfer.relief);
+ return (m?.state==='back'?'Возвращение в гарнизон':'На помощь в поле')+' · '+Math.ceil(u.transfer.remaining)+' с'
+}
+function soloSendRelief(c){
+ if(!sim||sim.war.result||c?.type!=='relief'||c.player!==0||!Number.isSafeInteger(c.from))
+  throw Error('Приказ недоступен');
+ const t=sim.towns[c.from],f=sim.fields?.find(v=>v.id===c.field);
+ if(!own(t)||t.battle)throw Error('Выберите свой город без боя');
+ if(!f?.road||f.done!=null||!f.road.units.some(u=>u.pid===0&&u.hp>0))
+  throw Error('Ваши отряды уже покинули поле боя');
+ const requested=c.troops;
+ if(!requested||typeof requested!=='object'||Array.isArray(requested)||
+    Object.keys(requested).some(k=>!soloReliefKinds.includes(k)))
+  throw Error('Выберите состав подкрепления');
+ const troops={inf:0,tank:0,scout:0},party=[];
+ const stock=soloReliefGuards(t).sort((a,b)=>b.hp/maxLife(b)-a.hp/maxLife(a)||a.id-b.id);
+ for(const kind of soloReliefKinds){
+  const n=Object.hasOwn(requested,kind)?requested[kind]:0;
+  if(!Number.isSafeInteger(n)||n<0||n>30)throw Error('Укажите целое число от 0 до 30');
+  const group=stock.filter(u=>u.type===kind).slice(0,n);
+  if(group.length!==n)throw Error('В гарнизоне не хватает свободных отрядов');
+  troops[kind]=n;party.push(...group)
+ }
+ if(!party.length||party.length>30)throw Error('Выберите от 1 до 30 отрядов');
+ const time=reliefTravel(t,f,troops);
+ const id=sim.reliefSerial=(sim.reliefSerial||0)+1;
+ const m={id,field:f.id,from:t.id,player:0,troops,n:party.length,start:sim.clock,
+  end:sim.clock+time,l:f.l,b:f.b,state:'out'};
+ (sim.relief??=[]).push(m);
+ for(const u of party){
+  u.transfer={relief:id,to:t.id,departed:m.start,remaining:time,time};
+  u.road=[];u.loop=null;u.moving=false;
+  if(u.id===selectID)tracking=false
+ }
+ logEvent(t,t.name+' · отправлено на помощь в поле ×'+m.n+' · '+time+' с');
+ saveNow();
+ return m
+}
+function soloReliefParty(m){
+ return sim.units.filter(u=>u.transfer?.relief===m.id&&healthy(u))
+}
+function soloReliefJoin(m,f){
+ const side=f.sides.find(s=>s.player===0);
+ m.state='joined';
+ for(const u of soloReliefParty(m)){
+  u.transfer.field=f.id;
+  u.transfer.remaining=0;
+  side.ids.push(u.id);side.initial++;side.n++;side.troops[u.type]++;
+  soloRoadAdd(f,u);
+  const model=f.road.units.at(-1);
+  model.relief=true;model.born=f.road.elapsed
+ }
+ logEvent(sim.towns[m.from],'Подкрепление из гарнизона «'+sim.towns[m.from].name+'» вступило в бой · +'+m.n)
+}
+function soloReliefCasualty(u){
+ const m=sim.relief.find(v=>v.id===u.transfer.relief);
+ if(!m)return;
+ m.troops[u.type]--;m.n--;
+ if(!m.n)sim.relief=sim.relief.filter(v=>v!==m)
+}
+function soloReliefTurn(m){
+ reliefReturn(m,sim.clock);
+ for(const u of soloReliefParty(m)){
+  delete u.transfer.field;
+  u.transfer.departed=m.start;u.transfer.remaining=Math.max(0,m.end-sim.clock)
+ }
+}
+function soloReliefEnd(f){
+ let joined=0;
+ for(const m of sim.relief||[]){
+  if(m.field!==f.id||m.state==='back')continue;
+  if(m.state==='joined')joined+=m.n;
+  else logEvent(sim.towns[m.from],'Бой завершён · подкрепление возвращается в гарнизон');
+  soloReliefTurn(m)
+ }
+ return joined
+}
+function soloReliefHome(m){
+ const source=sim.towns[m.from];
+ const home=own(source)?source:closestHome(source);
+ if(!home)return false;
+ for(const u of soloReliefParty(m)){
+  u.transfer=null;u.city=home.id;
+  if(home.battle)deploy(u,home);
+  soloEnterTown(u,home)
+ }
+ logEvent(home,home.name+' · вернулось подкрепление ×'+m.n);
+ return true
+}
+function soloReliefStep(){
+ if(!sim.relief?.length)return;
+ for(const m of sim.relief){
+  if(m.state!=='back'){
+   const f=sim.fields?.find(v=>v.id===m.field);
+   if(!f?.road||f.done!=null)soloReliefTurn(m);
+   else if(m.state==='out'&&sim.clock+1e-7>=m.end)soloReliefJoin(m,f)
+  }
+  if(m.state==='joined')continue;
+  if(m.state==='back'&&sim.clock+1e-7>=m.end&&soloReliefHome(m)){
+   sim.relief=sim.relief.filter(v=>v!==m);
+   continue
+  }
+  for(const u of soloReliefParty(m))u.transfer.remaining=Math.max(0,m.end-sim.clock)
+ }
+}
+
 // Campaign columns are made of saved individual squads. Keep their IDs
 // attached to the fight, even after a casualty leaves the road for repair.
 function soloFieldRoute(u,clock){
@@ -10625,7 +10845,7 @@ function soloFieldJoin(wave,dt){
 function soloFieldMeet(dt,units){
  const waves=new Map();
  for(const u of units){
-  if(!healthy(u)||!u.transfer||u.transfer.field)continue;
+  if(!healthy(u)||!u.transfer||u.transfer.field||u.transfer.relief)continue;
   const m=soloFieldRoute(u,sim.clock-dt);
   const key=[u.side,m.from,m.to,m.start.toFixed(5),m.end.toFixed(5)].join('/');
   if(!waves.has(key))waves.set(key,{...m,party:[]});
@@ -10667,6 +10887,7 @@ function soloFieldLosses(f,side,losses,units){
   const lost=present.filter(u=>u.type===kind).slice(0,losses[kind]||0);
   for(const u of lost){
    side.n--;side.troops[kind]--;
+   if(u.transfer.relief)soloReliefCasualty(u);
    u.hp=0;u.transfer=null;u.moving=false;
    if(!u.side){
     // The same recovery rules apply to a squad disabled on the road as in
@@ -10690,24 +10911,28 @@ function soloFieldRound(f,units){
  const [ours,theirs]=f.sides;
  if(ours.n&&theirs.n)return;
  f.done=sim.clock;f.winner=ours.n?0:theirs.n?1:-1;
+ const returning=soloReliefEnd(f);
  for(const u of units)if(u.transfer?.field===f.id)delete u.transfer.field;
  const t=sim.towns[f.to];
- const result=ours.n?'Победа в поле · продолжают поход '+ours.n+' из '+ours.initial:
+ const result=returning?'Победа в поле · возвращаются в гарнизон ×'+returning+
+   (ours.n>returning?' · продолжают поход ×'+(ours.n-returning):''):
+  ours.n?'Победа в поле · продолжают поход '+ours.n+' из '+ours.initial:
   theirs.n?'Поражение в поле · отряды на восстановлении':'Встречный бой · обе колонны разбиты';
  logEvent(t,result,true)
 }
 function soloFieldStep(dt,units){
+ soloReliefStep();
  if(sim.fields?.some(f=>f.done!=null&&sim.clock-f.done>=4))
   sim.fields=sim.fields.filter(f=>f.done==null||sim.clock-f.done<4);
  if(!units.some(u=>u.transfer))return;
- const moving=u=>u.transfer&&!u.transfer.field;
+ const moving=u=>u.transfer&&!u.transfer.field&&!u.transfer.relief;
  const allies=sim.units.some(moving),enemies=sim.foes.some(moving);
  if(allies&&enemies||(allies||enemies)&&sim.fields?.some(f=>f.done==null))
   soloFieldMeet(dt,units);
  // Resolve contact before city arrival. While engaged, a squad stays on
  // its route with a frozen fraction and an updated expected arrival time.
  for(const u of units){
-  const tx=u.transfer;if(!tx)continue;
+  const tx=u.transfer;if(!tx||tx.relief)continue;
   if(tx.field){
    tx.departed=sim.clock+tx.remaining-tx.time;
    const off=expedition.ignore;
@@ -11006,6 +11231,150 @@ const roadBattleLayer=(()=>{
   const left=right?1:0;
   return [left,1-left]
  }
+ // Reinforcement markers use the same filtered rows, clock and travel
+ // fractions as the order panel. A returning column can turn back partway.
+ function reserveClock(solo){return solo?sim.clock:netClock()}
+ function reserveColor(m,solo){
+  return m.state==='back'?'#ffd78b':solo||m.player===net.me?'#86ffe2':'#a7ff9a'
+ }
+ function reserveMap(solo,rows){
+  const clock=reserveClock(solo),world=marchWorld(),g=ctx,compact=W<600;
+  const badges=[];
+  g.save();g.lineCap=g.lineJoin='round';
+  for(const m of rows){
+   const city=world.towns[m.from];
+   if(!city)continue;
+   const from=project(city.l,city.b),dest=project(m.l,m.b);
+   if(!from||!dest)continue;
+   const d=Math.hypot(dest[0]-from[0],dest[1]-from[1]);
+   if(d<4||d>W*3)continue;
+   const back=m.state==='back',tone=reserveColor(m,solo),phase=cl(reliefProgress(m,clock));
+   const pos=f=>project(mix(city.l,m.l,f),mix(city.b,m.b,f))||[mix(from[0],dest[0],f),mix(from[1],dest[1],f)];
+   const p=pos(phase),limit=back?phase:1;
+   const curve=t=>{
+    g.beginPath();g.moveTo(...from);
+    for(let j=1;j<=12;j++)g.lineTo(...pos(t*j/12))
+   };
+   curve(limit);g.lineWidth=5;g.strokeStyle='#041927bc';g.stroke();
+   g.strokeStyle=tone+'63';g.lineWidth=2.5;g.stroke();
+   if(!back){curve(phase);g.strokeStyle=tone;g.lineWidth=2.25;g.stroke()}
+   curve(limit);g.setLineDash([4,7]);g.lineDashOffset=(back?1:-1)*clock*14;
+   g.lineWidth=2;g.strokeStyle=tone;g.stroke();g.setLineDash([]);
+   halo(g,...p,15,tone);
+   drillColumn(m,back?1-phase:phase,back?f=>pos(1-f):pos,d,tone,compact,[],true);
+   if(p[0]<0||p[1]<0||p[0]>W||p[1]>H)continue;
+   badges.push({m,p,tone,back,eta:Math.max(1,Math.ceil(m.end-clock))})
+  }
+  g.restore();
+  return badges
+ }
+ function reserveBadges(g,badges,fields){
+  g.save();g.font='bold 11px "Segoe UI",sans-serif';g.textAlign='center';g.textBaseline='middle';
+  const occupied=targets.slice();
+  for(const {m,p,tone,back,eta} of badges){
+   const text=(back?'↩ ':'+')+m.n+' · '+eta+' с',w=Math.ceil(g.measureText(text).width/2)+7;
+   let x,y,found=false;
+   scan:for(const dy of [-25,25,-43,43])for(const dx of [0,-w,w,-w-24,w+24]){
+    x=cl(p[0]+dx,w+6,W-w-6);y=p[1]+dy;
+    if(y<64||y>H-72||occupied.some(b=>Math.abs(x-b.x)<b.w+w+3&&Math.abs(y-b.y)<b.h+12))continue;
+    found=true;break scan
+   }
+   if(!found)continue;
+   if(Math.abs(x-p[0])+Math.abs(y-p[1])>32){
+    stroke(g,...p,x,y,'#0a1d2d',3);stroke(g,...p,x,y,tone,1)
+   }
+   box(g,x-w,y-10,w*2,20,tone,5);
+   box(g,x-w+1,y-9,w*2-2,18,'#061929f7',4);
+   g.fillStyle=tone;g.fillText(text,x,y);
+   const label={x,y,w,h:10,action:'field'+m.field};
+   occupied.push(label);
+   if(!back&&fields.some(f=>f.id===m.field&&f.done==null))targets.push(label)
+  }
+  g.restore()
+ }
+ // Beside the order button, a cutaway of the convoy advances with the
+ // actual trip. Keep a stable viewport for hit testing as waves come and go.
+ function reserveStrip(f,solo,rows,top,height,t){
+  const trip=rows.filter(m=>m.field===f.id).sort((a,b)=>a.end-b.end);
+  const m=trip[0];if(!m||f.done!=null)return;
+  const g=ctx,clock=reserveClock(solo),back=m.state==='back',tone=reserveColor(m,solo);
+  const button=document.getElementById('reliefOpen');
+  const left=Math.max(8,Math.ceil(button?.getBoundingClientRect().right||0)+8);
+  const width=Math.min(W-left-8,480);
+  if(width<100)return;
+  const h=height-8,y=top+height*.5,progress=cl(reliefProgress(m,clock));
+  const from=marchWorld().towns[m.from],short=width<235;
+  const eta=Math.max(1,Math.ceil(m.end-clock));
+  const count=(back?'↩ ':'+')+m.n;
+  const extra=trip.length>1?(short?' / ':' · ещё ')+(trip.length-1):'';
+  const label=(short?'':(from?.name||'')+'  ')+count+extra;
+  const text=eta+' с';
+  g.save();g.translate(left,y);g.lineJoin=g.lineCap='round';
+  box(g,0,-h/2,width,h,'#579298d9',8);
+  box(g,1,1-h/2,width-2,h-2,'#061929f5',7);
+  g.font='bold '+(short?11:13)+'px "Segoe UI",sans-serif';g.textBaseline='middle';
+  const x0=9+Math.ceil(g.measureText(label).width)+9,x1=width-17-Math.ceil(g.measureText(text).width);
+  g.fillStyle=tone;g.textAlign='left';g.fillText(label,9,.5);
+  g.fillStyle='#fff0c4';g.textAlign='right';g.fillText(text,width-8,.5);
+  const distance=x1-x0;
+  if(distance>30){
+   const w=h-9;
+   box(g,x0,-w/2,distance,w,'#263c4c',4);
+   box(g,x0,-w/2,distance,1.25,'#6c8290');box(g,x0,w/2-1.25,distance,1.25,'#6c8290');
+   g.setLineDash([6,6]);stroke(g,x0+3,0,x1-3,0,'#c5d3cc8b',1.4);g.setLineDash([]);
+   box(g,x0,w/2+1,distance*progress,2,tone,1);
+   const kinds=nsColumns(m,m.player,m.n);
+   const scale=Math.min(.51,h/66),space=scale*53,dir=back?-1:1;
+   const n=Math.min(kinds.length,Math.max(1,Math.floor(distance/(2*space))));
+   const run=distance-2*space*.7-(n-1)*space;
+   const cx=x0+space*.7+Math.max(0,run)*progress;
+   const color=solo||m.player===net.me?palettes[0]:allied;
+   for(let i=n-1;i>=0;i--){
+    const x=cx+(back?i:n-1-i)*space;
+    g.save();g.translate(x,scale*5.5);g.scale(scale*dir,scale);
+    if(!calm.matches){
+     for(let j=0;j<4;j++){
+      const d=(t*1.9+j*.25)%1;
+      oval(g,-18-d*24,3*S(j)-2*d,3+d*5,2+d*3,'#dec39842')
+     }
+    }
+    if(kinds[i]==='inf'){
+     for(let j=-1;j<=1;j++){
+      g.save();g.translate(j*13,5);rifleman(g,color,0,calm.matches?0:S(t*13+j),0);g.restore()
+     }
+    }else vehicle(g,kinds[i],color,0,0,0,calm.matches?0:t*3);
+    g.restore()
+   }
+  }
+  g.restore()
+ }
+ function reserveArrival(g,p,t,k){
+  if(p.reached==null||t-p.reached>3.3)return;
+  const age=t-p.reached,fade=1-sm(1.4,3.3,age),tone=p.color.tone;
+  g.save();g.globalAlpha=fade;
+  // Enter from the actual rear even after the second seat rotates the map.
+  const angle=p.unit.side===0?0:PI;
+  const dx=roadCamera.c*C(angle),dy=roadCamera.s*C(angle);
+  g.translate(p.fx,p.fy);g.rotate(Math.atan2(dy,dx));
+  const r=p.r;
+  if(!calm.matches&&age<1.25){
+   for(let i=0;i<5;i++){
+    const d=(age*1.6+i*.2)%1;
+    g.globalAlpha=fade*(1-d)*.62;
+    oval(g,-r-d*k*18,S(i*2+p.serial)*6*k,(4+d*6)*k,(3+d*4)*k,'#dbc184')
+   }
+  }
+  g.globalAlpha=fade;
+  const dx2=calm.matches?0:3*S(age*8);
+  for(const x of [-r-7+dx2,-r-12+dx2]){
+   g.beginPath();g.moveTo(x-3,-5);g.lineTo(x,0);g.lineTo(x-3,5);
+   g.lineWidth=4;g.strokeStyle=ink;g.stroke();g.lineWidth=2;g.strokeStyle=tone;g.stroke()
+  }
+  g.restore();
+  g.save();g.globalAlpha=fade*.85;
+  halo(g,p.fx,p.fy,p.r*1.75,tone);
+  roadRing(g,p,tone,true);g.restore()
+ }
  function mini(f,solo,time){
   const p=project(f.l,f.b);
   if(!p||p[0]<-60||p[0]>W+60||p[1]<-45||p[1]>H+45)return;
@@ -11101,11 +11470,17 @@ const roadBattleLayer=(()=>{
    }
    // Paused orders must hit the displayed server position, even if the pause
    // interrupted an in-between frame of the camera or a route interpolation.
-   if(fresh||solo&&!playing){p.x=u.x;p.y=u.y;p.duration=0}
+   const entering=p.toX==null&&u.relief&&Number.isFinite(u.born)&&tactical.elapsed-u.born<=1.25;
+   if(entering)p.reached=t-Math.max(0,tactical.elapsed-u.born-1);
+   const driveIn=entering&&!calm.matches&&(!solo||playing);
+   if(driveIn){
+    p.x=(left?-1:1)*299;
+    p.y=u.y*.73;
+   }else if(fresh||solo&&!playing){p.x=u.x;p.y=u.y;p.duration=0}
    const mx=u.x-p.x,my=u.y-p.y;
    if(p.toX!==u.x||p.toY!==u.y){
     p.fromX=p.x;p.fromY=p.y;p.toX=u.x;p.toY=u.y;
-    p.moveAt=t;p.duration=fresh||calm.matches||solo&&!playing?0:cl(step*.91,.04,.83);
+    p.moveAt=t;p.duration=driveIn?.89:fresh||calm.matches||solo&&!playing?0:cl(step*.91,.04,.83);
     if(Math.hypot(mx,my)>.4)p.course=Math.atan2(my,mx)
    }
    const amount=p.duration?cl((t-p.moveAt)/p.duration):1;
@@ -11203,8 +11578,9 @@ const roadBattleLayer=(()=>{
   if(!calm.matches)blast(g,0,0,a/1.1,p.unit.type==='inf'?.52:1.25,p.serial);
   g.restore()
  }
- function roadFocus(f,solo,t){
-  const top=H<520?48:solo?(W<=740?90:72):64,bottom=H-(H<520?84:128);
+ function roadFocus(f,solo,t,rows){
+  const header=H<520?48:solo?(W<=740?90:72):64,strip=H<520?34:44;
+  const top=header+strip,bottom=H-(H<520?84:128);
   const space=Math.max(75,bottom-top),portrait=W<space;
   const angle=portrait?-PI/2+.061:-.071,side=orient(f,solo)[0];
   const a=roadPose(f,solo,t,angle,portrait),g=ctx;
@@ -11252,6 +11628,7 @@ const roadBattleLayer=(()=>{
    }
   }
   for(const p of live){
+   reserveArrival(g,p,t,k);
    if(p.selected||p.boxed){
     halo(g,p.fx,p.fy,p.r*1.66,'#21d3bd');roadRing(g,p,'#8bffdb',true)
    }else if(p.hot||targets.has(p.key))roadRing(g,p,p.color.tone,true);
@@ -11326,7 +11703,8 @@ const roadBattleLayer=(()=>{
    g.lineWidth=3;g.strokeStyle='#051e2982';g.strokeRect(d.x,d.y,d.mx-d.x,d.my-d.y);
    g.lineWidth=1.45;g.strokeStyle='#a6ffe1';g.strokeRect(d.x,d.y,d.mx-d.x,d.my-d.y)
   }
-  g.restore()
+  g.restore();
+  reserveStrip(f,solo,rows,header,strip,t)
  }
  function ranks(view,s,i,time){
   const army=view.armies[i],layout=view.portrait,sign=i?-1:1;
@@ -11476,21 +11854,230 @@ const roadBattleLayer=(()=>{
   g.restore()
  }
  return (solo,focused)=>{
-  const fields=(solo?sim:net.s)?.fields||[];
+  const world=solo?sim:net.s,fields=world?.fields||[];
+  const rows=(world?.relief||[]).filter(m=>m.n>0&&(m.state==='out'||m.state==='back'));
   const active=focused==null?null:fields.find(f=>f.id===focused);
   const time=solo?sim.clock:cityClock;
   roadTargets.length=0;roadCamera=null;
-  if(active?.road){view=null;roadFocus(active,solo,time);return}
+  if(active?.road){view=null;roadFocus(active,solo,time,rows);return}
   arena=null;
   if(active)focus(active,solo,time);
   else{
    view=null;
-   for(const f of fields)mini(f,solo,time)
+   const badges=rows.length?reserveMap(solo,rows):[];
+   for(const f of fields)mini(f,solo,time);
+   if(badges.length)reserveBadges(ctx,badges,fields)
   }
  }
 })();
 function paintRoadFights(solo,focused){roadBattleLayer(solo,focused)}
 
+
+// Field dispatch never changes the tracked march, selected fighters or camera.
+// Only the server (or campaign clock) can turn a travelling column into units.
+const reliefUI={field:null,source:'',options:'',counts:{},pending:false,seen:null,refresh:'',notice:null};
+const reliefOpen=document.createElement('button'),reliefDialog=document.createElement('dialog');
+const reliefNote=document.createElement('button');
+reliefOpen.id='reliefOpen';reliefOpen.hidden=true;reliefOpen.title='Вызвать подкрепление из города · R';
+reliefOpen.setAttribute('aria-haspopup','dialog');
+reliefOpen.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 6v6q-1 6-9 10-8-4-9-10V6Z"/><path d="M12 8v8m-4-4h8"/></svg>Подкрепление';
+reliefDialog.id='reliefDialog';reliefDialog.setAttribute('aria-labelledby','reliefTitle');
+reliefDialog.innerHTML='<div class="rfHead"><h2 id="reliefTitle">Подкрепление</h2><button id="reliefClose" aria-label="Закрыть">×</button></div>'+
+ '<label id="rfLabel" for="reliefSource">Откуда отправить</label><select id="reliefSource"></select>'+
+ '<div id="reliefRoster">'+troopIDs.map(k=>'<div class="rfLine" data-kind="'+k+'">'+
+ '<i class="portrait-'+k+'"></i><div><b>'+unitKinds[k]+'</b><small id="rfStock-'+k+'"></small></div>'+
+ '<button data-rf="-1" aria-label="Убавить · '+unitKinds[k]+'">−</button>'+
+ '<input id="rfQty-'+k+'" inputmode="numeric" type="number" min="0" max="30" step="1" aria-label="'+unitKinds[k]+'">'+
+ '<button data-rf="1" aria-label="Добавить · '+unitKinds[k]+'">+</button></div>').join('')+'</div>'+
+ '<div id="rfTools"><button data-rf="none">Сбросить</button><button data-rf="half">Половина</button><button data-rf="all">Максимум</button></div>'+
+ '<div id="rfAdvice"></div><div id="rfQueue"></div><div id="rfError" role="alert"></div>'+
+ '<button id="reliefSend"><span></span><b></b></button>';
+reliefNote.id='reliefNote';reliefNote.hidden=true;reliefNote.setAttribute('aria-live','polite');
+document.body.append(reliefOpen,reliefDialog,reliefNote);
+const rfSelect=$('reliefSource'),rfSend=$('reliefSend'),rfSum=a=>a.inf+a.tank+a.scout;
+function reliefSources(f){
+ const world=marchWorld(),out=[],mine=net.active?net.me:0;
+ const add=(t,player,stock,bot,reason)=>{
+  const n=rfSum(stock),limit=Math.max(0,Math.min(30,n-(bot?1:0)));
+  if(!reason&&!limit)reason=bot&&n?'Последний защитник':'Нет свободных войск';
+  const label=t.name+' · '+(bot?'союзный бот':'свои')+' · '+(reason||'доступно '+limit);
+  out.push({key:t.id+'/'+player,t,player,bot,n,limit,reason,stock,label,eta:reliefTravel(t,f,stock)})
+ };
+ for(const t of world.towns){
+  if(net.active?netSide(t.owner)!==0:!own(t))continue;
+  const reason=t.battle?'Идёт бой':'';
+  if(!net.active){add(t,0,soloReliefStock(t),false,reason);continue}
+  if(t.owner===mine||t.army[mine])add(t,mine,formationCounts(t,mine),false,reason);
+  if(t.owner!==mine&&playerNet(t.owner)?.bot){
+   const danger=world.marches.some(m=>m.to===t.id&&netSide(m.player)!==0&&fogWarning(t,m,world.clock,id=>netSide(id)===0));
+   add(t,t.owner,formationCounts(t,t.owner),true,reason||(danger?'Городу угрожает враг':''))
+  }
+ }
+ // Prefer fresh reserves from another town; do not change the source while editing.
+ const origin=marchMapState()?.from;
+ return out.sort((a,b)=>!!a.reason-!!b.reason||(a.t.id===origin)-(b.t.id===origin)||a.bot-b.bot||a.eta-b.eta||a.t.id-b.t.id)
+}
+function rfPreset(src,n){
+ const counts={inf:0,tank:0,scout:0};
+ if(src&&!src.reason)for(let left=Math.min(src.limit,n);left>0;){
+  for(const k of troopIDs)if(left&&counts[k]<src.stock[k]){counts[k]++;left--}
+ }
+ reliefUI.counts=counts
+}
+function rfUpdate(reset=false){
+ const f=roadCurrent();
+ if(!f||f.done!=null)return;
+ const options=reliefSources(f),moving=(marchWorld().relief||[]).filter(m=>m.field===f.id&&m.state==='out');
+ const sig=options.map(o=>o.key+o.label).join('|');
+ if(reset)reliefUI.source=options.find(o=>!o.reason)?.key||'';
+ const src=options.find(o=>o.key===reliefUI.source&&!o.reason);
+ if(sig!==reliefUI.options||!src&&rfSelect.value||reset){
+  reliefUI.options=sig;
+  const items=options.map(o=>{const option=new Option(o.label,o.key);option.disabled=!!o.reason;return option});
+  items.unshift(new Option(options.some(o=>!o.reason)?'Выберите город':'Нет свободных гарнизонов',''));
+  items[0].disabled=true;
+  rfSelect.replaceChildren(...items);rfSelect.value=src?.key||''
+ }
+ if(!src)reliefUI.source='';
+ if(reset)rfPreset(src,3);
+ const c=reliefUI.counts,n=rfSum(c),busy=reliefUI.pending;
+ const invalid=!!src&&(n>src.limit||troopIDs.some(k=>c[k]>src.stock[k]));
+ for(const k of troopIDs){
+  const el=$('rfQty-'+k),line=el.parentElement,stock=src?.stock[k]||0;
+  if(document.activeElement!==el||reset)el.value=c[k];
+  el.max=Math.max(0,Math.min(stock,(src?.limit||0)-n+c[k]));
+  el.disabled=busy||!src||!stock&&!c[k];
+  line.classList.toggle('rfSelected',!!c[k]);line.classList.toggle('rfWarn',c[k]>stock);
+  textTo('rfStock-'+k,'В городе · '+stock);
+  el.previousElementSibling.disabled=busy||!c[k];
+  el.nextElementSibling.disabled=el.disabled||c[k]>=stock||n>=src.limit
+ }
+ rfSelect.disabled=busy||!options.length;
+ for(const b of $('rfTools').children)b.disabled=!src||busy;
+ $('reliefRoster').hidden=$('rfTools').hidden=!src;
+ let advice=!src?(options.some(o=>!o.reason)?'Состав гарнизона изменился. Выберите город.':'Нужен дружественный город со свободными войсками вне боя.'):
+  invalid?'Состав гарнизона изменился. Уменьшите отряд.':
+  (src.bot?'Командует союзный бот. ':'')+'В резерве останется '+(src.n-n)+'. Выжившие вернутся после боя.';
+ const empty=src&&n>0&&!invalid&&src.n===n;
+ if(empty)advice='Все ваши свободные войска покинут город. Выжившие вернутся после боя.';
+ textTo('rfAdvice',advice);
+ $('rfAdvice').classList.toggle('warn',!!(invalid||empty));
+ const queue=moving.map(m=>marchWorld().towns[m.from].name+' ×'+m.n+' · '+Math.max(0,Math.ceil(m.end-marchWorld().clock))+' с');
+ textTo('rfQueue',queue.length?'В пути  '+queue.join('   /   '):'');
+ rfSend.disabled=busy||!src||!n||invalid;
+ rfSend.firstElementChild.textContent=busy?'Отправляем…':!src?'Нет отряда':!n?'Выберите войска':'Отправить · '+n;
+ rfSend.lastElementChild.textContent=src&&n&&!invalid?'В пути '+reliefTravel(src.t,f,c)+' с':'';
+ return src
+}
+function rfEdit(k,value){
+ const src=rfUpdate();
+ if(!src||reliefUI.pending)return;
+ const c=reliefUI.counts;
+ const cap=Math.max(0,Math.min(src.stock[k],src.limit-rfSum(c)+c[k]));
+ c[k]=Math.min(cap,Math.max(0,Math.floor(value)||0));
+ textTo('rfError','');rfUpdate()
+}
+reliefDialog.addEventListener('input',e=>{
+ const k=e.target.closest('.rfLine')?.dataset.kind;if(!k)return;
+ rfEdit(k,e.target.valueAsNumber);
+ if(e.target.value!=='')e.target.value=reliefUI.counts[k]
+});
+reliefDialog.addEventListener('change',e=>{
+ const k=e.target.closest('.rfLine')?.dataset.kind;
+ if(k)e.target.value=reliefUI.counts[k]
+});
+rfSelect.onchange=()=>{
+ reliefUI.source=rfSelect.value;textTo('rfError','');
+ const src=rfUpdate();rfPreset(src,3);rfUpdate()
+};
+reliefDialog.addEventListener('click',e=>{
+ if(e.target===reliefDialog){
+  const r=reliefDialog.getBoundingClientRect();
+  if(e.clientX<r.x||e.clientX>r.right||e.clientY<r.y||e.clientY>r.bottom)reliefDialog.close()
+ }
+ const mode=e.target.closest('button')?.dataset.rf;
+ if(!mode||reliefUI.pending)return;
+ const k=e.target.closest('.rfLine')?.dataset.kind;
+ if(k)return rfEdit(k,reliefUI.counts[k]+Number(mode));
+ const src=rfUpdate();if(!src)return;
+ rfPreset(src,mode==='all'?src.limit:mode==='half'?Math.ceil(src.limit/2):0);
+ textTo('rfError','');rfUpdate()
+});
+$('reliefClose').onclick=()=>reliefDialog.close();
+reliefOpen.onclick=()=>{
+ if(reliefOpen.hidden||rtsBlocked()||roadUI.drag)return;
+ textTo('rfError','');rfUpdate(true);reliefDialog.showModal()
+};
+function reliefError(cmd,msg){
+ if(roadCurrent()?.id!==cmd.field)return;
+ if(reliefDialog.open)textTo('rfError',msg);else roadSay(msg,true)
+}
+rfSend.onclick=async()=>{
+ const src=rfUpdate(),f=roadCurrent();
+ if(!f||!src||rfSend.disabled||reliefUI.pending||f.done!=null)return;
+ if(net.active&&net.busy)return textTo('rfError','Завершается предыдущий приказ. Повторите отправку.');
+ const cmd={type:'relief',field:f.id,from:src.t.id,player:src.player,troops:{...reliefUI.counts}};
+ reliefUI.pending=true;rfUpdate();textTo('rfError','');
+ try{
+  if(net.active){if(!await sendNet(cmd))return}
+  else soloSendRelief(cmd);
+  if(roadCurrent()?.id===cmd.field){
+   reliefDialog.close();roadSay(src.t.name+' · в пути +'+rfSum(cmd.troops))
+  }
+ }catch(e){reliefError(cmd,e.message)}
+ finally{reliefUI.pending=false;if(reliefDialog.open)rfUpdate()}
+};
+function reliefReset(){
+ reliefOpen.hidden=reliefNote.hidden=true;
+ if(reliefDialog.open)reliefDialog.close();
+ Object.assign(reliefUI,{field:null,seen:null,notice:null,refresh:''})
+}
+function reliefTick(f){
+ if(f.done!=null||net.active&&net.s.victory||!net.active&&sim.war.result){
+  if(!reliefOpen.hidden)reliefReset();
+  return
+ }
+ const world=marchWorld(),stamp=Math.floor(world.clock)+'/'+(net.active?net.rev:0);
+ const y=(H<520?50:(net.active?64:W<=740?90:72)+4)+'px';
+ if(reliefOpen.style.top!==y)reliefOpen.style.top=reliefNote.style.top=y;
+ reliefOpen.hidden=false;
+ if(reliefUI.field!==f.id){reliefUI.field=f.id;reliefUI.seen=null}
+ if(stamp!==reliefUI.refresh||!reliefUI.seen){
+  reliefUI.refresh=stamp;
+  if(reliefDialog.open)rfUpdate();
+  const arrivals=(world.relief||[]).filter(m=>m.field===f.id&&m.state==='joined');
+  const fresh=arrivals.filter(m=>reliefUI.seen&&!reliefUI.seen.has(m.id));
+  reliefUI.seen=new Set(arrivals.map(m=>m.id));
+  if(fresh.length){
+   const count=fresh.reduce((s,m)=>s+m.n,0);
+   const text=(fresh.length===1?world.towns[fresh[0].from].name:'Подкрепление')+' в бою · +'+count;
+   roadSay(text);
+   const mine=fresh.some(m=>m.player===(net.active?net.me:0));
+   reliefUI.notice={text,mine,until:performance.now()+4200}
+  }
+ }
+ const note=reliefUI.notice;
+ const show=note&&note.until>performance.now()&&!(world.relief||[]).some(m=>m.field===f.id&&m.state!=='joined');
+ if(!show){reliefNote.hidden=true;return}
+ reliefNote.hidden=false;
+ const pick=note.mine&&f.road?.elapsed<roadCharge;
+ reliefNote.disabled=!pick;
+ textTo('reliefNote',note.text+(pick&&W>530?' · Выделить подкрепление':''));
+ reliefNote.title=pick?'Выделить все свои подкрепления':note.text
+}
+reliefNote.onclick=()=>{
+ const f=roadCurrent();if(!f?.road||f.done!=null)return;
+ roadSelect(f.road.units.filter(u=>u.relief&&roadMine(u)));
+ reliefUI.notice=null
+};
+window.addEventListener('keydown',e=>{
+ if(reliefDialog.open){
+  e.stopImmediatePropagation();
+  if(e.code==='Escape'){e.preventDefault();reliefDialog.close()}
+ }else if(!reliefOpen.hidden&&e.code==='KeyR'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.repeat&&!rtsBlocked()){
+  e.preventDefault();e.stopImmediatePropagation();reliefOpen.click()
+ }
+},true);
 
 // A field selection contains model keys from exactly one encounter. Screen
 // hit areas come from the renderer after projection and interpolation.
@@ -11768,6 +12355,7 @@ function fieldWatch(id){
  else{cancel();goal=z}
 }
 function fieldLeave(){
+ reliefReset();
  roadReset();
  roadView.focus=null;roadView.stamp='';
  fieldPanel.hidden=true;document.body.classList.remove('fieldWatch');
@@ -11781,7 +12369,7 @@ function fieldOpenPin(x,y){
  fieldWatch(action.slice(5));return true
 }
 function fieldPaint(){
- if(z<1.15||z>=4.1||!marchWorld()?.fields?.length)return;
+ if(z<1.15||z>=4.1||!(marchWorld()?.fields?.length||marchWorld()?.relief?.length))return;
  paintRoadFights(!net.active,roadView.focus)
 }
 function fieldSummary(f){
@@ -11807,6 +12395,7 @@ function fieldTick(){
  const me=fieldMySide(current);
  if(me<0){fieldLeave();return}
  roadTick(current);
+ reliefTick(current);
  const a=current.sides[me],b=current.sides[1-me],ours=fieldOwns(current,p);
  const title=fieldSummary(current);
  const route=current.done==null&&!current.road&&(roadUI.entering||roadUI.bad)?
@@ -11843,11 +12432,18 @@ function fieldSyncMarch(p){
  if(p.engaged!=null){
   if(m)p.phase=m.phase;
   if(lead)p.phase=1-lead.transfer.remaining/lead.transfer.time;
+  if(!m&&!lead){
+   // Relief may still win the field after the tracked march has been lost.
+   // Its return to the garrison must never trigger an entry at the target.
+   if(p.lostIn!==p.engaged)$('marchFaces').replaceChildren();
+   p.lostIn=p.engaged
+  }
   p.cutting=false;p.eta=null;
   return true
  }
  if(f?.done!=null&&!m&&!lead){
-  const arrived=net.active?world.clock>=p.end&&f.sides[fieldMySide(f)].n:
+  const arrived=net.active?p.lostIn!==f.id&&world.clock>=p.end&&f.sides[fieldMySide(f)].n&&
+    (!f.road||f.road.units.some(u=>u.pid===net.me&&u.hp>0&&!u.relief)):
     sim.units.some(u=>p.units.includes(String(u.id))&&u.city===p.to&&available(u));
   if(!arrived){
    if(world.clock-f.done<2){p.result=fieldSummary(f);$('marchFaces').replaceChildren();return true}
