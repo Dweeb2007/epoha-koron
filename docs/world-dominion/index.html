@@ -1004,6 +1004,86 @@ body.fieldWatch :is(#marchPanel,#bar,#status,#goalNet,#netPlayers,#netInfo,#warB
  #fieldPanel .fieldTeam span,#fieldRoute{font-size:11px}
  #fieldPanel b,#fieldPanel strong{font-size:13px}
 }
+
+/* Compact combat controls sit below the entire playable road. */
+#roadOrders[hidden]{display:none!important}
+body.roadCommand #fieldPanel{
+ display:grid;grid-template-columns:1fr 1.25fr 1fr auto;grid-template-rows:auto auto;
+ gap:6px 16px;bottom:max(9px,env(safe-area-inset-bottom));
+ padding:8px 12px 10px;width:min(770px,calc(100vw - 18px));
+ border:1px solid #7395a8a8;background:linear-gradient(140deg,#132d44fb,#081829fc 75%);
+ box-shadow:0 7px 32px #01091499,inset 0 1px #cae6ff19
+}
+body.roadCommand #fieldPanel .fieldTeam{min-width:0;align-items:start;line-height:1.13}
+body.roadCommand #fieldPanel .fieldTeam span{max-width:100%;font-size:12px;font-weight:600}
+body.roadCommand #fieldPanel .fieldTeam b{font-size:15px}
+body.roadCommand #fieldPanel .fieldThem{align-items:end}
+body.roadCommand #fieldPanel .fieldTitle{width:auto;line-height:1.13}
+body.roadCommand #fieldPanel #fieldOutcome{font-size:15px}
+body.roadCommand #fieldPanel #fieldRoute{font-size:12px}
+body.roadCommand #fieldLeave{height:33px;padding:0 12px;font-size:13px}
+#roadOrders{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding-top:7px;border-top:1px solid #b5d3e32b}
+#roadKinds,#roadActions{display:flex;align-items:center;gap:5px}
+#roadOrders button{border:1px solid #7bacc362;background:linear-gradient(#22415c,#132a41);border-radius:7px;color:#e4f2ff;font:600 13px 'Segoe UI',sans-serif;height:40px;padding:0 12px;white-space:nowrap;cursor:pointer;touch-action:manipulation}
+#roadOrders button[data-road=clear]{font-size:21px;color:#b7cdd9;padding-inline:10px}
+#roadOrders button[data-road=auto]{color:#f7d897}
+#roadOrders button:disabled{opacity:.45;cursor:default}
+#roadOrders button:enabled:hover{background:#305573;border-color:#9ecdea}
+#roadOrders button[aria-pressed=true]{background:#19535c;color:#a7fff2;box-shadow:inset 0 0 0 1px #81e4d477,0 0 9px #6ddcc633;border-color:#83ebdf}
+#roadKinds button:not([data-road=all]){position:relative;overflow:hidden;width:43px;padding:0}
+#roadKinds i{position:absolute;inset:0;background-position:center;background-size:cover}
+#roadKinds button[aria-pressed=true] i{box-shadow:inset 0 0 0 2px #7effea}
+#fieldPanel #roadKinds b{position:absolute;right:0;bottom:0;background:#041b2bed;color:#ffe9bb;padding:0 4px;font:700 12px/15px 'Segoe UI',sans-serif;border-radius:5px 0 0}
+#fieldPanel #roadKinds button[aria-pressed=true] b{background:#89ffec;color:#082634}
+#roadCopy{min-width:0;flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.18;color:#96ffeb}
+#fieldPanel #roadStatus{font-size:14px;font-weight:650;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#roadHint{color:#c2d9eb;font-size:12px;font-weight:500;text-align:center}
+#roadHint.warn{color:#ffb39f}
+@media(max-width:700px){
+ body.roadCommand #fieldPanel{gap:5px 7px;padding:7px 8px}
+ #roadOrders{gap:6px}#roadOrders button{padding-inline:8px}
+ #roadKinds button:not([data-road=all]){width:37px}
+ #roadKinds,#roadActions{gap:4px}
+ #fieldPanel #roadStatus{font-size:12px}
+}
+@media(max-width:585px){
+ body.roadCommand #fieldPanel{width:calc(100vw - 12px);bottom:6px;padding:6px;gap:4px;grid-template-columns:1fr 1.4fr 1fr auto}
+ body.roadCommand #fieldPanel .fieldTeam{max-width:none;gap:1px}
+ body.roadCommand #fieldPanel .fieldTeam span,body.roadCommand #fieldPanel #fieldRoute{font-size:10px}
+ body.roadCommand #fieldPanel .fieldTeam b,body.roadCommand #fieldPanel #fieldOutcome{font-size:12px;white-space:nowrap;max-width:100%;text-overflow:ellipsis;overflow:hidden}
+ body.roadCommand #fieldPanel #fieldRoute{max-width:100%}
+ body.roadCommand #fieldLeave{padding-inline:6px;font-size:11px;height:31px}
+ #roadOrders{display:grid;grid-template-columns:auto auto;gap:5px;justify-content:space-between;padding-top:5px}
+ #roadActions{justify-self:end}
+ #roadOrders button{height:35px;font-size:12px;padding-inline:7px}
+ #roadOrders button[data-road=clear]{font-size:18px;padding-inline:7px}
+ #roadKinds button:not([data-road=all]){width:35px}
+ #roadCopy{grid-column:1/-1;grid-row:2;flex-direction:row;justify-content:center;gap:7px}
+ #roadHint,#fieldPanel #roadStatus{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60%}
+}
+@media(max-width:370px){
+ #roadOrders button{font-size:11px;padding-inline:5px}
+ #roadOrders button[data-road=clear]{padding-inline:5px}
+ #roadKinds button:not([data-road=all]){width:30px}
+ #roadActions,#roadKinds{gap:3px}
+ #roadHint,#fieldPanel #roadStatus{font-size:10px}
+ body.roadCommand #fieldPanel #fieldOutcome{font-size:11px}
+}
+@media(max-height:519px){
+ body.roadCommand #fieldPanel{bottom:4px;padding:4px 8px;gap:3px 8px}
+ body.roadCommand #fieldPanel .fieldTeam,body.roadCommand #fieldPanel .fieldTitle{flex-direction:row;justify-content:center;align-items:center;gap:6px}
+ body.roadCommand #fieldPanel .fieldTeam span,body.roadCommand #fieldPanel .fieldTeam b,body.roadCommand #fieldPanel #fieldOutcome{font-size:12px}
+ body.roadCommand #fieldLeave{height:24px}
+ body.roadCommand #fieldRoute{display:none}
+ #roadOrders{padding-top:3px;display:flex;justify-content:space-between}
+ #roadOrders button{height:32px;font-size:12px}
+ #roadKinds button:not([data-road=all]){width:33px}
+ #roadHint,#fieldPanel #roadStatus{font-size:11px}
+ #roadCopy{gap:0;flex-direction:column}
+}
+@media(max-height:519px) and (max-width:585px){
+ #roadCopy,#fieldPanel .fieldTeam span{display:none}
+}
 </style></head>
 <body><canvas id="screen"></canvas><canvas id="overlay" aria-label="Трёхмерная карта мира с переходом к Киеву"></canvas>
 <div id="wrap">
@@ -4072,6 +4152,207 @@ function fieldVolley(sides,round){
 }
 
 
+// Shared by campaign and server. Coordinates are in road space, before
+// the viewer rotates the field or scales it to the available screen.
+const roadStats={
+  tank: {hp:150,r:21,speed:27,range:158,period:2,damage:7.2},
+  inf:  {hp:110,r:11,speed:29,range:114,period:1.2,damage:3.5},
+  scout:{hp:94,r:18,speed:42,range:132,period:1.4,damage:3.8}
+};
+const roadLimit=(v,bound)=>Math.max(-bound,Math.min(bound,v));
+const roadD2=(u,v)=>(u.x-v.x)**2+(u.y-v.y)**2;
+const roadCharge=75;
+
+function roadSpawn(units,side,reinforcement){
+  // Fill the centre of each rank first. Reinforcements enter from the rear,
+  // replacing neither the positions nor the orders of units already present.
+  const depths=reinforcement?[280,225,170,115,60]:[170,225,280,115,60];
+  for(const spacing of [54,37,26,18]){
+    const columns=spacing===54?depths:Array.from({length:Math.floor(290/spacing)},(_,i)=>287-i*spacing);
+    for(const depth of columns)for(let j=0;j<=2*Math.floor(139/spacing);j++){
+      const p={x:side?depth:-depth,y:Math.ceil(j/2)*(j%2?-spacing:spacing)};
+      if(!units.some(u=>u.hp>0&&roadD2(u,p)<spacing**2))return p;
+    }
+  }
+  return {x:side?300:-300,y:units.length%279-139};
+}
+function roadAdd(f,side,pid,source,type,n){
+  const road=f.road??={units:[],elapsed:0};
+  const {hp,range}=roadStats[type];
+  for(let i=0;i<n;i++){
+    const pos=roadSpawn(road.units,side,road.elapsed>0);
+    // Keys never encode the originating town, march, or campaign unit.
+    const key='u'+(road.units.length+1);
+    road.units.push({key,side,pid,source,type,...pos,hp,maxHp:hp,range,action:'auto',moving:false});
+  }
+}
+
+function roadFormation(group,x,y){
+  const n=group.length;
+  const gap=2*Math.max(...group.map(u=>roadStats[u.type].r))+5;
+  const width=Math.max(Math.ceil(Math.sqrt(n)),Math.ceil(n/(1+Math.floor(290/gap))));
+  const height=Math.ceil(n/width);
+  const pitch=Math.min(gap,600/Math.max(1,width-1),290/Math.max(1,height-1));
+  const cx=roadLimit(x,300-(width-1)*pitch/2),cy=roadLimit(y,145-(height-1)*pitch/2);
+  // Preserve the left/right order in each row to avoid crisscrossing paths.
+  group.sort((a,b)=>a.y-b.y||a.x-b.x);
+  for(let r=0;r<height;r++){
+    const row=group.slice(r*width,(r+1)*width).sort((a,b)=>a.x-b.x);
+    row.forEach((u,c)=>u.goal={x:cx+(c-(row.length-1)/2)*pitch,y:cy+(r-(height-1)/2)*pitch});
+  }
+}
+function roadAction(u,action){
+  u.action=action;
+  u.moving=false;
+  delete u.goal;delete u.target;delete u.aim;delete u.blocked;
+}
+function roadOrder(f,pid,cmd){
+  if(!f?.road||f.done!=null||cmd?.field!==f.id)throw Error('Бой уже завершён');
+  if(f.road.elapsed>=roadCharge)throw Error('Идёт финальная атака');
+  if(cmd.type!=='road'||!['move','attack','hold','auto'].includes(cmd.action))throw Error('Неизвестный приказ');
+  const keys=cmd.units,units=f.road.units;
+  if(!Array.isArray(keys)||!keys.length||keys.length>units.length||new Set(keys).size!==keys.length)
+    throw Error('Выберите свои войска');
+  const byKey=new Map(units.map(u=>[u.key,u]));
+  const chosen=keys.map(key=>byKey.get(key));
+  if(chosen.some(u=>!u||u.pid!==pid||u.hp<=0||u.side!==chosen[0].side))throw Error('Отряд недоступен');
+  if(cmd.action==='move'&&(!Number.isFinite(cmd.x)||!Number.isFinite(cmd.y)||Math.abs(cmd.x)>300||Math.abs(cmd.y)>145))
+    throw Error('Укажите точку на поле боя');
+  if(cmd.action==='attack'){
+    const enemy=byKey.get(cmd.target);
+    if(!enemy||enemy.side===chosen[0].side||enemy.hp<=0)throw Error('Выберите живого противника');
+  }
+  // Validate the whole group first. A stale selection cannot change part
+  // of an order while displaying a failure to the commander.
+  for(const u of chosen){
+    roadAction(u,cmd.action);
+    if(cmd.action==='attack')u.target=cmd.target;
+    if(cmd.action==='move')u.moving=true;
+  }
+  if(cmd.action==='move')roadFormation(chosen,cmd.x,cmd.y);
+}
+function roadEnemy(u,opponents,byKey){
+  if(u.action==='attack'){
+    const target=byKey.get(u.target);
+    if(target)return target;
+    roadAction(u,'auto');
+  }
+  const aimed=byKey.get(u.aim);
+  if(aimed&&roadD2(u,aimed)<=u.range**2)return aimed;
+  let nearest=null,min=Infinity;
+  for(const v of opponents){
+    const d=roadD2(u,v);
+    if(d<min){nearest=v;min=d}
+  }
+  return nearest;
+}
+function roadAdvance(u,dest,limit,dt,live){
+  const dx=dest.x-u.x,dy=dest.y-u.y,d=Math.hypot(dx,dy);
+  if(d<=limit)return;
+  const step=Math.min(roadStats[u.type].speed*dt,d-limit);
+  let ax=dx/d,ay=dy/d;
+  if(u.action==='move'){
+    // Deflect around parked vehicles instead of shoving a stationary line
+    // down the road. A moving formation makes room as its front advances.
+    let nearest=Infinity,bend=0;
+    for(const v of live){
+      if(v===u||v.moving)continue;
+      const vx=v.x-u.x,vy=v.y-u.y;
+      const reach=roadStats[u.type].r+roadStats[v.type].r+2;
+      const along=vx*ax+vy*ay,offset=vx*ay-vy*ax;
+      if(along<=0||along>d||along>=nearest||along>reach+step*2||Math.abs(offset)>=reach)continue;
+      nearest=along;
+      const turn=offset?Math.sign(offset):u.y>0?-1:1;
+      bend=turn*Math.asin(Math.min(.96,(reach-Math.abs(offset))/Math.max(1,along)));
+    }
+    if(bend){
+      const c=Math.cos(bend),s=Math.sin(bend);
+      const dir=Math.abs(u.y+step*(ax*s+ay*c))>145||Math.abs(u.x+step*(ax*c-ay*s))>300?-s:s;
+      [ax,ay]=[ax*c-ay*dir,ax*dir+ay*c];
+    }
+  }
+  u.x=roadLimit(u.x+ax*step,300);u.y=roadLimit(u.y+ay*step,145);
+}
+function roadSeparate(live){
+  for(let i=0;i<live.length;i++){
+    const a=live[i];
+    for(let j=0;j<i;j++){
+      const b=live[j],r=roadStats[a.type].r+roadStats[b.type].r;
+      if(roadD2(a,b)>=r*r)continue;
+      const d=Math.hypot(a.x-b.x,a.y-b.y);
+      const overlap=Math.min(7,(r-d)*.76);
+      const dx=d?(a.x-b.x)/d*overlap:0,dy=d?(a.y-b.y)/d*overlap:overlap;
+      const weight=a.action==='hold'&&b.action!=='hold'?0:b.action==='hold'&&a.action!=='hold'?1:.5;
+      a.x=roadLimit(a.x+dx*weight,300);a.y=roadLimit(a.y+dy*weight,145);
+      b.x=roadLimit(b.x-dx*(1-weight),300);b.y=roadLimit(b.y-dy*(1-weight),145);
+    }
+  }
+}
+
+// One second of authoritative time. All decisions in a substep use the
+// same living roster. Shots land together, including a dying unit's shot.
+function roadStep(f){
+  if(!f?.road||f.done!=null)return [];
+  const road=f.road,losses=[],dt=.2;
+  const charge=road.elapsed>=roadCharge;
+  for(let step=1;step<=5;step++){
+    const time=road.elapsed+step*dt;
+    const live=road.units.filter(u=>u.hp>0),teams=[[],[]],byKey=new Map();
+    for(const u of live){
+      if(charge&&u.action!=='auto')roadAction(u,'auto');
+      teams[u.side].push(u);byKey.set(u.key,u);
+    }
+    if(!teams[0].length||!teams[1].length)break;
+    const scouts=teams.map(team=>team.some(u=>u.type==='scout'));
+    const plans=live.map(u=>({u,x:u.x,y:u.y,enemy:roadEnemy(u,teams[1-u.side],byKey)}));
+    for(const {u,enemy} of plans){
+      if(u.action==='move')roadAdvance(u,u.goal,0,dt,live);
+      else if(u.action!=='hold')roadAdvance(u,enemy,u.range*.89,dt,live);
+    }
+    roadSeparate(live);
+    const hits=new Map(),aimed=new Map();
+    for(const {u,x,y,enemy} of plans){
+      u.moving=Math.hypot(u.x-x,u.y-y)>.45;
+      if(u.action==='move'){
+        const near=roadD2(u,u.goal);
+        // When a destination is already occupied, take up a position next
+        // to it rather than shuffling in place under a permanent move order.
+        const progress=Math.hypot(u.goal.x-x,u.goal.y-y)-Math.sqrt(near);
+        if(near<45**2&&progress<1.5)u.blocked=(u.blocked||0)+1;
+        else delete u.blocked;
+        if(near<2**2||u.blocked>=10||near<45**2&&live.some(v=>v!==u&&!v.moving&&
+          roadD2(v,u.goal)<(roadStats[u.type].r+roadStats[v.type].r)**2))roadAction(u,'hold');
+        else continue;
+      }
+      if(roadD2(u,enemy)>u.range**2){delete u.aim;continue}
+      u.aim=enemy.key;
+      aimed.set(enemy,(aimed.get(enemy)||0)+1);
+      const stat=roadStats[u.type],period=charge?stat.period*.5:stat.period;
+      if(u.shot!=null&&time-u.shot+1e-8<period)continue;
+      u.shot=time;u.lastHit=enemy.key;
+      const intensity=charge?2+Math.min(8,Math.max(0,time-83)*.4):1;
+      const multiplier=(scouts[u.side]&&u.type!=='scout'?1.08:1)*(u.moving?.72:1)*intensity;
+      hits.set(enemy,(hits.get(enemy)||0)+stat.damage*multiplier);
+    }
+    for(const [u,damage] of hits){
+      // Concentrating several weapons remains useful but overlapping shots
+      // have diminishing returns, giving the player time to reposition.
+      const hurt=damage/Math.sqrt(aimed.get(u));
+      u.hp=Math.max(0,Math.round((u.hp-hurt)*100)/100);
+      if(u.hp===0){
+        u.fell=time;roadAction(u,'auto');losses.push(u);
+      }
+    }
+    for(const u of live){
+      if(u.aim&&byKey.get(u.aim)?.hp===0)delete u.aim;
+      if(u.target&&byKey.get(u.target)?.hp===0)roadAction(u,'auto');
+    }
+  }
+  road.elapsed++;
+  if(road.elapsed===roadCharge)for(const u of road.units)if(u.hp>0&&u.action!=='auto')roadAction(u,'auto');
+  return losses;
+}
+
 // Street graph shared by patrols and in-battle manoeuvres.
 const streets=cityRoads().map(r=>r.map(v=>[v.x,v.y]));
 const d2=(p,q)=>Math.hypot(q[0]-p[0],q[1]-p[1]);
@@ -6494,7 +6775,7 @@ function showLevels(){
  for(const b of $('botCount').children)b.setAttribute('aria-pressed',String(b.dataset.net==='count:'+botSetup.count));
  $('freeSeats').textContent=['','Ещё 2 места для друзей','Ещё 1 место для друга','Все места заняты'][botSetup.count];
  if(net.mode==='bots')$('joinNote').textContent=botHints[botSetup.level];
- if(net.mode==='pair')$('joinNote').textContent='Удерживайте вместе 3 города 45 секунд. Обзор общий. Разведка видит на 245 м, замечает засады и гарнизоны в домах за 110 м. Выделите отряды, нажмите «В поход» и щёлкните правой кнопкой по городу. На пути из Киева в Вегу вас ждёт встречный бой.';
+ if(net.mode==='pair')$('joinNote').textContent='Удерживайте вместе 3 города 45 секунд. Обзор общий. Разведка видит на 245 м, замечает засады и гарнизоны в домах за 110 м. Выделите отряды, нажмите «В поход» и щёлкните правой кнопкой по городу. На пути в Вегу выделяйте бойцов рамкой. Правый клик по земле — идти, по врагу — атаковать.';
  if($('addBotHint'))$('addBotHint').textContent=botHints[botSetup.level]
 }
 function modeNet(op){
@@ -6616,8 +6897,9 @@ async function sendNet(cmd){
   tellNet(msg,true);
   if(cmd.type==='drill'||cmd.type==='march'&&cmd.units)rtsFeedback(msg,true);
   if(cmd.type==='march'&&cmd.units)marchFailure(msg);
+  if(cmd.type==='road')roadNetworkError(cmd,msg);
   if(cmd.type==='tactic'){if(cmd.action==='deploy')engineUI.pending=null;rtsFeedback(cmd.units?.[0]?.startsWith('eng')?msg:'Приказ не принят',true)}
- }finally{net.busy=false;rtsQueueNext()}
+ }finally{net.busy=false;rtsQueueNext();if(roadPending.length)roadSendNext()}
 }
 function pickNet(id){
  if(!net.s?.towns[id])return;
@@ -6748,7 +7030,7 @@ function netDialog(kind){
   else html='<p><b>1. Соберите команду.</b> Поделитесь с друзьями ссылкой на комнату. Создайте союз и пригласите игроков. Рядом со свободным ботом нажмите «Взять в союз». '+(hasBots()?goalHint:'')+'</p>';
   html+='<p><b>Туман войны.</b> Вы видите то же, что и ваши союзники. Знак «?» на карте означает, что численность врага неизвестна. «≥5» означает, что замечено как минимум пять бойцов. Гарнизон вашего или союзного города замечает вражескую колонну за 5 секунд до её прибытия, а с разведчиками — за 10 секунд. Пустой город не предупредит об атаке.</p>';
   html+='<p><b>Разведка.</b> Отправьте разведчиков вперёд по улице. Они видят отряды на расстоянии до 245 м, а пехоту в домах и засадах замечают с дистанции до 110 м. После выстрела позиция стрелка видна 3 секунды в пределах обзора. Когда враг исчезнет, прикажите разведчикам осмотреть район.</p>';
-  html+='<p><b>Встречный бой.</b> Если противники одновременно оказываются на одном участке пути, колонны останавливаются и открывают огонь. Нажмите на схватку на карте или «Смотреть бой». При слежении за отрядом бой откроется сам. Кнопка «К карте» вернёт обзор. Победители продолжат путь. Танки сильнее на открытой местности, а разведка усиливает огонь смешанного отряда.'+(isPair()?' В начале партии отправьте отряд из Киева в Вегу, чтобы встретить дозор.':'')+'</p>';
+  html+='<p><b>Встречный бой.</b> Если противники одновременно оказываются на одном участке пути, колонны останавливаются и открывают огонь. Нажмите на схватку на карте или «Смотреть бой». При слежении за отрядом бой откроется сам. В открытом бою выберите бойцов кликом или рамкой. Shift меняет состав группы, Ctrl+A выбирает всех ваших бойцов. Правой кнопкой укажите место или цель. На телефоне коснитесь своего бойца, затем земли или врага. «Стоп» оставляет бойцов на месте под прикрытием их огня, «Автобой» возвращает автоматическое управление выбранной группе. Через 75 секунд затяжной бой переходит в автоматическую атаку. Кнопка «К карте» вернёт обзор. Победители продолжат путь. Танки сильнее на открытой местности, а разведка усиливает огонь смешанного отряда.'+(isPair()?' В начале партии отправьте отряд из Киева в Вегу, чтобы встретить дозор.':'')+'</p>';
   html+='<p><b>Казармы.</b> Выберите портрет и нажмите «Нанять». Через 5 секунд отряд выйдет на улицу. Можно поставить в очередь три заказа. Выделите нужные отряды и нажмите «В поход» или «Карта». Щёлкните правой кнопкой по городу, а на телефоне коснитесь его. Чужой город будет атакован, дружественный получит подмогу. Камера покажет колонну и её вход в город. Кнопка «Не следить» оставит вас на карте. Для движения внутри города укажите улицу правой кнопкой мыши или коснитесь её на телефоне.</p>';
   html+='<p><b>Выбор войск.</b> Нажмите на портрет в гарнизоне для найма или выберите цель на карте и укажите численность отряда. Пехота сильнее в обороне, танки быстрее разрушают стены, разведка быстрее добирается до цели. Кнопка «Смешанный» собирает отряд из разных родов войск.</p>';
   html+='<p><b>Бой в городе.</b> Нажмите «Смотреть бой», затем «Весь город». Левой кнопкой выделите свои отряды по одному или рамкой. Для изменения выбора удерживайте Shift. Ctrl+A выбирает всех, Esc снимает выделение.</p><p><b>Манёвр.</b> Правой кнопкой укажите улицу или противника. На телефоне коснитесь отряда, затем цели. Обычный приказ ведёт к ближайшей улице. Дома перекрывают огонь. Когда два отряда стреляют по общей цели с разных сторон, оба наносят на 25% больше урона. Для захвата нужно занять площадь у штаба.</p><p><b>Гарнизон.</b> Выберите пехоту, нажмите «Занять дом» и укажите бирюзовую метку. Один отряд займёт дом и откроет огонь из окон по врагам в пределах видимости. В укрытии урон снижается на 40%. Чтобы выйти, отдайте приказ идти на улицу.</p><p><b>Манёвры ботов.</b> Пехота может занять дом и затаиться. В засаде она подпустит цель на 70 м или откроет огонь с большей дистанции, если время ожидания истекло. Разведка и танки ищут боковую улицу для перекрёстного огня. При совместном штурме разведка бота может выйти к мосту с востока. Следите за переправами в режиме «Весь город».</p><p><b>Мосты.</b> Бот может обстрелять переправу перед наступающим врагом. Он сохраняет последнюю переправу и прекращает обстрел, если по мосту направляются свои.</p><p><b>Разрушения.</b> Выберите танки, нажмите «Разрушить» и укажите оранжевую метку дома или моста. Уцелевшие бойцы покинут руины. Без помощи инженеров мост восстановится через 36 игровых секунд. Разрушенные дома восстановятся после боя. Метки других районов доступны в режиме «Весь город».</p><p><b>Инженеры.</b> Нажмите на жёлтую каску. В каждом бою у вас одна бесплатная бригада. Она не участвует в захвате и может погибнуть под огнём рядом с боевыми частями.</p><p><b>Помощь ботов.</b> У каждого бота своя бригада. Она самостоятельно строит укрытия, ремонтирует технику своей команды и восстанавливает мосты, если успевает раньше автоматического ремонта. Занятую вами цель союзник оставит вашим инженерам. После ремонта танка боты делают перерыв в его обслуживании.</p><p><b>Танк.</b> Выберите свою или союзную машину. Бригада следует за ней и восстанавливает 18 очков прочности в секунду. Возле целой машины инженеры ждут первого попадания. Потерянную технику восстановить нельзя.</p><p><b>Мост.</b> Укажите разрушенную переправу. Инженеры доберутся до своего берега и откроют путь за 6 секунд работы.</p><p><b>Укрепить.</b> Нажмите на улицу. Через 4 секунды работы бригада построит укрытие. В радиусе 18 м свои и союзные войска получают на 35% меньше урона, пока держится защита. Можно иметь до трёх позиций. «Стоп» отменяет работу.</p><p><b>Камера.</b> Нажмите «К отряду», чтобы следить за ним. Ctrl+Пробел переключает обзор. Вращайте колёсико для масштаба, удерживайте правую кнопку для перемещения. Зажмите колёсико или Alt и левую кнопку для поворота. «Автобой» возвращает выбранные отряды под управление компьютера.</p>';
@@ -10308,6 +10590,21 @@ function soloFieldStop(wave,id,phase){
   tx.field=id;tx.remaining=tx.time*(1-phase)
  }
 }
+// A live unit, its road model, and its city roster entry share the same ID.
+// Switching to manual control never replaces an earlier casualty or heals a survivor.
+function soloRoadAdd(f,u){
+ const side=f.sides.findIndex(s=>s.player===u.side);
+ roadAdd(f,side,u.side,u.id,u.type,1);
+ const model=f.road.units.at(-1);
+ model.hp=Math.max(.01,model.maxHp*Math.min(1,u.hp/maxLife(u)))
+}
+function soloRoadEnter(f){
+ if(f.road||f.done!=null)return;
+ const live=lineup().filter(u=>u.transfer?.field===f.id&&healthy(u));
+ if(!live.some(u=>!u.side))return;
+ for(const u of live)soloRoadAdd(f,u);
+ saveNow()
+}
 function soloFieldJoin(wave,dt){
  for(const f of sim.fields||[]){
   if(f.done!=null)continue;
@@ -10317,7 +10614,8 @@ function soloFieldJoin(wave,dt){
   if(!hit)continue;
   soloFieldStop(wave,f.id,hit.a);
   for(const u of wave.party){
-   side.ids.push(u.id);side.troops[u.type]++;side.n++;side.initial++
+   side.ids.push(u.id);side.troops[u.type]++;side.n++;side.initial++;
+   if(f.road)soloRoadAdd(f,u)
   }
   logEvent(sim.towns[f.to],(side.player?'У противника':'У нас')+' подкрепление в поле · +'+wave.party.length);
   return true
@@ -10351,6 +10649,17 @@ function soloFieldMeet(dt,units){
   }
  }
 }
+function soloRoadTick(f,units){
+ const live=new Map(units.filter(u=>u.transfer?.field===f.id).map(u=>[u.id,u]));
+ for(const model of roadStep(f)){
+  const u=live.get(model.source);
+  if(u)soloFieldLosses(f,f.sides[model.side],{[model.type]:1},[u])
+ }
+ for(const model of f.road.units){
+  const u=live.get(model.source);
+  if(model.hp>0&&u)u.hp=Math.min(u.hp,maxLife(u)*model.hp/model.maxHp)
+ }
+}
 function soloFieldLosses(f,side,losses,units){
  const present=units.filter(u=>u.transfer?.field===f.id&&u.side===side.player)
   .sort((a,b)=>a.hp/maxLife(a)-b.hp/maxLife(b)||a.id-b.id);
@@ -10372,8 +10681,12 @@ function soloFieldLosses(f,side,losses,units){
  }
 }
 function soloFieldRound(f,units){
- const losses=fieldVolley(f.sides,++f.round);
- f.sides.forEach((s,i)=>soloFieldLosses(f,s,losses[i],units));
+ f.round++;
+ if(f.road)soloRoadTick(f,units);
+ else{
+  const losses=fieldVolley(f.sides,f.round);
+  f.sides.forEach((s,i)=>soloFieldLosses(f,s,losses[i],units))
+ }
  const [ours,theirs]=f.sides;
  if(ours.n&&theirs.n)return;
  f.done=sim.clock;f.winner=ours.n?0:theirs.n?1:-1;
@@ -10447,6 +10760,21 @@ function soloFieldAlert(t){
  return sim.fields?.find(f=>f.done==null)
 }
 
+// Hit testing and drawing share this exact orthographic projection, including
+// the 180° view of the second participant and the rotation on phones.
+const roadTargets=[];
+let roadCamera=null;
+function roadProject(x,y){
+ const v=roadCamera;
+ return v?[v.x+v.k*(x*v.c-y*v.s),v.y+v.k*(y*v.c+x*v.s)]:null
+}
+function roadUnproject(x,y){
+ const v=roadCamera;
+ if(!v)return null;
+ const a=(x-v.x)/v.k,b=(y-v.y)/v.k,u=a*v.c+b*v.s,d=b*v.c-a*v.s;
+ if(Math.abs(u)>300.5||Math.abs(d)>145.5)return null;
+ return {x:cl(u,-300,300),y:cl(d,-145,145)}
+}
 // Overlay for visible field engagements. Read only the same contact snapshot
 // as the HUD. The drawing clock drives the effects, never casualties or travel.
 const roadBattleLayer=(()=>{
@@ -10547,6 +10875,16 @@ const roadBattleLayer=(()=>{
   vignette.addColorStop(0,'#021a2a00');vignette.addColorStop(.74,'#0719255c');vignette.addColorStop(1,'#071a2af2');
   box(g,-1,-1,2,2,vignette);
   g.globalCompositeOperation='destination-in';
+  if(view.tactical){
+   // Preserve all four playable corners, even on the rotated phone layout.
+   for(const horizontal of [true,false]){
+    const grad=g.createLinearGradient(horizontal?-1:0,horizontal?0:-1,horizontal?1:0,horizontal?0:1);
+    grad.addColorStop(0,'#ffffff00');grad.addColorStop(.095,'#fff');
+    grad.addColorStop(.905,'#fff');grad.addColorStop(1,'#ffffff00');
+    box(g,-1,-1,2,2,grad)
+   }
+   return canvas
+  }
   const mask=g.createRadialGradient(0,0,.8,0,0,1);
   mask.addColorStop(0,'#fff');mask.addColorStop(.56,'#ffffffc0');mask.addColorStop(1,'#fff0');
   box(g,-1,-1,2,2,mask);return canvas
@@ -10705,7 +11043,8 @@ const roadBattleLayer=(()=>{
     }else vehicle(ctx,kind,c,i*PI,i*PI,0,time);
     ctx.restore()
    }
-   if(!done&&s.n)shot(ctx,{mx:-sign*13,my:-1,tx:sign*23,ty:1,aim:i*PI,type:kind},v,.32,.51);
+   const fired=!f.road||f.road.units.some(u=>u.side===si&&f.road.elapsed-u.shot<1);
+   if(!done&&s.n&&fired)shot(ctx,{mx:-sign*13,my:-1,tx:sign*23,ty:1,aim:i*PI,type:kind},v,.32,.51);
    const win=f.winner===si;
    box(ctx,cx-17,-34,34,19,ink,5);
    box(ctx,cx-14,-18,28*cl(s.n/Math.max(1,s.initial)),2.5,win?'#ffe38c':c.tone,1);
@@ -10714,6 +11053,280 @@ const roadBattleLayer=(()=>{
   }
   ctx.restore();
   targets.push({action:'field'+f.id,x,y:y-8*k,w:43*k,h:26*k})
+ }
+ // The model cache smooths only positions received from the simulation.
+ // It does not extrapolate across a server tick, choose targets or inflict damage.
+ const allied={tone:'#90f9bd',edge:'#b8ffcb',body:'#41866a',low:'#215042',trim:'#28b979'};
+ let arena=null;
+ function roadPose(f,solo,t,angle,portrait){
+  const tactical=f.road;
+  if(!arena||arena.id!==f.id||arena.start!==f.start||arena.solo!==solo){
+   arena={id:f.id,start:f.start,solo,lat:f.b,lon:f.l,tactical:true,models:new Map(),shots:[],time:t}
+  }
+  const a=arena;
+  if(a.angle!==angle){
+   Object.assign(a,{angle,w:portrait?494:844,h:portrait?844:494});
+   a.ground=landscape(a)
+  }
+  const dt=cl(t-a.time,0,.2);
+  a.time=t;
+  const step=tactical.elapsed-a.snapshot,fresh=!Number.isFinite(step)||step>2.3||step<0;
+  const turn=(from,to,max)=>from+cl(Math.atan2(S(to-from),C(to-from)),-max,max);
+  const models=a.models;
+  let serial=models.size;
+  for(const u of tactical.units){
+   let p=models.get(u.key);
+   const left=u.side===0;
+   if(!p){
+    p={x:u.x,y:u.y,heading:left?0:PI,aim:left?0:PI,key:u.key,moveAt:t,march:0,shotAt:-Infinity,
+     hitAt:-Infinity,deadAt:null,serial:serial++,hp:u.hp};
+    models.set(u.key,p)
+   }
+   p.unit=u;
+   if(u.hp<p.hp)p.hitAt=t;
+   p.hp=u.hp;
+   if(u.lastHit&&Number.isFinite(u.shot)&&u.shot!==p.lastShot){
+    p.lastShot=u.shot;
+    // Stagger a batched volley by its original sub-tick order.
+    if(!fresh||tactical.elapsed-u.shot<.55){
+     const at=t+cl(.75-tactical.elapsed+u.shot,0,.75)*.39;
+     a.shots.push({source:u.key,target:u.lastHit,type:u.type,at});
+     p.shotAt=at
+    }
+   }
+   if(u.hp<=0){
+    if(p.deadAt==null)p.deadAt=fresh?t-Math.max(0,tactical.elapsed-(u.fell??-3)):t;
+    p.x=u.x;p.y=u.y;
+    continue
+   }
+   // Paused orders must hit the displayed server position, even if the pause
+   // interrupted an in-between frame of the camera or a route interpolation.
+   if(fresh||solo&&!playing){p.x=u.x;p.y=u.y;p.duration=0}
+   const mx=u.x-p.x,my=u.y-p.y;
+   if(p.toX!==u.x||p.toY!==u.y){
+    p.fromX=p.x;p.fromY=p.y;p.toX=u.x;p.toY=u.y;
+    p.moveAt=t;p.duration=fresh||calm.matches||solo&&!playing?0:cl(step*.91,.04,.83);
+    if(Math.hypot(mx,my)>.4)p.course=Math.atan2(my,mx)
+   }
+   const amount=p.duration?cl((t-p.moveAt)/p.duration):1;
+   const px=p.x,py=p.y;
+   p.x=mix(p.fromX,p.toX,amount);p.y=mix(p.fromY,p.toY,amount);
+   const distance=Math.hypot(p.x-px,p.y-py);
+   p.march+=distance;p.walk=distance>.015;
+   if(p.course!=null)p.heading=turn(p.heading,p.course,dt*6);
+  }
+  a.snapshot=tactical.elapsed;
+  a.shots=a.shots.filter(q=>t-q.at<1.34);
+  for(const p of models.values()){
+   const u=p.unit;
+   const lock=t-p.shotAt<.3?u.lastHit:u.aim||u.target;
+   const v=models.get(lock),aim=v?Math.atan2(v.y-p.y,v.x-p.x):p.heading;
+   p.aim=v&&(u.aim===v.key||t-p.shotAt<.28)?aim:turn(p.aim,aim,dt*9);
+   if(!p.walk&&u.type==='scout'&&v)p.heading=turn(p.heading,aim,dt*6)
+  }
+  return a
+ }
+ function roadFrame(g,show,chosen){
+  const points=[[-300,-145],[300,-145],[300,145],[-300,145]].map(p=>roadProject(...p));
+  g.save();g.beginPath();g.moveTo(...points[0]);for(let i=1;i<4;i++)g.lineTo(...points[i]);
+  g.closePath();g.setLineDash([4,8]);g.lineWidth=1;
+  g.strokeStyle=show?'#e3efea8a':'#d8e4d54e';g.stroke();g.setLineDash([]);
+  // The visible range belongs to the selected weapon. Clip it to the
+  // playable surface so it cannot be mistaken for a map command.
+  if(chosen&&chosen.unit.range){
+   g.save();g.clip();g.beginPath();
+   g.arc(chosen.fx,chosen.fy,chosen.unit.range*roadCamera.k,0,tau);
+   g.fillStyle='#99fff20b';g.fill();
+   g.lineWidth=2.8;g.strokeStyle='#051a2399';g.stroke();
+   g.setLineDash([6,5]);g.lineWidth=1.25;g.strokeStyle='#a5fff1c0';g.stroke();g.restore()
+  }
+  for(const x of [-300,300])for(const y of [-145,145]){
+   const p=roadProject(x,y),a=roadProject(x*.95,y),b=roadProject(x,y*.9);
+   g.beginPath();g.moveTo(...a);g.lineTo(...p);g.lineTo(...b);
+   g.lineWidth=2;g.strokeStyle=show?'#d4faf0c7':'#e1f1d286';g.stroke()
+  }
+  g.restore()
+ }
+ function roadRing(g,p,color,hot){
+  g.save();g.translate(p.fx,p.fy);
+  g.scale(p.r,p.r*.64);
+  g.beginPath();g.arc(0,0,1,0,tau);
+  g.lineWidth=(hot?4:2.3)/p.r;g.strokeStyle='#04101ee5';g.stroke();
+  g.lineWidth=(hot?2.15:1.3)/p.r;g.strokeStyle=color;g.stroke();
+  g.fillStyle=color+(hot?'38':'1c');g.fill();g.restore()
+ }
+ function roadReticle(g,x,y,r,color,enemy){
+  g.save();g.translate(x,y);
+  g.shadowBlur=3;g.shadowColor=ink;g.lineWidth=2;g.strokeStyle=color;
+  g.beginPath();
+  for(let j=0;j<4;j++){
+   g.rotate(PI/2);
+   if(enemy){
+    g.moveTo((r+6),0);g.lineTo(r-4,0);g.moveTo(r*C(.24),r*S(.24));g.arc(0,0,r,.24,PI/2-.24)
+   }else{
+    g.moveTo(r*.5,r);g.lineTo(r,r);g.lineTo(r,r*.5)
+   }
+  }
+  g.stroke();g.restore()
+ }
+ function roadPath(g,p,to,color,time){
+  const dx=to[0]-p.fx,dy=to[1]-p.fy,d=Math.hypot(dx,dy);
+  if(d<p.r+6)return;
+  const x=p.fx+dx*p.r/d,y=p.fy+dy*p.r/d;
+  stroke(g,x,y,...to,'#061b26b8',3.25);
+  g.save();g.setLineDash([5,5]);g.lineDashOffset=calm.matches?0:-time*22;
+  stroke(g,x,y,...to,color,1.7);g.restore();
+  g.save();g.translate(...to);g.rotate(Math.atan2(dy,dx));
+  poly(g,[[-8,-3],[0,0],[-8,3],[-6,0]],color);g.restore()
+ }
+ function roadWreck(g,p,t){
+  const a=t-p.deadAt;
+  g.save();g.translate(p.fx,p.fy);g.scale(p.scale,p.scale);
+  if(p.unit.type!=='inf'){
+   oval(g,0,1,22,11,'#171f1bab');
+   g.save();g.scale(1,.7);g.rotate(p.dir);
+   box(g,-18,-12,36,25,'#191f23',4);box(g,-16,-9,32,17,'#4a3f36',3);
+   box(g,-5,-8,14,12,'#272827',3);g.restore();
+   if(a<8&&!calm.matches){
+    g.globalAlpha=cl(1.3-a*.16);
+    halo(g,-1,-5,10+S(a*11),'#ff7822');
+    for(let i=0;i<3;i++){
+     const phase=(a*.45+i*.33)%1;
+     g.globalAlpha=(1-phase)*cl(.8-a*.1);
+     oval(g,phase*13,-6-phase*46,5+phase*9,5+phase*8,'#262a2f')
+    }
+   }
+  }else if(a<3){
+   g.globalAlpha=cl(1-a/3);oval(g,0,1,7,4,'#34312c');box(g,-3,-3,7,4,'#47423a',2)
+  }
+  g.globalAlpha=1;
+  if(!calm.matches)blast(g,0,0,a/1.1,p.unit.type==='inf'?.52:1.25,p.serial);
+  g.restore()
+ }
+ function roadFocus(f,solo,t){
+  const top=H<520?48:solo?(W<=740?90:72):64,bottom=H-(H<520?84:128);
+  const space=Math.max(75,bottom-top),portrait=W<space;
+  const angle=portrait?-PI/2+.061:-.071,side=orient(f,solo)[0];
+  const a=roadPose(f,solo,t,angle,portrait),g=ctx;
+  const c=C(angle)*(side?-1:1),s=S(angle)*(side?-1:1);
+  const k=Math.min((W-12)/(Math.abs(c)*600+Math.abs(s)*290+58),
+                   (space-6)/(Math.abs(c)*290+Math.abs(s)*600+69),2.35);
+  const x=W/2,y=(top+bottom)/2+4;
+  roadCamera={x,y,k,c,s};
+  const models=[...a.models.values()],scale=Math.max(k,.66),targets=new Set();
+  const heading=dir=>Math.atan2((s*C(dir)+c*S(dir))/.69,c*C(dir)-s*S(dir));
+  for(const p of models){
+   const u=p.unit,inf=u.type==='inf';
+   [p.fx,p.fy]=roadProject(p.x,p.y);
+   p.scale=(inf?1.02:.83)*scale;
+   p.r=(inf?11:u.type==='tank'?21:18)*scale;
+   p.bx=p.fx;p.by=p.fy-(inf?12:7)*p.scale;
+   p.color=u.side!==side?palettes[1]:!solo&&u.pid!==net.me?allied:palettes[0];
+   p.dir=heading(p.heading);p.gun=heading(p.aim);
+   p.selected=roadUI.keys.has(u.key);
+   p.hot=roadUI.hover===u.key;
+   const drag=roadUI.drag;
+   p.boxed=drag?.box&&p.color===palettes[0]&&(p.bx-drag.x)*(p.bx-drag.mx)<=0&&(p.by-drag.y)*(p.by-drag.my)<=0;
+   if(u.hp<=0||f.done!=null)continue;
+   roadTargets.push({key:u.key,x:p.bx,y:p.by,r:Math.max(p.r,inf?10:13)});
+   if(p.selected&&u.target)targets.add(u.target)
+  }
+  const live=models.filter(p=>p.hp>0).sort((a,b)=>a.fy-b.fy);
+  g.save();g.lineCap=g.lineJoin='round';
+  box(g,0,0,W,H,'#071a2bbd');
+  g.drawImage(a.ground,x-k*a.w/2,y-k*a.h/2,k*a.w,k*a.h);
+  roadFrame(g,roadUI.keys.size>0,roadUI.keys.size===1&&a.models.get(roadUI.keys.values().next().value));
+  for(const p of models)if(p.hp<=0)roadWreck(g,p,t);
+  for(const p of live){
+   const u=p.unit;
+   if(!p.selected||f.done!=null)continue;
+   const enemy=u.target&&a.models.get(u.target);
+   if(enemy&&enemy.hp>0){
+    const r=enemy.r+3,dx=enemy.bx-p.fx,dy=enemy.by-p.fy,d=Math.max(r,Math.hypot(dx,dy));
+    roadPath(g,p,[enemy.bx-dx*r/d,enemy.by-dy*r/d],'#ff9a72',t)
+   }else if(u.goal){
+    const pos=roadProject(u.goal.x,u.goal.y);
+    roadPath(g,p,pos,'#77ffdf',t);
+    oval(g,...pos,4,2.8,'#0a272e');
+    oval(g,...pos,2.4,1.6,'#70ffe0')
+   }
+  }
+  for(const p of live){
+   if(p.selected||p.boxed){
+    halo(g,p.fx,p.fy,p.r*1.66,'#21d3bd');roadRing(g,p,'#8bffdb',true)
+   }else if(p.hot||targets.has(p.key))roadRing(g,p,p.color.tone,true);
+   else roadRing(g,p,p.color.tone,false)
+  }
+  for(const p of live){
+   const age=t-p.shotAt;
+   const kick=calm.matches||age<0?0:1-sm(0,.19,age);
+   g.save();g.translate(p.fx,p.fy);g.scale(p.scale,p.scale);
+   if(p.unit.type==='inf')rifleman(g,p.color,p.gun,p.walk?S(p.march*.41):0,kick);
+   else vehicle(g,p.unit.type,p.color,p.dir,p.gun,kick,p.march/9);
+   g.restore()
+  }
+  // A projectile is emitted only by a confirmed shot. Preserve its aim point
+  // when a new order arrives or a moving target changes direction in flight.
+  for(const q of a.shots){
+   const elapsed=t-q.at;
+   if(elapsed<0)continue;
+   const u=a.models.get(q.source),e=a.models.get(q.target);
+   if(!u||!e)continue;
+   const tank=q.type==='tank',duration=tank?.34:.22;
+   if(!q.from){
+    q.from={x:u.x,y:u.y};q.to={x:e.x,y:e.y}
+   }
+   const [ox,oy]=roadProject(q.from.x,q.from.y),[tx,ty]=roadProject(q.to.x,q.to.y);
+   const aim=Math.atan2((ty-oy)/.69,tx-ox);
+   const reach=Math.min(Math.hypot(ty-oy,tx-ox)*.63,u.scale*(tank?29:14));
+   const mx=ox+C(aim)*reach,my=oy+S(aim)*reach*.69-(q.type==='inf'?14:10)*u.scale;
+   const bullet={mx,my,tx,ty:ty-e.scale*6,aim,type:q.type};
+   if(calm.matches){
+    if(elapsed<.14)stroke(g,mx,my,tx,ty-6*e.scale,'#ffe7a8',1.4)
+   }else{
+    shot(g,bullet,elapsed,duration,u.scale);
+    if(!tank)shot(g,bullet,elapsed-.14,duration,u.scale*.65)
+   }
+  }
+  // Paint readable life bars above the models and the trails, independent
+  // of the device pixel ratio of the strategy map.
+  for(const p of live){
+   const u=p.unit,hp=cl(u.hp/u.maxHp),c=p.color;
+   const width=Math.round(cl((u.type==='inf'?17:25)*scale,11,39)),h=scale>1.3?4:scale<.9?2:3;
+   const x=Math.round(p.bx-width*.5),y=Math.round(p.fy-(u.type==='inf'?26:23)*p.scale)-h;
+   if(p.selected||p.boxed)box(g,x-2,y-2,width+4,h+4,'#a8ffe4',2);
+   box(g,x-1,y-1,width+2,h+2,ink,1.5);
+   box(g,x,y,width*hp,h,t-p.hitAt<.21&&!calm.matches?'#fff4cc':hp<.25?'#ffbc4f':c.tone,1);
+   if(p.hot||targets.has(p.key)){
+    const foe=u.side!==side;
+    roadReticle(g,p.bx,p.by,p.r+4,foe?'#ff8663':c.tone,foe)
+   }
+  }
+  const mark=roadUI.mark;
+  if(mark){
+   const age=(performance.now()-mark.at)*.001;
+   if(age>=0&&age<.95){
+    const p=mark.target&&a.models.get(mark.target);
+    const [px,py]=p?[p.bx,p.by]:roadProject(mark.x,mark.y);
+    const r=(p?p.r+3:9)+(calm.matches?0:15*(1-sm(0,.38,age)));
+    g.save();g.globalAlpha=1-sm(.55,.95,age);
+    if(p)roadReticle(g,px,py,r,'#ff764c',true);
+    else{
+     g.save();g.translate(px,py);g.scale(1,.72);
+     g.lineWidth=4;g.strokeStyle=ink;g.beginPath();g.arc(0,0,r,0,tau);g.stroke();
+     g.lineWidth=2;g.strokeStyle='#9effd1';g.stroke();oval(g,0,0,2.5,2.5,'#f9fff5');
+     g.restore()
+    }
+    g.restore()
+   }
+  }
+  const d=roadUI.drag;
+  if(d?.box){
+   box(g,d.x,d.y,d.mx-d.x,d.my-d.y,'#63ffdc24');
+   g.lineWidth=3;g.strokeStyle='#051e2982';g.strokeRect(d.x,d.y,d.mx-d.x,d.my-d.y);
+   g.lineWidth=1.45;g.strokeStyle='#a6ffe1';g.strokeRect(d.x,d.y,d.mx-d.x,d.my-d.y)
+  }
+  g.restore()
  }
  function ranks(view,s,i,time){
   const army=view.armies[i],layout=view.portrait,sign=i?-1:1;
@@ -10866,6 +11479,9 @@ const roadBattleLayer=(()=>{
   const fields=(solo?sim:net.s)?.fields||[];
   const active=focused==null?null:fields.find(f=>f.id===focused);
   const time=solo?sim.clock:cityClock;
+  roadTargets.length=0;roadCamera=null;
+  if(active?.road){view=null;roadFocus(active,solo,time);return}
+  arena=null;
   if(active)focus(active,solo,time);
   else{
    view=null;
@@ -10874,6 +11490,236 @@ const roadBattleLayer=(()=>{
  }
 })();
 function paintRoadFights(solo,focused){roadBattleLayer(solo,focused)}
+
+
+// A field selection contains model keys from exactly one encounter. Screen
+// hit areas come from the renderer after projection and interpolation.
+const roadUI={id:null,keys:new Set(),hover:null,drag:null,mark:null,touch:false,
+ message:'',until:0,bad:false,entering:false,nextTry:0,bar:'',lastTap:null};
+const roadBar=document.createElement('section');
+roadBar.id='roadOrders';roadBar.hidden=true;
+roadBar.setAttribute('aria-label','Приказы на поле боя');
+const roadLabels={inf:'Пехота',tank:'Танки',scout:'Разведка'};
+roadBar.innerHTML='<div id="roadKinds">'+troopIDs.map(type=>
+ '<button data-road="'+type+'" title="'+roadLabels[type]+' · выбрать всех этого типа" aria-label="'+roadLabels[type]+'"><i class="portrait-'+type+'"></i><b>0</b></button>').join('')+
+ '<button data-road="all" title="Выделить все свои войска · Ctrl+A">Все</button></div>'+
+ '<div id="roadCopy"><strong id="roadStatus"></strong><span id="roadHint" role="status"></span></div>'+
+ '<div id="roadActions"><button data-road="hold" title="Остановиться и стрелять с места · S">Стоп</button>'+
+ '<button data-road="auto" title="Самостоятельно искать и атаковать врага · A">Автобой</button>'+
+ '<button data-road="clear" title="Снять выделение · Esc" aria-label="Снять выделение">×</button></div>';
+const roadMine=u=>u&&u.hp>0&&u.pid===(net.active?net.me:0);
+const roadCurrent=()=>fieldWatching()&&fieldFind(roadView.focus);
+function roadReset(){
+ if(roadUI.drag&&over.hasPointerCapture(roadUI.drag.ptr))over.releasePointerCapture(roadUI.drag.ptr);
+ roadUI.keys.clear();
+ Object.assign(roadUI,{id:null,drag:null,hover:null,mark:null,message:'',until:0,bad:false,
+  entering:false,nextTry:0,bar:'',lastTap:null});
+ roadBar.hidden=true;
+ document.body.classList.remove('roadCommand');
+ over.style.cursor='grab'
+}
+function roadSay(message,bad=false){
+ roadUI.message=message;roadUI.bad=bad;
+ roadUI.until=performance.now()+(bad?2400:1350)
+}
+function roadNetworkError(cmd,msg){
+ if(cmd.field!==roadUI.id)return;
+ roadUI.mark=null;
+ roadSay(msg,true)
+}
+// Rapid orders never interrupt another server request. Preserve distinct
+// selections, replace a still-queued order for exactly the same group.
+const roadPending=[];
+async function roadSendNext(){
+ if(net.busy||!net.active||net.closed)return;
+ while(roadPending.length){
+  const cmd=roadPending.shift(),f=fieldFind(cmd.field);
+  if(!f?.road||f.done!=null)continue;
+  cmd.units=cmd.units.filter(k=>f.road.units.some(u=>u.key===k&&roadMine(u)));
+  if(!cmd.units.length)continue;
+  await sendNet(cmd);
+  if(net.busy)break
+ }
+}
+async function roadEnter(f){
+ const id=f.id;
+ roadUI.entering=true;roadUI.bad=false;
+ try{await sendNet({type:'road',action:'enter',field:id})}
+ finally{if(roadUI.id===id){roadUI.entering=false;roadUI.nextTry=performance.now()+1400}}
+}
+function roadTick(f){
+ if(roadUI.id!==f.id){roadReset();roadUI.id=f.id}
+ if(f.done!=null){
+  if(!roadBar.hidden)roadReset();
+  return
+ }
+ if(!f.road){
+  if(!net.active)soloRoadEnter(f);
+  else if(!net.busy&&!roadUI.entering&&performance.now()>roadUI.nextTry&&
+    net.s.marches.some(m=>m.player===net.me&&m.field===f.id&&m.n>0))roadEnter(f)
+ }
+ if(!f.road)return;
+ if(roadBar.hidden){
+  roadBar.hidden=false;document.body.classList.add('roadCommand');
+  over.style.cursor='default'
+ }
+ const mine=f.road.units.filter(roadMine);
+ for(const key of roadUI.keys)if(!mine.some(u=>u.key===key))roadUI.keys.delete(key);
+ const selected=mine.filter(u=>roadUI.keys.has(u.key)),n=selected.length;
+ const waiting=!net.active&&!playing;
+ const secs=f.road.elapsed,lock=secs>=roadCharge;
+ const touch=roadUI.touch||rtsCoarse.matches;
+ const active=roadUI.until>performance.now();
+ const mode=selected.every(u=>u.action===selected[0]?.action)?selected[0]?.action:'mixed';
+ const orders={hold:'Держат позицию',move:'В движении',attack:'Атакуют цель',auto:'Автобой',mixed:'Разные приказы'};
+ let status=n?'Выбрано '+n+' · '+orders[mode]:'Выделите бойцов';
+ if(n===1){
+  const u=selected[0],kind={tank:'Танк',scout:'Разведчик',inf:'Пехотинец'}[u.type];
+  status=kind+' · '+Math.ceil(u.hp)+' / '+u.maxHp+' ОЗ'
+ }
+ let hint=n?(touch?'Коснитесь земли или врага':'ПКМ по земле или врагу'):
+   touch?'Коснитесь бойца или портрета':'Клик, рамка или портрет';
+ if(n===1&&!active&&selected[0].action!=='auto'&&!waiting)hint={attack:'Атакует цель',hold:'Держит позицию',move:'В движении'}[mode]||hint;
+ if(active)hint=roadUI.message;
+ if(waiting&&n!==1)status=n?'Пауза · выбрано '+n:'Приказы на паузе';
+ if(!mine.length){status='Наблюдение';hint='В бою остались союзники'}
+ else if(lock){status='Финальная атака';hint='Войска действуют сами'}
+ else if(secs>=roadCharge-15&&!active)hint='До общей атаки '+(roadCharge-secs)+' с';
+ const counts=troopIDs.map(k=>mine.filter(u=>u.type===k).length);
+ const sig=[status,hint,active&&roadUI.bad,n,counts.join(),[...roadUI.keys].join(),mode,lock].join('/');
+ if(roadUI.bar===sig)return;
+ roadUI.bar=sig;
+ textTo('roadStatus',status);textTo('roadHint',hint);
+ $('roadHint').classList.toggle('warn',active&&roadUI.bad);
+ for(const b of roadBar.querySelectorAll('button')){
+  const key=b.dataset.road,idx=troopIDs.indexOf(key);
+  b.disabled=lock||!mine.length;
+  if(idx>=0){
+   b.querySelector('b').textContent=counts[idx];
+   b.disabled||=!counts[idx];
+   b.setAttribute('aria-pressed',String(selected.some(u=>u.type===key)))
+  }else if(key==='all')b.setAttribute('aria-pressed',String(!!n&&n===mine.length));
+  else{
+   b.disabled||=!n;
+   if(key!=='clear')b.setAttribute('aria-pressed',String(!!n&&mode===key))
+  }
+ }
+}
+function roadSelect(units,add=false,toggle=false){
+ if(!add)roadUI.keys.clear();
+ for(const u of units){
+  if(!roadMine(u))continue;
+  if(toggle&&roadUI.keys.has(u.key))roadUI.keys.delete(u.key);
+  else roadUI.keys.add(u.key)
+ }
+ roadUI.until=0;roadUI.mark=null
+}
+function roadCommand(action,params={}){
+ const f=roadCurrent();
+ if(!f?.road||f.done!=null||rtsBlocked())return;
+ const units=f.road.units.filter(u=>roadMine(u)&&roadUI.keys.has(u.key)).map(u=>u.key);
+ if(!units.length)return roadSay('Сначала выделите своих бойцов',true);
+ if(f.road.elapsed>=roadCharge)return roadSay('Идёт финальная атака',true);
+ const cmd={type:'road',field:f.id,action,units,...params};
+ if(net.active){
+  const same=roadPending.findIndex(v=>v.field===f.id&&v.units.join()===units.join());
+  if(same>=0)roadPending.splice(same,1);
+  if(roadPending.length>=16)return roadSay('Дождитесь ответа сервера',true);
+  roadPending.push(cmd);roadSendNext()
+ }else{
+  try{roadOrder(f,0,cmd);saveNow()}catch(e){roadSay(e.message,true);return}
+ }
+ const target=action==='attack'&&f.road.units.find(u=>u.key===cmd.target);
+ roadUI.mark=action==='move'||target?{x:target?target.x:cmd.x,y:target?target.y:cmd.y,
+   target:cmd.target,at:performance.now()}:null;
+ roadSay({move:'К указанной точке',attack:'Атака по выбранной цели',hold:'Удерживать позицию',auto:'Автобой включён'}[action])
+}
+function roadPick(f,x,y,touch){
+ let best=null,distance=Infinity;
+ for(const p of roadTargets){
+  const u=f.road.units.find(v=>v.key===p.key&&v.hp>0);
+  if(!u)continue;
+  const d=Math.hypot(p.x-x,p.y-y);
+  if(d<=Math.max(p.r,touch?17:10)&&d<distance){best=u;distance=d}
+ }
+ return best
+}
+function roadIssueAt(f,x,y,u){
+ if(u&&u.side!==fieldMySide(f))return roadCommand('attack',{target:u.key});
+ const point=roadUnproject(x,y);
+ if(!point)return roadSay('Укажите точку внутри поля',true);
+ roadCommand('move',{x:roadLimit(point.x,300),y:roadLimit(point.y,145)})
+}
+function roadEvent(e){
+ const f=roadCurrent();
+ if(!f?.road||f.done!=null||rtsBlocked()||f.road.elapsed>=roadCharge)return;
+ e.preventDefault();e.stopImmediatePropagation();
+ const x=e.clientX,y=e.clientY,touch=e.pointerType==='touch';
+ let d=roadUI.drag;
+ if(e.type==='pointerdown'){
+  if(!e.isPrimary||d||![0,2].includes(e.button))return;
+  if(document.activeElement?.matches('button'))document.activeElement.blur();
+  const pick=roadPick(f,x,y,touch);
+  roadUI.drag={ptr:e.pointerId,x,y,mx:x,my:y,box:false,add:e.shiftKey,all:e.ctrlKey||e.metaKey,
+   key:pick?.key,right:e.button===2,touch};
+  roadUI.touch=touch;over.setPointerCapture(e.pointerId);
+  return
+ }
+ if(e.type==='pointermove'&&!d){
+  const u=roadPick(f,x,y,touch);
+  roadUI.hover=u?.key??null;
+  over.style.cursor=roadMine(u)?'pointer':roadUI.keys.size?'crosshair':'default';
+  return
+ }
+ if(!d||e.pointerId!==d.ptr)return;
+ if(e.type==='pointercancel'){roadUI.drag=null;return}
+ d.mx=x;d.my=y;
+ const dragged=Math.hypot(x-d.x,y-d.y)>(touch?10:5);
+ if(!d.right&&dragged)d.box=true;
+ if(e.type!=='pointerup')return;
+ roadUI.drag=null;
+ if(d.box){
+  const x0=Math.min(x,d.x),y0=Math.min(y,d.y),x1=Math.max(x,d.x),y1=Math.max(y,d.y);
+  const keys=new Set(roadTargets.filter(p=>p.x>=x0&&p.x<=x1&&p.y>=y0&&p.y<=y1).map(p=>p.key));
+  roadSelect(f.road.units.filter(u=>keys.has(u.key)),d.add);
+  return
+ }
+ if(dragged)return;
+ const unit=d.key?f.road.units.find(u=>u.key===d.key&&u.hp>0):roadPick(f,x,y,touch);
+ if(d.key&&!unit)return roadSay('Цель уже выбыла',true);
+ if(d.right||(touch&&roadUI.keys.size&&!roadMine(unit))){
+  roadIssueAt(f,x,y,unit);return
+ }
+ if(roadMine(unit)){
+  const last=roadUI.lastTap;
+  const same=d.all||(last?.key===unit.key&&performance.now()-last.at<320&&!d.add);
+  roadUI.lastTap={key:unit.key,at:performance.now()};
+  roadSelect(same?f.road.units.filter(u=>u.type===unit.type):[unit],d.add,d.add&&!same)
+ }else if(!d.add)roadSelect([])
+}
+for(const kind of ['pointerdown','pointermove','pointerup','pointercancel'])over.addEventListener(kind,roadEvent,true);
+over.addEventListener('lostpointercapture',e=>{if(roadUI.drag?.ptr===e.pointerId)roadUI.drag=null});
+over.addEventListener('pointerleave',()=>{roadUI.hover=null});
+window.addEventListener('blur',()=>{roadUI.drag=null;roadUI.hover=null});
+roadBar.addEventListener('click',e=>{
+ const key=e.target.closest('button')?.dataset.road,f=roadCurrent();
+ if(!key||!f?.road||rtsBlocked())return;
+ if(key==='all')roadSelect(f.road.units);
+ else if(key==='clear')roadSelect([]);
+ else if(troopIDs.includes(key))roadSelect(f.road.units.filter(u=>u.type===key),e.shiftKey);
+ else roadCommand(key)
+});
+window.addEventListener('keydown',e=>{
+ const f=roadCurrent();
+ if(!f?.road||f.done!=null||rtsBlocked()||e.target.closest('input,select,textarea'))return;
+ if(e.code==='Escape'&&(roadUI.keys.size||roadUI.drag)){
+  roadUI.drag=null;roadSelect([])
+ }else if(e.code==='KeyA'&&(e.ctrlKey||e.metaKey))roadSelect(f.road.units);
+ else if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&(e.code==='KeyS'||e.code==='KeyA')){
+  if(!e.repeat)roadCommand(e.code==='KeyS'?'hold':'auto')
+ }else return;
+ e.preventDefault();e.stopImmediatePropagation()
+},true)
 
 
 // The road battle is a view of the live game. Closing it does not issue an
@@ -10887,6 +11733,7 @@ fieldPanel.innerHTML='<div class="fieldTeam fieldUs"><span id="fieldUs"></span><
  '<div class="fieldTeam fieldThem"><span id="fieldThem"></span><b id="fieldEnemyN"></b></div>'+
  '<button id="fieldLeave" title="Вернуться на карту · Esc">К карте</button>';
 document.body.append(fieldPanel);
+fieldPanel.append(roadBar);
 function fieldWatching(){return roadView.focus!=null}
 function fieldFind(id){return marchWorld()?.fields?.find(f=>String(f.id)===String(id))}
 function fieldMySide(f){return f.sides.findIndex(s=>net.active?netSide(s.player)===0:!s.player)}
@@ -10921,6 +11768,7 @@ function fieldWatch(id){
  else{cancel();goal=z}
 }
 function fieldLeave(){
+ roadReset();
  roadView.focus=null;roadView.stamp='';
  fieldPanel.hidden=true;document.body.classList.remove('fieldWatch');
  over.style.cursor='grab'
@@ -10958,11 +11806,14 @@ function fieldTick(){
  }
  const me=fieldMySide(current);
  if(me<0){fieldLeave();return}
+ roadTick(current);
  const a=current.sides[me],b=current.sides[1-me],ours=fieldOwns(current,p);
  const title=fieldSummary(current);
- const route=ours?world.towns[p.from].name+' → '+world.towns[p.to].name:
+ const route=current.done==null&&!current.road&&(roadUI.entering||roadUI.bad)?
+  roadUI.bad?'Повторное подключение…':'Принимаем управление…':
+  ours?world.towns[p.from].name+' → '+world.towns[p.to].name:
   current.done!=null?'Потери учтены':'Бой на дороге';
- const stamp=[current.id,a.n,b.n,a.initial,b.initial,title,route].join('/');
+ const stamp=[current.id,a.n,b.n,a.initial,b.initial,title,route,!!current.road].join('/');
  if(roadView.stamp===stamp)return;
  roadView.stamp=stamp;
  const name=(s,left)=>net.active?(s.player?(s.ids.length>1&&left?'Наши силы':playerNet(s.player)?.name):'Дозор'):left?'Ваш отряд':'Противник';
