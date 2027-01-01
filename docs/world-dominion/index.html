@@ -3375,6 +3375,11 @@ function supportBridges(b,town,clock,e,groups,team,crews){
  const split=groups.some(g=>across(e,g));
  for(const id of down){
   if(crews.some(u=>u!==e&&u.hp>0&&u.task==='rebuild'&&u.site===id))continue;
+  // Do not reverse a deliberate demolition unless the situation changed:
+  // a stranded ally or a new crossing order needs priority.
+  const cut=b.cutSpans?.[id];
+  const requested=orders.some(g=>!g.pursuing&&!b.tactics?.orders?.[g.key]?.pursuit);
+  if(cut?.invading===e.invading&&cut.at===b.structures[id].downAt&&!cutOff&&!requested)continue;
   const site=citySite(town,id),dest=siteApproach(e,site);
   const travel=supportTravel(b,e,dest);
   const saved=b.structures[id].downAt+36-clock-6-travel;
@@ -3507,6 +3512,248 @@ function planBotEngineers(b,town,clock,groups,bots,solo=false){
   }
  }
 }
+
+
+// Shared field decisions. No movement or damage is applied here; both
+// simulations execute these intentions through their own street orders.
+const maneuverGap=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function maneuverLength(start,path){
+ let d=0;
+ for(const p of path){d+=maneuverGap(start,p);start=p}
+ return d
+}
+function maneuverPath(b,g,p){
+ if(maneuverGap(g,p)<.05)return [];
+ const path=cityPath(g,p,b);
+ return path.length&&maneuverGap(path.at(-1),p)<.1?path:null
+}
+function maneuverCanHit(town,g,v){
+ return g.inside?siteCanShoot(citySite(town,g.inside),v):cityCanFire(g,v)
+}
+function maneuverDoor(b,town,g,targets,taken,home){
+ const closest=Math.min(...targets.map(v=>maneuverGap(g,v)));
+ let best;
+ for(const site of citySites(town)){
+  if(site.kind!=='house'||taken.has(site.id)||!siteHealth(b,site))continue;
+  const p=site.entry;
+  if(maneuverGap(g,p)>120)continue;
+  if(closest>105&&Math.abs(g.y)<110&&g.y*home>0&&p.y*home<0)continue;
+  const path=maneuverPath(b,g,p);
+  if(!path)continue;
+  const d=maneuverLength(g,path);
+  if(d>140)continue;
+  // Prefer an entrance on our side of the street. A house must cover
+  // a real approach or have a shot, not just be the nearest empty ruin.
+  let angle=-Infinity,near=Infinity,approach=false;
+  for(const v of targets){
+   const dist=maneuverGap(p,v);
+   near=Math.min(near,dist);
+   const visible=siteCanShoot(site,v);
+   const closing=(v.path||[]).some(q=>siteCanShoot(site,q))||v.goal&&siteCanShoot(site,v.goal);
+   if(closing)approach=true;
+   if(!visible&&!closing&&!(dist<245&&closest>105&&Math.abs(v.x-p.x)<15))continue;
+   if((p.x-g.x)*(v.x-g.x)+(p.y-g.y)*(v.y-g.y)>maneuverGap(g,v)**2+5)continue;
+   angle=Math.max(angle,(visible?38:closing?28:10)-Math.abs(dist-68)*.15)
+  }
+  if(!Number.isFinite(angle))continue;
+  const score=angle-d*.39+(p.y*home>0?12:0);
+  if(!best||score>best.score)best={site:site.id,score,near,approach,travel:d/citySpeed(g.type)}
+ }
+ return best
+}
+function maneuverOnSpan(site,g){
+ return g.x>90&&g.x<398&&Math.abs(g.y-site.y)<=12
+}
+function maneuverUsesSpan(site,g){
+ if(maneuverOnSpan(site,g))return true;
+ const cut={structures:{[site.id]:{hp:0}}};
+ return cityRouteBlocked(g,g.path,cut)
+}
+function maneuverBridgeUnsafe(b,site,g,team,foes){
+ if(!siteHealth(b,site)||maneuverOnSpan(site,g))return true;
+ if(['bridge0','bridge1','bridge2'].filter(k=>b.structures?.[k]?.hp!==0).length<=1)return true;
+ for(const u of team){
+  if(u.key===g.key)continue;
+  if((u.x>site.x)!==(g.x>site.x))return true;
+  if(maneuverUsesSpan(site,u)||u.site===site.id)return true;
+  const goal=b.tactics?.orders?.[u.key]?.waiting||u.goal;
+  if(goal&&maneuverOnSpan(site,goal))return true
+ }
+ for(const u of Object.values(b.engineers||{})){
+  if(u.hp>0&&u.invading===g.invading&&(maneuverUsesSpan(site,u)||u.site===site.id))return true
+ }
+ // If the enemy has already crossed, don't finish blowing up an empty
+ // road behind them. Keep a crossing for our own reinforcements.
+ const east=g.x>site.x;
+ return !foes.some(u=>maneuverUsesSpan(site,u)||
+  (u.x>site.x)!==east&&Math.abs(u.y-site.y)<155&&Math.abs(u.x-site.x)<520&&
+  (foes.some(v=>(v.x>site.x)===east)||!g.invading))
+}
+function maneuverCut(b,town,g,team,foes,taken){
+ let best;
+ for(const site of citySites(town)){
+  if(site.kind!=='bridge'||taken.has(site.id)||b.cutSpans?.[site.id]||maneuverBridgeUnsafe(b,site,g,team,foes))continue;
+  const p=siteApproach(g,site);
+  if(maneuverGap(p,g)>350)continue;
+  const path=siteCanHit(g,site)?[]:maneuverPath(b,g,p);
+  if(!path)continue;
+  const travel=maneuverLength(g,path)/citySpeed('tank');
+  if(travel>7)continue;
+  const use=foes.some(v=>maneuverUsesSpan(site,v));
+  const score=(use?100:60)-travel*4-siteHealth(b,site)/18;
+  if(!best||score>best.score)best={site:site.id,score,travel}
+ }
+ return best
+}
+function maneuverPasses(a,path,target){
+ // Don't call a run straight through the target a flank. Reject segments
+ // which bring a squad closer than the target's footprint.
+ const margin=Math.min(13,maneuverGap(a,target)*.7);
+ for(const p of path){
+  const dx=p.x-a.x,dy=p.y-a.y;
+  const u=Math.min(1,Math.max(0,((target.x-a.x)*dx+(target.y-a.y)*dy)/(dx*dx+dy*dy||1)));
+  if(Math.hypot(a.x+u*dx-target.x,a.y+u*dy-target.y)<margin)return true;
+  a=p
+ }
+ return false
+}
+function maneuverWing(b,town,g,team,foes,plans){
+ let best;
+ const available=team.filter(a=>a!==g&&!a.demolishing&&plans[a.key]?.type!=='flank'&&plans[a.key]?.type!=='demolish');
+ if(!available.length)return;
+ for(const v of foes){
+  if(maneuverGap(g,v)>175)continue;
+  const anchor=available.find(a=>a.aimKey===v.key)||available.find(a=>maneuverCanHit(town,a,v));
+  if(!anchor||cityCanFire(g,v)&&cityCrossfire(g,anchor,v))continue;
+  const dx=anchor.x-v.x,dy=anchor.y-v.y,len=Math.hypot(dx,dy)||1;
+  const points=[];
+  for(const sign of [-1,1]){
+   for(const dist of [45,77]){
+    points.push(citySnap({x:v.x+sign*dy*dist/len,y:v.y-sign*dx*dist/len},b))
+   }
+  }
+  if(Math.abs(v.x)<85&&Math.abs(v.y)<130){
+   points.push({x:45,y:-16},{x:45,y:25},{x:-32,y:-25},{x:-31,y:26})
+  }
+  const tried=new Set();
+  for(const p of points){
+   const id=p.x+'/'+p.y;
+   if(tried.has(id))continue;
+   tried.add(id);
+   if(maneuverGap(p,v)<22||maneuverGap(p,g)<15||!cityCanFire({...p,type:g.type},v)||!cityCrossfire(p,anchor,v))continue;
+   if(team.some(a=>a!==g&&maneuverGap(a.goal||a,p)<13))continue;
+   let path=maneuverPath(b,g,p);
+   if(!path)continue;
+   // Take the near turn into the park instead of cutting through the
+   // opponent on the boulevard when the direct shortest path is unsafe.
+   if(maneuverPasses(g,path,v)&&p.x===45){
+    const turn={x:45,y:g.y>v.y?25:-16},before=maneuverPath(b,g,turn),after=maneuverPath(b,turn,p);
+    if(before&&after)path=before.concat(after)
+   }
+   if(!path.length||maneuverPasses(g,path,v))continue;
+   const d=maneuverLength(g,path);
+   if(d>citySpeed(g.type)*3.7)continue;
+   const cosine=((p.x-v.x)*dx+(p.y-v.y)*dy)/(maneuverGap(p,v)*len);
+   const score=(anchor.aimKey===v.key?52:0)-d*.24-cosine*17+(v.wound||0)*.1;
+   if(!best||score>best.score)best={score,point:p,path,target:v.key}
+  }
+ }
+ return best
+}
+
+// Advance active orders first. A retreating target or an allied crossing
+// can invalidate a plan between two volleys. All timers are game time.
+function planBotManeuvers(b,town,clock,groups,bots,solo=false){
+ const controlled=new Set(bots.map(p=>p.id).filter(id=>id>0));
+ const plans=b.maneuvers??={},ready=b.maneuverReady??={},changes=[];
+ const men=groups.filter(g=>controlled.has(g.pid));
+ const taken=new Set(groups.map(g=>g.site).filter(Boolean));
+ for(const [key,m] of Object.entries(plans)){
+  const g=men.find(u=>u.key===key);
+  if(!g){delete plans[key];continue}
+  const team=groups.filter(u=>g.invading===u.invading),foes=groups.filter(u=>g.invading!==u.invading);
+  let leave=!foes.length||clock>=m.until;
+  const site=m.site&&citySite(town,m.site);
+  if(m.site&&(!site||!siteHealth(b,site)))leave=true;
+  if(!leave&&m.type==='occupy'){
+   if(g.inside===m.site){
+    const visible=foes.filter(v=>siteCanShoot(site,v)).sort((a,d)=>maneuverGap(g,a)-maneuverGap(g,d));
+    if(m.ambush==='waiting'){
+     const v=visible[0];
+     if(v&&(maneuverGap(g,v)<=70||clock>=m.watchUntil)){
+      m.ambush='sprung';m.firedAt=clock;m.target=v.key;
+      changes.push({key,type:'spring',target:v.key})
+     }else if(clock>=m.watchUntil)leave=true
+    }else{
+     if(visible.length)delete m.emptySince;
+     else if(clock-(m.emptySince??=clock)>=3)leave=true
+    }
+   }else if(clock>m.arriveBy)leave=true
+  }else if(!leave&&m.type==='demolish'){
+   leave=maneuverBridgeUnsafe(b,site,g,team,foes)
+  }else if(!leave&&m.type==='flank'){
+   const v=foes.find(u=>u.key===m.target);
+   leave=!v||team.length<2||!g.moving&&!cityCanFire(g,v)
+  }
+  if(leave){
+   delete plans[key];
+   ready[key]=clock+(m.type==='occupy'?12:7);
+   changes.push({key,type:'release'})
+  }else if(m.site)taken.add(m.site)
+ }
+ for(const invading of [false,true]){
+  const team=groups.filter(g=>g.invading===invading),foes=groups.filter(g=>g.invading!==invading);
+  if(!team.length||!foes.length)continue;
+  const side=men.filter(g=>g.invading===invading);
+  const free=g=>{
+   const order=b.tactics?.orders?.[g.key];
+   return !plans[g.key]&&(ready[g.key]||0)<=clock&&!g.inside&&
+    !order?.manual
+  };
+  const assign=(g,type,attrs,ttl,extra={})=>{
+   const key=g.key;
+   plans[key]={type,since:clock,until:clock+ttl,...attrs};
+   if(attrs.site)taken.add(attrs.site);
+   changes.push({key,type,...attrs,...extra})
+  };
+  // One interdiction and one mobile wing per coalition. Don't pull the
+  // remaining front line away to carry out a second special order.
+  const doing=type=>side.some(u=>plans[u.key]?.type===type);
+  if(!doing('demolish')){
+   for(const g of side)if(g.type==='tank'&&free(g)){
+    const cut=maneuverCut(b,town,g,team,foes,taken);
+    if(cut){assign(g,'demolish',{site:cut.site},cut.travel+11);break}
+   }
+  }
+  for(const g of side)if(g.type==='inf'&&free(g)){
+   // Keep a mobile front line when the entire coalition is infantry.
+   if(doing('occupy')&&team.every(u=>u.type==='inf')&&team.filter(u=>!plans[u.key]&&!u.site).length<2)continue;
+   const home=solo?-1:invading?1:-1;
+   const door=maneuverDoor(b,town,g,foes,taken,home);
+   if(!door)continue;
+   const attrs={site:door.site,arriveBy:clock+door.travel+2};
+   const waiting=side.some(u=>plans[u.key]?.ambush==='waiting');
+   if(!waiting&&(door.near>70||door.near>50&&(door.approach||!invading&&team.length>1))){
+    attrs.ambush='waiting';attrs.watchUntil=clock+door.travel+6
+   }
+   assign(g,'occupy',attrs,door.travel+22)
+  }
+  if(team.length>1&&!doing('flank')){
+   for(const kind of ['scout','tank']){
+    let tasked=false;
+    for(const g of side)if(g.type===kind&&free(g)&&!g.demolishing){
+     const wing=maneuverWing(b,town,g,team,foes,plans);
+     if(!wing)continue;
+     assign(g,'flank',{point:wing.point,target:wing.target},11,{path:wing.path});
+     tasked=true;break
+    }
+    if(tasked)break
+   }
+  }
+ }
+ return changes
+}
+
 
 // Street graph shared by patrols and in-battle manoeuvres.
 const streets=cityRoads().map(r=>r.map(v=>[v.x,v.y]));
@@ -4659,7 +4906,11 @@ function skirmish(t,dt){
  // Bot support alone must not switch the armies out of their automatic ranks.
  if((b.orders||b.structures||b.engineers?.[0])&&!b.routes)b.routes={};
  if(b.structures){repairSites(b,b.age);soloRoadChange(t)}
- if(b.engineers||b.age>=3)soloEngineerStep(t,dt,[...attackers,...defenders]);
+ if(b.engineers||b.age>=3){
+  const troops=[...attackers,...defenders];
+  soloManeuverStep(t,troops);
+  soloEngineerStep(t,dt,troops)
+ }
  const cleared=!defenders.length&&t.wall<=0;
  let occupation=cleared&&(!b.routes||attackers.some(u=>Math.hypot(u.x,u.y)<=40&&citySight(u,soloGate)));
  b.hold=occupation?Math.min(1,b.hold+dt/9):Math.max(0,b.hold-dt*.48);
@@ -5102,6 +5353,7 @@ function tacticalGroups(t,clock) {
   if(field){
     for(const g of result){
       if(g.site&&g.type==='tank')continue;
+      if(g.inside&&b.maneuvers?.[g.key]?.ambush==='waiting')continue;
       const enemies=result.filter(v=>v.invading!==g.invading);
       const canShoot=v=>g.inside?siteCanShoot(citySite(t.id,g.inside),v):cityCanFire(g,v);
       let target=enemies.find(v=>v.key===g.target);
@@ -5726,7 +5978,7 @@ function showLevels(){
  for(const b of $('botCount').children)b.setAttribute('aria-pressed',String(b.dataset.net==='count:'+botSetup.count));
  $('freeSeats').textContent=['','Ещё 2 места для друзей','Ещё 1 место для друга','Все места заняты'][botSetup.count];
  if(net.mode==='bots')$('joinNote').textContent=botHints[botSetup.level];
- if(net.mode==='pair')$('joinNote').textContent='Боты сами отправляют инженеров на помощь своим войскам. Для победы удерживайте вместе 3 города 45 секунд.';
+ if(net.mode==='pair')$('joinNote').textContent='Боты занимают дома, заходят с флангов и устраивают засады. Удерживайте вместе 3 города 45 секунд.';
  if($('addBotHint'))$('addBotHint').textContent=botHints[botSetup.level]
 }
 function modeNet(op){
@@ -5968,7 +6220,7 @@ function netDialog(kind){
   if(isPair())html='<p><b>1. Действуйте вместе.</b> Вы и '+playerNet(2).name+' играете за «Легион». Напарник сам выбирает цели и помогает отражать атаки. Если для штурма не хватает сил, он может прислать бойцов без сбора. Ваши маршруты отмечены голубым, противники из «Шторма» — красным. '+goalHint+'</p>';
   else html='<p><b>1. Соберите команду.</b> Поделитесь с друзьями ссылкой на комнату. Создайте союз и пригласите игроков. Рядом со свободным ботом нажмите «Взять в союз». '+(hasBots()?goalHint:'')+'</p>';
   html+='<p><b>Выбор войск.</b> Нажмите на портрет в гарнизоне для найма или выберите цель на карте и укажите численность отряда. Пехота сильнее в обороне, танки быстрее разрушают стены, разведка быстрее добирается до цели. Кнопка «Смешанный» собирает отряд из разных родов войск.</p>';
-  html+='<p><b>Бой в городе.</b> Нажмите «Смотреть бой», затем «Весь город». Левой кнопкой выделите свои отряды по одному или рамкой. Для изменения выбора удерживайте Shift. Ctrl+A выбирает всех, Esc снимает выделение.</p><p><b>Манёвр.</b> Правой кнопкой укажите улицу или противника. На телефоне коснитесь отряда, затем цели. Обычный приказ ведёт к ближайшей улице. Дома перекрывают огонь. Когда два отряда стреляют по общей цели с разных сторон, оба наносят на 25% больше урона. Для захвата нужно занять площадь у штаба.</p><p><b>Гарнизон.</b> Выберите пехоту, нажмите «Занять дом» и укажите бирюзовую метку. Один отряд займёт дом и откроет огонь из окон по врагам в пределах видимости. В укрытии урон снижается на 40%. Чтобы выйти, отдайте приказ идти на улицу.</p><p><b>Разрушения.</b> Выберите танки, нажмите «Разрушить» и укажите оранжевую метку дома или моста. Уцелевшие бойцы покинут руины. Мост восстановится через 36 игровых секунд, дома — после боя. Метки других районов доступны в режиме «Весь город».</p><p><b>Инженеры.</b> Нажмите на жёлтую каску. В каждом бою у вас одна бесплатная бригада. Она не участвует в захвате и может погибнуть под огнём рядом с боевыми частями.</p><p><b>Помощь ботов.</b> У каждого бота своя бригада. Она самостоятельно строит укрытия, ремонтирует технику своей команды и восстанавливает мосты, если успевает раньше автоматического ремонта. Занятую вами цель союзник оставит вашим инженерам. После ремонта танка боты делают перерыв в его обслуживании.</p><p><b>Танк.</b> Выберите свою или союзную машину. Бригада следует за ней и восстанавливает 18 очков прочности в секунду. Возле целой машины инженеры ждут первого попадания. Потерянную технику восстановить нельзя.</p><p><b>Мост.</b> Укажите разрушенную переправу. Инженеры доберутся до своего берега и откроют путь за 6 секунд работы.</p><p><b>Укрепить.</b> Нажмите на улицу. Через 4 секунды работы бригада построит укрытие. В радиусе 18 м свои и союзные войска получают на 35% меньше урона, пока держится защита. Можно иметь до трёх позиций. «Стоп» отменяет работу.</p><p><b>Камера.</b> Нажмите «К отряду», чтобы следить за ним. Ctrl+Пробел переключает обзор. Вращайте колёсико для масштаба, удерживайте правую кнопку для перемещения. Зажмите колёсико или Alt и левую кнопку для поворота. «Автобой» возвращает выбранные отряды под управление компьютера.</p>';
+  html+='<p><b>Бой в городе.</b> Нажмите «Смотреть бой», затем «Весь город». Левой кнопкой выделите свои отряды по одному или рамкой. Для изменения выбора удерживайте Shift. Ctrl+A выбирает всех, Esc снимает выделение.</p><p><b>Манёвр.</b> Правой кнопкой укажите улицу или противника. На телефоне коснитесь отряда, затем цели. Обычный приказ ведёт к ближайшей улице. Дома перекрывают огонь. Когда два отряда стреляют по общей цели с разных сторон, оба наносят на 25% больше урона. Для захвата нужно занять площадь у штаба.</p><p><b>Гарнизон.</b> Выберите пехоту, нажмите «Занять дом» и укажите бирюзовую метку. Один отряд займёт дом и откроет огонь из окон по врагам в пределах видимости. В укрытии урон снижается на 40%. Чтобы выйти, отдайте приказ идти на улицу.</p><p><b>Манёвры ботов.</b> Пехота может занять дом и затаиться. В засаде она подпустит цель на 70 м или откроет огонь с большей дистанции, если время ожидания истекло. Разведка и танки ищут боковую улицу для перекрёстного огня. При совместном штурме разведка бота может выйти к мосту с востока. Следите за переправами в режиме «Весь город».</p><p><b>Мосты.</b> Бот может обстрелять переправу перед наступающим врагом. Он сохраняет последнюю переправу и прекращает обстрел, если по мосту направляются свои.</p><p><b>Разрушения.</b> Выберите танки, нажмите «Разрушить» и укажите оранжевую метку дома или моста. Уцелевшие бойцы покинут руины. Без помощи инженеров мост восстановится через 36 игровых секунд. Разрушенные дома восстановятся после боя. Метки других районов доступны в режиме «Весь город».</p><p><b>Инженеры.</b> Нажмите на жёлтую каску. В каждом бою у вас одна бесплатная бригада. Она не участвует в захвате и может погибнуть под огнём рядом с боевыми частями.</p><p><b>Помощь ботов.</b> У каждого бота своя бригада. Она самостоятельно строит укрытия, ремонтирует технику своей команды и восстанавливает мосты, если успевает раньше автоматического ремонта. Занятую вами цель союзник оставит вашим инженерам. После ремонта танка боты делают перерыв в его обслуживании.</p><p><b>Танк.</b> Выберите свою или союзную машину. Бригада следует за ней и восстанавливает 18 очков прочности в секунду. Возле целой машины инженеры ждут первого попадания. Потерянную технику восстановить нельзя.</p><p><b>Мост.</b> Укажите разрушенную переправу. Инженеры доберутся до своего берега и откроют путь за 6 секунд работы.</p><p><b>Укрепить.</b> Нажмите на улицу. Через 4 секунды работы бригада построит укрытие. В радиусе 18 м свои и союзные войска получают на 35% меньше урона, пока держится защита. Можно иметь до трёх позиций. «Стоп» отменяет работу.</p><p><b>Камера.</b> Нажмите «К отряду», чтобы следить за ним. Ctrl+Пробел переключает обзор. Вращайте колёсико для масштаба, удерживайте правую кнопку для перемещения. Зажмите колёсико или Alt и левую кнопку для поворота. «Автобой» возвращает выбранные отряды под управление компьютера.</p>';
   html+='<p><b>2. Объявите сбор.</b> Выберите чужой город без боя. У союзников будет 15 секунд на присоединение. Если у союзного бота есть свободные отряды, он поддержит сбор. Колонны прибудут одновременно.</p><p><b>3. Удержите город.</b> При захвате каждый участник получает 100 очков и 160 монет. Городом управляет лидер штурма. Союзники получают дополнительный доход и могут присылать подкрепления.</p><p><b>4. Защищайтесь.</b> Столицы неприкосновенны. Пополняйте войска и улучшайте стены в захваченных городах. Бои проходят автоматически.</p><p>Когда все игроки отключены, партия приостанавливается. После 7 дней без входа комната станет недоступна. Ключ вашего места хранится в этом браузере.</p>'
   if(hasBots())html+='<p><b>Приказ союзнику.</b> Выберите город и нажмите «Приказ союзнику». Укажите, откуда отправить бойцов и сколько их нужно. В одном отряде до 30 бойцов бота. Вне столицы в гарнизоне останутся хотя бы трое. Из города под угрозой отправлять войска нельзя.</p><p>Для обороны вручную бот оставит на позиции выбранный отряд. В режиме «Авто» бот сам выбирает отряд и пополняет оборону. Подкрепление удерживает позицию 30 секунд после прибытия. Нажмите «Снять приказ», чтобы бот снова действовал сам. Начатые походы продолжатся.</p>';
  }
@@ -6423,6 +6675,10 @@ function soloTacticalField(){
   if(g.path.length)g.goal=g.path.at(-1);
   else if(o?.goal)g.goal=o.goal;
   if(o?.target)g.target=String(o.target);
+  if(b.maneuvers?.[u.id]){
+   g.maneuver=b.maneuvers[u.id];
+   g.ambush=g.maneuver.ambush
+  }
   if(o?.site||route?.site)g.site=o?.site||route.site;
   if(route?.site&&u.type==='tank'&&siteCanHit(u,citySite(t.id,route.site)))g.demolishing=true;
   if(o?.inside){
@@ -6446,7 +6702,23 @@ function soloPursuit(b,u,target){
 }
 function soloCanFire(b,u,target){
  const inside=b.orders?.[u.id]?.inside;
+ if(inside&&b.maneuvers?.[u.id]?.ambush==='waiting')return false;
  return inside?siteCanShoot(citySite(u.city,inside),target):cityCanFire(u,target)
+}
+// The same entrance, route validation and reserved house apply to both armies.
+function soloSiteOrder(b,u,type,site){
+ const enter=type==='occupy';
+ if(!site||siteHealth(b,site)<=0)return null;
+ if(enter){
+  if(u.type!=='inf'||site.kind!=='house')return null;
+  if(Object.entries(b.orders||{}).some(([id,o])=>id!==String(u.id)&&o.type==='occupy'&&o.site===site.id))return null
+ }else if(type!=='demolish'||u.type!=='tank')return null;
+ const goal=siteApproach(u,site),order={type,site:site.id,goal};
+ const ready=!enter&&siteCanHit(u,site),atDoor=Math.hypot(u.x-goal.x,u.y-goal.y)<.01;
+ const route=ready?{mode:'siege',path:[],site:site.id}:soloMarch(b,u,goal);
+ if(!ready&&!route.path.length&&!atDoor)return null;
+ if(enter&&atDoor)order.inside=site.id;
+ return {order,route}
 }
 // Keep the support squad separate from the campaign roster. The simulation
 // must work even when the player watches another city or the strategic map.
@@ -6454,10 +6726,57 @@ function soloEngineerGroups(t,troops){
  const b=t.battle;
  return troops.map(u=>{
   const route=b.routes?.[u.id],order=b.orders?.[u.id];
+  const path=route?.path||[],goal=order?.goal||path.at(-1)||
+   (route?.mode==='pursue'?{x:route.x,y:route.y}:undefined);
   return {key:String(u.id),pid:u.side,type:u.type,invading:u.side===b.attack,
    x:u.x,y:u.y,hp:u.hp,maxHp:maxLife(u),inside:order?.inside,
-   moving:route?!!route.path?.length:!!u.moving,goal:route?.path?.at(-1)||order?.goal}
+   site:order?.site||route?.site,aimKey:route?.aim?String(route.aim):undefined,
+   demolishing:!!(u.type==='tank'&&route?.site&&siteCanHit(u,citySite(t.id,route.site))),
+   moving:route?!!path.length:!!u.moving,pursuing:route?.mode==='pursue',path,goal}
  })
+}
+function soloBotSides(groups){
+ const sides=new Set(groups.map(g=>g.pid).filter(pid=>pid>0));
+ return Array.from(sides,id=>({id,level:'normal'}))
+}
+function soloApplyManeuver(t,troops,cmd){
+ const b=t.battle,u=troops.find(v=>v.side>0&&String(v.id)===cmd.key);
+ if(!u)return;
+ const o=b.orders?.[u.id];
+ if(o&&!o.automatic)return;
+ if(cmd.type==='release'){
+  if(o?.automatic){delete b.orders[u.id];delete b.routes[u.id]}
+  return
+ }
+ const enemy=troops.find(v=>v.side!==u.side&&String(v.id)===cmd.target);
+ if(cmd.type==='spring'){
+  if(o?.inside&&enemy)o.target=enemy.id;
+  return
+ }
+ let next;
+ if(cmd.type==='flank'&&cmd.point){
+  const goal={x:cmd.point.x,y:cmd.point.y},order={type:'flank',goal};
+  if(enemy)order.target=enemy.id;
+  // Keep the chosen side of the block. A shortest path straight to the
+  // endpoint could go through the opponent's firing lane instead.
+  const path=cmd.path?.length&&!cityRouteBlocked(u,cmd.path,b)?
+   cmd.path.map(p=>({x:p.x,y:p.y})):cityPath(u,goal,b);
+  next={order,route:{mode:'march',path}}
+ }else next=soloSiteOrder(b,u,cmd.type,citySite(t.id,cmd.site));
+ if(!next){
+  delete b.maneuvers?.[u.id];
+  return
+ }
+ (b.orders??={})[u.id]={...next.order,automatic:true};
+ (b.routes??={})[u.id]=next.route
+}
+function soloManeuverStep(t,troops){
+ const b=t.battle,second=Math.floor(b.age+1e-7);
+ if(b.age<3||b.maneuverSecond===second)return;
+ b.maneuverSecond=second;
+ const groups=soloEngineerGroups(t,troops),bots=soloBotSides(groups);
+ if(!bots.length)return;
+ for(const cmd of planBotManeuvers(b,t.id,b.age,groups,bots,true))soloApplyManeuver(t,troops,cmd)
 }
 function soloEngineerStep(t,dt,troops){
  const b=t.battle,second=Math.floor(b.age+1e-7);
@@ -6466,8 +6785,8 @@ function soloEngineerStep(t,dt,troops){
  const groups=soloEngineerGroups(t,troops);
  if(plan){
   b.engineerSecond=second;
-  const sides=new Set(groups.map(g=>g.pid).filter(pid=>pid>0));
-  if(sides.size)planBotEngineers(b,t.id,b.age,groups,Array.from(sides,id=>({id,level:'normal'})),true)
+  const bots=soloBotSides(groups);
+  if(bots.length)planBotEngineers(b,t.id,b.age,groups,bots,true)
  }
  if(!b.engineers)return;
  const reopened=stepEngineers(b,t.id,b.age,dt,groups,(g,amount)=>{
@@ -6505,20 +6824,11 @@ function soloTacticalOrder(field,keys,cmd){
   }
  }else if(cmd.type==='occupy'||cmd.type==='demolish'){
   const site=typeof cmd.site==='string'&&citySite(t.id,cmd.site);
-  if(!site||siteHealth(b,site)<=0)return false;
-  const enter=cmd.type==='occupy';
-  if(enter){
-   if(site.kind!=='house'||units.length!==1||units[0].type!=='inf')return false;
-   // Reserve the door during transit, so two squads cannot enter together.
-   if(Object.entries(b.orders||{}).some(([id,o])=>!ids.has(id)&&o.type==='occupy'&&o.site===site.id))return false
-  }else if(units.some(u=>u.type!=='tank'))return false;
+  if(cmd.type==='occupy'&&units.length!==1)return false;
   for(const u of units){
-   const goal=siteApproach(u,site);
-   const o=orders[u.id]={type:cmd.type,site:site.id,goal};
-   const ready=!enter&&siteCanHit(u,site),atDoor=Math.hypot(u.x-goal.x,u.y-goal.y)<.01;
-   const r=routes[u.id]=ready?{mode:'siege',path:[],site:site.id}:soloMarch(b,u,goal);
-   if(!ready&&!r.path.length&&!atDoor)return false;
-   if(enter&&atDoor)o.inside=site.id
+   const next=soloSiteOrder(b,u,cmd.type,site);
+   if(!next)return false;
+   orders[u.id]=next.order;routes[u.id]=next.route
   }
  }else if(cmd.type==='attack'){
   const target=lineup().find(u=>u.city===t.id&&u.side&&available(u)&&String(u.id)===cmd.target);
@@ -6552,9 +6862,10 @@ function soloPruneOrders(t){
  const b=t.battle;
  const alive=new Set(lineup().filter(u=>u.city===t.id&&available(u)).map(u=>u.id));
  for(const k of Object.keys(b.routes||{}))if(!alive.has(+k))delete b.routes[k];
+ for(const k of Object.keys(b.maneuvers||{}))if(!alive.has(+k))delete b.maneuvers[k];
  for(const [k,o] of Object.entries(b.orders||{})){
   if(!alive.has(+k)){delete b.orders[k];continue}
-  if(o.type==='occupy'&&o.target&&!alive.has(o.target))delete o.target;
+  if((o.type==='occupy'||o.type==='flank')&&o.target&&!alive.has(o.target))delete o.target;
   if(o.type==='attack'&&!alive.has(o.target)){
    if(o.goal)b.orders[k]={type:'move',goal:o.goal};
    else{delete b.orders[k];if(b.routes)delete b.routes[k]}
@@ -6591,6 +6902,7 @@ function soloRoadChange(t){
  for(const u of troops){
   const r=b.routes[u.id],o=b.orders?.[u.id];
   if(!r||o?.inside)continue;
+  if(o?.type==='flank'&&r.path.length&&!cityRouteBlocked(u,r.path,b))continue;
   if(r.mode==='march'&&o?.goal)b.routes[u.id]=soloMarch(b,u,o.goal);
   else if(r.mode==='pursue'){
    const enemy=troops.find(v=>v.id===r.enemy);
@@ -6607,11 +6919,19 @@ function soloBombard(t,u){
  if(strikeSite(b,site,24*u.firing,b.age)){
   spark(t,site,site,'blast',u.side);
   logEvent(t,t.name+' · '+site.name+(site.kind==='bridge'?' разрушен. Ремонт займёт 36 с':' · дом разрушен'));
+  if(site.kind==='bridge'){
+   // A final shell from a different side need not have originated the cut.
+   // Remember the AI's intent before its completed orders are cleared.
+   const planned=Object.values(b.maneuvers||{}).some(m=>m.type==='demolish'&&m.site===id);
+   if(planned)(b.cutSpans??={})[id]={invading:b.attack!==0,at:b.age};
+   else delete b.cutSpans?.[id]
+  }
   // Release all tanks, pending reservations and the garrison. The squad
   // reappears at its own entrance and can receive a new order immediately.
   for(const [key,o] of Object.entries(b.orders||{}))if(o.site===id){
    delete b.orders[key];
-   delete b.routes[key]
+   delete b.routes[key];
+   delete b.maneuvers?.[key]
   }
   for(const route of Object.values(b.routes))if(route.site===id)delete route.site;
   if(site.kind==='bridge')soloRoadChange(t)
@@ -6624,7 +6944,7 @@ function soloSteer(b,u,dst,desired,primary,dt,invading){
  const distance=v=>Math.hypot(v.x-u.x,v.y-u.y);
  const nearest=list=>list.length?list.reduce((p,q)=>distance(p)<=distance(q)?p:q):null;
  const visible=enemies.filter(v=>soloCanFire(b,u,v));
- const fixed=o?.target&&(o.inside?visible:enemies).find(v=>v.id===o.target);
+ const fixed=o?.target&&(o.inside||o.automatic?visible:enemies).find(v=>v.id===o.target);
  const target=fixed||(visible.includes(primary)?primary:nearest(visible))||nearest(enemies);
  let route=b.routes[u.id]||{path:[]};
  if(o?.type==='demolish'&&target){
@@ -6639,8 +6959,9 @@ function soloSteer(b,u,dst,desired,primary,dt,invading){
   // An isolated battalion cannot occupy a city from the far bank.
   // Regroup at the HQ after the last defending squad has fallen.
   if(o)delete b.orders[u.id];
+  delete b.maneuvers?.[u.id];
   if(route.mode!=='capture')route={mode:'capture',path:cityPath(u,{x:0,y:cl(desired,-32,32)},b)}
- }else if(o?.goal&&(o.site||!fixed||cityCanFire({...u,...o.goal},fixed))){
+ }else if(o?.goal&&(o.site||o.type==='flank'||!fixed||cityCanFire({...u,...o.goal},fixed))){
   // Legacy saves may contain a position order but no path yet.
   if(route.mode!=='march')route=soloMarch(b,u,o.goal)
  }else if(target){
@@ -7827,6 +8148,56 @@ function siegeFire(f,b,time){
   }
  }
 }
+// Surface a bot's active move at the formation, never at a hidden destination.
+// These tags share the city/engineer collision boxes and leave targeting clear.
+function siegeManeuvers(f,b,time,wide){
+ if(!b.maneuvers||engineUI.mode||siegeUI.mode||rtsUI.gesture?.drag)return;
+ const compact=W<740||H<590,choices=[];
+ for(const g of f.groups){
+  const order=b.maneuvers[g.key];
+  if(!order||g.mine||g.type==='eng'||time<order.since||time>=order.until)continue;
+  if(order.ambush==='waiting'&&g.enemy)continue;
+  const sprung=order.ambush==='sprung';
+  const age=time-(sprung?order.firedAt??order.since:order.since);
+  const site=order.site&&citySite(sim.id,order.site);
+  let action,priority;
+  if(sprung){
+   if(age>4)continue;
+   action='Засада!';priority=6
+  }else if(order.ambush==='waiting'){
+   action='В засаде';priority=2
+  }else if(order.type==='demolish'){
+   if(!site||!siteHealth(b,site))continue;
+   action=site.kind==='bridge'?'Атака моста':'Обстрел дома';priority=g.demolishing?5:3
+  }else if(order.type==='flank'){
+   action=g.flanking?'Огонь с фланга':'Обход с фланга';priority=4
+  }else if(order.type==='occupy'){
+   if(g.inside||!site||!siteHealth(b,site))continue;
+   action='Занимает дом';priority=1
+  }else continue;
+  const pin=wide&&rtsCityMarker(g),p=pin||rtsScreen(g);
+  if(!p)continue;
+  const name=net.active&&g.pid?nsShort(nsName(g.pid),compact?8:12):g.enemy?'Враг':'Союзник';
+  const color=g.enemy?(sprung?'#ffbe76':'#ff9f8e'):'#82f4c6';
+  choices.push({p,age,priority,color,sprung,enemy:g.enemy,label:name+' · '+action})
+ }
+ if(!choices.length)return;
+ // Prefer a fresh ambush or incoming fire, and give each side at most one tag.
+ choices.sort((a,b)=>b.priority-a.priority||a.age-b.age);
+ const slots=engineerLabels(f,wide,cityCameraFrame()),seen=new Set();
+ for(const v of choices){
+  if(seen.has(v.enemy)||!slots.add(v.p,v.color,v.label,-1))continue;
+  seen.add(v.enemy);
+  if(v.sprung&&v.age>=0&&v.age<1.4){
+   const t=v.age/.7%1;
+   ctx.save();ctx.beginPath();ctx.globalAlpha=.94*(1-t);
+   ctx.arc(v.p[0],v.p[1],(wide?23:12)+12*t,0,PI*2);
+   ctx.strokeStyle=v.color;ctx.lineWidth=2.5;ctx.stroke();ctx.restore()
+  }
+  if(compact||seen.size===2)break
+ }
+ slots.draw()
+}
 function siegePaint(f,selected){
  siegeUI.tagBoxes=[];
  const b=currentSitesBattle();if(!b)return;
@@ -7876,7 +8247,8 @@ function siegePaint(f,selected){
    if(!wide||unit||striker)siegeBadge(pos[0],pos[1]-(bridge?20:0),text,color,hp/s.hp)
   }
  }
- if(siegeUI.mode)siegeTargets(f,b)
+ if(siegeUI.mode)siegeTargets(f,b);
+ else siegeManeuvers(f,b,time,wide)
 }
 function siegeSpectator(){
  if(!net.active||net.lobby||net.modal||!net.local||z<5.03||!currentSitesBattle())return;
