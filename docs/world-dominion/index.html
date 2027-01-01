@@ -405,6 +405,55 @@ body.inLobby{background:#010918}
  .duelSetup .mutedBtn{margin-top:3px;min-height:33px}
 }
 
+
+.commandIcon{width:22px;height:22px;flex:none}
+.network button.orderLaunch,.network button.taskChoice{display:flex;justify-content:flex-start;text-align:left;white-space:normal;gap:12px;width:100%;line-height:1.25}
+.network button.orderLaunch{background:linear-gradient(100deg,#12577c99,#11426169);border-color:#61d3ef85;padding:9px 13px;margin-top:9px;color:#b8f3ff}
+.network .orderLaunch span,.network .taskChoice span{min-width:0}
+.network .orderLaunch small,.network .taskChoice small,.network .currentDuty small{display:block;font-size:12px;letter-spacing:0;font-weight:500;color:#b7d3e6;margin-top:3px;line-height:1.35}
+.network .activeOrder small{color:#ffda93}
+.network button.orderLaunch:after,.network button.taskChoice:not(:disabled):after{content:'';width:7px;height:7px;transform:rotate(-45deg);border:solid currentColor;border-width:0 2px 2px 0;flex:none;margin-left:auto;opacity:.73}
+#dialogNet.directDialog{width:min(448px,94vw);background:linear-gradient(160deg,#102f48fa,#051629fa 70%);border-color:#5ba2c283}
+.allySelect,.allyRest,.currentDuty,#orderSituation{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.allySelect label{flex:1;min-width:0}
+.allySelect select:disabled{color:#e2f7ff;opacity:1;background-image:none;-webkit-text-fill-color:#e2f7ff}
+.allySigil{display:grid;place-items:center;width:60px;height:64px;background:linear-gradient(145deg,#30719d77,#124b7855);border:1px solid #65c1f26b;border-radius:9px;color:#8ee6ff}
+.allySigil svg{width:30px;height:30px}
+.allyRest,#orderSituation{color:#adcde2;font-weight:500;font-size:13px;line-height:1.4;margin:8px 1px 14px}
+.allyRest{color:#9ee6cd}.allyRest span{color:#adcde2}
+.currentDuty{border:1px solid #efbd693d;border-radius:8px;background:#b37a251a;margin:10px 0 14px;padding:9px 10px 9px 13px;color:#ffe0a6;font-size:14px}
+.network button.stopDuty{color:#ffe0a6;border-color:#ebbb6959;background:#ae752027;font-size:13px;padding:6px 10px;flex:none}
+.network .orderPick{border-top:1px solid #91c2e12b;padding-top:14px}
+#orderSituation span:last-child{white-space:nowrap}
+#orderChoices{display:grid;gap:7px}
+.network button.taskChoice{padding:11px 14px 11px 10px;min-height:64px;background-color:#1439578c;color:#ecf8ff;font-size:15px}
+.network button.taskChoice:disabled{opacity:.65;background:#071c2e;border-color:#96bede3b}
+.taskChoice .commandIcon{box-sizing:content-box;padding:8px;border-radius:7px;background:#68d9f820;color:#82e2ff}
+.taskChoice.attack .commandIcon{color:#ffa391;background:#ff886c25}
+.taskChoice.aid .commandIcon{color:#93efc0;background:#62e5b21a}
+.taskChoice:disabled .commandIcon{color:#b6cede;background:#7794b624}
+#netDialogBody[aria-busy=true] #orderChoices,#netDialogBody[aria-busy=true] .stopDuty{pointer-events:none;opacity:.6}
+#orderCaution{font-size:13px;line-height:1.42;color:#aac4d8;margin:12px 1px 0}
+.directDialog #dialogNote:not(:empty){position:sticky;bottom:0;background:#452329;border:1px solid #fa958275;border-radius:6px;padding:9px 12px}
+@media(max-width:739px){
+ #netOrders button.orderLaunch{grid-column:1/-1;margin:0;min-height:38px;padding:4px 10px;gap:8px}
+ #netOrders .orderLaunch span{display:flex;align-items:center;flex-wrap:wrap;gap:2px 9px}
+ #netOrders .orderLaunch small{margin:0;font-size:11px}
+ #netOrders .orderLaunch svg{width:18px;height:18px}
+ .network button.taskChoice{padding:10px;gap:9px;font-size:14px}
+ .network .taskChoice small{font-size:12px}
+}
+@media(max-height:650px),(max-width:368px){
+ #dialogNet.directDialog{padding:12px 14px;max-height:95dvh}
+ .directDialog #netDialogBody{margin-top:8px}
+ .network button.taskChoice{min-height:52px;padding:7px 10px}
+ .taskChoice .commandIcon{padding:5px;width:20px;height:20px}
+ .network button.stopDuty{padding:5px;font-size:12px}
+ .network .orderPick{padding-top:9px}
+ .allyRest,#orderSituation{margin:5px 0 8px;font-size:12px}
+ .directDialog label select{padding-block:7px}
+ #orderCaution{margin-top:7px;font-size:12px}
+}
 </style></head>
 <body><canvas id="screen"></canvas><canvas id="overlay" aria-label="Трёхмерная карта мира с переходом к Киеву"></canvas>
 <div id="wrap">
@@ -3887,6 +3936,17 @@ function nsPin(x,y,color,capital,selected,active,clock){
   }
   ctx.restore()
 }
+// Use the same symbols as the task buttons. Keep them outside the selection ring.
+const orderMarks=new Map();
+function nsOrderMark(x,y,task){
+  if(!orderMarks.has(task))orderMarks.set(task,new Path2D(dutyArt[task]));
+  const color=task==='defend'?'#82e2ff':task==='attack'?'#ffa391':'#93efc0';
+  ctx.save();ctx.translate(x,y);
+  ctx.beginPath();ctx.arc(0,0,10,0,Math.PI*2);ctx.fillStyle='#04192d';ctx.fill();
+  ctx.lineWidth=1.4;ctx.strokeStyle=color;ctx.stroke();
+  ctx.scale(.64,.64);ctx.translate(-12,-12);ctx.lineWidth=2.6;
+  ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke(orderMarks.get(task));ctx.restore()
+}
 function paintNetMap(){
   targets=[];if(!net.s||z>4.1)return;
   const s=net.s,clock=netClock(),compact=W<740||H<570,wide=W>=1100,
@@ -3923,6 +3983,13 @@ function paintNetMap(){
     boxes.push({x,y,w:9,h:9});
     pins.push({x,y,w:12,h:12,action:'town'+t.id});
     nsPin(x,y,color,t.capital,selected,active,clock);
+    const duty=s.players.find(bot=>bot.directive?.to===t.id)?.directive;
+    if(duty){
+      const mx=x+(x>frame[2]-40?-1:1)*(t.capital?31:28);
+      nsOrderMark(mx,y,duty.task);
+      boxes.push({x:mx,y,w:10,h:10});
+      pins.push({x:mx,y,w:11,h:11,action:'town'+t.id})
+    }
     let tag=t.name+' · '+nsCount(t.army);
     if(t.capital&&playerNet(t.owner)?.bot)tag=t.name+' · '+(netSide(t.owner)===0?'союзник':'бот')+' · '+nsCount(t.army);
     if(t.capital&&!t.owner)tag=t.name+' · —';
@@ -4137,7 +4204,7 @@ async function enterNet(again=false){
   document.body.classList.remove('inLobby');$('lobbyNet').hidden=true;$('matchNet').hidden=false;
   ingestNet(res);setView(2);netPoll();
   if(op==='create'&&!bots)netDialog('share');
-  if(pair)tellNet(playerNet(2).name+' на вашей стороне. Выберите Рубеж и нажмите «Объявить сбор».');
+  if(pair)tellNet(playerNet(2).name+' на вашей стороне. Выберите город и нажмите «Приказ союзнику».');
   else if(bots)tellNet('Удерживайте 3 города в течение 45 секунд. Начните с Рубежа.')
  }catch(e){$('joinFail').textContent=e.code?e.message:'Не удалось подключиться. Обновите страницу и проверьте интернет.';if(net.active)tellNet(e.message,true)}
  finally{net.busy=false;$('primaryNet').disabled=false}
@@ -4182,7 +4249,7 @@ async function sendNet(cmd){
   let res;
   try{res=await rpcNet(data)}catch(e){if(e.code&&e.code!==409)throw e;res=await rpcNet(data)}
   if(cmd.type==='addBot'&&net.modal==='bot')netDialog('');
-  ingestNet(res);if(net.modal)tellNet(res.state.log[0]?.text||'Принято')
+  ingestNet(res);if(cmd.type==='direct')directResult(cmd,res);else if(net.modal)tellNet(res.state.log[0]?.text||'Принято')
  }catch(e){tellNet(e.code?e.message:'Нет связи. Проверьте сводку после подключения.',true)}
  finally{net.busy=false}
 }
@@ -4247,7 +4314,7 @@ function goalPanel(){
   (won?'<p>Результат сохранён. Вы можете продолжить игру на этой карте.</p>':'')+netBtn('close',won?'Продолжить':'К карте','goldBtn fullNet')+(won?netBtn('exit','В меню','fullNet'):'')
 }
 function netList(){
- const roster=p=>'<div class="rosterLine"><div><b>'+badgeNet(p.id,p.name)+(p.id===net.me?' · вы':'')+'</b><small>'+net.s.towns[p.capital].name+' · '+(p.bot&&isPair()?botRanks[p.level]:teamOf(p))+'</small></div><span title="Очки захвата">'+p.score+'<small class="'+(p.bot?'cpuTag':'')+'">'+(p.bot?'БОТ':p.online?'в игре':'офлайн')+'</small></span></div>';
+ const roster=p=>'<div class="rosterLine"><div><b>'+badgeNet(p.id,p.name)+(p.id===net.me?' · вы':'')+'</b><small>'+net.s.towns[p.capital].name+' · '+(p.directive?missionLabel(p):p.bot&&isPair()?botRanks[p.level]:teamOf(p))+'</small></div><span title="Очки захвата">'+p.score+'<small class="'+(p.bot?'cpuTag':'')+'">'+(p.bot?'БОТ':p.online?'в игре':'офлайн')+'</small></span></div>';
  if(!isPair())return net.s.players.map(roster).join('');
  return net.s.alliances.map(a=>{
    const us=selfNet().ally===a.id;
@@ -4258,7 +4325,7 @@ function netList(){
 function netLog(n){return net.s.log.slice(0,n).map(e=>'<div class="netEvent"><time>'+minutes(e.time)+'</time>'+e.text+'</div>').join('')}
 function drawDiplomacy(){
  const me=selfNet(),s=net.s,a=allyNet(me.ally);
- if(isPair())return netList()+'<p>Составы закреплены на всю партию. Объявите сбор на чужой город, и напарник отправит свободных бойцов. При угрозе вашим городам он может прислать подкрепление.</p>'+netBtn('close','К карте','goldBtn fullNet');
+ if(isPair())return netList()+'<p>Составы закреплены на всю партию. Напарник может атаковать выбранный город, держать оборону или прислать отряд на помощь. Без приказа он действует сам и поддерживает ваши сборы.</p>'+netBtn('teamOrders','Приказ союзнику','botInvite fullNet')+netBtn('close','К карте','goldBtn fullNet');
  let html='';
  for(let i of s.invites.filter(i=>i.to===net.me)){
   html+='<div class="invBox">Приглашение в союз «'+allyNet(i.ally).name+'»<div class="nbRow">'+netBtn('accept:'+i.ally,'Принять','goldBtn')+netBtn('decline:'+i.ally,'Отклонить')+'</div></div>'
@@ -4274,17 +4341,21 @@ function drawDiplomacy(){
  if(s.players.some(p=>p.bot&&!p.ally)&&(!a||a.leader===me.id))html+='<p class="fine">'+(!a?'Создайте союз, чтобы пригласить бота. ':'')+'Свободный бот вступит сразу, если между вами нет боёв и походов друг против друга.</p>';
  if(s.players.length<4)html+=netBtn('share','Позвать друзей в комнату','fullNet');
  if(canAddBot())html+=netBtn('bot','Добавить бота','fullNet cpuInvite');
+ if(commandBots().length)html+=netBtn('teamOrders','Приказ союзнику','botInvite fullNet');
  if(a)html+=netBtn('leave','Покинуть союз','warnNet');
  return html
 }
 function netDialog(kind){
  const d=$('netBackdrop');
  net.modal=kind;d.hidden=!kind;$('dialogNote').textContent='';if(!kind)return;
+ $('dialogNet').classList.toggle('directDialog',kind==='orders');$('dialogNet').scrollTop=0;
+ $('dialogNote').setAttribute('aria-live','polite');
  const s=net.s;
- let title={pact:'Союзы',guide:'Правила партии',log:'Сводка',share:'Пригласить друзей',lobby:'Выйти в меню?',bot:'Добавить бота',goal:'Контроль городов'}[kind];
+ let title={orders:'Приказ союзнику',pact:'Союзы',guide:'Правила партии',log:'Сводка',share:'Пригласить друзей',lobby:'Выйти в меню?',bot:'Добавить бота',goal:'Контроль городов'}[kind];
  $('netTitle').textContent=title;
  let html='';
  if(kind==='pact'){if(isPair())$('netTitle').textContent='Команды · 2 на 2';html=drawDiplomacy()}
+ if(kind==='orders')html=orderDialogBody();
  if(kind==='goal'&&hasBots())html=goalPanel();
  if(kind==='bot')html=canAddBot()?'<p>Бот займёт свободную столицу до конца партии. В разделе «Союзы» его можно взять в свою команду.</p><div class="botLegend">Сложность</div><div class="botChoices" role="group" aria-label="Сложность бота"></div><p id="addBotHint"></p>'+netBtn('spawn','Добавить бота','goldBtn fullNet')+netBtn('close','Отмена','fullNet'):'Свободных мест нет.';
  if(kind==='log')html=netLog(30);
@@ -4294,11 +4365,13 @@ function netDialog(kind){
   if(isPair())html='<p><b>1. Действуйте вместе.</b> Вы и '+playerNet(2).name+' играете за «Легион». Ваши города и маршруты отмечены голубым, противники из «Шторма» — красным. '+goalHint+'</p>';
   else html='<p><b>1. Соберите команду.</b> Поделитесь с друзьями ссылкой на комнату. Создайте союз и пригласите игроков. Рядом со свободным ботом нажмите «Взять в союз». '+(hasBots()?goalHint:'')+'</p>';
   html+='<p><b>2. Объявите сбор.</b> Выберите чужой город без боя. У союзников будет 15 секунд на присоединение. Если у союзного бота есть свободные отряды, он поддержит сбор. Колонны прибудут одновременно.</p><p><b>3. Удержите город.</b> При захвате каждый участник получает 100 очков и 160 монет. Городом управляет лидер штурма. Союзники получают дополнительный доход и могут присылать подкрепления.</p><p><b>4. Защищайтесь.</b> Столицы неприкосновенны. Пополняйте войска и улучшайте стены в захваченных городах. Бои проходят автоматически.</p><p>Когда все игроки отключены, партия приостанавливается. После 7 дней без входа комната станет недоступна. Ключ вашего места хранится в этом браузере.</p>'
+  if(hasBots())html+='<p><b>Приказ союзнику.</b> Выберите город и нажмите «Приказ союзнику». Бот сам подберёт отряд для штурма или обороны. Защитник останется до потери города или смены приказа. Разовое подкрепление удерживает позицию 30 секунд после прибытия. Нажмите «Снять приказ», чтобы бот снова действовал сам. Начатые походы продолжатся.</p>';
  }
  if(kind==='share'&&canAddBot())html+=netBtn('bot','Добавить бота','fullNet cpuInvite');
  if(kind==='share'&&s.players.length===4)html='<p>Все места заняты. Сохраните код, чтобы вернуться в партию из этого браузера.</p><div class="netKey">'+formatCode(net.code)+'</div>'+netBtn('close','К карте','goldBtn fullNet');
  let b=$('netDialogBody');delete b.dataset.s;b.innerHTML=html;b.scrollTop=0;
- if(kind==='bot')showLevels()
+ if(kind==='bot')showLevels();
+ if(kind==='orders')syncAllyOrders()
 }
 function updateBody(id,html){
  const el=$(id);if(el.dataset.s===html)return;
@@ -4321,6 +4394,7 @@ function issuePanel(){
  }
  if(!net.local)html+=netBtn('city',t.battle?'Смотреть бой':'Осмотреть город','viewTown');
  else html+=netBtn('map','К общей карте','viewTown');
+ html+=commandLaunch();
  if(own&&!t.battle)html+='<div class="nbRow miniActions">'+netBtn('hire','Найм +3 <b>◆ 120</b>')+netBtn('fort',t.fort===3?'Стены макс.':'Стены +1 <b>◆ '+(160+80*t.fort)+'</b>','',t.fort===3?'disabled':'')+'</div>';
  if(t.capital&&!friend)return html+'<p class="fine">Столица защищена от нападения.</p>';
  if(group){
@@ -4370,9 +4444,11 @@ function renderNet(force=false){
  }
  net.teams=stamp;
  if(net.modal==='bot'&&!canAddBot())netDialog('');
- if(net.modal==='log')updateBody('netDialogBody',netLog(30))
+ if(net.modal==='log')updateBody('netDialogBody',netLog(30));
+ if(net.modal==='orders')syncAllyOrders()
 }
 document.addEventListener('change',e=>{
+ orderSelected(e);
  if(e.target.id==='fromNet'){net.from=+e.target.value;renderNet(true)}
  if(e.target.id==='targetNet'){pickNet(+e.target.value)}
  if(e.target.id==='soldiersNet')renderNet(true)
@@ -4383,6 +4459,8 @@ document.addEventListener('click',async e=>{
  if(e.target===$('netBackdrop'))return netDialog('');
  const b=e.target.closest('[data-net]');if(!b)return;
  const [key,raw]=b.dataset.net.split(':'),id=Number(raw);
+ if(key==='orders'||key==='teamOrders')return netDialog('orders');
+ if(key==='direct')return issueDirect(raw);
  if(key==='solo')return soloLink('solo');
  if(key==='exit'){net.closed=true;clearTimeout(netWait);soloLink('');return}
  if(key==='resume')return enterNet(true);
@@ -4407,5 +4485,118 @@ document.addEventListener('click',async e=>{
  }
  if(['march','rally','support','cancel'].includes(key))return sendNet({type:key,from:net.from,to:net.selected,n:net.n,rally:id})
 })
+
+// Order controls are views of server state. Only the server moves allied units.
+const allyOrders={bot:0,target:0};
+const dutyTitle={attack:'Атака',defend:'Оборона',aid:'Подкрепление'};
+const dutyArt={
+ flag:'M5 21V3m0 1c6-5 8 5 15 0v10c-7 5-9-5-15 0',
+ attack:'M12 4.5a7.5 7.5 0 1 1 0 15a7.5 7.5 0 1 1 0-15ZM12 9.8a2.2 2.2 0 1 1 0 4.4a2.2 2.2 0 1 1 0-4.4ZM12 1v5m0 12v5M1 12h5m12 0h5',
+ defend:'M12 2 3.5 5.5V11c0 5.4 4.3 9 8.5 11 4.2-2 8.5-5.6 8.5-11V5.5ZM8 11l3 3 5-5',
+ aid:'m4 11 8-6 8 6M4 18l8-6 8 6',
+ auto:'M3 5v6h6m-5-1a8.5 8.5 0 1 1 1 7'
+};
+function commandIcon(key){
+ return '<svg class="commandIcon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="'+dutyArt[key]+'"/></svg>'
+}
+function commandBots(){
+ const me=selfNet();
+ return me?.ally?net.s.players.filter(p=>p.bot&&p.ally===me.ally):[]
+}
+function missionLabel(bot){
+ const d=bot.directive;
+ return d?dutyTitle[d.task]+' · '+net.s.towns[d.to].name:'Действует сам'
+}
+function readyAlly(){
+ const mates=commandBots();
+ return mates.find(p=>p.id===allyOrders.bot)||mates[0]
+}
+function commandLaunch(){
+ const bot=readyAlly();if(!bot)return '';
+ const d=bot.directive;
+ const note=d?bot.name+' · '+missionLabel(bot):bot.name+' · Выбрать задачу';
+ return netBtn('orders',commandIcon(d?.task||'flag')+'<span><b>Приказ союзнику</b><small>'+note+'</small></span>','orderLaunch'+(d?' activeOrder':''),'aria-label="Приказ союзнику"')
+}
+function orderDialogBody(){
+ const bot=readyAlly();if(!bot)return '';
+ allyOrders.bot=bot.id;allyOrders.target=net.selected;
+ return '<div class="allySelect"><div class="allySigil">'+commandIcon('flag')+'</div><label>Союзный бот<select id="orderMate"></select></label></div>'+
+  '<div id="allyReport"></div>'+
+  '<label class="orderPick">Город назначения<select id="orderCity"></select></label>'+
+  '<div id="orderSituation"></div><div id="orderChoices"></div><div id="orderCaution"></div>'
+}
+function taskOption(type,title,info,reason){
+ return netBtn('direct:'+type,commandIcon(type)+'<span><b>'+title+'</b><small>'+ (reason||info)+'</small></span>',
+   'taskChoice '+type,'aria-label="'+title+'"'+(reason?' disabled':''))
+}
+function syncAllyOrders(){
+ if(net.modal!=='orders')return;
+ const mates=commandBots(),b=mates.find(v=>v.id===allyOrders.bot);
+ if(!b){
+  netDialog('');tellNet('Союзник больше не в вашей команде.',true);return
+ }
+ const s=net.s,t=s.towns[allyOrders.target],d=b.directive;
+ const selectOptions=(node,list,id)=>{
+  if(node===document.activeElement&&node.options.length)return;
+  updateBody(node.id,list.map(([value,label])=>'<option value="'+value+'">'+label+'</option>').join(''));
+  node.value=String(id)
+ };
+ selectOptions($('orderMate'),mates.map(p=>[p.id,p.name+' · '+s.towns[p.capital].name]),b.id);
+ $('orderMate').disabled=mates.length===1;
+ selectOptions($('orderCity'),s.towns.map(v=>[v.id,v.name+' · '+(v.owner===net.me?'ваш город':v.owner?playerNet(v.owner).name:v.capital?'свободная столица':'вольный город')]),t.id);
+ let report='';
+ if(d){
+  const dest=s.towns[d.to],travel=s.marches.filter(m=>m.to===d.to&&m.player===b.id);
+  const rally=s.rallies.find(r=>r.to===d.to&&r.parts.some(u=>u.player===b.id));
+  let detail=d.task==='attack'?'Штурм':dest.army[b.id]?'В гарнизоне · '+dest.army[b.id]:'Ждёт пополнения';
+  if(travel.length)detail='В пути · '+travel.reduce((n,m)=>n+m.n,0)+' · '+netTimer(Math.min(...travel.map(m=>m.end)));
+  else if(rally)detail='На сборе · '+netTimer(rally.launch);
+  else if(d.task==='aid'&&d.until>s.clock)detail+=' · '+netTimer(d.until);
+  else if(d.task==='attack'&&dest.battle)detail+=' · '+(dest.battle.army[b.id]||0);
+  report='<div class="currentDuty"><div><b>'+missionLabel(b)+'</b><small>'+detail+'</small></div>'+netBtn('direct:auto','Снять приказ','stopDuty')+'</div>'
+ } else {
+  const still=s.towns.reduce((total,v)=>total+(v.army[b.id]||0),0);
+  report='<div class="allyRest">Действует сам<span>В гарнизонах · '+still+'</span></div>'
+ }
+ updateBody('allyReport',report);
+ const ours=netSide(t.owner)===0,hostileFight=t.battle&&netSide(t.battle.attack)!==0;
+ const held=ours?(t.owner===net.me?'Ваш город':'Союзный город'):t.capital?'Защищённая столица':t.owner?'Вражеский город':'Вольный город';
+ updateBody('orderSituation','<span>'+held+(t.battle?' · бой':'')+'</span><span>Гарнизон · '+nsCount(t.army)+'</span>');
+ const same=type=>d?.task===type&&d.to===t.id;
+ const guardError=!ours?'Только для своих и союзных городов':'';
+ const strikeError=t.capital?'Столицы защищены от нападений':ours?'Нужен вражеский или вольный город':hostileFight?'Город штурмует другой союз':same('attack')?'Штурм уже назначен':'';
+ const defendError=guardError||(same('defend')?'Союзник уже защищает этот город':'');
+ const aidError=guardError||(same('aid')?'Подкрепление уже направлено':'');
+ const strike=taskOption('attack','Атаковать','Послать отряд на штурм города',strikeError);
+ const guard=taskOption('defend','Защищать','Удерживать город до отмены приказа',defendError);
+ const aid=taskOption('aid','Отправить подкрепление','Прислать до 8 бойцов на 30 секунд',aidError);
+ updateBody('orderChoices',ours?guard+aid+strike:strike+guard+aid);
+ updateBody('orderCaution',d?'Новый приказ заменит текущий. Отряды в пути завершат поход.':'Бот сам выберет отряд из свободных бойцов.');
+}
+function orderSelected(e){
+ if(net.modal!=='orders')return;
+ if(e.target.id==='orderMate')allyOrders.bot=+e.target.value;
+ else if(e.target.id==='orderCity')allyOrders.target=+e.target.value;
+ else return;
+ $('dialogNote').textContent='';syncAllyOrders()
+}
+async function issueDirect(task){
+ if(net.busy||net.modal!=='orders'||!['attack','defend','aid','auto'].includes(task))return;
+ const bot=allyOrders.bot,to=allyOrders.target;
+ const panel=$('netDialogBody');
+ panel.setAttribute('aria-busy','true');
+ try{await sendNet({type:'direct',bot,task,to})}
+ finally{panel.removeAttribute('aria-busy')}
+}
+function directResult(cmd,res){
+ if(net.modal!=='orders')return;
+ netDialog('');
+ if(cmd.task!=='auto'){
+  net.fold=false;pickNet(cmd.to);
+  if($('netOrders'))$('netOrders').scrollTop=0;
+ }else renderNet(true);
+ tellNet(res.state.log[0]?.text||'Приказ принят')
+}
+
 
 sim=readCampaign();selectID=sim.units[0].id;init();</script></body></html>
