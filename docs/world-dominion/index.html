@@ -1254,6 +1254,60 @@ body.atlasOn #atlasPanel{display:block;position:fixed;inset:0;pointer-events:non
 }
 @media(max-height:490px){.atlasOn #atlasRadar{display:none}.atlasOn #atlasPanel #atlasNav{top:47px}.atlasOn #atlasNews{top:92px}.atlasOn #atlasZoom{bottom:74px!important}}
 
+/* Field support replaces the weapon selector while an engineer is selected. */
+#roadTools,#roadOrders.crewSelected #roadKinds button:not([data-road=eng]),
+#roadOrders.crewSelected [data-road=auto],#roadOrders [data-road=eng][hidden]{display:none}
+#roadOrders [data-road=eng]{border-color:#ffc46587;background:linear-gradient(#344d5a,#2f3642)}
+#roadOrders [data-road=eng] svg{display:block;width:92%;height:90%;margin:-5px auto 0}
+#roadOrders.crewSelected #roadTools{display:flex;gap:4px;align-items:center}
+#roadOrders.crewSelected #roadTools button{display:flex;align-items:center;justify-content:center;gap:5px;padding:0 9px}
+#roadTools svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+#roadTools [data-road=repair] svg{color:#97ffdc}
+#roadTools [data-road=fortify] svg,#roadOrders.crewSelected #roadStatus{color:#ffda89}
+#roadOrders.crewSelected #roadTools button[aria-pressed=true],#roadOrders [data-road=eng][aria-pressed=true]{
+ color:#ffe6a9;background:linear-gradient(#695237,#463521);box-shadow:inset 0 0 0 1px #ffce6a4d,0 0 8px #f8c45129;border-color:#ffdb8a
+}
+#roadOrders.crewSelected #roadCopy{position:relative;min-width:205px}
+#roadWork:not([hidden]){display:block;position:absolute;bottom:-5px;height:3px;left:6%;right:6%;border-radius:4px;background:linear-gradient(to right,#ffdc84 var(--done),#45606d var(--done))}
+@media(max-width:895px){
+ .atlasOn #roadOrders.hasCrew{gap:7px}
+ #roadOrders.crewSelected #roadTools button{flex-direction:column;gap:2px;padding-inline:8px;font-size:11px;height:42px}
+ #roadOrders.crewSelected #roadTools svg{height:16px;width:16px}
+ .atlasOn #roadOrders.hasCrew #roadActions button{padding-inline:7px}
+}
+@media(max-width:739px){
+ .atlasOn #roadOrders.hasCrew{display:grid;width:100%;grid-template-columns:auto auto;justify-content:space-between;gap:5px}
+ .atlasOn #roadOrders.crewSelected{grid-template-columns:auto 1fr auto}
+ .atlasOn #roadOrders.crewSelected #roadTools{justify-content:center}
+ .atlasOn #roadOrders.crewSelected #roadTools button{height:38px;flex:1;max-width:80px;gap:1px;padding-inline:2px}
+ .atlasOn #roadOrders.hasCrew #roadCopy{
+  display:flex;grid-column:1/-1;grid-row:2;flex-direction:row;justify-content:center;
+  align-items:center;gap:6px;min-width:0
+ }
+ .atlasOn #roadOrders.crewSelected #roadCopy{padding-bottom:2px}
+ .atlasOn #roadOrders.crewSelected #roadHint{max-width:none;font-size:11px}
+ .atlasOn #roadOrders.crewSelected #roadStatus{max-width:42%;font-size:11px}
+ .atlasOn #roadOrders.hasCrew #roadActions button{padding-inline:5px}
+ .atlasOn #roadOrders.hasCrew #roadActions,.atlasOn #roadOrders.hasCrew #roadKinds{gap:3px}
+ .atlasOn #roadOrders.crewSelected #roadActions button,.atlasOn #roadOrders.crewSelected #roadKinds button{height:38px}
+ #roadWork:not([hidden]){bottom:-2px;left:15%;right:15%}
+}
+@media(max-width:424px){
+ .atlasOn.roadCommand #fieldPanel{padding:5px}
+ .atlasOn #roadOrders.hasCrew{gap:4px}
+ .atlasOn #roadOrders.hasCrew #roadKinds button:not([data-road=all]){width:32px}
+ .atlasOn #roadOrders.hasCrew #roadActions button,.atlasOn #roadOrders.hasCrew [data-road=all]{padding-inline:4px}
+ .atlasOn #roadOrders.crewSelected #roadTools{gap:3px}
+ .atlasOn #roadOrders.crewSelected #roadTools button{font-size:10px}
+}
+@media(max-width:361px){
+ .atlasOn #roadOrders.hasCrew #roadKinds button:not([data-road=all]){width:28px}
+ .atlasOn #roadOrders.hasCrew #roadActions button,.atlasOn #roadOrders.hasCrew [data-road=all]{padding-inline:3px}
+ .atlasOn #roadOrders.crewSelected #roadHint,.atlasOn #roadOrders.crewSelected #roadStatus{font-size:10px}
+ .atlasOn #roadOrders.crewSelected #roadTools{gap:2px}
+ .atlasOn #roadOrders.crewSelected #roadTools button{padding-inline:1px}
+}
+
 </style></head>
 <body><canvas id="screen"></canvas><canvas id="overlay" aria-label="Трёхмерная карта мира с переходом к Киеву"></canvas>
 <div id="wrap">
@@ -4415,6 +4469,221 @@ function fieldVolley(sides,round){
 }
 
 
+// One support slot per commander in a contact. The crew travels with a
+// column, but never adds a gun, a kill or a capturing soldier to its roster.
+const supportMetric=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const supportPt=u=>({x:u.x,y:u.y});
+const supportLive=e=>e?.hp>0;
+const supportClamp=(road,p)=>{
+ const [l,t,r,b]=road.map.bounds;
+ return {x:Math.max(l,Math.min(r,p.x)),y:Math.max(t,Math.min(b,p.y))}
+};
+const supportRound=v=>Math.round(v*100)/100;
+const supportSide=(road,side)=>road.units.filter(u=>u.side===side&&u.hp>0);
+function supportNearest(list,point){
+ let best,d=Infinity;
+ for(const v of list){
+  const gap=supportMetric(point,v);
+  if(gap<d){best=v;d=gap}
+ }
+ return best
+}
+function supportStop(e,task,end){
+ e.task=task;e.progress=0;e.moving=e.working=false;
+ for(const k of ['goal','target','workPoint','angle','end','acting','attended'])delete e[k];
+ if(end)e.end=end
+}
+function supportAttach(f,pid,anchor,hp,bot){
+ const road=f.road;
+ if(!road?.world||f.done!=null||!anchor||anchor.pid!==pid||anchor.hp<=0)return;
+ const crews=road.crews??={};
+ if(crews[pid])return crews[pid];
+ if(!Number.isFinite(hp)||hp<=0)return;
+ const side=anchor.side,angle=road.map.angle+(side?Math.PI:0);
+ const team=road.units.filter(u=>u.pid===pid&&u.hp>0);
+ const post=team.find(u=>u.type==='tank'&&u.source===anchor.source)||anchor;
+ const face=Math.cos(angle),dy=Math.sin(angle);
+ let p;
+ for(let i=0;i<16;i++){
+  const x=-58-Math.floor(i/4)*39,y=i===0?19:(i%2?1:-1)*(22+i%4*19);
+  p=supportClamp(road,{x:post.x+x*face-y*dy,y:post.y+x*dy+y*face});
+  if(!road.units.some(u=>u.hp>0&&supportMetric(p,u)<39)&&
+   !Object.values(crews).some(u=>supportLive(u)&&supportMetric(p,u)<37))break;
+ }
+ const e=crews[pid]={key:'eng'+pid,pid,type:'eng',side,...p,hp:Math.min(100,hp),
+  maxHp:100,task:'escort',auto:!!bot,anchor:post.key,yaw:angle,moving:false,
+  working:false,progress:0,parts:150,ready:road.elapsed+2};
+ return e
+}
+function supportSite(road,e,p){
+ if((road.cover||[]).filter(v=>v.pid===e.pid&&v.hp>0).length>=3)
+  throw Error('У бригады уже три полевых укрепления');
+ if(road.cover?.some(c=>c.hp>0&&supportMetric(p,c)<65)||
+  Object.values(road.crews).some(v=>v!==e&&v.hp>0&&v.task==='fortify'&&supportMetric(p,v.workPoint)<65))
+  throw Error('Отступите от другого укрепления на 65 м');
+ const foe=supportNearest(supportSide(road,1-e.side),p);
+ return foe?Math.atan2(foe.y-p.y,foe.x-p.x):road.map.angle
+}
+function supportBuild(e,p,angle){
+ supportStop(e,'fortify');e.workPoint=supportPt(p);e.angle=angle;
+ e.goal=supportPt(p)
+}
+function supportRepair(e,t){
+ supportStop(e,'repair');e.target=t.key;e.workPoint=supportPt(t);
+ e.goal=supportPt(t)
+}
+function supportCommand(road,pid,cmd){
+ const e=road.crews?.[pid];
+ if(!supportLive(e)||!road.units.some(u=>u.pid===pid&&u.hp>0))throw Error('Бригада недоступна');
+ const task=cmd.task;
+ if(cmd.pid!=null&&cmd.pid!==pid||cmd.units!=null||cmd.to!=null||cmd.x!=null||cmd.y!=null)
+  throw Error('Выберите своих инженеров');
+ const position=task==='move'||task==='fortify';
+ if(position!==(cmd.point!==undefined)||cmd.target!==undefined&&task!=='repair'&&task!=='escort')
+  throw Error('Укажите одну цель для бригады');
+ if(position){
+  const {l,b}=cmd.point||{};
+  if(!Number.isFinite(l)||!Number.isFinite(b))throw Error('Укажите место на карте');
+  const p={x:(l-30.523)*2200,y:(50.45-b)*3300};
+  if(supportMetric(p,supportClamp(road,p))>.0001)throw Error('Укажите место на карте');
+  if(task==='fortify')supportBuild(e,p,supportSite(road,e,p));
+  else{supportStop(e,'move');e.goal=p}
+ }else if(task==='repair'){
+  const tank=road.units.find(u=>u.key===cmd.target&&u.type==='tank'&&u.side===e.side&&u.hp>0);
+  if(!tank)throw Error('Выберите свой или союзный танк');
+  if(e.parts<=0)throw Error('Запчасти закончились');
+  supportRepair(e,tank)
+ }else if(task==='escort'){
+  const target=road.units.find(u=>u.key===cmd.target&&u.pid===pid&&u.hp>0);
+  if(cmd.target!==undefined&&!target)throw Error('Выберите бойца своего отряда');
+  supportStop(e,'escort');
+  if(target)e.anchor=e.target=target.key
+ }else if(task==='hold'||task==='auto')supportStop(e,task==='auto'?'escort':'hold');
+ else throw Error('Неизвестный приказ инженерам');
+ e.auto=task==='auto';
+ if(e.auto)e.ready=road.elapsed;
+ return true
+}
+function supportWalk(road,e,p,gap,dt,pace=0){
+ const d=supportMetric(e,p);
+ if(d>.01)e.yaw=Math.atan2(p.y-e.y,p.x-e.x);
+ const speed=Math.max(102,pace,Math.min(910,(d-gap)*.94));
+ if(d>gap+.01){
+  const step=Math.min(d-gap,speed*dt);
+  Object.assign(e,supportClamp(road,{x:e.x+(p.x-e.x)*step/d,y:e.y+(p.y-e.y)*step/d}));
+  e.moving=true;
+  if(step>=speed*dt-.0001){e.goal=supportPt(p);return 0}
+  dt-=step/speed
+ }
+ e.moving=false;delete e.goal;
+ return Math.max(0,dt)
+}
+function supportAuto(road,e,time,live,anchor){
+ if(time<e.ready||time<2)return;
+ e.ready=time+1;
+ const peers=Object.values(road.crews).filter(v=>v!==e&&v.hp>0&&v.side===e.side);
+ let best,score=-Infinity;
+ if(e.parts>0&&!(time<e.cool))for(const u of live){
+  if(u.type!=='tank'||u.side!==e.side||u.maxHp-u.hp<8||supportMetric(u,e)>440||
+     peers.some(v=>v.task==='repair'&&v.target===u.key))continue;
+  const priority=(u.maxHp-u.hp)-supportMetric(e,u)*.048;
+  if(priority>score){best=u;score=priority}
+ }
+ if(best){supportRepair(e,best);return}
+ if(anchor.moving||anchor.action==='move'||supportMetric(e,anchor)>205||
+    road.cover?.some(c=>c.hp>0&&c.side===e.side&&supportMetric(anchor,c)<85))return;
+ const p=supportClamp(road,{x:anchor.x+Math.cos(e.yaw)*38,y:anchor.y+Math.sin(e.yaw)*38});
+ let angle;
+ try{angle=supportSite(road,e,p)}catch{return}
+ supportBuild(e,p,angle)
+}
+function supportAdvance(road,live,time,dt){
+ for(const e of Object.values(road.crews||{})){
+  if(e.hp<=0)continue;
+  const own=live.filter(u=>u.pid===e.pid);
+  if(!own.length){e.hp=0;supportStop(e,'hold','lost');continue}
+  const anchor=own.find(u=>u.key===e.anchor)||supportNearest(own,e);
+  e.anchor=anchor.key;
+  e.working=e.moving=false;
+  if(e.auto&&e.task==='escort')supportAuto(road,e,time,live,anchor);
+  if(e.task==='hold')continue;
+  if(e.task==='escort'){
+   if(e.target&&e.target!==anchor.key)delete e.target;
+   supportWalk(road,e,anchor,51,dt,anchor.action==='move'||anchor.action==='attack'?Math.min(990,supportMetric(e,anchor)/dt):0);
+   continue
+  }
+  if(e.task==='move'){
+   if(supportWalk(road,e,e.goal,0,dt))supportStop(e,'hold');
+   continue
+  }
+  if(e.task==='repair'){
+   const tank=live.find(u=>u.key===e.target&&u.type==='tank'&&u.side===e.side);
+   if(!tank){supportStop(e,'escort','lost');continue}
+   e.workPoint=supportPt(tank);
+   const work=supportWalk(road,e,tank,44,dt);
+   if(!work)continue;
+   const damage=tank.maxHp-tank.hp;
+   if(damage<=0){
+    if(e.acting||e.auto)supportStop(e,'escort','repaired');
+    continue
+   }
+   const amount=Math.min(damage,e.parts,work*10);
+   if(amount>0){
+    e.acting=e.working=true;
+    tank.hp=Math.min(tank.maxHp,supportRound(tank.hp+amount));
+    e.parts=Math.max(0,supportRound(e.parts-amount));
+    e.progress=tank.hp/tank.maxHp;
+    e.attended=(e.attended||0)+work;
+   }
+   if(tank.hp>=tank.maxHp||e.parts<=0||e.auto&&e.attended>=4.5){
+    if(e.auto)e.cool=time+11;
+    supportStop(e,'escort',tank.hp>=tank.maxHp?'repaired':e.parts<=0?'empty':'')
+   }
+   continue
+  }
+  if(e.task==='fortify'){
+   const work=supportWalk(road,e,e.workPoint,35,dt);
+   if(!work)continue;
+   e.working=true;e.yaw=e.angle;
+   e.progress=Math.min(1,e.progress+work/4);
+   if(e.progress>=1-1e-7){
+    (road.cover??=[]).push({...e.workPoint,angle:e.angle,pid:e.pid,side:e.side,hp:240});
+    supportStop(e,'escort','built')
+   }
+  }
+ }
+}
+function supportDamage(road,u,hurt){
+ const cover=road.cover?.find(c=>c.hp>0&&c.side===u.side&&supportMetric(c,u)<=85);
+ if(cover){
+  const absorbed=Math.min(cover.hp,hurt*.35);
+  cover.hp-=absorbed;hurt-=absorbed;
+  if(cover.hp<=1e-6)road.cover=road.cover.filter(c=>c.hp>1e-6);
+ }
+ if(u.type!=='eng')for(const e of Object.values(road.crews||{})){
+  if(e.hp<=0||e.side!==u.side||supportMetric(e,u)>62)continue;
+  e.hp=Math.max(0,supportRound(e.hp-hurt*.14));
+  if(!e.hp)supportStop(e,'hold','lost')
+ }
+ return hurt
+}
+// Release a crew to exactly one departing soldier. Splitting a retreat
+// into separate columns does not create extra engineers.
+function supportTransfer(road,live,depart){
+ for(const u of depart)u.crew=0;
+ for(const e of Object.values(road.crews||{})){
+  const mine=live.filter(u=>u.pid===e.pid);
+  const leaving=mine.filter(u=>depart.has(u));
+  if(!mine.length){delete road.crews[e.pid];continue}
+  if(!leaving.length)continue;
+  const locked=leaving.find(u=>u.key===e.target);
+  const carrier=locked||leaving.find(u=>u.key===e.anchor);
+  if(mine.length!==leaving.length&&(!carrier||e.task==='hold'||e.task==='fortify'||e.task==='move'||!e.hp))continue;
+  (carrier||supportNearest(leaving,e)).crew=e.hp;
+  delete road.crews[e.pid];
+ }
+}
+
 // Shared by campaign and server. Coordinates are in road space, before
 // the viewer rotates the field or scales it to the available screen.
 const roadStats={
@@ -4425,6 +4694,9 @@ const roadStats={
 const roadLimit=(v,bound)=>Math.max(-bound,Math.min(bound,v));
 const roadD2=(u,v)=>(u.x-v.x)**2+(u.y-v.y)**2;
 const roadCharge=75;
+function roadCrewJoin(f,pid,model,hp=100,bot=false){
+  return supportAttach(f,pid,model,hp,bot);
+}
 
 // World encounters are not projections relative to the watching player.
 // Both commanders, the campaign and the server share the same ground plane.
@@ -4513,6 +4785,7 @@ function roadAction(u,action){
 function roadOrder(f,pid,cmd){
   if(!f?.road||f.done!=null||cmd?.field!==f.id)throw Error('Бой уже завершён');
   const world=f.road.world&&f.road.map;
+  if(world&&cmd.type==='road'&&cmd.action==='engineer')return supportCommand(f.road,pid,cmd);
   if(!world&&f.road.elapsed>=roadCharge)throw Error('Идёт финальная атака');
   if(cmd.type!=='road'||!['move','attack','hold','auto'].includes(cmd.action))throw Error('Неизвестный приказ');
   const keys=cmd.units,units=f.road.units;
@@ -4542,7 +4815,7 @@ function roadOrder(f,pid,cmd){
     }
   }
   if(cmd.action==='attack'){
-    const enemy=byKey.get(cmd.target);
+    const enemy=byKey.get(cmd.target)||Object.values(f.road.crews||{}).find(e=>e.key===cmd.target);
     if(!enemy||enemy.side===chosen[0].side||enemy.hp<=0)throw Error('Выберите живого противника');
   }
   // Validate the whole group first. A stale selection cannot change part
@@ -4654,6 +4927,7 @@ function roadStep(f){
       teams[u.side].push(u);byKey.set(u.key,u);
     }
     if(!teams[0].length||!teams[1].length)break;
+    if(road.crews)for(const e of Object.values(road.crews))if(e.hp>0)byKey.set(e.key,e);
     const scouts=teams.map(team=>team.some(u=>u.type==='scout'));
     const plans=live.map(u=>({u,x:u.x,y:u.y,enemy:roadEnemy(u,teams[1-u.side],byKey)}));
     for(const {u,enemy} of plans){
@@ -4662,6 +4936,7 @@ function roadStep(f){
         roadAdvance(u,enemy,u.range*.89,dt,live,road);
     }
     roadSeparate(live,road.map);
+    if(road.crews)supportAdvance(road,live,time,dt);
     const hits=new Map(),aimed=new Map();
     for(const {u,x,y,enemy} of plans){
       u.moving=Math.hypot(u.x-x,u.y-y)>.45;
@@ -4690,8 +4965,13 @@ function roadStep(f){
     for(const [u,damage] of hits){
       // Concentrating several weapons remains useful but overlapping shots
       // have diminishing returns, giving the player time to reposition.
-      const hurt=damage/Math.sqrt(aimed.get(u));
+      const total=damage/Math.sqrt(aimed.get(u));
+      const hurt=road.crews||road.cover?supportDamage(road,u,total):total;
       u.hp=Math.max(0,Math.round((u.hp-hurt)*100)/100);
+      if(u.type==='eng'){
+        if(!u.hp){u.working=u.moving=false;u.task='hold';u.end='lost'}
+        continue;
+      }
       if(u.hp===0){
         u.fell=time;roadAction(u,'auto');losses.push(u);
       }
@@ -4782,6 +5062,7 @@ function roadRelease(f){
     const side=f.sides[u.side];
     side.n--;side.initial--;side.troops[u.type]--;
   }
+  if(road.crews)supportTransfer(road,live,depart);
   if(depart.size)road.units=road.units.filter(u=>!depart.has(u));
   if(pair&&road.outcome==null){
     if(depart.size){
@@ -7225,7 +7506,7 @@ function showLevels(){
  for(const b of $('botCount').children)b.setAttribute('aria-pressed',String(b.dataset.net==='count:'+botSetup.count));
  $('freeSeats').textContent=['','Ещё 2 места для друзей','Ещё 1 место для друга','Все места заняты'][botSetup.count];
  if(net.mode==='bots')$('joinNote').textContent=botHints[botSetup.level];
- if(net.mode==='pair')$('joinNote').textContent='Маневрируйте по всей карте даже во время боя. Выберите бойцов и нажмите ПКМ по земле для движения, по врагу для преследования или по городу для похода. На телефоне коснитесь цели. Удерживайте вместе 3 города 45 секунд.';
+ if(net.mode==='pair')$('joinNote').textContent='Инженеры идут вместе с армией. В полевом бою нажмите жёлтую каску для ремонта танков и строительства укрытий. ПКМ или касание задаёт цель. Удерживайте вместе 3 города 45 секунд.';
  if($('addBotHint'))$('addBotHint').textContent=botHints[botSetup.level]
 }
 function modeNet(op){
@@ -7480,10 +7761,10 @@ function netDialog(kind){
   html+='<p><b>Разведка.</b> Отправьте разведчиков вперёд по улице. Они видят отряды на расстоянии до 245 м, а пехоту в домах и засадах замечают с дистанции до 110 м. После выстрела позиция стрелка видна 3 секунды в пределах обзора. Когда враг исчезнет, прикажите разведчикам осмотреть район.</p>';
   html+='<p><b>Подкрепление в поле.</b> Во время встречного боя нажмите R или «Подкрепление». Выберите город и состав колонны. Отсчёт над полем покажет время в пути. Свои войска можно выделить сразу после прибытия. Бойцы союзного бота действуют сами. Выжившие из подкрепления вернутся в гарнизон. Если бой завершится раньше, колонна развернётся в пути.</p>';
   html+='<p><b>Помощь союзника.</b> Боты сравнивают численность, состав и здоровье отрядов в бою на дороге. Если их сторона уступает, они высылают свободных бойцов из своих городов. Пока помощь в пути, новая колонна автоматически не выйдет. Колонну союзника видно сразу, а вражеское подкрепление появится при вступлении в бой.</p>';
-  html+='<p><b>Единая 3D-карта.</b> Сражения продолжаются везде, даже за пределами камеры. Колесо меняет масштаб. Для перемещения удерживайте правую кнопку или используйте WASD. Нажмите на сообщение о бое или на точку мини-карты, чтобы приблизить место встречи. На телефоне перемещайте карту одним пальцем, масштабируйте двумя.</p><p><b>Манёвры.</b> Выделите бойцов рамкой и нажмите M. ПКМ по земле задаёт позицию, по городу — отправляет к нему. Shift + ПКМ позволяет встать рядом с городом. Из боя в городе можно вывести боевые отряды. Инженеры остаются на месте.</p><p><b>Преследование.</b> ПКМ по противнику в полевом бою прикажет догнать его, даже если он уходит в город. Нажмите F, чтобы следовать за выделенными бойцами. «Стоп» удерживает позицию, «Автобой» возвращает бойцам выбор цели.</p>';
+  html+='<p><b>Единая 3D-карта.</b> Сражения продолжаются везде, даже за пределами камеры. Колесо меняет масштаб. Для перемещения удерживайте правую кнопку или используйте WASD. Нажмите на сообщение о бое или на точку мини-карты, чтобы приблизить место встречи. На телефоне перемещайте карту одним пальцем, масштабируйте двумя.</p><p><b>Манёвры.</b> Выделите бойцов рамкой и нажмите M. ПКМ по земле задаёт позицию, по городу — отправляет к нему. Shift + ПКМ позволяет встать рядом с городом. Из боя в городе можно вывести боевые отряды. Когда последний боевой отряд выходит из города, уцелевшие инженеры уходят вместе с ним.</p><p><b>Инженеры в поле.</b> Нажмите жёлтую каску и укажите место на карте или выберите задачу. Бригада может сопровождать бойца, чинить свой или союзный танк и строить укрытия. В режиме «Авто» инженеры сами выбирают работу.</p><p><b>Ремонт в поле.</b> Бригада восстанавливает до 10 единиц прочности в секунду. Запчастей на один бой хватает на 150 единиц. Уничтоженную технику восстановить нельзя.</p><p><b>Укрепления в поле.</b> За 4 секунды на месте инженеры возводят укрытие. В радиусе 85 м оно поглощает 35% урона по вашим и союзным войскам, пока не разрушится. В одном бою можно поддерживать до трёх укрытий.</p><p><b>Преследование.</b> ПКМ по противнику в полевом бою прикажет догнать его, даже если он уходит в город. Нажмите F, чтобы следовать за выделенными бойцами. «Стоп» удерживает позицию, «Автобой» возвращает бойцам выбор цели.</p>';
   html+='<p><b>Казармы.</b> Откройте «Город», выберите портрет и нажмите «Нанять». Через 5 секунд отряд выйдет на улицу. Закройте панель города той же кнопкой. Выделите войска, нажмите M или «Вся карта». Щёлкните правой кнопкой по городу или свободному месту. На телефоне коснитесь цели. Выберите свою колонну, чтобы изменить её маршрут или остановить в поле. На мини-карте можно указать цель правой кнопкой.</p>';
   html+='<p><b>Выбор войск.</b> Нажмите на портрет в гарнизоне для найма или выберите цель на карте и укажите численность отряда. Пехота сильнее в обороне, танки быстрее разрушают стены, разведка быстрее добирается до цели. Кнопка «Смешанный» собирает отряд из разных родов войск.</p>';
-  html+='<p><b>Бой в городе.</b> Нажмите на метку города. Левой кнопкой выделите свои отряды по одному или рамкой. Для изменения выбора удерживайте Shift. Ctrl+A выбирает всех, Esc снимает выделение.</p><p><b>Манёвр.</b> Правой кнопкой укажите улицу или противника. На телефоне коснитесь отряда, затем цели. Обычный приказ ведёт к ближайшей улице. Дома перекрывают огонь. Когда два отряда стреляют по общей цели с разных сторон, оба наносят на 25% больше урона. Для захвата нужно занять площадь у штаба.</p><p><b>Гарнизон.</b> Выберите пехоту, нажмите «Занять дом» и укажите бирюзовую метку. Один отряд займёт дом и откроет огонь из окон по врагам в пределах видимости. В укрытии урон снижается на 40%. Чтобы выйти, отдайте приказ идти на улицу.</p><p><b>Манёвры ботов.</b> Пехота может занять дом и затаиться. В засаде она подпустит цель на 70 м или откроет огонь с большей дистанции, если время ожидания истекло. Разведка и танки ищут боковую улицу для перекрёстного огня. При совместном штурме разведка бота может выйти к мосту с востока. Отдалите камеру, чтобы увидеть переправы.</p><p><b>Мосты.</b> Бот может обстрелять переправу перед наступающим врагом. Он сохраняет последнюю переправу и прекращает обстрел, если по мосту направляются свои.</p><p><b>Разрушения.</b> Выберите танки, нажмите «Разрушить» и укажите оранжевую метку дома или моста. Уцелевшие бойцы покинут руины. Без помощи инженеров мост восстановится через 36 игровых секунд. Разрушенные дома восстановятся после боя. Отдалите камеру, чтобы увидеть другие районы.</p><p><b>Инженеры.</b> Нажмите на жёлтую каску. В каждом бою у вас одна бесплатная бригада. Она не участвует в захвате и может погибнуть под огнём рядом с боевыми частями.</p><p><b>Помощь ботов.</b> У каждого бота своя бригада. Она самостоятельно строит укрытия, ремонтирует технику своей команды и восстанавливает мосты, если успевает раньше автоматического ремонта. Занятую вами цель союзник оставит вашим инженерам. После ремонта танка боты делают перерыв в его обслуживании.</p><p><b>Танк.</b> Выберите свою или союзную машину. Бригада следует за ней и восстанавливает 18 очков прочности в секунду. Возле целой машины инженеры ждут первого попадания. Потерянную технику восстановить нельзя.</p><p><b>Мост.</b> Укажите разрушенную переправу. Инженеры доберутся до своего берега и откроют путь за 6 секунд работы.</p><p><b>Укрепить.</b> Нажмите на улицу. Через 4 секунды работы бригада построит укрытие. В радиусе 18 м свои и союзные войска получают на 35% меньше урона, пока держится защита. Можно иметь до трёх позиций. «Стоп» отменяет работу.</p><p><b>Камера.</b> Нажмите «Следить», чтобы сопровождать колонну. Нажмите Home, чтобы вернуться на базу. «Автобой» возвращает выбранные отряды под управление компьютера.</p>';
+  html+='<p><b>Бой в городе.</b> Нажмите на метку города. Левой кнопкой выделите свои отряды по одному или рамкой. Для изменения выбора удерживайте Shift. Ctrl+A выбирает всех, Esc снимает выделение.</p><p><b>Манёвр.</b> Правой кнопкой укажите улицу или противника. На телефоне коснитесь отряда, затем цели. Обычный приказ ведёт к ближайшей улице. Дома перекрывают огонь. Когда два отряда стреляют по общей цели с разных сторон, оба наносят на 25% больше урона. Для захвата нужно занять площадь у штаба.</p><p><b>Гарнизон.</b> Выберите пехоту, нажмите «Занять дом» и укажите бирюзовую метку. Один отряд займёт дом и откроет огонь из окон по врагам в пределах видимости. В укрытии урон снижается на 40%. Чтобы выйти, отдайте приказ идти на улицу.</p><p><b>Манёвры ботов.</b> Пехота может занять дом и затаиться. В засаде она подпустит цель на 70 м или откроет огонь с большей дистанции, если время ожидания истекло. Разведка и танки ищут боковую улицу для перекрёстного огня. При совместном штурме разведка бота может выйти к мосту с востока. Отдалите камеру, чтобы увидеть переправы.</p><p><b>Мосты.</b> Бот может обстрелять переправу перед наступающим врагом. Он сохраняет последнюю переправу и прекращает обстрел, если по мосту направляются свои.</p><p><b>Разрушения.</b> Выберите танки, нажмите «Разрушить» и укажите оранжевую метку дома или моста. Уцелевшие бойцы покинут руины. Без помощи инженеров мост восстановится через 36 игровых секунд. Разрушенные дома восстановятся после боя. Отдалите камеру, чтобы увидеть другие районы.</p><p><b>Инженеры в городе.</b> Нажмите на жёлтую каску. В каждом бою у вас одна бесплатная бригада. Она не участвует в захвате и может погибнуть под огнём рядом с боевыми частями.</p><p><b>Помощь ботов.</b> У каждого бота своя бригада. Она самостоятельно строит укрытия, ремонтирует технику своей команды и восстанавливает мосты, если успевает раньше автоматического ремонта. Занятую вами цель союзник оставит вашим инженерам. После ремонта танка боты делают перерыв в его обслуживании.</p><p><b>Танк.</b> Выберите свою или союзную машину. Бригада следует за ней и восстанавливает 18 очков прочности в секунду. Возле целой машины инженеры ждут первого попадания. Потерянную технику восстановить нельзя.</p><p><b>Мост.</b> Укажите разрушенную переправу. Инженеры доберутся до своего берега и откроют путь за 6 секунд работы.</p><p><b>Укрепить.</b> Нажмите на улицу. Через 4 секунды работы бригада построит укрытие. В радиусе 18 м свои и союзные войска получают на 35% меньше урона, пока держится защита. Можно иметь до трёх позиций. «Стоп» отменяет работу.</p><p><b>Камера.</b> Нажмите «Следить», чтобы сопровождать колонну. Нажмите Home, чтобы вернуться на базу. «Автобой» возвращает выбранные отряды под управление компьютера.</p>';
   html+='<p><b>2. Объявите сбор.</b> Выберите чужой город без боя. У союзников будет 15 секунд на присоединение. Если у союзного бота есть свободные отряды, он поддержит сбор. Колонны прибудут одновременно.</p><p><b>3. Удержите город.</b> При захвате каждый участник получает 100 очков и 160 монет. Городом управляет лидер штурма. Союзники получают дополнительный доход и могут присылать подкрепления.</p><p><b>4. Защищайтесь.</b> Столицы неприкосновенны. Пополняйте войска и улучшайте стены в захваченных городах. Бои проходят автоматически.</p><p>Когда все игроки отключены, партия приостанавливается. После 7 дней без входа комната станет недоступна. Ключ вашего места хранится в этом браузере.</p>'
   if(hasBots())html+='<p><b>Приказ союзнику.</b> Выберите город и нажмите «Приказ союзнику». Укажите, откуда отправить бойцов и сколько их нужно. В одном отряде до 30 бойцов бота. Вне столицы в гарнизоне останутся хотя бы трое. Из города под угрозой отправлять войска нельзя.</p><p>Для обороны вручную бот оставит на позиции выбранный отряд. В режиме «Авто» бот сам выбирает отряд и пополняет оборону. Подкрепление удерживает позицию 30 секунд после прибытия. Нажмите «Снять приказ», чтобы бот снова действовал сам. Начатые походы продолжатся.</p>';
  }
@@ -11121,10 +11402,10 @@ function soloReliefParty(m){
  return (m.player?sim.foes:sim.units).filter(u=>u.side===m.player&&u.transfer?.relief===m.id&&healthy(u))
 }
 function soloReliefJoin(m,f){
- const side=f.sides.find(s=>s.player===m.player);
+ const side=f.sides.find(s=>s.player===m.player),party=soloReliefParty(m);
  m.state='joined';
  if(f.road.world)f.road.landing=roadXY(m);
- for(const u of soloReliefParty(m)){
+ for(const u of party){
   u.transfer.field=f.id;
   u.transfer.remaining=0;
   side.ids.push(u.id);side.initial++;side.n++;side.troops[u.type]++;
@@ -11132,7 +11413,7 @@ function soloReliefJoin(m,f){
   const model=f.road.units.at(-1);
   model.relief=true;model.born=f.road.elapsed
  }
- if(f.road.world)delete f.road.landing;
+ if(f.road.world){delete f.road.landing;soloRoadCrews(f,party)}
  if(m.player)logEvent(sim.towns[f.to],'У противника подкрепление в поле · +'+m.n);
  else logEvent(sim.towns[m.from],'Подкрепление из гарнизона «'+sim.towns[m.from].name+'» вступило в бой · +'+m.n)
 }
@@ -11164,27 +11445,30 @@ function soloReliefEnd(f){
  return joined
 }
 function soloReliefHome(m){
- const source=sim.towns[m.from];
+ const source=sim.towns[m.from],party=soloReliefParty(m);
+ const support=party.map(u=>u.transfer);
  if(m.player){
   const home=source.owner===m.player?source:sim.towns.filter(t=>t.owner===m.player)
    .sort((a,b)=>!!a.battle-!!b.battle||trip(source,a)-trip(source,b))[0];
-  for(const u of soloReliefParty(m)){
+  for(const u of party){
    u.transfer=null;
    if(!home){u.hp=0;continue}
    u.city=home.id;
    if(home.battle)deploy(u,home);
    else{u.x=0;u.y=-35*garrison(home).length;u.yaw=Math.PI}
   }
+  if(home?.battle&&party.length)soloCityCrew(home,party[0],soloCrewHealth(support));
   warDirty=true;
   return true
  }
  const home=own(source)?source:closestHome(source);
  if(!home)return false;
- for(const u of soloReliefParty(m)){
+ for(const u of party){
   u.transfer=null;u.city=home.id;
   if(home.battle)deploy(u,home);
   soloEnterTown(u,home)
  }
+ if(home.battle&&party.length)soloCityCrew(home,party[0],soloCrewHealth(support));
  logEvent(home,home.name+' · вернулось подкрепление ×'+m.n);
  return true
 }
@@ -11215,10 +11499,54 @@ function soloFieldRoute(u,clock){
   ...(tx.clear!=null?{clear:tx.clear}:{}),...(tx.departedRoad?{departedRoad:tx.departedRoad}:{}),
   ...(tx.origin?{origin:tx.origin}:{}),...(tx.point?{point:tx.point,parked:!!tx.parked}:{})}
 }
+function soloFieldKey(u,m){
+ // Distinct patrols sharing a home and ETA must not join across the map.
+ return m.batch!=null?'g/'+m.batch:m.parked?[u.side,'park',m.point.l,m.point.b,m.clear,m.departedRoad?.field].join('/'):
+  [u.side,m.from,m.to,m.start.toFixed(5),m.end.toFixed(5),
+   m.origin?.l,m.origin?.b,m.point?.l,m.point?.b,m.clear].join('/')
+}
 function soloFieldSide(party){
  const troops={inf:0,tank:0,scout:0};
  for(const u of party)troops[u.type]++;
  return {player:party[0].side,ids:party.map(u=>u.id),initial:party.length,n:party.length,troops}
+}
+// One march can have several squad records. Only one carries the support
+// detail on a split. Absence is a fresh column, an explicit zero is not.
+function soloCrewHealth(transfers){
+ let hp;
+ for(const tx of transfers)if(tx.crew!=null)hp=Math.max(hp??0,tx.crew);
+ return hp??100
+}
+function soloRoadCrews(f,party){
+ if(!f.road?.world||typeof roadCrewJoin!=='function')return;
+ const models=new Map(f.road.units.filter(m=>m.hp>0).map(m=>[m.source,m]));
+ for(const {player:pid} of f.sides){
+  const group=party.filter(u=>u.side===pid&&models.get(u.id)?.pid===pid);
+  if(!group.length)continue;
+  const hp=soloCrewHealth(group.map(u=>u.transfer));
+  const lead=group.find(u=>hp&&u.transfer.crew===hp)||group.find(u=>u.type==='tank')||group[0];
+  roadCrewJoin(f,pid,models.get(lead.id),hp,!!pid)
+ }
+}
+function soloCityCrew(t,entering,hp){
+ const b=t?.battle;
+ if(!b||!entering||typeof atlasView==='undefined'||typeof engineerOrder!=='function')return;
+ const pid=entering.side,old=b.engineers?.[pid];
+ if(old&&!old.departed)return;
+ if(old)delete b.engineers[pid];
+ const invading=pid===b.attack,group=[{pid,invading,key:String(entering.id)}];
+ engineerOrder(b,t.id,b.age,pid,invading,group,{type:'deploy'});
+ const e=b.engineers[pid];
+ e.hp=hp;
+ // An unescorted detachment cannot obtain a new crew simply by entering
+ // and leaving town. A real reinforcing crew can still occupy the slot.
+ if(!hp){e.departed=true;return}
+ // Enter along the same avenue as the formation. In the campaign the
+ // entrance depends on faction, not the attacking role.
+ const sign=pid?-1:1;
+ Object.assign(e,{x:-8.45,y:entering.y+13*sign,yaw:pid?Math.PI:0});
+ engineerOrder(b,t.id,b.age,pid,invading,group,{type:'move',x:e.x,y:35*sign});
+ b.routes??={}
 }
 function soloFieldStop(wave,id,phase){
  for(const u of wave.party){
@@ -11256,6 +11584,7 @@ function soloRoadEnter(f,save=true){
    const u=live.find(v=>v.id===model.source);
    if(u)soloRoadBase(model,u)
   }
+  soloRoadCrews(f,live)
  }
  if(save)saveNow()
 }
@@ -11263,6 +11592,7 @@ function soloRoadMigrate(){
  for(const f of sim.fields||[]){
   if(f.done!=null)continue;
   if(!f.road?.world)soloRoadEnter(f,false);
+  else if(!f.road.crews)soloRoadCrews(f,lineup().filter(u=>u.transfer?.field===f.id&&healthy(u)));
   const map=f.road?.map;
   // A newly founded town can extend the theatre even during a long chase.
   if(map&&map.cities.length!==sim.towns.length){
@@ -11285,7 +11615,7 @@ function soloFieldJoin(wave,dt){
    side.ids.push(u.id);side.troops[u.type]++;side.n++;side.initial++;
    if(f.road)soloRoadAdd(f,u)
   }
-  if(f.road?.world)delete f.road.landing;
+  if(f.road?.world){delete f.road.landing;soloRoadCrews(f,wave.party)}
   logEvent(sim.towns[f.to],(side.player?'У противника':'У нас')+' подкрепление в поле · +'+wave.party.length);
   return true
  }
@@ -11295,12 +11625,8 @@ function soloFieldMeet(dt,units){
  const waves=new Map();
  for(const u of units){
   if(!healthy(u)||!u.transfer||u.transfer.field||u.transfer.relief)continue;
-  const m=soloFieldRoute(u,sim.clock-dt);
   // Arrivals from separate departures can guard the same point together.
-  // Distinct patrols sharing a home and ETA must not join across the map.
-  const key=m.batch!=null?'g/'+m.batch:m.parked?[u.side,'park',m.point.l,m.point.b,m.clear,m.departedRoad?.field].join('/'):
-   [u.side,m.from,m.to,m.start.toFixed(5),m.end.toFixed(5),
-    m.origin?.l,m.origin?.b,m.point?.l,m.point?.b,m.clear].join('/');
+  const m=soloFieldRoute(u,sim.clock-dt),key=soloFieldKey(u,m);
   if(!waves.has(key))waves.set(key,{...m,party:[]});
   waves.get(key).party.push(u)
  }
@@ -11336,7 +11662,12 @@ function soloRoadTick(f,units){
  }
  for(const model of f.road.units){
   const u=live.get(model.source);
-  if(model.hp>0&&u)u.hp=Math.min(u.hp,maxLife(u)*model.hp/model.maxHp)
+  if(model.hp>0&&u){
+   // The road simulation also repairs tanks. Mirror both directions
+   // before handing a survivor to travel or back to its garrison.
+   const cap=f.road.world&&u.type==='tank'?maxLife(u):u.hp;
+   u.hp=Math.min(cap,maxLife(u)*(model.hp/model.maxHp))
+  }
  }
  if(f.road.world){
   const released=roadRelease(f);
@@ -11359,6 +11690,7 @@ function soloRoadDepart(f,m,u){
   }
  }
  const tx=soloTransit(origin,to,point);
+ if(m.crew!=null)tx.crew=m.crew;
  tx.clear=sim.clock+1.5;
  tx.departedRoad={field:f.id,keys:[m.key]};
  if(u.side&&(previous.relief||to===u.city))tx.reserve=true;
@@ -11439,6 +11771,7 @@ function soloFieldStep(dt,units){
   soloFieldMeet(dt,units);
  // Resolve contact before city arrival. While engaged, a squad stays on
  // its route with a frozen fraction and an updated expected arrival time.
+ const arrivals=new Map();
  for(const u of units){
   const tx=u.transfer;if(!tx||tx.relief)continue;
   if(tx.field){
@@ -11449,9 +11782,17 @@ function soloFieldStep(dt,units){
   else if(!tx.parked&&(tx.remaining-=dt)<=1e-8){
    if(tx.point){
     tx.remaining=0;tx.parked=true;warDirty=true
-   }else arrival(u)
+   }else{
+    arrival(u);
+    if(healthy(u)){
+     const key=u.city+'/'+u.side;
+     if(!arrivals.has(key))arrivals.set(key,{town:sim.towns[u.city],entering:u,group:[]});
+     arrivals.get(key).group.push(tx)
+    }
+   }
   }
  }
+ for(const {town,entering,group} of arrivals.values())soloCityCrew(town,entering,soloCrewHealth(group));
  for(const f of sim.fields||[]){
   if(typeof atlasView!=='undefined'&&!f.road&&f.done==null)soloRoadEnter(f,false);
   while(f.done==null&&sim.clock-f.start+1e-7>=f.round+1)soloFieldRound(f,units)
@@ -12607,28 +12948,63 @@ window.addEventListener('keydown',e=>{
 
 // A field selection contains model keys from exactly one encounter. Screen
 // hit areas come from the renderer after projection and interpolation.
-const roadUI={id:null,keys:new Set(),hover:null,drag:null,mark:null,touch:false,
- message:'',until:0,bad:false,entering:false,nextTry:0,bar:'',lastTap:null};
+const roadUI={id:null,keys:new Set(),hover:null,drag:null,mark:null,touch:false,crew:false,tool:null,cursor:null,
+ message:'',until:0,bad:false,entering:false,nextTry:0,bar:'',lastTap:null,crewEnd:null};
 const roadBar=document.createElement('section');
 roadBar.id='roadOrders';roadBar.hidden=true;
 roadBar.setAttribute('aria-label','Приказы на поле боя');
 const roadLabels={inf:'Пехота',tank:'Танки',scout:'Разведка'};
+const roadCrewTools=[
+ ['repair','Ремонт','Ремонт своего или союзного танка','M14 4a5 5 0 0 0-6 6L2 16l3 3 6-6a5 5 0 0 0 6-6l-3 3-3-3Z'],
+ ['fortify','Укрытие','Построить укрепление','M10 2l7 3v5q0 5-7 8-7-3-7-8V5ZM7 10h6m-3-3v6'],
+ ['escort','За отрядом','Следовать за своим бойцом','M3 16l7-5 7 5M3 10l7-5 7 5'],
+ ['crewAuto','Авто','Автоматически ремонтировать танки и строить укрепления','M17 8a7 7 0 0 0-12-3L3 8m0-5v5h5M3 12a7 7 0 0 0 12 3l2-3m0 5v-5h-5']
+];
 roadBar.innerHTML='<div id="roadKinds">'+troopIDs.map(type=>
  '<button data-road="'+type+'" title="'+roadLabels[type]+' · выбрать всех этого типа" aria-label="'+roadLabels[type]+'"><i class="portrait-'+type+'"></i><b>0</b></button>').join('')+
+ '<button data-road="eng" hidden aria-label="Полевые инженеры" title="Полевые инженеры · ремонт танков и укрепления">'+crewHelm.replaceAll('cap','fieldCap')+'<b>100</b></button>'+
  '<button data-road="all" title="Выделить все свои войска · Ctrl+A">Все</button></div>'+
- '<div id="roadCopy"><strong id="roadStatus"></strong><span id="roadHint" role="status"></span></div>'+
+ '<div id="roadCopy"><strong id="roadStatus"></strong><span id="roadHint" role="status"></span><i id="roadWork" hidden></i></div>'+
+ '<div id="roadTools">'+roadCrewTools.map(([key,label,title,path])=>
+  '<button data-road="'+key+'" title="'+title+'" aria-label="'+title+'"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="'+path+'"/></svg>'+label+'</button>').join('')+'</div>'+
  '<div id="roadActions"><button data-road="follow" title="Камера следует за выбранными бойцами · F" aria-label="Следить за бойцами"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/><circle cx="12" cy="12" r="1"/></svg></button>'+
  '<button data-road="hold" title="Остановиться и стрелять с места">Стоп</button>'+
  '<button data-road="auto" title="Самостоятельно искать и атаковать врага">Автобой</button>'+
  '<button data-road="clear" title="Снять выделение · Esc" aria-label="Снять выделение">×</button></div>';
 const roadMine=u=>u&&u.hp>0&&u.pid===(net.active?net.me:0);
 const roadCurrent=()=>atlasView.road&&fieldFind(atlasView.road);
+const roadCrew=f=>f?.road?.crews?.[net.active?net.me:0];
+const roadSelected=()=>roadUI.keys.size||roadUI.crew;
+const roadActor=(f,key)=>f.road.units.find(u=>u.key===key&&u.hp>0)||
+ Object.values(f.road.crews||{}).find(u=>u.key===key&&u.hp>0);
+const roadCrewCan=(e,u,tool)=>u?.hp>0&&u.type!=='eng'&&(tool==='repair'?
+ u.side===e.side&&u.type==='tank':tool==='escort'&&roadMine(u));
+const roadCrewCount=(f,e)=>f.road.cover?.filter(c=>c.hp>0&&c.pid===e.pid).length||0;
+function roadCrewSpace(f,e,p){
+ const close=q=>q&&Math.hypot(q.x-p.x,q.y-p.y)<65;
+ return !f.road.cover?.some(c=>c.hp>0&&close(c))&&
+  !Object.values(f.road.crews).some(g=>g.pid!==e.pid&&g.hp>0&&g.task==='fortify'&&close(g.workPoint||g.goal))
+}
+function roadCrewText(f,e,touch){
+ const parts=Math.ceil(e.parts),pct=Math.round(100*cl(e.progress||0))+'%';
+ const stock='Запчасти на '+parts+' ОЗ';
+ if(roadUI.tool==='repair')return [stock,'Укажите свой или союзный танк'];
+ if(roadUI.tool==='escort')return ['Сопровождение','Укажите своего бойца или танк'];
+ if(roadUI.tool==='fortify')return ['Укрытия '+roadCrewCount(f,e)+'/3 · 4 с','Выберите место · −35% урона в 85 м'];
+ const prefix=e.auto?'Авто · ':'';
+ if(e.task==='fortify')return [prefix+(e.working?'Стройка · '+pct:'К месту стройки'),'Укрытие · −35% урона в радиусе 85 м'];
+ if(e.task==='repair')return [prefix+(e.working?'Ремонт · '+pct:e.moving?'К танку':'Ждут у танка'),stock];
+ const status=e.auto?'Автопомощь':({escort:'Сопровождение',move:'В пути',hold:'На позиции'})[e.task]||'Инженеры';
+ const hint=e.auto?'Ремонт и строительство':!parts?'Закончились запчасти':
+  touch?'Касание · идти или чинить танк':'ПКМ · идти или чинить танк';
+ return [status,hint]
+}
 const roadLocked=f=>!f.road.world&&f.road.elapsed>=roadCharge;
 function roadReset(){
  if(roadUI.drag&&over.hasPointerCapture(roadUI.drag.ptr))over.releasePointerCapture(roadUI.drag.ptr);
  roadUI.keys.clear();
  Object.assign(roadUI,{id:null,drag:null,hover:null,mark:null,message:'',until:0,bad:false,
-  entering:false,nextTry:0,bar:'',lastTap:null});
+  entering:false,nextTry:0,bar:'',lastTap:null,crew:false,tool:null,cursor:null,crewEnd:null});
  roadBar.hidden=true;
  document.body.classList.remove('roadCommand');
  over.style.cursor='grab'
@@ -12650,8 +13026,12 @@ async function roadSendNext(){
  while(roadPending.length){
   const cmd=roadPending.shift(),f=fieldFind(cmd.field);
   if(!f?.road||f.done!=null)continue;
-  cmd.units=cmd.units.filter(k=>f.road.units.some(u=>u.key===k&&roadMine(u)));
-  if(!cmd.units.length)continue;
+  if(cmd.action==='engineer'){
+   if(!roadMine(roadCrew(f)))continue
+  }else{
+   cmd.units=cmd.units.filter(k=>f.road.units.some(u=>u.key===k&&roadMine(u)));
+   if(!cmd.units.length)continue
+  }
   await sendNet(cmd);
   if(net.busy)break
  }
@@ -12679,6 +13059,15 @@ function roadTick(f){
   over.style.cursor='default'
  }
  const mine=f.road.units.filter(roadMine);
+ const crew=roadCrew(f);
+ if(roadUI.crew&&crew?.end&&roadUI.crewEnd!==crew.end&&!roadUI.tool){
+  const note={built:'Укрытие готово · '+roadCrewCount(f,crew)+'/3',repaired:'Танк отремонтирован',empty:'Закончились запчасти',lost:'Танк потерян'}[crew.end];
+  if(note)roadSay(note,crew.end==='lost'||crew.end==='empty')
+ }
+ roadUI.crewEnd=crew?.end;
+ if(roadUI.crew&&(!roadMine(crew)||!mine.length)){
+  roadSelect([]);roadSay('Бригада выбыла',true)
+ }
  for(const key of roadUI.keys)if(!mine.some(u=>u.key===key))roadUI.keys.delete(key);
  const selected=mine.filter(u=>roadUI.keys.has(u.key)),n=selected.length;
  const waiting=!net.active&&!playing;
@@ -12696,40 +13085,104 @@ function roadTick(f){
    touch?'Коснитесь бойца или портрета':'Клик, рамка или портрет';
  if(n&&f.road.world)hint=touch?'Коснитесь земли, города или врага':'ПКМ · земля, город или враг';
  if(n===1&&!active&&selected[0].action!=='auto'&&!waiting)hint={attack:'Преследует цель',hold:'Держит позицию',move:'В движении'}[mode]||hint;
+ const sheltered=selected.filter(u=>f.road.cover?.some(c=>c.hp>0&&c.side===u.side&&Math.hypot(c.x-u.x,c.y-u.y)<=85));
+ if(sheltered.length)hint='Защита −35% · '+sheltered.length+' из '+n+' в укрытии';
+ if(roadUI.crew){
+  const text=roadCrewText(f,crew,touch);
+  status=text[0];hint=text[1]
+ }
  if(active)hint=roadUI.message;
- if(waiting&&n!==1)status=n?'Пауза · выбрано '+n:'Приказы на паузе';
+ if(waiting&&n!==1&&!roadUI.crew)status=n?'Пауза · выбрано '+n:'Приказы на паузе';
  if(!mine.length){status='Наблюдение';hint='В бою остались союзники'}
  else if(lock){status='Финальная атака';hint='Войска действуют сами'}
  else if(!f.road.world&&secs>=roadCharge-15&&!active)hint='До общей атаки '+(roadCharge-secs)+' с';
  const counts=troopIDs.map(k=>mine.filter(u=>u.type===k).length);
  const following=atlasView.follow?.combat===f.id;
- const sig=[status,hint,active&&roadUI.bad,n,counts.join(),[...roadUI.keys].join(),mode,lock,following].join('/');
+ const health=crew?Math.ceil(crew.hp):null;
+ const sig=[status,hint,active&&roadUI.bad,n,counts.join(),[...roadUI.keys].join(),mode,lock,following,
+  health,roadUI.crew,roadUI.tool,crew?.task,crew?.working,crew?.auto,crew?.parts>0].join('/');
  if(roadUI.bar===sig)return;
  roadUI.bar=sig;
+ roadBar.classList.toggle('hasCrew',!!crew);
+ roadBar.classList.toggle('crewSelected',roadUI.crew);
+ const work=$('roadWork');
+ work.hidden=!(roadUI.crew&&crew.working);
+ if(!work.hidden)work.style.setProperty('--done',cl(crew.progress)*100+'%');
  textTo('roadStatus',status);textTo('roadHint',hint);
  $('roadHint').classList.toggle('warn',active&&roadUI.bad);
  for(const b of roadBar.querySelectorAll('button')){
   const key=b.dataset.road,idx=troopIDs.indexOf(key);
   b.disabled=lock||!mine.length;
-  if(idx>=0){
+  if(key==='eng'){
+   b.hidden=!crew;
+   if(!crew)continue;
+   b.disabled||=health<=0;
+   b.querySelector('b').textContent=health||'×';
+   b.title=!health?'Бригада выбыла':roadUI.crew?'Вернуться к войскам':'Полевые инженеры · ремонт танков и укрепления';
+   b.setAttribute('aria-pressed',String(roadUI.crew))
+  }else if(idx>=0){
    b.querySelector('b').textContent=counts[idx];
    b.disabled||=!counts[idx];
    b.setAttribute('aria-pressed',String(selected.some(u=>u.type===key)))
   }else if(key==='all')b.setAttribute('aria-pressed',String(!!n&&n===mine.length));
-  else{
+  else if(roadUI.crew){
+   const pressed=key==='follow'?following:roadUI.tool?key===roadUI.tool:key==='crewAuto'?crew.auto:!crew.auto&&key===crew.task;
+   if(key!=='clear')b.setAttribute('aria-pressed',String(!!pressed));
+   if(key==='repair'&&crew.parts<=0)b.disabled=true
+  }else{
    b.disabled||=!n;
    if(key!=='clear')b.setAttribute('aria-pressed',String(!!n&&(key==='follow'?following:mode===key)))
   }
+  if(key==='hold')b.title=roadUI.crew?'Остановить инженеров и отменить работу':'Остановиться и стрелять с места'
  }
 }
 function roadSelect(units,add=false,toggle=false){
- if(!add)roadUI.keys.clear();
- for(const u of units){
-  if(!roadMine(u))continue;
+ // Box selection and “all” control the fighting force. Work continues
+ // independently unless the engineer is deliberately selected.
+ const soldiers=units.filter(u=>roadMine(u)&&u.type!=='eng');
+ roadUI.crew=!soldiers.length&&units.some(u=>roadMine(u)&&u.type==='eng');
+ roadUI.tool=roadUI.cursor=null;
+ if(roadUI.crew||!add)roadUI.keys.clear();
+ for(const u of soldiers){
   if(toggle&&roadUI.keys.has(u.key))roadUI.keys.delete(u.key);
   else roadUI.keys.add(u.key)
  }
  roadUI.until=0;roadUI.mark=null
+}
+function roadCrewOrder(f,task,params={}){
+ const crew=roadCrew(f);
+ if(!f?.road?.world||f.done!=null||rtsBlocked()||!roadMine(crew))return;
+ const target=params.target!=null&&roadActor(f,params.target);
+ if(task==='repair'&&crew.parts<=0)return roadSay('Закончились запчасти',true);
+ if((task==='repair'||task==='escort'&&params.target!==undefined)&&!roadCrewCan(crew,target,task))
+  return roadSay(task==='repair'?'Укажите свой или союзный танк':'Укажите своего бойца',true);
+ const point=params.point&&atlasXY(params.point);
+ if(task==='fortify'&&!roadCrewSpace(f,crew,point))return roadSay('Нужно 65 м между укрытиями',true);
+ const cmd={type:'road',field:f.id,action:'engineer',task,...params};
+ if(net.active){
+  const same=roadPending.findIndex(v=>v.field===f.id&&v.action==='engineer');
+  if(same>=0)roadPending.splice(same,1);
+  if(roadPending.length>=16)return roadSay('Дождитесь ответа сервера',true);
+  roadPending.push(cmd);roadSendNext()
+ }else{
+  try{roadOrder(f,0,cmd);saveNow()}catch(err){roadSay(err.message,true);return}
+ }
+ roadUI.tool=roadUI.cursor=null;
+ const dest=point||target;
+ if(dest)atlasView.order={x:dest.x,y:dest.y,time:atlasView.now};
+ roadSay({move:'Двигаться к точке',repair:'Танк назначен',fortify:'Место выбрано',escort:'Сопровождать отряд',hold:'Остановиться',auto:'Автопомощь включена'}[task])
+}
+function roadCrewTool(f,key){
+ const e=roadCrew(f);
+ if(!roadMine(e))return;
+ if(key==='hold'||key==='crewAuto')return roadCrewOrder(f,key==='crewAuto'?'auto':'hold');
+ if(!['repair','escort','fortify'].includes(key))return;
+ roadUI.until=0;roadUI.cursor=null;
+ if(roadUI.tool===key){roadUI.tool=null;return}
+ if(key==='repair'&&!f.road.units.some(u=>roadCrewCan(e,u,key)))
+  return roadSay('В этом бою нет дружественных танков',true);
+ if(key==='fortify'&&roadCrewCount(f,e)>=3)return roadSay('У бригады уже три укрытия',true);
+ roadUI.tool=key
 }
 function roadCommand(action,params={}){
  const f=roadCurrent();
@@ -12739,14 +13192,14 @@ function roadCommand(action,params={}){
  if(roadLocked(f))return roadSay('Идёт финальная атака',true);
  const cmd={type:'road',field:f.id,action,units,...params};
  if(net.active){
-  const same=roadPending.findIndex(v=>v.field===f.id&&v.units.join()===units.join());
+  const same=roadPending.findIndex(v=>v.field===f.id&&v.units?.join()===units.join());
   if(same>=0)roadPending.splice(same,1);
   if(roadPending.length>=16)return roadSay('Дождитесь ответа сервера',true);
   roadPending.push(cmd);roadSendNext()
  }else{
   try{roadOrder(f,0,cmd);saveNow()}catch(e){roadSay(e.message,true);return}
  }
- const target=action==='attack'&&f.road.units.find(u=>u.key===cmd.target);
+ const target=action==='attack'&&roadActor(f,cmd.target);
  const town=sim.towns[cmd.to];
  const loc=target||(town?atlasXY(town):cmd.point?atlasXY(cmd.point):cmd);
  roadUI.mark=action==='move'||target?{x:loc.x,y:loc.y,target:cmd.target,at:performance.now()}:null;
@@ -12819,26 +13272,40 @@ function roadEvent(e){
 }
 for(const kind of ['pointerdown','pointermove','pointerup','pointercancel'])over.addEventListener(kind,roadEvent,true);
 over.addEventListener('lostpointercapture',e=>{if(roadUI.drag?.ptr===e.pointerId)roadUI.drag=null});
-over.addEventListener('pointerleave',()=>{roadUI.hover=null});
-window.addEventListener('blur',()=>{roadUI.drag=null;roadUI.hover=null});
+over.addEventListener('pointerleave',()=>{roadUI.cursor=roadUI.hover=null});
+window.addEventListener('blur',()=>{roadUI.cursor=roadUI.drag=roadUI.hover=null});
 roadBar.addEventListener('click',e=>{
  const key=e.target.closest('button')?.dataset.road,f=roadCurrent();
  if(!key||!f?.road||rtsBlocked())return;
  if(key==='all')roadSelect(f.road.units);
+ else if(key==='eng'){
+  const crew=roadCrew(f);
+  if(roadUI.crew)return roadSelect([]);
+  if(!roadMine(crew))return;
+  roadSelect([crew]);
+  const [x,y]=atlasPoint(crew.x,crew.y);
+  if(x<24||x>W-24||y<95||y>H-95||atlasView.s>4)atlasPan(crew.x,crew.y,cl(374/Math.min(W,H),.62,1.36))
+ }
  else if(key==='follow')atlasTrackCombat();
  else if(key==='clear')roadSelect([]);
  else if(troopIDs.includes(key))roadSelect(f.road.units.filter(u=>u.type===key),e.shiftKey);
+ else if(roadUI.crew)roadCrewTool(f,key);
  else roadCommand(key)
 });
 window.addEventListener('keydown',e=>{
  const f=roadCurrent();
  if(!f?.road||f.done!=null||rtsBlocked()||e.target.closest('input,select,textarea'))return;
  if(atlasView.ready&&!e.ctrlKey&&!e.metaKey&&atlasKeys[e.code])return;
- if(e.code==='Escape'&&(roadUI.keys.size||roadUI.drag)){
-  roadUI.drag=null;roadSelect([])
+ if(e.code==='Escape'&&(roadSelected()||roadUI.drag)){
+  roadUI.drag=null;
+  if(roadUI.tool){roadUI.tool=roadUI.cursor=null;roadUI.until=0}
+  else roadSelect([])
  }else if(e.code==='KeyA'&&(e.ctrlKey||e.metaKey))roadSelect(f.road.units);
  else if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&(e.code==='KeyS'||e.code==='KeyA')){
-  if(!e.repeat)roadCommand(e.code==='KeyS'?'hold':'auto')
+  if(!e.repeat){
+   if(roadUI.crew)roadCrewTool(f,e.code==='KeyS'?'hold':'crewAuto');
+   else roadCommand(e.code==='KeyS'?'hold':'auto')
+  }
  }else return;
  e.preventDefault();e.stopImmediatePropagation()
 },true)
@@ -13336,6 +13803,24 @@ function soloTransit(origin,to,point){
  const time=Math.max(.15,Math.min(6,distance*2)+1.3*distance);
  return {origin,to,...(point?{point:{...point}}:{}),time,remaining:time,departed:sim.clock}
 }
+function soloAssignCrew(members,hp=soloCrewHealth(members)){
+ const carrier=members.find(t=>t.crew===hp)||members[0];
+ for(const tx of members)tx.crew=tx===carrier?hp:0
+}
+function soloPrepareSplit(group){
+ // Older saves and ordinary city-to-city marches have no support token
+ // yet. Identify their full column before a partial turn divides it.
+ const waves=new Map();
+ for(const u of group)if(u.transfer.crew==null)
+  waves.set(soloFieldKey(u,soloFieldRoute(u,sim.clock)),[]);
+ if(!waves.size)return;
+ for(const u of sim.units){
+  const t=u.transfer;
+  if(!t||t.field||t.relief||!healthy(u))continue;
+  waves.get(soloFieldKey(u,soloFieldRoute(u,sim.clock)))?.push(t)
+ }
+ for(const members of waves.values())soloAssignCrew(members)
+}
 // Close formations share an arrival time and one selection marker. Their
 // individual origins and destinations are retained for the next order.
 function soloBatches(units){
@@ -13349,6 +13834,7 @@ function soloBatches(units){
   else groups.push({side:u.side,first:t,members:[t]})
  }
  for(const {members} of groups){
+  soloAssignCrew(members);
   if(members.length<2)continue;
   const time=Math.max(...members.map(t=>t.time)),batch=sim.columnSerial=(sim.columnSerial||0)+1;
   for(const t of members){
@@ -13393,8 +13879,10 @@ function soloGroundMove(c,leaving){
  }
  // Sample every route before mutating any squad. Even when a box selects
  // two columns with different headings, each turns at its own position.
+ if(!launch)soloPrepareSplit(group);
  const moves=group.map(u=>{
   const tx=soloTransit(soloGroundPosition(u),ground?u.city:dest.id,ground&&dest);
+  if(u.transfer?.crew!=null)tx.crew=u.transfer.crew;
   if(u.transfer?.clear>sim.clock)tx.clear=u.transfer.clear;
   return tx
  });
@@ -13403,13 +13891,16 @@ function soloGroundMove(c,leaving){
   u.transfer=moves[i];u.road=[];u.loop=null;u.moving=false;
   if(selectID===u.id)tracking=false
  }
- soloBatches(group);
  if(leaving){
   // Release building reservations, paths and targeting locks immediately.
   // If our defenders leave, the enemy must still take the town normally.
   soloPruneOrders(from);
-  if(from.battle.attack===0&&!garrison(from,0).length)endFight(from,false,true)
+  const last=!garrison(from,0).length,crew=from.battle.engineers?.[0];
+  soloAssignCrew(moves,last?(crew?.hp??100):0);
+  if(last&&crew){crew.hp=0;crew.departed=true}
+  if(from.battle.attack===0&&last)endFight(from,false,true)
  }
+ soloBatches(group);
  const town=ground?sim.towns[group[0].city]:dest;
  const label=leaving?'Выход из боя · '+(ground?'в поле':dest.name):
   ground?'Марш к позиции':(own(dest)?'Подкрепление · ':'Наступление · ')+dest.name;
@@ -14047,6 +14538,113 @@ const unifiedArmy = (() => {
   for(let i=0;i<k.length;i++)n=(31*n+k.charCodeAt(i))|0;
   return (n>>>0)%997/997
  }
+ // A field emplacement faces along its local X axis. Leave the centre open
+ // for the defending formation and build the parapet on its forward edge.
+ function parapet(f,cam,t){
+  const dx=f.x-cam.x,dy=f.y-cam.y;
+  if(abs(dx*cam.cs+dy*cam.sn)>cam.s*W*.64+84||
+     abs(dy*cam.cs-dx*cam.sn)*cam.tilt>cam.s*H*.68+84)return;
+  const a=f.angle||0,c=cos(a),s=sin(a),[dark,body,trim]=paints[f.side];
+  const p=max(0,min(1,f.progress||0)),life=f.hp/240;
+  const far=cam.s>3.5,detail=cam.s<1.9;
+  const ground=.61+.014*cam.s;
+  const pt=(x,h,z)=>[f.x+c*x-s*z,ground+h,f.y+s*x+c*z];
+  const block=(x,h,z,l,b,w,col,rot=0,mat=0)=>g.box(...pt(x,h,z),l,b,w,col,a+rot,mat);
+  const rod=(x,h,z,X,H,Z,d,col,mat=0)=>g.beam(...pt(x,h,z),...pt(X,H,Z),d,col,mat);
+  const sack=['#a69765','#c5b686','#b6a878','#d4c499','#bba270'];
+  const rise=max(.035,min(1,p*1.45)),height=11.4*rise;
+  block(27,.13,0,17,.22,82,'#544f3c');
+  if(far){
+   block(26,height*.5,0,12,height,78,'#c9b678');
+   block(25,height+.25,0,8,.5,73,trim,0,8);
+   for(const j of [-1,1])block(15,height*.5,j*38,27,height,12,dark);
+   return
+  }
+  // Overlapping courses, worn top bags and two tied gabions on the wings.
+  for(let row=0;row<3;row++){
+   const h=min(3.65,height-3.8*row);
+   if(h<=0)continue;
+   const offset=row%2,slots=7-offset;
+   for(let i=0;i<slots;i++){
+    const n=(i*13+row*7)%17;
+    if(row===2&&n/19>life)continue;
+    block(27.3-row*.46,3.8*row+h*.5,(i-(slots-1)*.5)*10.8,11-row*.65,h,10.65,
+     sack[n%sack.length],.028*(n%5-2))
+   }
+  }
+  for(const j of [-1,1]){
+   const z=j*37;
+   block(14,.1,z,27,.18,15,'#494a37');
+   for(const x of [8,21]){
+    const h=height*(x===8?.79:1.18);
+    block(x,h/2,z,12.55,h,13,'#706843');
+    block(x,h+.26,z,11.1,.7,11.4,'#a7946b');
+    if(detail){
+     for(const k of [-1,1]){
+      block(x+3.6*k,h*.5,z,.7,h+.9,13.45,steel);
+      block(x,h*.5,z+k*4,13,h+.9,.76,steel)
+     }
+     block(x,h*.57,z,13.05,.88,13.65,shade)
+    }
+   }
+   const post=4.5+p*12.5;
+   block(20,post/2,23*j,2.2,post,2.2,steel);
+   block(20,post,23*j,2.5,.92,2.5,trim,0,8);
+   if(p>.52){
+    block(20,height*.57,j*14,2.9,height*.84,16,dark);
+    block(20,height,j*14,3.24,1.1,16.6,body);
+    if(detail)for(const end of [-1,1]){
+     block(20+end*1.52,height*.71,j*14,.38,1.4,13,trim,0,8);
+     block(20+end*1.52,height*.45,j*14,.38,1.2,6,'#fff4c9',0,8)
+    }
+   }
+   if(p<.65&&detail){
+    // Guide cords and pegs are removed once the retaining wall is ready.
+    rod(4,1,z,20,post,23*j,.42,'#fedb77',8);
+    rod(20,post,23*j,20,post*.64,0,.38,'#fff5c8',8)
+   }
+  }
+  if(p>.8){
+   const mast=15+min(1,(p-.8)*5)*15,flutter=sin(t*4+f.x)*1.1;
+   rod(11,0,-33,11,mast,-33,1.15,shade);
+   block(11,mast,-33,1.4,1.8,1.4,'#fff0a3',0,9);
+   for(let i=0;i<3;i++){
+    const x=11-i*4.8-2.45,z=-33+flutter*sin(i*.85);
+    block(x,mast-5.3,z,5.2,8.6,.96,body,0,8);
+    block(x,mast-7.8,z,5.25,1.64,1.01,trim,0,8)
+   }
+  }
+ }
+ function sparks(x,y,z,q,t,repair){
+  const flare=repair?'#96ffff':'#ffb733';
+  const pulse=.37+.27*(1+sin(t*52));
+  g.cyl(x,y,z,pulse*q,.25*q,1.02*q,6,flare,9);
+  g.cyl(x,y+.54*q,z,pulse*.61*q,.03*q,.65*q,6,'#fffee8',9);
+  for(let i=0;i<(repair?11:6);i++){
+   const u=(t*(2.1+(i%4)*.28)+i*.62)%1;
+   const b=i*2.4+(i%2?-.48:.18),r=q*(1+i%3);
+   const pt=v=>[x+r*v*cos(b),y+q*(v*(5+i%5)-v*v*8),z+r*v*sin(b)];
+   g.beam(...pt(max(0,u-.14)),...pt(u),q*.105,i%3?'#ffd066':flare,9)
+  }
+ }
+ function fieldWork(u,tool,cam,t){
+  if(!u.target||cam.s>4.5)return;
+  const k=u.scale,dx=u.target.x-u.x,dy=u.target.y-u.y,len=hypot(dx,dy);
+  // A server snapshot can arrive before the last step has interpolated.
+  // Don't stretch a tool all the way across that gap.
+  if(len>120)return;
+  if(u.group.task==='repair'){
+   const reach=max(0,1-k*1.78/max(.1,len));
+   const x=u.x+dx*reach,y=2.04*k,z=u.y+dy*reach;
+   const mid=[(tool[0]+x)*.5,.46*k,(tool[2]+z)*.5];
+   g.beam(...tool,...mid,.25*k,rubber);
+   g.beam(...mid,x,y,z,.25*k,rubber);
+   g.beam(...tool,x,y,z,.093*k,'#75edff',9);
+   sparks(x,y,z,k,t,true)
+  }else if(u.group.task==='fortify'&&sin(t*11)<-.34){
+   sparks(tool[0],tool[1],tool[2],k*.66,t,false)
+  }
+ }
  function figure(u,v,cam,t,fired){
   const tank=u.type==='tank',scout=u.type==='scout',eng=u.type==='eng',foot=!tank&&!scout;
   const [dark,body,trim,id]=paints[u.side]||paints[3];
@@ -14067,7 +14665,7 @@ const unifiedArmy = (() => {
   g.box(u.x+s*.25,lift,u.y+s*.27,s*length,.055*s,s*width,'#273636',ang,8);
   if(px<1.32){
    box(0,.74,0,length*.93,1.36,width*.93,dark);
-   box(0,1.49,0,length*.72,.33,width*.76,trim,8);
+   box(0,1.49,0,length*.72,.33,width*.76,eng?'#ffce48':trim,8);
    if(tank){gun();box(2.33,1.66,0,4,.57,.54,steel)}
   }else if(tank){
    const b=.045*abs(walk);
@@ -14159,8 +14757,23 @@ const unifiedArmy = (() => {
     box(.04,1.47+h,.39*j,.33,.16,.23,trim,8)
    }
    if(eng){
-    rod(.36,.91+h,.16,.7,1.71+h,.16,.114,steel);
-    box(.72,1.69+h,.16,.43,.26,.26,'#d1dce1')
+    const job=u.road&&u.group.working,build=job&&u.group.task==='fortify';
+    const drive=build?sin(t*11):job?.18*sin(t*8):.14*walk;
+    const x=job?1.05-.25*abs(drive):.69,y=job?1.02+drive*.68:1.68+drive;
+    // Reflective vest, hard hat with a broad brim, tinted visor and twin
+    // cylinders distinguish the support detail from riflemen at map scale.
+    cyl(.076,1.89+h,0,.52,.52,.09,8,'#ffb626',8);
+    box(0,2.12+h,0,.61,.11,.152,'#ffe090',8);
+    box(.31,1.69+h,0,.15,.26,.55,job?'#66f4ff':'#1e3f52',8);
+    box(.054,1.17+h,0,.55,.5,.77,'#ef8322');
+    box(.054,1.21+h,0,.58,.12,.8,'#ffef9b',8);
+    if(rich)for(const j of [-1,1]){
+     cyl(-.452,1.12+h,j*.21,.153,.16,.78,6,j<0?dark:steel);
+     cyl(-.452,1.55+h,j*.21,.16,.113,.11,6,'#b5c5cd')
+    }
+    rod(.36,1+h,.16,x,y+h,.16,.125,steel);
+    box(x,y+h,.16,.42,.26,.28,'#c4dce3');
+    if(job)fieldWork(u,pt(x,y+h,.16),cam,t)
    }else{
     box(.76-.1*kick,1.37+h,.12,1.44,.16,.156,rubber);
     box(.53,1.28+h,.12,.45,.24,.22,steel);
@@ -14223,6 +14836,7 @@ const unifiedArmy = (() => {
   lastTime=time;
   if(!g)g=mesh(220000);
   g.clear();
+  for(const fort of cam.forts||[])parapet(fort,cam,time);
   for(const u of units){
    if(abs(u.x-cam.x)>cam.s*W*1.45||abs(u.y-cam.y)>cam.s*H*1.55)continue;
    let v=memory.get(u.key);
@@ -14250,7 +14864,7 @@ const unifiedArmy = (() => {
 // corresponds to WebGL's Z. Only projection and interpolation live here.
 const atlasView={
  ready:false,x:0,y:18,s:.28,tilt:.72,co:.694,cs:1,sn:0,yaw:-.46,ox:0,oy:0,fields:[],towns:[],road:0,
- models:[],roads:[],tracks:[],marks:[],pins:[],drag:null,fingers:new Map(),
+ models:[],roads:[],forts:[],tracks:[],marks:[],pins:[],drag:null,fingers:new Map(),
  history:new Map(),pressed:new Set(),focus:null,follow:null,drawer:false,zoom:null
 };
 const atlasXY=t=>({x:(t.l-30.523)*2200,y:(50.45-t.b)*3300});
@@ -14397,14 +15011,38 @@ function atlasRoad(a,f,world){
  const front={...pos,f,at,inverse,me,angle};
  a.roads.push(front);
  if(!f.road)return;
+ const crews=f.road.world?Object.values(f.road.crews||{}):[];
+ const targets=new Map();
+ for(const v of f.road.units)targets.set(v.key,v);
+ for(const v of crews)targets.set(v.key,v);
  for(const g of f.road.units){
-  const hit=f.road.units.find(v=>v.key===g.aim);
-  const pursuit=g.target&&f.road.units.find(v=>v.key===g.target&&v.hp>0);
-  const pt=at(g),dest=g.goal||pursuit||hit,goal=dest&&at(dest);
+  const hit=targets.get(g.aim),pursuit=targets.get(g.target);
+  const pt=at(g),dest=g.goal||(pursuit?.hp>0?pursuit:hit),goal=dest&&at(dest);
   const yaw=goal?Math.atan2(goal.y-pt.y,goal.x-pt.x):angle+g.side*PI;
   atlasUnit(a,{key:'f'+f.id+'/'+g.key,...pt,yaw,side:g.side!==me?1:roadMine(g)?0:2,
    type:g.type,hp:g.hp,maxHp:g.maxHp,scale:cl(a.s*5.3,4.1,10.4),moving:g.moving,
    selected:f.id===a.road&&roadUI.keys.has(g.key),target:hit&&at(hit),shot:g.shot,
+   road:f.id,group:g,first:true},true)
+ }
+ if(!f.road.world)return;
+ const team=v=>v.side!==me?1:v.pid===(net.active?net.me:0)?0:2;
+ for(const fort of f.road.cover||[])if(fort.hp>0)a.forts.push({...fort,side:team(fort),progress:1});
+ for(const g of crews){
+  if(!g.hp)continue;
+  // Keep the tool anchored to the moving tank as it interpolates between
+  // snapshots. A blueprint and a finished wall instead stay on the ground.
+  const work=g.working&&g.workPoint;
+  const tank=work&&g.task==='repair'&&g.target&&a.history.get('f'+f.id+'/'+g.target);
+  const target=tank||work||g.goal,side=team(g);
+  const yaw=target?Math.atan2(target.y-g.y,target.x-g.x):g.yaw??angle+g.side*PI;
+  if(work&&g.task==='fortify'){
+   const since=(net.active?netClock():sim.clock)-f.start-f.road.elapsed;
+   const progress=Math.min(.999,g.progress+cl(since,0,.99)/4);
+   a.forts.push({...work,angle:g.angle??yaw,side,progress,hp:240})
+  }
+  atlasUnit(a,{key:'f'+f.id+'/'+g.key,x:g.x,y:g.y,yaw,side,
+   type:'eng',hp:g.hp,maxHp:100,scale:cl(a.s*5.3,4.1,10.4),moving:g.moving,
+   selected:f.id===a.road&&roadUI.crew&&side===0,target:work&&target,
    road:f.id,group:g,first:true},true)
  }
 }
@@ -14416,17 +15054,32 @@ function atlasColumn(a,m,clock,relief=false){
  const angle=Math.atan2(to.y-from.y,to.x-from.x)+(m.state==='back'?PI:0);
  const x=mix(from.x,to.x,phase),y=mix(from.y,to.y,phase);
  const side=atlasSide(m.player),id=(relief?'r':'m')+m.id;
- const t={...m,key:id,fromCity:from,toCity:to,relief,phase,side,x,y,eta:Math.ceil(Math.max(0,m.end-clock))};
+ let crew=m.crew;
+ if(m.party)for(const u of m.party){
+  const hp=u.transfer?.crew;
+  if(hp!=null)crew=Math.max(crew??0,hp)
+ }
+ crew=net.active&&!m.player?0:crew??100;
+ const t={...m,crew,key:id,fromCity:from,toCity:to,relief,phase,side,x,y,eta:Math.ceil(Math.max(0,m.end-clock))};
  a.tracks.push(t);
  const troops=m.troops||formationCounts(m),types=[];
  for(const k of ['scout','tank','inf'])for(let i=0;i<troops[k];i++)types.push(k);
  const size=cl(a.s*4.6,1.6,15),spacing=6.9*size;
+ const width=types.length>7?3:types.length>2?2:1,depth=Math.floor((types.length-1)/width)*.5;
+ const health={};
+ for(const v of m.vets||[])(health[v.type]??=[]).push(v.hp);
+ for(const v of m.party||[])(health[v.type]??=[]).push(v.hp/maxLife(v));
  for(const [i,type] of types.entries()){
-  const width=types.length>7?3:types.length>2?2:1;
-  const dx=(Math.floor((types.length-1)/width)*.5-Math.floor(i/width))*spacing;
+  const dx=(depth-Math.floor(i/width))*spacing;
   const dy=(i%width-(width-1)*.5)*spacing*.74;
   atlasUnit(a,{key:id+'/'+i,type,side,x:x+C(angle)*dx-S(angle)*dy,y:y+S(angle)*dx+C(angle)*dy,yaw:angle,
-   scale:size,hp:100,maxHp:100,moving:!m.parked,selected:a.column===id,track:t,first:i===0})
+   scale:size,hp:100*(health[type]?.shift()??1),maxHp:100,moving:!m.parked,selected:a.column===id,track:t,first:i===0})
+ }
+ // Support is a member of the clickable column, never an extra combatant.
+ if(crew>0&&types.length){
+  const rear=(depth+1)*spacing;
+  atlasUnit(a,{key:id+'/eng',type:'eng',side,x:x-C(angle)*rear,y:y-S(angle)*rear,yaw:angle,
+   scale:size*1.14,hp:crew,maxHp:100,moving:!m.parked,selected:a.column===id,track:t,first:false})
  }
 }
 function atlasSoloColumns(a){
@@ -14444,7 +15097,7 @@ function atlasSoloColumns(a){
 }
 function atlasData(a,world){
  a.towns=world.towns.map(t=>({...t,...atlasXY(t),building:sim.towns[t.id].building,raw:t}));
- a.roads=[];a.tracks=[];a.models=[];a.fields=[];
+ a.roads=[];a.tracks=[];a.models=[];a.fields=[];a.forts=[];
  for(const f of world.fields||[])atlasRoad(a,f,world);
  for(const id of a.axes.keys())if(!a.roads.some(v=>v.f.id===id))a.axes.delete(id);
  const clock=net.active?netClock():sim.clock;
@@ -14661,7 +15314,7 @@ function atlasBattle(id,pan=true){
 function atlasTrackCombat(){
  const a=atlasView;
  if(a.follow?.combat){a.follow=null;return}
- if(!a.road||!roadUI.keys.size)return atlasSay('Выберите бойцов для сопровождения');
+ if(!a.road||!roadSelected())return atlasSay('Выберите бойцов для сопровождения');
  a.focus=a.zoom=a.resume=null;
  a.follow={combat:a.road};
  a.s=cl(374/Math.min(W,H),.62,1.36);
@@ -14685,17 +15338,18 @@ function atlasFollowSolo(ids){
 function atlasFollowTick(a,world){
  // Transfer selection with the departing units, even if the rest of
  // their original column stays behind. No position-based guessing.
- if(a.road&&roadUI.keys.size){
+ if(a.road&&roadSelected()){
   const r=a.roads.find(v=>v.f.id===a.road),keys=roadUI.keys;
-  if(!r?.f.road?.units.some(u=>roadMine(u)&&keys.has(u.key))){
-   const leaving=d=>d?.field===a.road&&d.keys.some(k=>keys.has(k));
-   const t=a.tracks.find(t=>!t.side&&!t.relief&&(net.active?leaving(t.departed):t.party?.some(u=>leaving(u.transfer?.departedRoad))));
+  if(roadUI.crew?!roadCrew(r?.f):!r?.f.road?.units.some(u=>roadMine(u)&&keys.has(u.key))){
+   const leaving=d=>d?.field===a.road&&(roadUI.crew||d.keys.some(k=>keys.has(k)));
+   const t=a.tracks.find(t=>!t.side&&!t.relief&&(!roadUI.crew||t.crew>0)&&
+    (net.active?leaving(t.departed):t.party?.some(u=>leaving(u.transfer?.departedRoad))));
    if(t){const pan=!!(a.follow?.combat||a.resume);a.resume=null;return atlasFollow(t,pan)}
   }
  }
  if(a.follow?.combat){
   const r=a.roads.find(v=>v.f.id===a.follow.combat);
-  const group=r?.f.road?.units.filter(u=>roadMine(u)&&roadUI.keys.has(u.key));
+  const group=roadUI.crew?[roadCrew(r?.f)].filter(roadMine):r?.f.road?.units.filter(u=>roadMine(u)&&roadUI.keys.has(u.key));
   if(group?.length){
    const pos=g=>a.history.get('f'+r.f.id+'/'+g.key)||r.at(g);
    const pts=group.map(pos);
@@ -14705,7 +15359,10 @@ function atlasFollowTick(a,world){
    if(!a.follow.manual){
     // Leave space for the fleeing target ahead of the selected formation.
     const targets=new Set(group.map(g=>g.target).filter(Boolean));
-    for(const u of r.f.road.units)if(targets.has(u.key)&&u.hp>0)pts.push(pos(u));
+    for(const key of targets){
+     const u=roadActor(r.f,key);
+     if(u)pts.push(pos(u))
+    }
     let span=a.follow.base;
     if(targets.size){
      const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);
@@ -14800,6 +15457,16 @@ function atlasRadar(a){
   c.fillStyle=selected?'#fff2ab':atlasColors[g.side===r.me?roadMine(g)?0:2:1];
   c.beginPath();c.arc(...pin(g),selected?5:3.5,0,2*PI);c.fill()
  }
+ for(const r of a.roads){
+  const g=roadCrew(r.f);
+  if(!roadMine(g))continue;
+  const [x,y]=pin(g);
+  if(a.road===r.f.id&&roadUI.crew&&g.goal){
+   c.strokeStyle='#ffcd69';c.lineWidth=2;c.beginPath();c.moveTo(x,y);c.lineTo(...pin(g.goal));c.stroke()
+  }
+  c.fillStyle='#ffcd69';c.strokeStyle='#332617';c.lineWidth=2;
+  c.beginPath();c.moveTo(x,y-7);c.lineTo(x+7,y);c.lineTo(x,y+7);c.lineTo(x-7,y);c.closePath();c.fill();c.stroke()
+ }
  c.beginPath();
  for(const [x,y] of [[0,0],[W,0],[W,H],[0,H]])c.lineTo(...pin(atlasGround(x,y)));
  c.closePath();c.fillStyle='#dcfbff1a';c.fill();c.strokeStyle='#ffefb6';c.lineWidth=3;c.stroke()
@@ -14816,15 +15483,57 @@ function atlasMark(a,x,y,label,side,data,highlight=false){
  ctx.fillStyle=color;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,x,y-1);
  a.marks.push({...data,x,y,w,h})
 }
+function atlasCrewOverlay(a,f){
+ const e=roadCrew(f),ui=roadUI;
+ const pt=v=>atlasPoint(v.x,v.y);
+ const zone=(v,color,preview=false)=>{
+  const [x,y]=pt(v),r=85/a.s;
+  if(x<-r||x>W+r||y<-r||y>H+r)return;
+  ctx.beginPath();ctx.ellipse(x,y,r,r*a.tilt,0,0,2*PI);
+  ctx.fillStyle=color+(preview?'28':'17');ctx.fill();
+  ctx.strokeStyle=color;ctx.lineWidth=preview?2:1.5;
+  ctx.setLineDash(preview?[7,5]:[3,5]);ctx.stroke();ctx.setLineDash([]);
+  if(preview){
+   ctx.beginPath();ctx.moveTo(x-8,y);ctx.lineTo(x+8,y);ctx.moveTo(x,y-8);ctx.lineTo(x,y+8);ctx.stroke()
+  }else if(a.s<4){
+   const yy=y+cl(14/a.s,12,32);
+   ctx.fillStyle='#0a1929de';ctx.fillRect(x-14,yy,28,5);
+   ctx.fillStyle=color;ctx.fillRect(x-13,yy+1,26*cl(v.hp/240),3)
+  }
+ };
+ ctx.save();
+ if(roadSelected()&&(ui.crew||a.s<6))for(const v of f.road.cover||[]){
+  if(v.hp>0)zone(v,v.side===fieldMySide(f)?'#86ffdf':'#ff9173')
+ }
+ if(ui.crew&&roadMine(e)){
+  const display=g=>a.history.get('f'+f.id+'/'+g.key)||g;
+  const g=e.target!=null&&roadActor(f,e.target),dest=g?display(g):e.workPoint||e.goal;
+  if(dest){
+   const color=e.task==='repair'?'#97ffe0':'#ffda87';
+   ctx.strokeStyle=color;ctx.lineWidth=2;ctx.setLineDash([6,5]);ctx.lineDashOffset=-a.now/76;
+   ctx.beginPath();ctx.moveTo(...pt(display(e)));ctx.lineTo(...pt(dest));ctx.stroke();ctx.setLineDash([]);
+   ctx.beginPath();ctx.ellipse(...pt(dest),11,11*a.tilt,0,0,2*PI);ctx.stroke();
+   if(e.task==='fortify')zone(dest,color,true)
+  }
+  if(ui.tool==='fortify'&&ui.cursor&&!a.drag){
+   const p=atlasGround(ui.cursor.x,ui.cursor.y);
+   const [l,t,r,b]=f.road.map.bounds;
+   const valid=p.x>=l&&p.x<=r&&p.y>=t&&p.y<=b&&roadCrewSpace(f,e,p);
+   zone(p,valid?'#ffda87':'#ff816d',true)
+  }
+ }
+ ctx.restore()
+}
 function atlasOverlay(a){
  a.marks=[];a.pins=[];
  const pt=v=>atlasPoint(v.x,v.y);
  // Paint full routes before units, so a selected soldier outside the
  // current viewport still has a visible approach and destination.
  for(const r of a.roads)if(r.f.id===a.road&&r.f.road?.world){
+  atlasCrewOverlay(a,r.f);
   for(const g of r.f.road.units){
    if(!roadMine(g)||!roadUI.keys.has(g.key))continue;
-   const target=g.target&&r.f.road.units.find(u=>u.key===g.target&&u.hp>0);
+   const target=g.target&&roadActor(r.f,g.target);
    const goal=target||g.goal;if(!goal)continue;
    const [x,y]=pt(goal);
    ctx.save();ctx.strokeStyle=target?'#ff9a7f':'#98ffde';ctx.lineWidth=2;
@@ -14855,10 +15564,22 @@ function atlasOverlay(a){
    ctx.beginPath();ctx.ellipse(x,y,radius+3,(radius+3)*a.tilt,0,0,2*PI);
    ctx.strokeStyle=u.selected?'#8affd4':color;ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#52fffe22';ctx.fill()
   }
+  if(u.road===a.road&&roadUI.crew&&roadUI.tool&&roadCrewCan(roadCrew(roadCurrent()),u.group,roadUI.tool)){
+   const r=radius+5+S(a.now/215);
+   ctx.strokeStyle=roadUI.tool==='repair'?'#89ffda':'#ffdb7e';ctx.lineWidth=2;
+   ctx.beginPath();ctx.ellipse(x,y,r,r*a.tilt,0,0,2*PI);ctx.stroke()
+  }
   if(!u.first||a.s>3.9&&!u.road||a.s>8)continue;
   const width=u.group.n>1?cl(6.8/a.s,16,32):23,yy=y-h-7;
   ctx.fillStyle='#001324dc';ctx.fillRect(x-width/2-1,yy-1,width+2,6);
   ctx.fillStyle=color;ctx.fillRect(x-width/2,yy,cl(u.hp/u.maxHp)*width,3.5);
+  if(u.road&&u.type==='eng'&&u.side!==1){
+   ctx.fillStyle='#ffda87';ctx.fillRect(x-width/2-5,yy-1,3,6);
+   if(u.group.working){
+    ctx.fillStyle='#001324dc';ctx.fillRect(x-width/2-1,yy+5,width+2,5);
+    ctx.fillStyle=u.group.task==='repair'?'#84ffca':'#ffda87';ctx.fillRect(x-width/2,yy+6,cl(u.group.progress)*width,3)
+   }
+  }
   if(u.group.n>1&&a.s<1){
    ctx.fillStyle='#061b28eb';ctx.beginPath();ctx.roundRect(x-8,yy-17,16,16,4);ctx.fill();
    ctx.textAlign='center';ctx.font='bold 12px Segoe UI';ctx.fillStyle=color;ctx.fillText(u.group.n,x,yy-4)
@@ -14961,10 +15682,32 @@ function atlasRoadOrder(point,to,target){
   a.order={x:goal.x,y:goal.y,time:a.now,enemy:!!target||to!=null&&atlasSide(goal.owner)===1}
  }
 }
+function atlasCrewOrder(d,point){
+ const f=roadCurrent(),crew=roadCrew(f),tool=roadUI.tool;
+ if(!roadMine(crew))return;
+ if(tool==='fortify')return roadCrewOrder(f,'fortify',atlasDestination(point));
+ const u=d.hit.unit;
+ let target=u?.road===f.id?u.group:null;
+ // A tank can be partly obscured by a nearby soldier, the crew itself,
+ // or a city label. Resolve the nearest highlighted target on this front.
+ if(tool&&!roadCrewCan(crew,target,tool)){
+  let best=Infinity;
+  for(const p of atlasView.pins){
+   if(p.u.road!==f.id||!roadCrewCan(crew,p.u.group,tool))continue;
+   const dist=Math.hypot(p.x-d.mx,p.y-d.my);
+   if(dist<best&&dist<=Math.max(p.r+4,d.touch?24:13)){target=p.u.group;best=dist}
+  }
+ }
+ if(tool)return roadCrewOrder(f,tool,{target:target?.key??null});
+ if(!d.add&&roadCrewCan(crew,target,'repair'))return roadCrewOrder(f,'repair',{target:target.key});
+ if(!d.add&&roadCrewCan(crew,target,'escort'))return roadCrewOrder(f,'escort',{target:target.key});
+ if(!d.add&&u?.side===1)return roadSay('Инженеры не атакуют. Укажите землю',true);
+ return roadCrewOrder(f,'move',atlasDestination(point))
+}
 async function atlasWithdraw(point,to){
  const a=atlasView,f=rtsField();if(!f||f.drill)return;
  const units=[...rtsUI.keys].filter(k=>!String(k).startsWith('eng'));
- if(!units.length)return atlasSay('Инженеры остаются в городе');
+ if(!units.length)return atlasSay('Выберите боевой отряд — инженеры пойдут с ним');
  const c={type:'withdraw',town:f.town,start:f.start,units,...atlasDestination(point,to)};
  let id;
  if(net.active){
@@ -14984,10 +15727,12 @@ async function atlasWithdraw(point,to){
 function atlasClick(d){
  const a=atlasView,x=d.mx,y=d.my,point=atlasGround(x,y);
  if(a.orbit)return atlasOverview();
- const f=rtsField(),has=a.road?roadUI.keys.size:rtsUI.keys.size;
+ const f=rtsField(),has=a.road?roadSelected():rtsUI.keys.size;
  if(engineUI.mode&&f)return engineerChoose(f,x,y);
  if(siegeUI.mode&&f)return siegeChoose(f,x,y);
  const {mark,unit,road,town}=d.hit;
+ if(a.road&&roadUI.crew&&(roadUI.tool||d.right||d.touch&&(unit?.side!==0||unit.type==='tank')))
+  return atlasCrewOrder(d,point);
  if(!net.active&&order==='found')return foundTown([30.523+point.x/2200,50.45-point.y/3300]);
  if(mark?.lot!=null){
   const i=mark.lot;
@@ -15074,7 +15819,8 @@ function atlasInput(e){
   }
   if(!old){
    const hit=atlasHit(x,y,touch);a.hover=hit.unit?.key;
-   over.style.cursor=hit.unit||hit.mark?'pointer':(roadUI.keys.size||rtsUI.keys.size)?'crosshair':'default';return
+   roadUI.cursor=roadUI.tool==='fortify'&&!touch?{x,y}:null;
+   over.style.cursor=roadUI.tool?'crosshair':hit.unit||hit.mark?'pointer':(roadSelected()||rtsUI.keys.size)?'crosshair':'default';return
   }
   if(id!==old.id)return;
   if(Math.hypot(x-old.x,y-old.y)>(touch?9:4))old.moved=true;
@@ -15111,7 +15857,7 @@ window.addEventListener('keydown',e=>{
  const a=atlasView;if(!a.ready||rtsBlocked()||e.target.closest('select,input,textarea')||e.ctrlKey||e.metaKey||e.altKey)return;
  const k=e.code;
  if(atlasKeys[k])a.pressed.add(atlasKeys[k]);
- else if(k==='KeyM'){if(!e.repeat)atlasOverview(!!(rtsUI.keys.size||roadUI.keys.size||a.column))}
+ else if(k==='KeyM'){if(!e.repeat)atlasOverview(!!(rtsUI.keys.size||roadSelected()||a.column))}
  else if(k==='KeyF'&&a.road){if(!e.repeat)atlasTrackCombat()}
  else if(k==='KeyB'){if(!e.repeat)atlasManage()}
  else if(k==='Home'){if(!e.repeat)atlasHome()}
@@ -15128,12 +15874,16 @@ function atlasRadarAction(e){
  const [l,t,r,b]=a.bounds;
  const d=v=>{const [x,y]=atlasMiniCoord(a,v.x,v.y);return Math.hypot((x/488-ux)*rect.width,(y/268-uy)*rect.height)};
  const hit=[...a.roads,...a.towns].sort((v,w)=>d(v)-d(w))[0],near=d(hit)<(e.pointerType==='touch'?16:11);
- const selected=!!(a.column||rtsUI.keys.size||roadUI.keys.size);
+ const selected=!!(a.column||rtsUI.keys.size||roadSelected());
  const send=e.button===2||e.pointerType==='touch'&&selected;
  const snap=send?!e.shiftKey&&near&&hit.id!=null&&d(hit)<(e.pointerType==='touch'?8:7):near;
  const p=snap?hit:{x:mix(l,r,ux),y:mix(t,b,uy)},to=snap?hit.id:undefined;
  if(send){
   if(!selected)return atlasSay('Сначала выберите войска');
+  if(a.road&&roadUI.crew){
+   if(roadUI.tool&&roadUI.tool!=='fortify')return atlasPan(p.x,p.y,Math.min(a.s,1.3));
+   return roadCrewOrder(roadCurrent(),roadUI.tool||'move',atlasDestination(p))
+  }
   if(a.road)return atlasRoadOrder(p,to);
   if(a.column)return atlasGroundOrder(p,to);
   if(to===sim.id)return atlasPan(p.x,p.y,atlasTownScale());
@@ -15165,7 +15915,7 @@ atlasPanel.onclick=e=>{
   const t=atlasView.tracks.find(t=>t.key===atlasView.column);
   if(t)atlasGroundOrder(t)
  }
- if(action==='wide')atlasOverview(!!(rtsUI.keys.size||roadUI.keys.size||atlasView.column));
+ if(action==='wide')atlasOverview(!!(rtsUI.keys.size||roadSelected()||atlasView.column));
  if(action==='manage')atlasManage();
  if(action==='in'||action==='out')atlasZoom(action==='in'?.55:1.82);
  if(action==='field')atlasBattle(id);
