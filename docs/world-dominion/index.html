@@ -1096,6 +1096,7 @@ body.roadCommand #fieldLeave{height:33px;padding:0 12px;font-size:13px}
 #reliefOpen:hover,#reliefNote:enabled:hover{background:#176577;border-color:#bcffed}
 #reliefNote{left:calc(max(12px,env(safe-area-inset-left)) + 154px);width:auto;max-width:calc(100vw - 178px);padding:0 14px;white-space:normal;background:#10353bf5}
 #reliefNote:disabled{opacity:1;cursor:default}
+#reliefNote.enemy{background:#44202bf5;color:#ffccb7;border-color:#f6997b}
 #reliefDialog{
  width:min(380px,calc(100vw - 20px));max-width:100%;max-height:calc(100dvh - 18px);overscroll-behavior:contain;
  padding:16px 18px 18px;color:#e5f3ff;background:linear-gradient(145deg,#17374c,#0c2034 56%,#091a2c);
@@ -4182,6 +4183,55 @@ function reliefReturn(m,clock){
  m.state='back'
 }
 
+// Only information from the battlefield is used to judge a losing side.
+// Neither a hidden enemy column nor any standing player order is inspected.
+const reliefRules={
+ easy:{delay:5,threshold:.75,margin:1,waves:1,max:5},
+ normal:{delay:3,threshold:.87,margin:1.10,waves:2,max:7},
+ hard:{delay:2,threshold:.94,margin:1.18,waves:2,max:9}
+};
+function reliefStrength(f,i){
+ const t=f.sides[i].troops;
+ let value=0;
+ if(f.road){
+  // Wounded models still shoot. The remaining hit points affect how long
+  // they can keep shooting. Compare both sides by the same measure.
+  for(const u of f.road.units){
+   if(u.side!==i||u.hp<=0)continue;
+   const weight=u.type==='tank'?1.48:u.type==='scout'?.87:1;
+   value+=weight*(.28+.72*Math.min(1,u.hp/u.maxHp))
+  }
+ }else value=t.inf+1.48*t.tank+.87*t.scout;
+ return value*(t.scout&&(t.inf||t.tank)?1.08:1)
+}
+function reliefNeed(f,sideIndex,clock,level='normal'){
+ if(!f||f.done!=null||!f.sides[0].n||!f.sides[1].n||f.road?.elapsed>=75)return null;
+ const rule=reliefRules[level]||reliefRules.normal;
+ const last=f.botRelief?.[sideIndex],waves=last?.waves||0;
+ if(clock-f.start+1e-6<rule.delay||waves>=rule.waves||last&&clock-last.at<16)return null;
+ const ours=reliefStrength(f,sideIndex),enemy=reliefStrength(f,1-sideIndex);
+ if(!(ours>0&&ours<enemy*rule.threshold))return null;
+ const need=Math.min(rule.max,Math.max(1,Math.ceil((enemy*rule.margin-ours)/1.16)));
+ return {need,urgency:1-ours/enemy,waves}
+}
+function reliefSent(f,sideIndex,clock){
+ const history=f.botRelief??={};
+ history[sideIndex]={at:clock,waves:(history[sideIndex]?.waves||0)+1}
+}
+function reliefMix(stock,limit,need){
+ const sent={inf:0,tank:0,scout:0};
+ let remaining=Math.max(0,Math.floor(Math.min(limit,need)));
+ const order=['tank','inf','scout','inf','tank','inf'];
+ while(remaining){
+  const before=remaining;
+  for(const type of order){
+   if(remaining&&sent[type]<stock[type]){sent[type]++;remaining--}
+  }
+  if(before===remaining)break
+ }
+ return sent
+}
+
 // Strategic distance uses the same local projection as travel() and trip().
 // Compare both moving trajectories at the same instant, including between ticks.
 function fieldContact(towns,a,b,clock,dt=1){
@@ -5548,7 +5598,7 @@ function recall(u){
 function incoming(t){return lineup().filter(u=>healthy(u)&&u.transfer?.to===t.id&&!u.transfer.relief)}
 function danger(t){return own(t)&&!!(t.battle||incoming(t).some(u=>u.side))}
 function soloMarchVisible(t,u){
- if(u.transfer?.field)return false;
+ if(u.transfer?.field||u.transfer?.relief)return false;
  if(!u.side)return true;
  const guard=garrison(t,0);
  if(!own(t))return false;
@@ -5761,7 +5811,7 @@ function warStep(dt){
    if(!t.work){t.fort++;t.wall=fortMax(t);logEvent(t,t.name+' · укрепления ур. '+t.fort,true)}
   }
   t.quiet+=dt;if(t.quiet>12&&t.fort)t.wall=Math.min(fortMax(t),t.wall+dt*3);
-  if(!own(t)&&w.started&&garrison(t).length<t.limit){
+  if(!own(t)&&w.started&&soloEnemyStrength(t)<t.limit){
    t.restock-=dt;
    if(t.restock<=0){t.restock=54;levy(sim,t,garrison(t).length===0?'inf':w.wave%2?'scout':'inf');warDirty=true}
   }
@@ -6875,7 +6925,7 @@ function showLevels(){
  for(const b of $('botCount').children)b.setAttribute('aria-pressed',String(b.dataset.net==='count:'+botSetup.count));
  $('freeSeats').textContent=['','Ещё 2 места для друзей','Ещё 1 место для друга','Все места заняты'][botSetup.count];
  if(net.mode==='bots')$('joinNote').textContent=botHints[botSetup.level];
- if(net.mode==='pair')$('joinNote').textContent='Удерживайте вместе 3 города 45 секунд. Выделите отряды, нажмите «В поход» и щёлкните правой кнопкой по Веге. В бою на дороге выделяйте бойцов рамкой. Правый клик по земле — идти, по врагу — атаковать. Нажмите «Подкрепление», чтобы вызвать помощь из Львова.';
+ if(net.mode==='pair')$('joinNote').textContent='Удерживайте вместе 3 города 45 секунд. Выделите отряды, нажмите «В поход» и щёлкните правой кнопкой по Веге. При угрозе поражения на дороге боты сами высылают подкрепление. Можно и самому вызвать помощь из Львова кнопкой «Подкрепление».';
  if($('addBotHint'))$('addBotHint').textContent=botHints[botSetup.level]
 }
 function modeNet(op){
@@ -7132,6 +7182,7 @@ function netDialog(kind){
   html+='<p><b>Туман войны.</b> Вы видите то же, что и ваши союзники. Знак «?» на карте означает, что численность врага неизвестна. «≥5» означает, что замечено как минимум пять бойцов. Гарнизон вашего или союзного города замечает вражескую колонну за 5 секунд до её прибытия, а с разведчиками — за 10 секунд. Пустой город не предупредит об атаке.</p>';
   html+='<p><b>Разведка.</b> Отправьте разведчиков вперёд по улице. Они видят отряды на расстоянии до 245 м, а пехоту в домах и засадах замечают с дистанции до 110 м. После выстрела позиция стрелка видна 3 секунды в пределах обзора. Когда враг исчезнет, прикажите разведчикам осмотреть район.</p>';
   html+='<p><b>Подкрепление в поле.</b> Во время встречного боя нажмите R или «Подкрепление». Выберите город и состав колонны. Отсчёт над полем покажет время в пути. Свои войска можно выделить сразу после прибытия. Бойцы союзного бота действуют сами. Выжившие из подкрепления вернутся в гарнизон. Если бой завершится раньше, колонна развернётся в пути.</p>';
+  html+='<p><b>Помощь союзника.</b> Боты сравнивают численность, состав и здоровье отрядов в бою на дороге. Если их сторона уступает, они высылают свободных бойцов из своих городов. Пока помощь в пути, новая колонна автоматически не выйдет. Колонну союзника видно сразу, а вражеское подкрепление появится при вступлении в бой.</p>';
   html+='<p><b>Встречный бой.</b> Если противники одновременно оказываются на одном участке пути, колонны останавливаются и открывают огонь. Нажмите на схватку на карте или «Смотреть бой». При слежении за отрядом бой откроется сам. В открытом бою выберите бойцов кликом или рамкой. Shift меняет состав группы, Ctrl+A выбирает всех ваших бойцов. Правой кнопкой укажите место или цель. На телефоне коснитесь своего бойца, затем земли или врага. «Стоп» оставляет бойцов на месте под прикрытием их огня, «Автобой» возвращает автоматическое управление выбранной группе. Через 75 секунд затяжной бой переходит в автоматическую атаку. Кнопка «К карте» вернёт обзор. Победители продолжат путь. Танки сильнее на открытой местности, а разведка усиливает огонь смешанного отряда.'+(isPair()?' В начале партии отправьте отряд из Киева в Вегу, чтобы встретить дозор.':'')+'</p>';
   html+='<p><b>Казармы.</b> Выберите портрет и нажмите «Нанять». Через 5 секунд отряд выйдет на улицу. Можно поставить в очередь три заказа. Выделите нужные отряды и нажмите «В поход» или «Карта». Щёлкните правой кнопкой по городу, а на телефоне коснитесь его. Чужой город будет атакован, дружественный получит подмогу. Камера покажет колонну и её вход в город. Кнопка «Не следить» оставит вас на карте. Для движения внутри города укажите улицу правой кнопкой мыши или коснитесь её на телефоне.</p>';
   html+='<p><b>Выбор войск.</b> Нажмите на портрет в гарнизоне для найма или выберите цель на карте и укажите численность отряда. Пехота сильнее в обороне, танки быстрее разрушают стены, разведка быстрее добирается до цели. Кнопка «Смешанный» собирает отряд из разных родов войск.</p>';
@@ -7395,6 +7446,8 @@ function missionLabel(bot){
 // Never present another team's private plan as an observed action.
 function botActivity(bot){
  const s=net.s,id=bot.id;
+ const help=s.relief?.find(m=>m.player===id&&m.state!=='back');
+ if(help)return {title:(help.state==='joined'?'Бой на дороге':help.auto?'Спешит на помощь':'Подкрепление')+' · '+help.n,task:'aid'};
  const fight=s.towns.find(t=>t.battle&&(t.battle.army[id]||t.army[id]));
  if(fight)return {title:(fight.battle.army[id]?'Штурм':'Оборона')+' · '+fight.name,task:fight.battle.army[id]?'attack':'defend'};
  const move=s.marches.find(m=>m.player===id);
@@ -10711,25 +10764,65 @@ function soloSendRelief(c){
   troops[kind]=n;party.push(...group)
  }
  if(!party.length||party.length>30)throw Error('Выберите от 1 до 30 отрядов');
+ const m=soloLaunchRelief(t,f,troops,party);
+ logEvent(t,t.name+' · отправлено на помощь в поле ×'+m.n+' · '+(m.end-m.start).toFixed(0)+' с');
+ saveNow();
+ return m
+}
+function soloLaunchRelief(t,f,troops,party){
  const time=reliefTravel(t,f,troops);
  const id=sim.reliefSerial=(sim.reliefSerial||0)+1;
- const m={id,field:f.id,from:t.id,player:0,troops,n:party.length,start:sim.clock,
+ const m={id,field:f.id,from:t.id,player:t.owner,troops,n:party.length,start:sim.clock,
   end:sim.clock+time,l:f.l,b:f.b,state:'out'};
+ if(m.player)m.auto=true;
  (sim.relief??=[]).push(m);
  for(const u of party){
   u.transfer={relief:id,to:t.id,departed:m.start,remaining:time,time};
   u.road=[];u.loop=null;u.moving=false;
-  if(u.id===selectID)tracking=false
+  if(!u.side&&u.id===selectID)tracking=false
  }
- logEvent(t,t.name+' · отправлено на помощь в поле ×'+m.n+' · '+time+' с');
- saveNow();
  return m
 }
+// Campaign rivals have separate armies. A reserve stays on its home
+// roster while away, but cannot participate in a raid or defend its city.
+function soloEnemyStrength(t){
+ return sim.foes.filter(u=>u.side===t.owner&&u.city===t.id&&healthy(u)&&(!u.transfer||u.transfer.relief)).length
+}
+function soloEnemyRelief(f){
+ const player=f.sides[1].player;
+ if(!player||sim.relief?.some(m=>m.field===f.id&&m.player===player&&m.state==='out'))return;
+ const request=reliefNeed(f,1,sim.clock);
+ if(!request)return;
+ const origins=new Set(sim.foes.filter(u=>u.transfer?.field===f.id).map(u=>u.city));
+ const options=[];
+ for(const t of sim.towns){
+  if(t.owner!==player||t.battle)continue;
+  const guard=garrison(t);
+  if(guard.length<2)continue;
+  // Keep defenders in place when they can already see a raid approaching.
+  const sight=guard.some(u=>u.type==='scout')?10:5;
+  if(incoming(t).some(u=>!u.side&&!u.transfer.field&&u.transfer.remaining<=sight))continue;
+  const stock={inf:0,tank:0,scout:0};
+  for(const u of guard)stock[u.type]++;
+  const troops=reliefMix(stock,guard.length-1,request.need);
+  guard.sort((a,b)=>b.hp/maxLife(b)-a.hp/maxLife(a)||a.id-b.id);
+  const party=soloReliefKinds.flatMap(k=>guard.filter(u=>u.type===k).slice(0,troops[k]));
+  if(party.length)options.push({t,troops,party,eta:reliefTravel(t,f,troops)})
+ }
+ options.sort((a,b)=>origins.has(a.t.id)-origins.has(b.t.id)||a.eta-b.eta||b.party.length-a.party.length||a.t.id-b.t.id);
+ const best=options[0];
+ if(!best)return;
+ if(!f.road)soloRoadEnter(f,false);
+ if(!f.road)return;
+ soloLaunchRelief(best.t,f,best.troops,best.party);
+ reliefSent(f,1,sim.clock);
+ warDirty=true
+}
 function soloReliefParty(m){
- return sim.units.filter(u=>u.transfer?.relief===m.id&&healthy(u))
+ return (m.player?sim.foes:sim.units).filter(u=>u.side===m.player&&u.transfer?.relief===m.id&&healthy(u))
 }
 function soloReliefJoin(m,f){
- const side=f.sides.find(s=>s.player===0);
+ const side=f.sides.find(s=>s.player===m.player);
  m.state='joined';
  for(const u of soloReliefParty(m)){
   u.transfer.field=f.id;
@@ -10739,7 +10832,8 @@ function soloReliefJoin(m,f){
   const model=f.road.units.at(-1);
   model.relief=true;model.born=f.road.elapsed
  }
- logEvent(sim.towns[m.from],'Подкрепление из гарнизона «'+sim.towns[m.from].name+'» вступило в бой · +'+m.n)
+ if(m.player)logEvent(sim.towns[f.to],'У противника подкрепление в поле · +'+m.n);
+ else logEvent(sim.towns[m.from],'Подкрепление из гарнизона «'+sim.towns[m.from].name+'» вступило в бой · +'+m.n)
 }
 function soloReliefCasualty(u){
  const m=sim.relief.find(v=>v.id===u.transfer.relief);
@@ -10758,14 +10852,29 @@ function soloReliefEnd(f){
  let joined=0;
  for(const m of sim.relief||[]){
   if(m.field!==f.id||m.state==='back')continue;
-  if(m.state==='joined')joined+=m.n;
-  else logEvent(sim.towns[m.from],'Бой завершён · подкрепление возвращается в гарнизон');
+  if(!m.player){
+   if(m.state==='joined')joined+=m.n;
+   else logEvent(sim.towns[m.from],'Бой завершён · подкрепление возвращается в гарнизон')
+  }
   soloReliefTurn(m)
  }
  return joined
 }
 function soloReliefHome(m){
  const source=sim.towns[m.from];
+ if(m.player){
+  const home=source.owner===m.player?source:sim.towns.filter(t=>t.owner===m.player)
+   .sort((a,b)=>!!a.battle-!!b.battle||trip(source,a)-trip(source,b))[0];
+  for(const u of soloReliefParty(m)){
+   u.transfer=null;
+   if(!home){u.hp=0;continue}
+   u.city=home.id;
+   if(home.battle)deploy(u,home);
+   else{u.x=0;u.y=-35*garrison(home).length;u.yaw=Math.PI}
+  }
+  warDirty=true;
+  return true
+ }
  const home=own(source)?source:closestHome(source);
  if(!home)return false;
  for(const u of soloReliefParty(m)){
@@ -10818,12 +10927,12 @@ function soloRoadAdd(f,u){
  const model=f.road.units.at(-1);
  model.hp=Math.max(.01,model.maxHp*Math.min(1,u.hp/maxLife(u)))
 }
-function soloRoadEnter(f){
+function soloRoadEnter(f,save=true){
  if(f.road||f.done!=null)return;
  const live=lineup().filter(u=>u.transfer?.field===f.id&&healthy(u));
  if(!live.some(u=>!u.side))return;
  for(const u of live)soloRoadAdd(f,u);
- saveNow()
+ if(save)saveNow()
 }
 function soloFieldJoin(wave,dt){
  for(const f of sim.fields||[]){
@@ -10909,7 +11018,10 @@ function soloFieldRound(f,units){
   f.sides.forEach((s,i)=>soloFieldLosses(f,s,losses[i],units))
  }
  const [ours,theirs]=f.sides;
- if(ours.n&&theirs.n)return;
+ if(ours.n&&theirs.n){
+  soloEnemyRelief(f);
+  return
+ }
  f.done=sim.clock;f.winner=ours.n?0:theirs.n?1:-1;
  const returning=soloReliefEnd(f);
  for(const u of units)if(u.transfer?.field===f.id)delete u.transfer.field;
@@ -10951,7 +11063,7 @@ function soloIntercept(){
  if(sim.war.result||marchMapState())return;
  for(const u of sim.foes){
   const tx=u.transfer;
-  if(!tx||tx.field||!healthy(u))continue;
+  if(!tx||tx.field||tx.relief||!healthy(u))continue;
   const home=sim.towns[tx.to],dest=sim.towns[u.city];
   if(!own(home)||home.battle||!soloMarchVisible(home,u))continue;
   const guards=garrison(home,0).filter(freeUnit);
@@ -11307,7 +11419,7 @@ const roadBattleLayer=(()=>{
   const eta=Math.max(1,Math.ceil(m.end-clock));
   const count=(back?'↩ ':'+')+m.n;
   const extra=trip.length>1?(short?' / ':' · ещё ')+(trip.length-1):'';
-  const label=(short?'':(from?.name||'')+'  ')+count+extra;
+  const label=(m.auto?(short?'Бот ':width>=375?'Союзник · ':'Бот · '):'')+(short?'':(from?.name||'')+'  ')+count+extra;
   const text=eta+' с';
   g.save();g.translate(left,y);g.lineJoin=g.lineCap='round';
   box(g,0,-h/2,width,h,'#579298d9',8);
@@ -11855,7 +11967,7 @@ const roadBattleLayer=(()=>{
  }
  return (solo,focused)=>{
   const world=solo?sim:net.s,fields=world?.fields||[];
-  const rows=(world?.relief||[]).filter(m=>m.n>0&&(m.state==='out'||m.state==='back'));
+  const rows=(world?.relief||[]).filter(m=>m.n>0&&reliefVisible(m,solo)&&(m.state==='out'||m.state==='back'));
   const active=focused==null?null:fields.find(f=>f.id===focused);
   const time=solo?sim.clock:cityClock;
   roadTargets.length=0;roadCamera=null;
@@ -11876,6 +11988,9 @@ function paintRoadFights(solo,focused){roadBattleLayer(solo,focused)}
 // Field dispatch never changes the tracked march, selected fighters or camera.
 // Only the server (or campaign clock) can turn a travelling column into units.
 const reliefUI={field:null,source:'',options:'',counts:{},pending:false,seen:null,refresh:'',notice:null};
+// Online snapshots are already filtered. A local campaign also holds the
+// opponent's private journeys, which must never feed a friendly ETA or pin.
+function reliefVisible(m,solo){return solo?m.player===0:netSide(m.player)===0}
 const reliefOpen=document.createElement('button'),reliefDialog=document.createElement('dialog');
 const reliefNote=document.createElement('button');
 reliefOpen.id='reliefOpen';reliefOpen.hidden=true;reliefOpen.title='Вызвать подкрепление из города · R';
@@ -11927,7 +12042,7 @@ function rfPreset(src,n){
 function rfUpdate(reset=false){
  const f=roadCurrent();
  if(!f||f.done!=null)return;
- const options=reliefSources(f),moving=(marchWorld().relief||[]).filter(m=>m.field===f.id&&m.state==='out');
+ const options=reliefSources(f),moving=(marchWorld().relief||[]).filter(m=>m.field===f.id&&m.state==='out'&&reliefVisible(m,!net.active));
  const sig=options.map(o=>o.key+o.label).join('|');
  if(reset)reliefUI.source=options.find(o=>!o.reason)?.key||'';
  const src=options.find(o=>o.key===reliefUI.source&&!o.reason);
@@ -11962,7 +12077,7 @@ function rfUpdate(reset=false){
  if(empty)advice='Все ваши свободные войска покинут город. Выжившие вернутся после боя.';
  textTo('rfAdvice',advice);
  $('rfAdvice').classList.toggle('warn',!!(invalid||empty));
- const queue=moving.map(m=>marchWorld().towns[m.from].name+' ×'+m.n+' · '+Math.max(0,Math.ceil(m.end-marchWorld().clock))+' с');
+ const queue=moving.map(m=>(m.auto?'Союзник · ':'')+marchWorld().towns[m.from].name+' ×'+m.n+' · '+Math.max(0,Math.ceil(m.end-marchWorld().clock))+' с');
  textTo('rfQueue',queue.length?'В пути  '+queue.join('   /   '):'');
  rfSend.disabled=busy||!src||!n||invalid;
  rfSend.firstElementChild.textContent=busy?'Отправляем…':!src?'Нет отряда':!n?'Выберите войска':'Отправить · '+n;
@@ -12045,21 +12160,31 @@ function reliefTick(f){
  if(stamp!==reliefUI.refresh||!reliefUI.seen){
   reliefUI.refresh=stamp;
   if(reliefDialog.open)rfUpdate();
-  const arrivals=(world.relief||[]).filter(m=>m.field===f.id&&m.state==='joined');
-  const fresh=arrivals.filter(m=>reliefUI.seen&&!reliefUI.seen.has(m.id));
-  reliefUI.seen=new Set(arrivals.map(m=>m.id));
-  if(fresh.length){
+  const rows=(world.relief||[]).filter(m=>m.field===f.id&&reliefVisible(m,!net.active));
+  const arrivals=rows.filter(m=>m.state==='joined'),out=rows.filter(m=>m.state==='out'&&m.auto);
+  // Learn about opposing reinforcements only from models that have entered
+  // this fight. The viewer has no access to their departure city or ETA.
+  const side=fieldMySide(f),foes=f.road?.units.filter(u=>u.relief&&u.side!==side)||[];
+  const seen=reliefUI.seen;
+  const fresh=arrivals.filter(m=>seen&&!seen.joined.has(m.id));
+  const hostile=foes.filter(u=>seen&&!seen.foes.has(u.key)&&u.hp>0).length;
+  const sent=out.find(m=>!seen||!seen.out.has(m.id));
+  reliefUI.seen={joined:new Set(arrivals.map(m=>m.id)),out:new Set(out.map(m=>m.id)),foes:new Set(foes.map(u=>u.key))};
+  if(fresh.length||hostile){
    const count=fresh.reduce((s,m)=>s+m.n,0);
-   const text=(fresh.length===1?world.towns[fresh[0].from].name:'Подкрепление')+' в бою · +'+count;
+   const where=fresh.length===1?world.towns[fresh[0].from].name:'Подкрепление';
+   const text=hostile?(count?'Наши +'+count+' · Враг +'+hostile:'Подкрепление врага · +'+hostile):
+    (fresh.some(m=>m.auto)?'Союзник в бою · +':where+' в бою · +')+count;
    roadSay(text);
    const mine=fresh.some(m=>m.player===(net.active?net.me:0));
-   reliefUI.notice={text,mine,until:performance.now()+4200}
-  }
+   reliefUI.notice={text,mine,enemy:!!hostile&&!count,until:performance.now()+4200}
+  }else if(sent)roadSay('Союзник выслал помощь · +'+sent.n)
  }
  const note=reliefUI.notice;
- const show=note&&note.until>performance.now()&&!(world.relief||[]).some(m=>m.field===f.id&&m.state!=='joined');
+ const show=note&&note.until>performance.now()&&!(world.relief||[]).some(m=>m.field===f.id&&m.state!=='joined'&&reliefVisible(m,!net.active));
  if(!show){reliefNote.hidden=true;return}
  reliefNote.hidden=false;
+ reliefNote.classList.toggle('enemy',note.enemy);
  const pick=note.mine&&f.road?.elapsed<roadCharge;
  reliefNote.disabled=!pick;
  textTo('reliefNote',note.text+(pick&&W>530?' · Выделить подкрепление':''));
