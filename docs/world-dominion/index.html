@@ -361,6 +361,49 @@ body.inLobby{background:#010918}
 }
 @media(max-width:380px){.lobbyCard{padding:15px}.botChoices button,.modes button{font-size:13px;gap:4px}.capacity{font-size:12px;padding:4px 7px}.network .lobbyCard h2{font-size:19px}}
 @media(max-height:560px) and (max-width:810px){#lobbyNet>.brandLine{display:none}.lobbyCard{max-height:94dvh}}
+#lobbyNet.duelSetup h1{font-size:clamp(56px,6.65vw,112px)}
+.modes [data-net=pairMode]:not(.current){color:#8ee5fe}
+.sidesNet{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.sideCard{display:grid;grid-template-columns:32px 1fr;align-items:center;gap:2px 10px;padding:13px 12px;color:#8adeff;border:1px solid #5acfff75;border-radius:9px;background:linear-gradient(125deg,#114666bf,#082235bf)}
+.sideCard.enemy{color:#ffa295;border-color:#fc887059;background:linear-gradient(125deg,#5b29369c,#241d31b0)}
+.sideCard svg{grid-row:span 2;width:100%;fill:none;stroke:currentColor;stroke-width:2}
+.sideCard svg path+path{fill:currentColor;stroke:none}
+.sideCard strong{font:600 16px 'Segoe UI',sans-serif;letter-spacing:.2px}
+.sideCard span{font-size:14px;color:#e5effb}
+.pairRoster+.pairRoster{margin-top:15px;padding-top:12px;border-top:1px solid #8eb1c14f}
+.sideName{display:flex;gap:4px;align-items:center;justify-content:space-between;color:#9bdaf8}
+.sideName b{border-left:3px solid #73dbff;padding-left:7px;font-size:16px;line-height:1}
+.sideName span{font-size:12px}
+.awayTeam .sideName{color:#ffaca3}
+.awayTeam .sideName b{border-color:#ff938c}
+.pairRoster .rosterLine{border:0;margin-top:8px;padding-top:0}
+.pairRoster .rosterLine small{margin-top:2px}
+.pairRoster .cpuTag{color:#a9c7db}
+.network .botInvite{color:#a7ebff;border-color:#5cc3e580;background-color:#22719942}
+.missionNet b.pairScores{color:#93e2ff}
+#pairMark{color:#ace7ff;font-weight:600;border:1px solid #54849991;letter-spacing:.4px;padding:5px 11px;border-radius:7px;background:#16415e88;white-space:nowrap}
+#pairMark:not([hidden])~.pactBtn #pactNet{max-width:none}
+.pairScores i{font-style:normal;color:#ffada0}
+.pairScores em{font-style:normal;color:#acc5db;margin:0 4px}
+#dialogNet .pairRoster .sideName span{font-size:14px}
+@media(max-width:950px){
+ .sideCard{grid-template-columns:26px 1fr;gap:1px 8px;padding:11px 8px}
+ .modes{gap:2px}
+ .modes button{padding-inline:4px;font-size:13px}
+}
+@media(max-width:380px){
+ .modes button{padding:4px 2px;font-size:12px}
+ .sideCard{grid-template-columns:23px 1fr;gap:1px 6px}
+ .sideCard span{font-size:13px}
+ .missionNet .pairScores+span{max-width:39vw}
+ .network .botInvite{padding-inline:7px}
+}
+@media(max-height:740px){
+ .duelSetup .lobbyCard{padding-block:15px}
+ .duelSetup .modes,.duelSetup #joinNote{margin-block:11px}
+ .duelSetup .botLegend,.duelSetup .sidesNet{margin-top:10px}
+ .duelSetup .mutedBtn{margin-top:3px;min-height:33px}
+}
 
 </style></head>
 <body><canvas id="screen"></canvas><canvas id="overlay" aria-label="Трёхмерная карта мира с переходом к Киеву"></canvas>
@@ -382,11 +425,21 @@ body.inLobby{background:#010918}
  <div class="heroNet"><small>WORLD DOMINION</small><h1>Союзы</h1><p id="modeHero">Объединяйте армии и захватывайте города на общей 3D-карте.</p></div>
  <form class="lobbyCard glass" id="joinNet" autocomplete="off">
  <div class="netHeading"><h2>Сетевая игра</h2><span class="capacity">До 4 участников</span></div>
- <div class="modes"><button type="button" data-net="createMode">Создать</button><button type="button" data-net="botsMode">С ботами</button><button type="button" data-net="joinMode">Войти по коду</button></div>
+ <div class="modes"><button type="button" data-net="createMode">Создать</button><button type="button" data-net="botsMode">С ботами</button><button type="button" data-net="pairMode">2 на 2</button><button type="button" data-net="joinMode">Войти по коду</button></div>
  <label>Позывной<input id="nickNet" placeholder="Например, Александр" maxlength="20" required autocomplete="nickname"></label>
  <label id="labelCode">Код комнаты<input id="codeNet" type="text" autocomplete="off" maxlength="14" placeholder="Код из приглашения"></label>
  <div id="botSetup" hidden>
-  <div class="botLegend">Сколько ботов<span id="freeSeats"></span></div>
+  <div id="pairPreview" class="sidesNet" hidden>
+   <div class="sideCard">
+    <svg viewBox="0 0 40 46" aria-hidden="true"><path d="M20 2 37 8v14Q36 34 20 44 4 34 3 22V8Z"/><path d="m20 9-4 8 4 17 4-17ZM8 13l7 5 2 9-7-6Zm24 0-7 5-2 9 7-6Z"/></svg>
+    <strong>Легион</strong><span>Вы + бот</span>
+   </div>
+   <div class="sideCard enemy">
+    <svg viewBox="0 0 40 46" aria-hidden="true"><path d="M20 2 37 8v14Q36 34 20 44 4 34 3 22V8Z"/><path d="M22 9 10 24h9l-4 13 16-19h-9l6-9Z"/></svg>
+    <strong>Шторм</strong><span>Два бота</span>
+   </div>
+  </div>
+  <div class="botLegend" id="freeLegend">Сколько ботов<span id="freeSeats"></span></div>
   <div id="botCount" class="botChoices" role="group" aria-label="Число ботов">
    <button type="button" data-net="count:1">1</button><button type="button" data-net="count:2">2</button><button type="button" data-net="count:3">3</button>
   </div>
@@ -402,6 +455,7 @@ body.inLobby{background:#010918}
 <section id="matchNet" class="network" hidden>
  <div class="matchBar">
  <button data-net="lobby" title="Вернуться в меню" class="brandLine"><span class="seal"></span><span>WORLD DOMINION</span></button>
+ <span id="pairMark" hidden>2 на 2</span>
  <button class="roomNum" data-net="copy" title="Скопировать ссылку для друзей"><span id="roomNet"></span><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 8V3H3V16H8"/></svg></button>
  <span class="push"></span>
  <span id="moneyNet" title="Казна"></span>
@@ -3870,7 +3924,7 @@ function paintNetMap(){
     pins.push({x,y,w:12,h:12,action:'town'+t.id});
     nsPin(x,y,color,t.capital,selected,active,clock);
     let tag=t.name+' · '+nsCount(t.army);
-    if(t.capital&&playerNet(t.owner)?.bot)tag=t.name+' · бот · '+nsCount(t.army);
+    if(t.capital&&playerNet(t.owner)?.bot)tag=t.name+' · '+(netSide(t.owner)===0?'союзник':'бот')+' · '+nsCount(t.army);
     if(t.capital&&!t.owner)tag=t.name+' · —';
     if(t.battle)tag='⚔ '+t.name+' · '+nsCount(t.battle.army)+' / '+nsCount(t.army);
     if(rally&&!t.battle)tag=t.name+' · сбор '+Math.max(0,Math.ceil(rally.launch-clock))+' с';
@@ -3990,7 +4044,8 @@ const goalHint='Удерживайте 3 из 4 городов в течение
 const heroDefault=$('modeHero').textContent;
 const storageNet={get(k){try{return localStorage.getItem('wd.online.'+k)||''}catch{return ''}},set(k,v){try{localStorage.setItem('wd.online.'+k,v)}catch{}}};
 const netHex=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),i=>i.toString(16).padStart(2,'0')).join('');
-const netColor=id=>['#ffd78a','#66dcff','#86f0ad','#ff8e95','#dba0ff'][id]||'#b3def2';
+const isPair=()=>net.s?.mode==='2v2';
+const netColor=id=>(isPair()?['#ffd78a','#64d9ff','#92efff','#ff8689','#ffb2a2']:['#ffd78a','#66dcff','#86f0ad','#ff8e95','#dba0ff'])[id]||'#b3def2';
 const playerNet=id=>net.s.players.find(p=>p.id===id), selfNet=()=>playerNet(net.me), allyNet=id=>net.s.alliances.find(a=>a.id===id);
 const netClock=()=>net.s?net.s.clock+Math.min(.995,(performance.now()-net.stamp)/1000):0;
 const netCode=x=>x.toUpperCase().replace(/[\s-]/g,'');
@@ -4015,20 +4070,29 @@ function showLevels(){
  for(const b of $('botCount').children)b.setAttribute('aria-pressed',String(b.dataset.net==='count:'+botSetup.count));
  $('freeSeats').textContent=['','Ещё 2 места для друзей','Ещё 1 место для друга','Все места заняты'][botSetup.count];
  if(net.mode==='bots')$('joinNote').textContent=botHints[botSetup.level];
+ if(net.mode==='pair')$('joinNote').textContent='Удерживайте 3 города вместе 45 секунд. Объявите сбор, чтобы позвать напарника в бой.';
  if($('addBotHint'))$('addBotHint').textContent=botHints[botSetup.level]
 }
 function modeNet(op){
- net.mode=op;const join=op==='join',bots=op==='bots';
+ net.mode=op;const join=op==='join',pair=op==='pair',bots=op==='bots'||pair;
  $('labelCode').hidden=!join;$('codeNet').required=join;
  $('botSetup').hidden=!bots;
+ $('botCount').hidden=$('freeLegend').hidden=pair;
+ $('pairPreview').hidden=!pair;
+ $('lobbyNet').classList.toggle('duelSetup',pair);
+ document.querySelector('.heroNet h1').textContent=pair?'Два на два':'Союзы';
  $('nickNet').required=!bots;
  $('nickNet').placeholder=bots?'Командир':'Например, Александр';
- $('primaryNet').textContent=bots?'Начать игру':join?'Войти в комнату':'Создать комнату';
- $('modeHero').textContent=bots?'Сражайтесь с ботами в одиночку или вместе с друзьями. '+goalHint.split('.')[0]+'.':heroDefault;
+ $('primaryNet').textContent=pair?'Начать 2 на 2':bots?'Начать игру':join?'Войти в комнату':'Создать комнату';
+ $('modeHero').textContent=pair?'Вы командуете Киевом, союзный бот — Львовом. Вместе захватывайте города и отражайте атаки «Шторма».':bots?'Сражайтесь с ботами в одиночку или вместе с друзьями. '+goalHint.split('.')[0]+'.':heroDefault;
  $('joinFail').textContent='';
  $('joinNote').textContent=join?'Введите код приглашения. Чтобы вернуться на своё место, используйте тот же браузер.':'Вы получите код и ссылку для друзей. Начать можно одному.';
  showLevels();
- for(const o of ['create','bots','join']){
+ const prev=join?net.roomLink||storageNet.get('last'):storageNet.get(pair?'last2v2':'last');
+ net.resumeCode=prev;
+ $('continueNet').hidden=!(prev&&storageNet.get('key.'+prev));
+ $('continueNet').textContent=pair?'Продолжить 2 на 2':'Вернуться в '+formatCode(prev);
+ for(const o of ['create','bots','pair','join']){
   const b=document.querySelector('[data-net="'+o+'Mode"]');
   b.classList.toggle('current',op===o);b.setAttribute('aria-pressed',String(op===o))
  }
@@ -4036,11 +4100,9 @@ function modeNet(op){
 function lobbyReady(){
  const match=location.hash.match(/^#room=([A-Z2-9]{10})$/i),code=match?.[1]?.toUpperCase()||'';
  $('codeNet').value=code;$('nickNet').value=storageNet.get('nick');
- const prev=storageNet.get('last');
- if(prev&&storageNet.get('key.'+prev)&&(!code||code===prev)){
-   $('continueNet').hidden=false;$('continueNet').textContent='Вернуться в '+formatCode(prev)
- }
- modeNet(code?'join':new URLSearchParams(location.search).get('mode')==='bots'?'bots':'create');$('lobbyNet').hidden=false
+ net.roomLink=code;
+ const mode=new URLSearchParams(location.search).get('mode');
+ modeNet(code?'join':mode==='2v2'?'pair':mode==='bots'?'bots':'create');$('lobbyNet').hidden=false
 }
 const seal=$('logo').querySelector('svg').outerHTML;
 for(let el of document.querySelectorAll('.seal'))el.innerHTML=seal;
@@ -4055,23 +4117,28 @@ async function rpcNet(data){
 }
 async function enterNet(again=false){
  if(net.busy)return;
- const bots=!again&&net.mode==='bots';
- const op=again?'sync':bots?'create':net.mode,code=again?storageNet.get('last'):netCode($('codeNet').value),name=$('nickNet').value.trim()||(bots?'Командир':'');
+ const pair=!again&&net.mode==='pair',bots=pair||(!again&&net.mode==='bots');
+ const op=again?'sync':bots?'create':net.mode,code=again?net.resumeCode:netCode($('codeNet').value),name=$('nickNet').value.trim()||(bots?'Командир':'');
  let token=op==='create'?netHex(32):storageNet.get('key.'+code)||netHex(32);
  if(op==='join'&&/^[A-Z2-9]{10}$/.test(code))storageNet.set('key.'+code,token);
  net.busy=true;$('primaryNet').disabled=true;$('joinFail').textContent='Подключение…';
  try{
-  let res=await rpcNet({op,name,code,token,...(bots?{bots:botSetup.count,level:botSetup.level}:{})});net.token=token;net.code=res.code;net.me=res.me;
-  storageNet.set('key.'+net.code,token);storageNet.set('last',net.code);
+  const extra=pair?{mode:'2v2',bots:3,level:botSetup.level}:bots?{bots:botSetup.count,level:botSetup.level}:{};
+  let res=await rpcNet({op,name,code,token,...extra});net.token=token;net.code=res.code;net.me=res.me;
+  const fixed=res.state.mode==='2v2';
+  document.querySelector('.roomNum').hidden=fixed;
+  $('pairMark').hidden=!fixed;
+  storageNet.set('key.'+net.code,token);storageNet.set(fixed?'last2v2':'last',net.code);
   storageNet.set('nick',res.state.players.find(x=>x.id===res.me).name);
-  history.replaceState(null,'','#room='+net.code);
+  history.replaceState(null,'',location.pathname+(fixed?'?mode=2v2':res.state.players.some(p=>p.bot)?'?mode=bots':'')+'#room='+net.code);
   net.lobby=false;net.active=true;net.selected=res.state.players.find(x=>x.id===res.me).capital;
   net.from=net.selected;tracking=false;tab='network';roam=false;playing=true;targetCity=-1;order=pickType='';
   sim={version:4,id:net.selected,towns:[],units:[],foes:[]};drawnCity=-1;terrainBuild='';
   document.body.classList.remove('inLobby');$('lobbyNet').hidden=true;$('matchNet').hidden=false;
   ingestNet(res);setView(2);netPoll();
   if(op==='create'&&!bots)netDialog('share');
-  if(bots)tellNet('Удерживайте 3 города в течение 45 секунд. Начните с Рубежа.')
+  if(pair)tellNet(playerNet(2).name+' на вашей стороне. Выберите Рубеж и нажмите «Объявить сбор».');
+  else if(bots)tellNet('Удерживайте 3 города в течение 45 секунд. Начните с Рубежа.')
  }catch(e){$('joinFail').textContent=e.code?e.message:'Не удалось подключиться. Обновите страницу и проверьте интернет.';if(net.active)tellNet(e.message,true)}
  finally{net.busy=false;$('primaryNet').disabled=false}
 }
@@ -4160,28 +4227,38 @@ function drawOnline(){
   for(let e of document.querySelectorAll('[data-deadline]'))e.textContent=minutes(+e.dataset.deadline-netClock())
  }
 }
-function teamOf(p){return p.bot?botRanks[p.level]+' бот':allyNet(p.ally)?.name||'Без союза'}
+function teamOf(p){return allyNet(p.ally)?.name||(p.bot?botRanks[p.level]+' бот':'Без союза')}
 function hasBots(){return net.s.players.some(p=>p.bot)}
 function canAddBot(){return net.me===1&&net.s.players.length<4}
 function goalPanel(){
  const s=net.s,me=selfNet(),won=s.victory,track=s.control;
  const ours=s.towns.filter(t=>!t.capital&&netSide(t.owner)===0);
  const title=won?(won.members.includes(me.id)?'Победа':'Поражение'):'Города · '+ours.length+' / 3';
- let timer=track?(netSide(track.leader)===0?'До победы':track.name)+' '+netTimer(track.until):'Удержать 45 с';
+ const theirs=s.towns.filter(t=>!t.capital&&netSide(t.owner)===1);
+ let timer=track?(netSide(track.leader)===0?'До победы':isPair()?'Шторм':track.name)+' '+netTimer(track.until):'Удержать 45 с';
  $('goalNet').hidden=false;
  $('goalNet').classList.toggle('danger',!!track&&netSide(track.leader)!==0);
- updateBody('goalNet','<b>'+title+'</b><span>'+(won?'Итоги':timer)+'</span>');
+ const lead=isPair()&&!won?'<b class="pairScores">Легион '+ours.length+' <em>·</em> <i>'+theirs.length+' Шторм</i></b>':'<b>'+title+'</b>';
+ if(isPair()&&!won&&!track)timer='3 города · 45 с';
+ updateBody('goalNet',lead+'<span>'+(won?'Итоги':timer)+'</span>');
  let score=won?'<div class="resultNet"><h3>'+title+'</h3><p>'+won.name+' · '+minutes(won.time)+'</p></div>':'';
  const towns=s.towns.filter(t=>!t.capital).map(t=>'<div class="rosterLine"><b>'+t.name+'</b>'+netOwner(t.owner)+'</div>').join('');
  return score+'<p>'+goalHint+'</p>'+(track?'<p>'+track.name+' удерживает три города. До победы '+netTimer(track.until)+'.</p>':'')+towns+
   (won?'<p>Результат сохранён. Вы можете продолжить игру на этой карте.</p>':'')+netBtn('close',won?'Продолжить':'К карте','goldBtn fullNet')+(won?netBtn('exit','В меню','fullNet'):'')
 }
 function netList(){
- return net.s.players.map(p=>'<div class="rosterLine"><div><b>'+badgeNet(p.id,p.name)+(p.id===net.me?' · вы':'')+'</b><small>'+net.s.towns[p.capital].name+' · '+(p.bot?botRanks[p.level]:teamOf(p))+'</small></div><span title="Очки захвата">'+p.score+'<small class="'+(p.bot?'cpuTag':'')+'">'+(p.bot?'БОТ':p.online?'в игре':'офлайн')+'</small></span></div>').join('')
+ const roster=p=>'<div class="rosterLine"><div><b>'+badgeNet(p.id,p.name)+(p.id===net.me?' · вы':'')+'</b><small>'+net.s.towns[p.capital].name+' · '+(p.bot&&isPair()?botRanks[p.level]:teamOf(p))+'</small></div><span title="Очки захвата">'+p.score+'<small class="'+(p.bot?'cpuTag':'')+'">'+(p.bot?'БОТ':p.online?'в игре':'офлайн')+'</small></span></div>';
+ if(!isPair())return net.s.players.map(roster).join('');
+ return net.s.alliances.map(a=>{
+   const us=selfNet().ally===a.id;
+   return '<section class="pairRoster '+(us?'homeTeam':'awayTeam')+'"><div class="sideName"><b>'+a.name+'</b><span>'+(us?'Ваш союз':'Соперники')+'</span></div>'+
+    net.s.players.filter(p=>p.ally===a.id).map(roster).join('')+'</section>'
+ }).join('')
 }
 function netLog(n){return net.s.log.slice(0,n).map(e=>'<div class="netEvent"><time>'+minutes(e.time)+'</time>'+e.text+'</div>').join('')}
 function drawDiplomacy(){
  const me=selfNet(),s=net.s,a=allyNet(me.ally);
+ if(isPair())return netList()+'<p>Составы закреплены на всю партию. Объявите сбор на чужой город, и напарник отправит свободных бойцов. При угрозе вашим городам он может прислать подкрепление.</p>'+netBtn('close','К карте','goldBtn fullNet');
  let html='';
  for(let i of s.invites.filter(i=>i.to===net.me)){
   html+='<div class="invBox">Приглашение в союз «'+allyNet(i.ally).name+'»<div class="nbRow">'+netBtn('accept:'+i.ally,'Принять','goldBtn')+netBtn('decline:'+i.ally,'Отклонить')+'</div></div>'
@@ -4190,10 +4267,11 @@ function drawDiplomacy(){
  else html+='<div class="teamTitle"><h3>'+a.name+'</h3>Глава · '+playerNet(a.leader).name+'</div>';
  html+='<small class="netLabel">КОМАНДИРЫ В КОМНАТЕ</small>';
  for(let p of s.players){
-  let invite=a&&a.leader===net.me&&!p.ally&&!p.bot;
+  let invite=a&&a.leader===net.me&&!p.ally;
   let pending=invite&&s.invites.some(v=>v.ally===a.id&&v.to===p.id);
-  html+='<div class="rosterLine"><div><b>'+netOwner(p.id)+(p.id===net.me?' · вы':'')+'</b><small>'+teamOf(p)+'</small></div>'+(invite?(pending?'Отправлено':netBtn('invite:'+p.id,'Пригласить')):'')+'</div>'
+  html+='<div class="rosterLine"><div><b>'+netOwner(p.id)+(p.id===net.me?' · вы':'')+'</b><small>'+teamOf(p)+'</small></div>'+(invite?(pending?'Отправлено':netBtn('invite:'+p.id,p.bot?'Взять в союз':'Пригласить',p.bot?'botInvite':'')):'')+'</div>'
  }
+ if(s.players.some(p=>p.bot&&!p.ally)&&(!a||a.leader===me.id))html+='<p class="fine">'+(!a?'Создайте союз, чтобы пригласить бота. ':'')+'Свободный бот вступит сразу, если между вами нет боёв и походов друг против друга.</p>';
  if(s.players.length<4)html+=netBtn('share','Позвать друзей в комнату','fullNet');
  if(canAddBot())html+=netBtn('bot','Добавить бота','fullNet cpuInvite');
  if(a)html+=netBtn('leave','Покинуть союз','warnNet');
@@ -4206,14 +4284,17 @@ function netDialog(kind){
  let title={pact:'Союзы',guide:'Правила партии',log:'Сводка',share:'Пригласить друзей',lobby:'Выйти в меню?',bot:'Добавить бота',goal:'Контроль городов'}[kind];
  $('netTitle').textContent=title;
  let html='';
- if(kind==='pact')html=drawDiplomacy();
+ if(kind==='pact'){if(isPair())$('netTitle').textContent='Команды · 2 на 2';html=drawDiplomacy()}
  if(kind==='goal'&&hasBots())html=goalPanel();
- if(kind==='bot')html=canAddBot()?'<p>Бот займёт свободную столицу до конца партии. Его нельзя убрать или пригласить в союз.</p><div class="botLegend">Сложность</div><div class="botChoices" role="group" aria-label="Сложность бота"></div><p id="addBotHint"></p>'+netBtn('spawn','Добавить противника','goldBtn fullNet')+netBtn('close','Отмена','fullNet'):'Свободных мест нет.';
+ if(kind==='bot')html=canAddBot()?'<p>Бот займёт свободную столицу до конца партии. В разделе «Союзы» его можно взять в свою команду.</p><div class="botLegend">Сложность</div><div class="botChoices" role="group" aria-label="Сложность бота"></div><p id="addBotHint"></p>'+netBtn('spawn','Добавить бота','goldBtn fullNet')+netBtn('close','Отмена','fullNet'):'Свободных мест нет.';
  if(kind==='log')html=netLog(30);
  if(kind==='share')html='<p>Для входа другу нужен этот код. В ссылке он уже указан.</p><div class="netKey">'+formatCode(net.code)+'</div><input readonly id="publicRoom" aria-label="Ссылка на комнату" value="'+location.origin+location.pathname+'#room='+net.code+'">'+netBtn('copy','Скопировать ссылку','goldBtn fullNet')+netBtn('close','К карте','fullNet')+'<p class="fine">Участников в комнате · '+s.players.length+' из 4. Для кооперации создайте союз и пригласите друзей после их входа.</p>';
- if(kind==='guide')html='<p><b>1. Соберите команду.</b> Нажмите код комнаты и поделитесь ссылкой. В разделе «Союзы» создайте свой союз и отправьте приглашения.</p><p><b>2. Объявите сбор.</b> Выберите Рубеж на карте и отправьте бойцов. Союзники могут присоединиться за 15 секунд. Колонны прибудут одновременно. Ход боя виден в режиме города.</p><p><b>3. Удержите город.</b> При захвате каждый участник получает 100 очков и 160 монет. Городом управляет лидер штурма. Союзники получают дополнительный доход и могут посылать гарнизоны.</p><p><b>4. Защищайтесь.</b> Столицы неприкосновенны. За остальные города сражаются игроки и вольные гарнизоны. Пополняйте войска и улучшайте стены. Бои проходят автоматически.</p><p>В комнате действует общее время. Когда все отключены, партия приостанавливается. После 7 дней без входа комната удаляется. Ключ вашего места хранится в этом браузере.</p>';
  if(kind==='lobby')html='<p>Ваше место сохранится в этом браузере. Если в комнате остались игроки, партия продолжится.</p><div class="nbRow">'+netBtn('exit','В меню','goldBtn')+netBtn('close','Остаться')+'</div>';
- if(kind==='guide')html='<p><b>Игра с ботами.</b> В меню «Союзы» создатель комнаты может добавить противника, пока есть свободные места. Боты играют каждый за себя. '+goalHint+'</p>'+html;
+ if(kind==='guide'){
+  if(isPair())html='<p><b>1. Действуйте вместе.</b> Вы и '+playerNet(2).name+' играете за «Легион». Ваши города и маршруты отмечены голубым, противники из «Шторма» — красным. '+goalHint+'</p>';
+  else html='<p><b>1. Соберите команду.</b> Поделитесь с друзьями ссылкой на комнату. Создайте союз и пригласите игроков. Рядом со свободным ботом нажмите «Взять в союз». '+(hasBots()?goalHint:'')+'</p>';
+  html+='<p><b>2. Объявите сбор.</b> Выберите чужой город без боя. У союзников будет 15 секунд на присоединение. Если у союзного бота есть свободные отряды, он поддержит сбор. Колонны прибудут одновременно.</p><p><b>3. Удержите город.</b> При захвате каждый участник получает 100 очков и 160 монет. Городом управляет лидер штурма. Союзники получают дополнительный доход и могут присылать подкрепления.</p><p><b>4. Защищайтесь.</b> Столицы неприкосновенны. Пополняйте войска и улучшайте стены в захваченных городах. Бои проходят автоматически.</p><p>Когда все игроки отключены, партия приостанавливается. После 7 дней без входа комната станет недоступна. Ключ вашего места хранится в этом браузере.</p>'
+ }
  if(kind==='share'&&canAddBot())html+=netBtn('bot','Добавить бота','fullNet cpuInvite');
  if(kind==='share'&&s.players.length===4)html='<p>Все места заняты. Сохраните код, чтобы вернуться в партию из этого браузера.</p><div class="netKey">'+formatCode(net.code)+'</div>'+netBtn('close','К карте','goldBtn fullNet');
  let b=$('netDialogBody');delete b.dataset.s;b.innerHTML=html;b.scrollTop=0;
@@ -4233,6 +4314,7 @@ function issuePanel(){
  '<select id="targetNet" aria-label="Город">'+s.towns.map(a=>'<option value="'+a.id+'" '+(a.id===t.id?'selected':'')+'>'+a.name+'</option>').join('')+'</select>';
  if(net.fold)return html;
  let who=t.capital&&!t.owner?'Ожидание игрока':netOwner(t.owner);
+ if(t.owner&&!own&&playerNet(t.owner)?.ally)who=badgeNet(t.owner,playerNet(t.owner).name+' · '+(friend?'союзник':teamOf(playerNet(t.owner))));
  html+='<div class="netSub">'+who+'</div><div class="garrisonNet">'+netScale('Гарнизон',nsCount(t.army))+netScale('Стены',t.wall+' / '+(100*t.fort))+'</div>';
  if(t.battle){
   html+='<div class="conflictNet">'+netScale('Штурм',nsCount(t.battle.army))+statusBar(t.battle.hold,'#ffc879')+netScale('Захват',Math.round(t.battle.hold*100)+'%')+'</div>'
@@ -4247,6 +4329,7 @@ function issuePanel(){
  }
  const hostile=!!t.battle&&netSide(t.battle.attack)!==0&&!friend;
  if(hostile)return html+'<p class="fine">За город сражается другой союз.</p>';
+ if(!cap&&isPair()&&own&&t.capital&&t.army[p.id]&&!s.towns[4].owner&&!s.towns[4].battle&&!s.rallies.length&&!s.marches.some(m=>m.to===4))return html+netBtn('focus:4','Выбрать Рубеж для сбора','fullNet botInvite');
  if(!cap)return html+(own?'<p class="fine">Выберите на карте чужой город для похода.</p>':'<p class="fine">Нет свободных бойцов. Пополните столичный гарнизон.</p>');
  net.n=cl(net.n,1,cap);
  html+='<label class="forceNet">Откуда отправить<select id="fromNet">'+src.map(a=>'<option '+(a.id===net.from?'selected':'')+' value="'+a.id+'">'+a.name+' · '+a.army[p.id]+'</option>').join('')+'</select></label>';
@@ -4261,10 +4344,10 @@ function issuePanel(){
 function renderNet(force=false){
  const s=net.s,p=selfNet();if(!p)return;
  textTo('roomNet',formatCode(net.code));textTo('moneyNet','◆ '+p.cash);
- textTo('pactNet',allyNet(p.ally)?.name||'Союзы');
+ textTo('pactNet',isPair()?'Команды':allyNet(p.ally)?.name||'Союзы');
  let invites=s.invites.filter(i=>i.to===p.id);textTo('pendingNet',invites.length?' '+invites.length:'');
  const actions=s.players.length<4?'<div class="nbRow rosterButtons">'+netBtn('share','Позвать друга')+(canAddBot()?netBtn('bot','+ Бот','cpuInvite','aria-label="Добавить бота"'):'')+'</div>':'';
- updateBody('netPlayers','<div class="netHeading"><b>Участники</b><span>'+s.players.length+' / 4</span></div>'+netList()+actions);
+ updateBody('netPlayers',(isPair()?'':'<div class="netHeading"><b>Участники</b><span>'+s.players.length+' / 4</span></div>')+netList()+actions);
  if(hasBots()){const content=goalPanel();if(net.modal==='goal')updateBody('netDialogBody',content)}
  updateBody('feedNet','<small class="netLabel">СОБЫТИЯ</small>'+netLog(4));
  const panel=$('netOrders');
@@ -4281,7 +4364,8 @@ function renderNet(force=false){
  $('dispatchNet').hidden=!notice;updateBody('dispatchNet',notice);
  for(let a of document.querySelectorAll('.viewNet button'))a.classList.toggle('selected',a.dataset.net===(z>7.6?'near':net.local?'city':'map'));
  let stamp=JSON.stringify([s.players.map(v=>[v.id,v.ally]),s.invites,s.alliances]);
- if(net.modal==='pact'&&stamp!==net.teams){
+ if(net.modal==='pact'&&isPair())updateBody('netDialogBody',drawDiplomacy());
+ else if(net.modal==='pact'&&stamp!==net.teams){
   const value=$('allianceName')?.value;netDialog('pact');if(value&&$('allianceName'))$('allianceName').value=value
  }
  net.teams=stamp;
@@ -4302,7 +4386,7 @@ document.addEventListener('click',async e=>{
  if(key==='solo')return soloLink('solo');
  if(key==='exit'){net.closed=true;clearTimeout(netWait);soloLink('');return}
  if(key==='resume')return enterNet(true);
- if(key==='createMode'||key==='joinMode'||key==='botsMode')return modeNet(key.slice(0,-4));
+ if(['createMode','joinMode','botsMode','pairMode'].includes(key))return modeNet(key.slice(0,-4));
  if(key==='count'){botSetup.count=id;showLevels();return}
  if(key==='level'){botSetup.level=raw;showLevels();return}
  if(key==='spawn'&&canAddBot())return sendNet({type:'addBot',level:botSetup.level});
