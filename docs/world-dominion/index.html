@@ -3164,7 +3164,7 @@ function siteCanShoot(site,target){
 const crewSpeed=42;
 function crewGap(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
 function crewPoint(g){return {x:g.x,y:g.y}}
-function crewRequire(ok,msg){if(!ok)throw new Error(msg)}
+function crewRequire(ok,msg){if(!ok)throw Object.assign(new Error(msg),{crewOrder:true})}
 function crewStop(e,why=''){
  e.task='idle';e.working=e.moving=false;e.path=[];e.progress=0;e.end=why;
  for(const k of ['goal','target','site','workPoint','angle','waiting','started','mask','recheck'])delete e[k]
@@ -3351,6 +3351,161 @@ function engineerProtection(b,g,power){
  cover.hp-=absorbed;
  if(cover.hp<=.00001)b.cover=b.cover.filter(c=>c.hp>.00001);
  return 1-absorbed/power
+}
+
+
+// The campaign and the server make the same choices from the same snapshot.
+// All work, movement and damage go through the normal crew simulation.
+function supportDistance(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+function supportTravel(b,a,dest){
+ if(supportDistance(a,dest)<.25)return 0;
+ const path=cityPath(a,dest,b);
+ if(!path.length)return Infinity;
+ let distance=0,prev=a;
+ for(const q of path){distance+=supportDistance(prev,q);prev=q}
+ return distance/crewSpeed
+}
+function supportBridges(b,town,clock,e,groups,team,crews){
+ const jobs=[];
+ const down=['bridge0','bridge1','bridge2'].filter(id=>b.structures?.[id]?.hp===0);
+ if(!down.length)return jobs;
+ const across=(a,dest)=>dest&&((a.x<=90&&dest.x>=398)||(a.x>=398&&dest.x<=90));
+ const orders=team.filter(g=>across(g,b.tactics?.orders?.[g.key]?.waiting||g.goal));
+ const cutOff=down.length===3||team.some(g=>across(e,g)&&!Number.isFinite(supportTravel(b,e,g)));
+ const split=groups.some(g=>across(e,g));
+ for(const id of down){
+  if(crews.some(u=>u!==e&&u.hp>0&&u.task==='rebuild'&&u.site===id))continue;
+  const site=citySite(town,id),dest=siteApproach(e,site);
+  const travel=supportTravel(b,e,dest);
+  const saved=b.structures[id].downAt+36-clock-6-travel;
+  if(!(saved>1))continue;
+  const near=Math.min(...team.map(g=>Math.abs(g.y-site.y)));
+  const needed=orders.some(g=>Math.abs(g.y-site.y)<335);
+  // Reopen the crossing that relieves the cut-off column, and skip distant
+  // repairs when the automatic rebuild will finish first.
+  const score=(needed||cutOff?300:orders.length?195:split?143:89)+saved*.48-travel*2.3-near*.023;
+  jobs.push({score,cmd:{type:'rebuild',site:id}})
+ }
+ return jobs
+}
+function supportArmor(b,clock,e,team,crews){
+ const jobs=[];
+ for(const g of team){
+  if(g.type!=='tank'||(b.botService?.[g.key]?.next||0)>clock)continue;
+  const damage=crewTankDamage(g);
+  if(damage<.1||crews.some(u=>u.hp>0&&u.task==='repair'&&u.target===g.key))continue;
+  const travel=supportTravel(b,e,g);
+  if(!Number.isFinite(travel))continue;
+  const pct=damage/(g.maxHp||100);
+  const score=55+160*pct+Math.min(15,damage*.6)-travel*2.8;
+  jobs.push({score,cmd:{type:'repair',target:g.key}})
+ }
+ return jobs
+}
+function supportPositions(b,e,team,crews,solo,clock){
+ if((b.cover||[]).filter(c=>c.pid===e.pid&&c.hp>0).length>=3)return [];
+ const sites=(b.cover||[]).filter(c=>c.hp>0);
+ for(const u of crews)if(u.hp&&u.task==='fortify'&&u.workPoint)sites.push({...u.workPoint,invading:u.invading});
+ const exposed=[];
+ for(const g of team){
+  if(g.inside||crewCoverAt(b,g)||sites.some(c=>c.invading===e.invading&&supportDistance(g,c)<=18&&citySight(c,g)))continue;
+  // At deployment the squads are walking in ranks. Build near their line
+  // of contact; do not leave the first emplacement at the entry point.
+  let pos=g;
+  if(g.moving&&g.goal){
+   if(supportDistance(g,g.goal)>85)continue;
+   pos=g.goal
+  }else if(solo&&clock<8&&!g.goal&&Math.abs(g.x)<12){
+   pos={x:0,y:Math.sign(g.y||-1)*Math.max(20,Math.abs(g.y)-(8-clock)*11)}
+  }
+  exposed.push({pos,weight:1+Math.min(6,g.n||1)*.12+(g.type==='tank'?.35:0)})
+ }
+ const jobs=[];
+ for(const {pos} of exposed){
+  const close=exposed.filter(a=>supportDistance(a.pos,pos)<26);
+  const center=close.reduce((p,a)=>({x:p.x+a.pos.x/close.length,y:p.y+a.pos.y/close.length}),{x:0,y:0});
+  for(const point of [center,pos,{x:pos.x,y:pos.y+(solo||!e.invading?-9:9)}]){
+   const p=citySnap(point,b);
+   if((p.x>=80&&p.x<=407)||sites.some(c=>supportDistance(c,p)<25))continue;
+   let benefit=0;
+   for(const a of exposed)if(supportDistance(a.pos,p)<=17&&citySight(p,a.pos))benefit+=a.weight;
+   if(!benefit)continue;
+   const travel=supportTravel(b,e,p);
+   if(!Number.isFinite(travel))continue;
+   const score=49+Math.min(42,benefit*10)-travel*1.25;
+   jobs.push({score,cmd:{type:'fortify',x:p.x,y:p.y}})
+  }
+ }
+ return jobs
+}
+// Record a shared refit interval for one tank formation. Two allied bots
+// cannot rotate onto it every tick and keep a duel running indefinitely.
+function supportBusy(b,town,clock,groups,bot,e,crews){
+ const plan=e.plan;
+ if(e.task==='idle')return false;
+ const peers=crews.filter(u=>u!==e&&u.hp>0&&u.invading===e.invading);
+ const claimed=peers.some(u=>!u.plan&&((e.task==='repair'&&u.target===e.target)||(e.task==='rebuild'&&u.site===e.site)));
+ let release=claimed||e.waiting;
+ if(e.task==='repair'){
+  const g=groups.find(g=>g.key===e.target&&g.invading===e.invading);
+  if(!g||crewTankDamage(g)<=.00001)release=true;
+  if(e.working){
+   plan.firstWork??=clock;
+   if(clock-plan.firstWork>=3)release=true
+  }
+  if(clock-plan.since>14&&!e.working)release=true;
+ }else if(e.task==='rebuild'){
+  if(b.structures?.[e.site]?.hp!==0||!e.working&&supportTravel(b,e,e.goal)+6>=b.structures[e.site].downAt+36-clock)release=true
+ }else if(e.task==='fortify'&&e.moving){
+  const relevant=groups.some(g=>g.invading===e.invading&&!g.inside&&
+   (supportDistance(g,e.workPoint)<54||g.goal&&supportDistance(g.goal,e.workPoint)<18));
+  if(!relevant&&clock-plan.since>=3)release=true
+ }
+ if(!release)return true;
+ engineerOrder(b,town,clock,bot.id,e.invading,groups,{type:'auto'});
+ return false
+}
+function planBotEngineers(b,town,clock,groups,bots,solo=false){
+ for(const bot of bots){
+  const own=groups.find(g=>g.pid===bot.id);
+  if(!own||bot.id<=0)continue;
+  const invading=own.invading;
+  let e=b.engineers?.[bot.id];
+  if(!e){
+   const same=Object.values(b.engineers||{}).some(u=>u.hp&&u.invading===invading&&u.x<0&&Math.abs(Math.abs(u.y)-35)<6);
+   engineerOrder(b,town,clock,bot.id,invading,groups,{type:'deploy'});
+   e=b.engineers[bot.id];
+   if(solo){e.y=-35;e.yaw=Math.PI}
+   if(same)e.x=6
+  }
+  if(e.hp<=0||e.invading!==invading)continue;
+  const plan=e.plan??={next:clock,since:clock};
+  const crews=Object.values(b.engineers);
+  if(supportBusy(b,town,clock,groups,bot,e,crews))continue;
+  if(clock<plan.next)continue;
+  e=b.engineers[bot.id];
+  const team=groups.filter(g=>g.invading===invading);
+  const jobs=[...supportBridges(b,town,clock,e,groups,team,crews),
+   ...supportArmor(b,clock,e,team,crews),...supportPositions(b,e,team,crews,solo,clock)];
+  jobs.sort((a,d)=>d.score-a.score);
+  plan.next=clock+(bot.level==='easy'?3:bot.level==='hard'?1:2);
+  for(const {cmd} of jobs){
+   try{
+    engineerOrder(b,town,clock,bot.id,invading,groups,cmd)
+   }catch(err){
+    // An occupied construction site or a cut route can invalidate this
+    // candidate. Keep the crew available for the next feasible job.
+    if(!err.crewOrder)throw err;
+    continue
+   }
+   plan.since=clock;delete plan.firstWork;
+   if(cmd.type==='repair'){
+    const book=b.botService??={},count=(book[cmd.target]?.count||0)+1;
+    book[cmd.target]={count,next:clock+16+Math.min(30,count*3)}
+   }
+   break
+  }
+ }
 }
 
 // Street graph shared by patrols and in-battle manoeuvres.
@@ -4501,9 +4656,10 @@ function skirmish(t,dt){
  b.age+=dt;for(let key of ['guard','power'])b[key]=Math.max(0,b[key]-dt);
  let attackers=garrison(t,b.attack),defenders=garrison(t);
  if(!attackers.length){endFight(t,false);return}
- if((b.orders||b.structures||b.engineers)&&!b.routes)b.routes={}; // Upgrade a saved boulevard order on its first tick.
+ // Bot support alone must not switch the armies out of their automatic ranks.
+ if((b.orders||b.structures||b.engineers?.[0])&&!b.routes)b.routes={};
  if(b.structures){repairSites(b,b.age);soloRoadChange(t)}
- if(b.engineers)soloEngineerStep(t,dt,[...attackers,...defenders]);
+ if(b.engineers||b.age>=3)soloEngineerStep(t,dt,[...attackers,...defenders]);
  const cleared=!defenders.length&&t.wall<=0;
  let occupation=cleared&&(!b.routes||attackers.some(u=>Math.hypot(u.x,u.y)<=40&&citySight(u,soloGate)));
  b.hold=occupation?Math.min(1,b.hold+dt/9):Math.max(0,b.hold-dt*.48);
@@ -5499,7 +5655,7 @@ function nsFirefight(){
   ctx.restore()
 }
 function paintNetBattle(){
-  targets=[];
+  nsLocal.tagBoxes=[];targets=[];
   const t=net.s?.towns?.[sim.id];if(!t||z<5||z>7.6)return;
   const b=t.battle,compact=W<740,boxes=[],bounds=b?nsBattleFrame():[6,78,W-6,H-54];
   ctx.save();
@@ -5531,6 +5687,7 @@ function paintNetBattle(){
     const pin=b?cityPt(u.x-3.3*u.scale,below?1:6.9*u.scale,u.y+u.dir*5*u.scale):cityPt(u.x,7,u.y);
     tag3d(pin,label,netColor(g.pid),b?cl(g.health/g.capacity):-1,below)
   }
+  nsLocal.tagBoxes=boxes;
   ctx.restore()
 }
 
@@ -5569,7 +5726,7 @@ function showLevels(){
  for(const b of $('botCount').children)b.setAttribute('aria-pressed',String(b.dataset.net==='count:'+botSetup.count));
  $('freeSeats').textContent=['','Ещё 2 места для друзей','Ещё 1 место для друга','Все места заняты'][botSetup.count];
  if(net.mode==='bots')$('joinNote').textContent=botHints[botSetup.level];
- if(net.mode==='pair')$('joinNote').textContent='Союзник сам выбирает цели и помогает в обороне. Для победы удерживайте вместе 3 города 45 секунд.';
+ if(net.mode==='pair')$('joinNote').textContent='Боты сами отправляют инженеров на помощь своим войскам. Для победы удерживайте вместе 3 города 45 секунд.';
  if($('addBotHint'))$('addBotHint').textContent=botHints[botSetup.level]
 }
 function modeNet(op){
@@ -5811,7 +5968,7 @@ function netDialog(kind){
   if(isPair())html='<p><b>1. Действуйте вместе.</b> Вы и '+playerNet(2).name+' играете за «Легион». Напарник сам выбирает цели и помогает отражать атаки. Если для штурма не хватает сил, он может прислать бойцов без сбора. Ваши маршруты отмечены голубым, противники из «Шторма» — красным. '+goalHint+'</p>';
   else html='<p><b>1. Соберите команду.</b> Поделитесь с друзьями ссылкой на комнату. Создайте союз и пригласите игроков. Рядом со свободным ботом нажмите «Взять в союз». '+(hasBots()?goalHint:'')+'</p>';
   html+='<p><b>Выбор войск.</b> Нажмите на портрет в гарнизоне для найма или выберите цель на карте и укажите численность отряда. Пехота сильнее в обороне, танки быстрее разрушают стены, разведка быстрее добирается до цели. Кнопка «Смешанный» собирает отряд из разных родов войск.</p>';
-  html+='<p><b>Бой в городе.</b> Нажмите «Смотреть бой», затем «Весь город». Левой кнопкой выделите свои отряды по одному или рамкой. Для изменения выбора удерживайте Shift. Ctrl+A выбирает всех, Esc снимает выделение.</p><p><b>Манёвр.</b> Правой кнопкой укажите улицу или противника. На телефоне коснитесь отряда, затем цели. Обычный приказ ведёт к ближайшей улице. Дома перекрывают огонь. Когда два отряда стреляют по общей цели с разных сторон, оба наносят на 25% больше урона. Для захвата нужно занять площадь у штаба.</p><p><b>Гарнизон.</b> Выберите пехоту, нажмите «Занять дом» и укажите бирюзовую метку. Один отряд займёт дом и откроет огонь из окон по врагам в пределах видимости. В укрытии урон снижается на 40%. Чтобы выйти, отдайте приказ идти на улицу.</p><p><b>Разрушения.</b> Выберите танки, нажмите «Разрушить» и укажите оранжевую метку дома или моста. Уцелевшие бойцы покинут руины. Мост восстановится через 36 игровых секунд, дома — после боя. Метки других районов доступны в режиме «Весь город».</p><p><b>Инженеры.</b> Нажмите на жёлтую каску. В каждом бою у вас одна бесплатная бригада. Она не участвует в захвате и может погибнуть под огнём рядом с боевыми частями.</p><p><b>Танк.</b> Выберите свою или союзную машину. Бригада следует за ней и восстанавливает 18 очков прочности в секунду. Возле целой машины инженеры ждут первого попадания. Потерянную технику восстановить нельзя.</p><p><b>Мост.</b> Укажите разрушенную переправу. Инженеры доберутся до своего берега и откроют путь за 6 секунд работы.</p><p><b>Укрепить.</b> Нажмите на улицу. Через 4 секунды работы бригада построит укрытие. В радиусе 18 м свои и союзные войска получают на 35% меньше урона, пока держится защита. Можно иметь до трёх позиций. «Стоп» отменяет работу.</p><p><b>Камера.</b> Нажмите «К отряду», чтобы следить за ним. Ctrl+Пробел переключает обзор. Вращайте колёсико для масштаба, удерживайте правую кнопку для перемещения. Зажмите колёсико или Alt и левую кнопку для поворота. «Автобой» возвращает выбранные отряды под управление компьютера.</p>';
+  html+='<p><b>Бой в городе.</b> Нажмите «Смотреть бой», затем «Весь город». Левой кнопкой выделите свои отряды по одному или рамкой. Для изменения выбора удерживайте Shift. Ctrl+A выбирает всех, Esc снимает выделение.</p><p><b>Манёвр.</b> Правой кнопкой укажите улицу или противника. На телефоне коснитесь отряда, затем цели. Обычный приказ ведёт к ближайшей улице. Дома перекрывают огонь. Когда два отряда стреляют по общей цели с разных сторон, оба наносят на 25% больше урона. Для захвата нужно занять площадь у штаба.</p><p><b>Гарнизон.</b> Выберите пехоту, нажмите «Занять дом» и укажите бирюзовую метку. Один отряд займёт дом и откроет огонь из окон по врагам в пределах видимости. В укрытии урон снижается на 40%. Чтобы выйти, отдайте приказ идти на улицу.</p><p><b>Разрушения.</b> Выберите танки, нажмите «Разрушить» и укажите оранжевую метку дома или моста. Уцелевшие бойцы покинут руины. Мост восстановится через 36 игровых секунд, дома — после боя. Метки других районов доступны в режиме «Весь город».</p><p><b>Инженеры.</b> Нажмите на жёлтую каску. В каждом бою у вас одна бесплатная бригада. Она не участвует в захвате и может погибнуть под огнём рядом с боевыми частями.</p><p><b>Помощь ботов.</b> У каждого бота своя бригада. Она самостоятельно строит укрытия, ремонтирует технику своей команды и восстанавливает мосты, если успевает раньше автоматического ремонта. Занятую вами цель союзник оставит вашим инженерам. После ремонта танка боты делают перерыв в его обслуживании.</p><p><b>Танк.</b> Выберите свою или союзную машину. Бригада следует за ней и восстанавливает 18 очков прочности в секунду. Возле целой машины инженеры ждут первого попадания. Потерянную технику восстановить нельзя.</p><p><b>Мост.</b> Укажите разрушенную переправу. Инженеры доберутся до своего берега и откроют путь за 6 секунд работы.</p><p><b>Укрепить.</b> Нажмите на улицу. Через 4 секунды работы бригада построит укрытие. В радиусе 18 м свои и союзные войска получают на 35% меньше урона, пока держится защита. Можно иметь до трёх позиций. «Стоп» отменяет работу.</p><p><b>Камера.</b> Нажмите «К отряду», чтобы следить за ним. Ctrl+Пробел переключает обзор. Вращайте колёсико для масштаба, удерживайте правую кнопку для перемещения. Зажмите колёсико или Alt и левую кнопку для поворота. «Автобой» возвращает выбранные отряды под управление компьютера.</p>';
   html+='<p><b>2. Объявите сбор.</b> Выберите чужой город без боя. У союзников будет 15 секунд на присоединение. Если у союзного бота есть свободные отряды, он поддержит сбор. Колонны прибудут одновременно.</p><p><b>3. Удержите город.</b> При захвате каждый участник получает 100 очков и 160 монет. Городом управляет лидер штурма. Союзники получают дополнительный доход и могут присылать подкрепления.</p><p><b>4. Защищайтесь.</b> Столицы неприкосновенны. Пополняйте войска и улучшайте стены в захваченных городах. Бои проходят автоматически.</p><p>Когда все игроки отключены, партия приостанавливается. После 7 дней без входа комната станет недоступна. Ключ вашего места хранится в этом браузере.</p>'
   if(hasBots())html+='<p><b>Приказ союзнику.</b> Выберите город и нажмите «Приказ союзнику». Укажите, откуда отправить бойцов и сколько их нужно. В одном отряде до 30 бойцов бота. Вне столицы в гарнизоне останутся хотя бы трое. Из города под угрозой отправлять войска нельзя.</p><p>Для обороны вручную бот оставит на позиции выбранный отряд. В режиме «Авто» бот сам выбирает отряд и пополняет оборону. Подкрепление удерживает позицию 30 секунд после прибытия. Нажмите «Снять приказ», чтобы бот снова действовал сам. Начатые походы продолжатся.</p>';
  }
@@ -6295,14 +6452,27 @@ function soloCanFire(b,u,target){
 // must work even when the player watches another city or the strategic map.
 function soloEngineerGroups(t,troops){
  const b=t.battle;
- return troops.map(u=>({key:String(u.id),pid:u.side,type:u.type,invading:u.side===b.attack,
-  x:u.x,y:u.y,hp:u.hp,maxHp:maxLife(u),inside:b.orders?.[u.id]?.inside}))
+ return troops.map(u=>{
+  const route=b.routes?.[u.id],order=b.orders?.[u.id];
+  return {key:String(u.id),pid:u.side,type:u.type,invading:u.side===b.attack,
+   x:u.x,y:u.y,hp:u.hp,maxHp:maxLife(u),inside:order?.inside,
+   moving:route?!!route.path?.length:!!u.moving,goal:route?.path?.at(-1)||order?.goal}
+ })
 }
 function soloEngineerStep(t,dt,troops){
- const b=t.battle,groups=soloEngineerGroups(t,troops);
+ const b=t.battle,second=Math.floor(b.age+1e-7);
+ const plan=b.age>=3&&second!==b.engineerSecond;
+ if(!plan&&!b.engineers)return;
+ const groups=soloEngineerGroups(t,troops);
+ if(plan){
+  b.engineerSecond=second;
+  const sides=new Set(groups.map(g=>g.pid).filter(pid=>pid>0));
+  if(sides.size)planBotEngineers(b,t.id,b.age,groups,Array.from(sides,id=>({id,level:'normal'})),true)
+ }
+ if(!b.engineers)return;
  const reopened=stepEngineers(b,t.id,b.age,dt,groups,(g,amount)=>{
-  const u=troops.find(v=>String(v.id)===g.key);
-  if(u&&u.side===0&&u.type==='tank'&&available(u))u.hp=Math.min(maxLife(u),u.hp+amount)
+  const u=troops.find(v=>String(v.id)===g.key&&v.side===g.pid&&(v.side===b.attack)===g.invading);
+  if(u&&u.type==='tank'&&available(u))u.hp=Math.min(maxLife(u),u.hp+amount)
  });
  if(reopened)soloRoadChange(t)
 }
@@ -6521,10 +6691,10 @@ function rtsField(){
  if(f){
   const b=currentSitesBattle();
   if(b?.engineers){
-   const pid=net.active?net.me:0,invading=net.active?!!b.army[pid]:b.attack===0;
+   const pid=net.active?net.me:0;
    for(const e of crewModels(b)){
     const {target,site,...g}=e;
-    f.groups.push({...g,supportTarget:target,bridge:site,n:1,scale:.68,mine:g.pid===pid,enemy:g.invading!==invading})
+    f.groups.push({...g,supportTarget:target,bridge:site,n:1,scale:.68,mine:g.pid===pid,enemy:g.side!==0})
    }
   }
  }
@@ -6569,7 +6739,7 @@ function rtsPick(field,x,y){
  for(const g of field.groups){
   const p=rtsScreen(g);if(!p)continue;
   const pixel=Math.hypot(x-p[0],y-p[1]);
-  if(g.type==='eng'&&g.mine&&!cityWide()&&Math.abs(x-p[0])<35&&Math.abs(y-p[1]+27)<11)return g;
+  if(g.type==='eng'&&g.mine&&!cityWide()&&engineerLabelHit(g,x,y))return g;
   if(g.inside&&!cityWide()&&Math.abs(x-p[0])<57&&Math.abs(y-p[1])<12)return g;
   let inside=false;
   if(ground&&!g.inside){
@@ -7550,7 +7720,7 @@ function siegeChoose(f,x,y){
 function siegeBadge(x,y,label,color,hp=-1){
  ctx.save();ctx.font='bold 11px "Segoe UI",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
  const w=Math.ceil(ctx.measureText(label).width*.5)+8;
- x=cl(x,w+4,W-w-4);
+ x=cl(x,w+4,W-w-4);siegeUI.tagBoxes?.push({x,y,w,h:12});
  ctx.beginPath();ctx.roundRect(x-w,y-11,w*2,22,5);
  ctx.fillStyle='#04182df2';ctx.fill();ctx.lineWidth=1.25;ctx.strokeStyle=color;ctx.stroke();
  ctx.fillStyle=color;ctx.fillText(label,x,y-(hp>=0?1:0));
@@ -7658,6 +7828,7 @@ function siegeFire(f,b,time){
  }
 }
 function siegePaint(f,selected){
+ siegeUI.tagBoxes=[];
  const b=currentSitesBattle();if(!b)return;
  const time=net.active?netClock():b.age,wide=cityWide(),town=sim.id;
  const events=new Set(Object.keys(b.structures||{}));
@@ -7709,7 +7880,12 @@ function siegePaint(f,selected){
 }
 function siegeSpectator(){
  if(!net.active||net.lobby||net.modal||!net.local||z<5.03||!currentSitesBattle())return;
- siegePaint({groups:nsLocal.units.map(g=>({...g,enemy:g.side===1}))},[])
+ const b=currentSitesBattle(),groups=nsLocal.units.map(g=>({...g,enemy:g.side!==0}));
+ for(const e of crewModels(b)){
+  const {target,site,...g}=e;
+  groups.push({...g,supportTarget:target,bridge:site,n:1,scale:.68,mine:false,enemy:g.side!==0})
+ }
+ const f={groups};rtsPins.clear();siegePaint(f,[]);paintEngineerHUD(f,[])
 }
 
 // Dynamic geometry only. The encounter owns durability, progress and routing.
@@ -7799,7 +7975,8 @@ function drawEngineerMeshes(b,crews){
   weld(head,.91,s.y+5*S(t*2.6),2)
  }
  function team(u){
-  const a=u.yaw||0,paint=warPaint[u.side]||warPaint[0],working=u.working&&!u.moving;
+  const side=net.active?netSide(u.pid):u.pid;
+  const a=u.yaw||0,paint=warPaint[side]||warPaint[0],working=u.working&&!u.moving;
   const {B,T,L,X,Z}=frame(u.x,u.y,a);
   // Low tracked generator with twin cable reels, a beacon and a service boom.
   B(0,.66,.4,2.17,.73,3.82,paint.shade);
@@ -7822,6 +7999,11 @@ function drawEngineerMeshes(b,crews){
   }
   T(-.89,2.16,-.14,.117,.117,.51,steel);
   T(-.89,2.51,-.14,.19,.15,.24,orange,S(t*12)>.26?4:0);
+  // An autonomous crew carries its own faction's colours above the rig.
+  if(net.active?net.s?.players?.some(p=>p.id===u.pid&&p.bot):u.pid>0){
+   B(-.88,2.43,1.65,.094,3.05,.094,steel);
+   warPennant(g,side,X(-.88,1.65),4.19,Z(-.88,1.65),2.09,a+.45,t)
+  }
   const reach=working?3.3+.35*S(t*3.9):1.4;
   L(.88,1.72,.28,.88,2.87,-.91,.22,steel);
   L(.88,2.87,-.91,.88,2.5,-reach,.19,amber);
@@ -7860,7 +8042,7 @@ function drawEngineerMeshes(b,crews){
   if(!working)return;
   const p=u.workPoint||u.goal||u;
   if(u.task==='fortify'){
-   redoubt(p.x,p.y,u.angle??a,u.side,cl(u.progress),240);
+   redoubt(p.x,p.y,u.angle??a,side,cl(u.progress),240);
   }else if(u.task==='rebuild'){
    span(u)
   }else if(u.task==='repair'){
@@ -7872,7 +8054,7 @@ function drawEngineerMeshes(b,crews){
    weld(x,1.52,z,.86)
   }
  }
- for(const c of b.cover||[])if(c.hp>0)redoubt(c.x,c.y,c.angle||0,net.active?netSide(c.pid):0,1,c.hp);
+ for(const c of b.cover||[])if(c.hp>0)redoubt(c.x,c.y,c.angle||0,net.active?netSide(c.pid):c.pid,1,c.hp);
  for(const u of crews)if(u.hp>0)team(u)
 }
 
@@ -7903,7 +8085,7 @@ function crewModels(b){
  const list=[];
  for(const e of Object.values(b?.engineers||{})){
   if(!e.hp)continue;
-  const g={...e,side:net.active?netSide(e.pid):0};
+  const g={...e,side:net.active?netSide(e.pid):e.pid};
   if(net.active){
    const since=cl(netClock()-e.at,0,.995);
    if(e.moving&&e.path?.length){
@@ -7919,7 +8101,7 @@ function crewModels(b){
 function paintEngineerModels(){
  const b=currentSitesBattle();if(b?.engineers)drawEngineerMeshes(b,crewModels(b))
 }
-function engineerCancel(){engineUI.mode=null;engineUI.pins=[]}
+function engineerCancel(){engineUI.mode=null;engineUI.pins=[];engineUI.ownLabel=null}
 function engineerId(){return net.active?net.me:0}
 function engineerSelected(){return rtsUI.keys.has('eng'+engineerId())}
 function engineerSync(f){
@@ -8061,40 +8243,128 @@ function engineerRing(p,r,col,alpha='14'){
  for(let k=0;k<=40;k++)pts.push(cityPt(p.x+r*C(k*PI/20),.55,p.y+r*S(k*PI/20)));
  rtsPath(pts,col,1.5,[5,4],col+alpha)
 }
+function engineerLabelHit(g,x,y){
+ const q=engineUI.ownLabel;
+ return q?.key===g.key&&Math.abs(x-q.x)<=q.w&&Math.abs(y-q.y)<=q.h
+}
+// Reuse the visible bounding boxes of unit portraits, city badges and controls.
+// A crowded intersection may have several crews repairing different tanks.
+function engineerLabels(f,wide,bounds){
+ const [left,top,right,bottom]=bounds;
+ const boxes=[...(net.active?nsLocal.tagBoxes||[]:targets),...(siegeUI.tagBoxes||[])];
+ for(const g of f.groups){
+  const pin=wide&&rtsPins.get(g.key),point=rtsScreen(g);
+  if(pin)boxes.push({x:pin.x,y:pin.y,w:pin.r+3,h:pin.r+3});
+  if(point)boxes.push({x:point[0],y:point[1],w:10,h:10})
+ }
+ for(const node of [rtsBar,cityDock,$('netInfo'),$('toast'),$('dispatchNet')]){
+  if(!node||node.hidden)continue;
+  const r=node.getBoundingClientRect();
+  if(r.width&&r.height&&r.bottom>top&&r.top<bottom&&r.right>left&&r.left<right)
+   boxes.push({x:r.left+r.width/2,y:r.top+r.height/2,w:r.width/2,h:r.height/2})
+ }
+ const queue=[];
+ function add(p,color,caption,value,name='',key=null){
+  if(!p||p[0]<left-8||p[0]>right+8||p[1]<top-8||p[1]>bottom+8)return false;
+  ctx.save();ctx.font='bold 11px "Segoe UI",sans-serif';
+  const w=Math.ceil(Math.max(ctx.measureText(name).width,ctx.measureText(caption).width)/2)+9,h=name?18:11;
+  ctx.restore();
+  if(right-left<2*w+4||bottom-top<2*h+4)return false;
+  let best=Infinity,q;
+  const step=h+16+(wide?9:0);
+  // Try directly above the model first, then shift beside its pin. Reserve
+  // space before drawing any text so later lines cannot cross another card.
+  for(const dy of [-step,step,0,-step-26,step+26,-step-52,step+52]){
+   for(const dx of [0,-w-25,w+25,-2*w-28,2*w+28]){
+    const x=Math.round(cl(p[0]+dx,left+w+2,right-w-2)),y=Math.round(cl(p[1]+dy,top+h+2,bottom-h-2));
+    const score=(x-p[0])**2+(y-p[1])**2+(y>=p[1]?650:0);
+    if(score>=best||boxes.some(o=>Math.abs(x-o.x)<w+o.w+4&&Math.abs(y-o.y)<h+o.h+4))continue;
+    q={x,y,w,h,p,key,name,color,caption,value};best=score
+   }
+   if(best<=(step+1)**2)break
+  }
+  if(!q)return false;
+  if(key)engineUI.ownLabel=q;
+  queue.push(q);boxes.push(q);return true
+ }
+ function draw(){
+  ctx.save();
+  for(const {x,y,p,color} of queue){
+   const d=Math.hypot(x-p[0],y-p[1]);
+   if(d<33)continue;
+   const from=[p[0]+(x-p[0])*(wide?19:6)/d,p[1]+(y-p[1])*(wide?19:6)/d];
+   rtsPath([from,[x,y]],'#041729c7',2.5);
+   rtsPath([from,[x,y]],color+'ca',1)
+  }
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 11px "Segoe UI",sans-serif';
+  for(const {x,y,w,h,name,caption,value,color} of queue){
+   if(!name){siegeBadge(x,y,caption,color,value);continue}
+   ctx.beginPath();ctx.roundRect(x-w,y-h,w*2,2*h,6);
+   ctx.fillStyle='#061b30f2';ctx.fill();ctx.strokeStyle=color;ctx.lineWidth=1.25;ctx.stroke();
+   ctx.fillStyle=color;ctx.fillText(name,x,y-7.5);
+   ctx.fillStyle='#f2f6ff';ctx.fillText(caption,x,y+5.5);
+   ctx.fillStyle='#314354';ctx.fillRect(x-w+5,y+h-4,2*w-10,2);
+   ctx.fillStyle=color;ctx.fillRect(x-w+5,y+h-4,(2*w-10)*cl(value),2)
+  }
+  ctx.restore()
+ }
+ return {add,draw}
+}
+function crewAffiliation(pid){
+ const owner=net.active&&net.s?.players?.find(p=>p.id===pid);
+ const enemy=net.active?netSide(pid)!==0:pid!==0;
+ const name=net.active?nsShort(nsName(pid),10):sides[pid]||'Гарнизон';
+ return name+' · '+(owner?.bot?(enemy?'вражеский бот':'союзный бот'):(enemy?'враг':'союзник'))
+}
+function crewActionText(g,amount){
+ if(g.waiting)return 'Ждут переправу';
+ if(g.working)return ({repair:'Ремонт танка',fortify:'Стройка',rebuild:'Мост'})[g.task]+' · '+Math.floor(amount*100)+'%';
+ if(g.moving)return ({repair:'К танку',fortify:'К позиции',rebuild:'К мосту'})[g.task]||'Марш';
+ return g.task==='repair'?'У танка':'Инженеры'
+}
 function paintEngineerHUD(f,selected){
+ engineUI.ownLabel=null;
  const b=currentSitesBattle();if(!b?.engineers)return;
  const mode=engineUI.mode,crew=selected.find(u=>u.type==='eng');
  const wide=cityWide(),[l,top,r,bot]=cityCameraFrame();
- const side=net.active?!!b.army[net.me]:b.attack===0;
+ const labels=!mode&&!siegeUI.mode&&engineerLabels(f,wide,[l,top,r,bot]);
+ const fortLabels=[];
  for(const c of b.cover||[]){
   const pos=cityPt(c.x,1,c.y);if(!pos)continue;
-  const good=c.invading===side,col=good?'#81ffc1':'#ff9784';
+  const side=net.active?netSide(c.pid):c.pid,good=side===0;
+  const col=good?'#81ffc1':side===2?'#e0a3ff':'#ff9784';
   if(!wide||mode==='fortify')engineerRing(c,18,col);
-  if(!mode&&!siegeUI.mode&&(crew||selected.some(g=>!g.inside&&crewGap(g,c)<=18))){
+  if(labels&&(crew||selected.some(g=>!g.inside&&crewGap(g,c)<=18))){
    const p=cityPt(c.x+19,3,c.y+4);
-   if(p)siegeBadge(p[0]+(p[0]>pos[0]?29:-29),p[1]+8,(good?'Укрытие':'Враг')+' · '+Math.ceil(c.hp),col,c.hp/240)
+   if(p)fortLabels.push([p,col,(good?'Укрытие':'Враг')+' · '+Math.ceil(c.hp),c.hp/240])
   }else{ctx.fillStyle=col;ctx.fillRect(pos[0]-3,pos[1]-3,6,6)}
  }
- if(!mode&&!siegeUI.mode)for(const g of f.groups){
-  if(g.type!=='eng')continue;
+ if(labels)for(const g of f.groups.filter(u=>u.type==='eng').sort((a,b)=>Number(b.mine)-Number(a.mine)||Number(b.working)-Number(a.working))){
   const p=rtsScreen(g);if(!p)continue;
-  const color=g.enemy?'#ff9c8c':g.mine?'#ffda80':'#80e9ff';
+  const color=g.mine?'#ffda80':g.side===0?'#85f5c5':g.side===2?'#e0a3ff':'#ff9c8c';
   if(g.working&&g.workPoint){
    const w=cityPt(g.workPoint.x,1.7,g.workPoint.y);
    if(w&&g.task==='repair'){
-    rtsPath([p,w],'#77f2de',1.6,[4,3]);siegeBurst(w,12,.6+.25*S(31*cityClock));
+    rtsPath([p,w],g.mine?'#77f2de':color,1.6,[4,3]);siegeBurst(w,12,.6+.25*S(31*cityClock));
    }else if(g.task==='fortify')engineerRing(g.workPoint,18,color)
   }
-  if(g.task==='rebuild'&&g.working){
-   const site=citySite(sim.id,g.bridge),pt=cityPt(site.x,2,site.y);
-   if(pt)siegeBadge(pt[0],pt[1]-15,'Мост · '+Math.floor(g.progress*100)+'%',color,g.progress)
-  }
-  if(!wide&&p[0]>0&&p[0]<W&&p[1]>0&&p[1]<H){
+  const bridge=g.task==='rebuild'&&g.working&&citySite(sim.id,g.bridge||g.site);
+  const span=bridge&&cityPt(bridge.x,2,bridge.y);
+  if(g.mine){
+   if(span)labels.add(span,color,'Мост · '+Math.floor(g.progress*100)+'%',g.progress);
+   if(wide)continue;
    const label=g.working?({repair:'Ремонт',fortify:'Стройка',rebuild:'Мост'})[g.task]+' · '+Math.floor(g.progress*100)+'%':'Инженеры';
-   const y=p[1]-27;
-   siegeBadge(p[0],y,label,color,g.working?g.progress:g.hp/100)
+   labels.add(p,color,label,g.working?g.progress:g.hp/100,'',g.key);
+   continue
   }
+  const pin=wide&&rtsPins.get(g.key);
+  const tank=g.task==='repair'&&f.groups.find(v=>v.type==='tank'&&v.key===(g.supportTarget||g.target));
+  const amount=tank?crewStrength(tank)/100:g.working?g.progress:g.hp/100;
+  const caption=crewActionText(g,amount),name=crewAffiliation(g.pid);
+  const anchor=pin?[pin.x,pin.y]:p;
+  if(!labels.add(anchor,color,caption,amount,name)&&span)labels.add(span,color,caption,amount,name)
  }
+ if(labels){for(const args of fortLabels)labels.add(...args);labels.draw()}
  if(!crew||!mode)return;
  engineUI.pins=[];
  if(mode==='fortify'){
