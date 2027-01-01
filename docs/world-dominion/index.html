@@ -875,6 +875,54 @@ body.cityFromAbove .inCombat #netInfo:not(.fail),body.cityFromAbove.battling #to
  #fogStatus svg{width:13px;height:13px}
 }
 @media(max-width:370px),(max-height:600px){#fogStatus.scouting{display:none}}
+
+body.drilling #crewTools,body.drilling #rtsEngineers,body.drilling [data-siege],body.drilling #fogStatus,body.drilling #feedNet{display:none!important}
+body.drilling #rtsBar #drillMarch,body.drilling #rtsBar #drillHire,#netOrders .hireTroops,#netOrders .openBarracks{background:linear-gradient(#87602d,#61411f);color:#ffefc0;border-color:#dba958bf}
+#netOrders .hireTroops:disabled{filter:grayscale(.65);opacity:.6}
+#netOrders .drillQueue{width:100%;display:grid;grid-column:1/-1;padding:6px 8px;gap:5px;margin-top:7px;background:#06192b;border-color:#448e8e98}
+.drillJob{display:flex;align-items:center;gap:4px;width:100%;font-size:12px;line-height:1.2}
+.drillJob time{margin-left:auto;font-variant-numeric:tabular-nums;color:#7ffadc}
+.drillJob i{width:21px;height:21px;background-size:cover;border:1px solid #c79e5a;border-radius:4px}
+.drillJob i:not(:first-child){filter:saturate(.65);opacity:.72}
+.drillJob span{margin-left:3px;color:#e8f2ff}
+.drillTrack{display:block;height:4px;background:#162f46;overflow:hidden;border-radius:3px}
+.drillTrack span{display:block;width:100%;height:100%;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,#259b9d,#96ffe2)}
+.drillReason{font-size:12px;text-align:center;color:#ffcc91;margin-top:5px;grid-column:1/-1}
+body.drilling #netOrders .unitBook .engraving{aspect-ratio:1.14}
+body.drilling.networkMode #dispatchNet{top:auto;bottom:82px;max-height:71px;overflow:auto}
+body.drilling.networkMode #dispatchNet:not([hidden]):not(:empty)~#netInfo{bottom:162px}
+body.drilling #rtsBar{gap:4px}
+body.drilling #rtsBar #rtsHint{font-size:11px}
+#drillDialog{margin:auto;box-sizing:border-box;width:min(380px,94vw);max-height:84vh;max-height:84dvh;overflow:auto;padding:20px 16px;border:1px solid #5986a0;border-radius:14px;background:linear-gradient(150deg,#103750f8,#07182dfd 53%);color:#f2fbff;font:14px/1.4 'Segoe UI',sans-serif;box-shadow:0 12px 56px #0008}
+#drillDialog::backdrop{background:#03111c99;backdrop-filter:blur(3px)}
+#drillDialog h2{margin:0 28px 4px 0;font:700 19px/1.3 'Segoe UI',sans-serif;color:#ffdf9d}
+#drillDialog p{color:#b4d6e9;margin:0 0 17px}
+#drillDialog .drillClose{position:absolute;top:10px;right:10px;background:none;border:none;font:22px 'Segoe UI';color:#f2ebd2;min-width:31px}
+.drillChoices{display:grid;gap:6px}
+#drillDialog .drillChoices button{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;min-height:43px;border-radius:8px;border:1px solid #5e7d9094;background:#28455b65;color:#f2fbff;font:600 15px/1.3 'Segoe UI',sans-serif}
+#drillDialog .drillChoices button:hover{background:#345974ab}
+.drillChoices b{font-size:13px;color:#97ffe2}
+.drillChoices .attack b{color:#ffb393}
+@media(max-width:739px){
+ body.drilling.networkMode #cityTacticalNav{bottom:157px}
+ body.drilling.networkMode:has(#netOrders .drillQueue) #cityTacticalNav{bottom:187px}
+ body.drilling.networkMode #netInfo{top:145px;bottom:auto!important}
+ body.drilling.networkMode #dispatchNet{top:185px;bottom:auto;max-height:40px;overflow:auto;flex-wrap:nowrap}
+ body.drilling.networkMode:has(#netOrders .garrisonNet) #cityTacticalNav{display:none}
+ body.drilling #netOrders .openBarracks{grid-column:2;grid-row:2}
+ body.drilling #netOrders .drillQueue{margin:0}
+ body.drilling #netOrders .unitBook .engraving{aspect-ratio:1.6}
+ body.drilling #rtsBar #rtsHint{font-size:10px}
+ body.drilling #rtsBar #rtsCopy{max-width:110px}
+ body.drilling #rtsBar #rtsRoster button{width:28px;height:30px}
+ body.drilling #rtsBar button{padding-inline:6px}
+ body.drilling #rtsBar #rtsClear{padding:0}
+}
+@media(max-height:600px){
+ body.drilling.networkMode #cityTacticalNav{bottom:auto;top:111px}
+ body.drilling.networkMode #dispatchNet{bottom:63px;top:auto;max-height:38px}
+}
+
 </style></head>
 <body><canvas id="screen"></canvas><canvas id="overlay" aria-label="Трёхмерная карта мира с переходом к Киеву"></canvas>
 <div id="wrap">
@@ -885,7 +933,7 @@ body.cityFromAbove .inCombat #netInfo:not(.fail),body.cityFromAbove.battling #to
 <div id="toast" class="plate" hidden></div><div id="mapBox" class="plate" hidden><canvas width="340" height="220" id="mini" title="Переход по городу"></canvas><div class="north">С ↑</div></div><main><div id="hint"></div><div id="bar"><nav id="tabs"></nav><div id="tray"></div><div id="dock"></div></div></main>
 <aside id="info" class="plate" hidden><button id="close" aria-label="Закрыть">✕</button><h2>Кампания</h2><p><b>Фронт.</b> Враг действует после «Начать кампанию» или вашего первого штурма. Выберите красный или фиолетовый город, отметьте отряды и нажмите «Атаковать». Цель — захватить все города на карте кампании. Следите за оставшимися колоннами противника.</p>
 <p><b>Бой.</b> Стрельба автоматическая. До четырёх отрядов с каждой стороны ведут огонь одновременно. Щёлкните по метке врага, чтобы сосредоточить огонь. ОЗ — очки здоровья. Каждая способность доступна один раз за бой. Без защитников и стен город перейдёт к нападающим через 9 секунд.</p>
-<p><b>Защита.</b> Нажмите на тревогу слева. Выберите свой город во вкладке «Фронт», стройте укрепления или отправляйте подмогу из другого гарнизона. Кнопка «Резерв» сразу призывает пехоту за 180 монет и 65 еды, если есть место. Укрепления ведут огонь и снижают урон. Во время боя их строительство приостанавливается. Побеждённые отряды восстанавливаются за 42 с. После потери последнего города партия закончится.</p><p><b>Стройка.</b> Выберите здание и участок с плюсом. Нажмите на готовый объект для улучшения. ◆ — монеты, ▰ — сталь, ♨ — еда. Производство общее, энергия у каждого города своя.</p><p><b>Армия.</b> Выберите отряд и укажите точку на дороге. Для патруля задайте вторую точку. «Следить» включает камеру за отрядом. В казармах можно нанять новые отряды. «В город» перемещает отряд между гарнизонами.</p><p><b>Города.</b> В режиме основания щёлкните по территории Украины. Новые города используют игровую планировку на реке. Кнопка со звездой вернёт камеру к выбранному городу.</p>
+<p><b>Защита.</b> Нажмите на тревогу слева. Выберите свой город во вкладке «Фронт», стройте укрепления или отправляйте подмогу из другого гарнизона. Кнопка «Резерв» сразу призывает пехоту за 180 монет и 65 еды, если есть место. Укрепления ведут огонь и снижают урон. Во время боя их строительство приостанавливается. Побеждённые отряды восстанавливаются за 42 с. После потери последнего города партия закончится.</p><p><b>Стройка.</b> Выберите здание и участок с плюсом. Нажмите на готовый объект для улучшения. ◆ — монеты, ▰ — сталь, ♨ — еда. Производство общее, энергия у каждого города своя.</p><p><b>Армия.</b> Нажмите «Найм» и выберите войска. В казармах можно заказать до трёх отрядов подряд. Они выйдут на улицу после подготовки. Выделите войска левой кнопкой мыши или рамкой, затем нажмите правой кнопкой по улице. На телефоне коснитесь отряда, затем улицы. «К отряду» включает слежение, «В поход» отправляет выбранные войска в другой город.</p><p><b>Города.</b> В режиме основания щёлкните по территории Украины. Новые города используют игровую планировку на реке. Кнопка со звездой вернёт камеру к выбранному городу.</p>
 <p>Колесо мыши или жест двумя пальцами меняют масштаб. Перетаскивайте карту, чтобы осмотреться. В городе левая кнопка вращает камеру, правая сдвигает её.</p>
 <p>Клавиши W, A, S, D перемещают камеру в городе. Цифры 1–7 переключают виды.</p>
 <small>СОЮЗЫ И ТЕРРИТОРИИ</small><div id="key"></div><p>Цветные стрелки показывают армии, золотой пунктир — торговлю. Синие метки — ваши отряды. Другие армии на глобусе показывают условную обстановку.</p>
@@ -2779,7 +2827,7 @@ function budget(){
  if(a.type==='farm')food+=6*lev;
  if(a.type==='port')cash+=80*lev
  }}
- if(t.barracks)used+=forces[t.barracks.type][4];
+ if(t.barracks)for(const job of [t.barracks,...(t.barracks.queue||[])])used+=forces[job.type][4];
  return {energy,rank,count}
  });
  for(let u of sim.units)used+=forces[u.type][4];
@@ -2815,15 +2863,7 @@ function removeLot(){if(!own(zone())||sim.war.result==='loss')return;let capacit
  for(let l=a.level;l>=(undo?a.level:1);l--)refund(price(types[a.type],l),undo?1:.5);
  lotIndex=-1;notify(undo?'Строительство отменено':'Участок освобождён');refresh()
 }
-function hire(type){if(!own(zone())||sim.war.result==='loss')return;
- let b=budget(),f=forces[type],t=zone();
- if(!b.rank)return notify('Постройте казармы в этом городе');
- if(t.barracks)return notify('Набор уже идёт');
- if(b.used+f[4]>b.cap)return notify('Недостаточно мест. Постройте жильё.');
- if(sim.units.length+sim.towns.filter(t=>t.barracks).length>=20)return notify('Лимит этой версии — 20 отрядов');
- if(!pay(price(f)))return;
- let duration=10-2*b.rank;t.barracks={type,remaining:duration,time:duration};refresh();notify('Подготовка отряда · '+duration+' с')
-}
+function hire(type){return soloDrillTrain(type)}
 function insideUA(p){
  let ring=shapes.UKR[0],inside=false;
  for(let i=0,j=ring.length-1;i<ring.length;j=i++){
@@ -3083,6 +3123,70 @@ function cityAlong(start,route,travel){
   travel-=d;p=point
  }
  return {x:p.x,y:p.y,path:[]}
+}
+
+
+// Legacy towns and marches store just a head count when their mix is
+// standard. The roster, client and combat resolution all use this split.
+function drillCounts(holder,pid) {
+  const n=holder.army?(holder.army[pid]||0):holder.n;
+  const batch=holder.army?holder.troops?.[pid]:holder.troops;
+  if(batch&&batch.inf+batch.tank+batch.scout===n)return {...batch};
+  const rest=n%6,tank=2*Math.floor(n/6)+(rest>=2)+(rest>=5),scout=Math.floor(n/6)+(rest>=4);
+  return {inf:n-tank-scout,tank,scout};
+}
+
+function drillReserved(t,pid){
+  return t.training?3*t.training.filter(item=>item.pid===pid).length:0;
+}
+
+// t.army and t.troops are the only source of manpower. t.drill simply
+// partitions it into street squads. Legacy orders draw from the original
+// garrison first, preserving freshly trained squads and all surviving routes.
+function drillRoster(t){
+  if(!t||t.battle||t.fog)return [];
+  const groups=[],saved=t.drill||[];
+  const ids=Object.keys(t.army).map(Number).filter(pid=>t.army[pid]>0)
+    .sort((a,b)=>+(b===t.owner)-+(a===t.owner));
+  for(const [row,pid] of ids.entries()){
+    const counts=drillCounts(t,pid);
+    for(const [lane,type] of ['tank','inf','scout'].entries()){
+      let n=counts[type];
+      if(!n)continue;
+      const key='g'+pid+'.'+t.id+'.'+type;
+      for(const g of saved)if(g.pid===pid&&g.type===type&&g.key!==key&&n){
+        const size=Math.min(g.n,n);
+        groups.push({...g,n:size});
+        n-=size;
+      }
+      if(!n)continue;
+      const base=saved.find(g=>g.key===key);
+      groups.push(base?{...base,n}:{key,pid,type,n,x:[0,8.5,-8.5][lane],y:28-row*27});
+    }
+  }
+  return groups;
+}
+
+// Only the route and server time are stored. Sampling at fractional game
+// time animates between syncs without changing the authoritative state.
+function drillGroups(t,clock){
+  return drillRoster(t).map(g=>{
+    const route=g.path||[],speed=g.speed||citySpeed(g.type);
+    const p=cityAlong(g,route,Math.max(0,clock-(g.at||0))*speed);
+    const goal=route.at(-1),prev=route.at(-2)||g,next=p.path[0];
+    const yaw=next?Math.atan2(next.x-p.x,p.y-next.y):goal?
+      Math.atan2(goal.x-prev.x,prev.y-goal.y):(g.yaw||0);
+    return {...g,sx:g.x,sy:g.y,x:p.x,y:p.y,path:p.path,goal:next?goal:undefined,yaw,speed,scale:1,dir:1,moving:p.path.length>0};
+  });
+}
+
+function drillRoute(group,target,clock,departing=false){
+  const {key,pid,type,n,x,y}=group;
+  const path=cityPath(group,target);
+  // Fresh formations leave the barracks at parade pace so the whole
+  // squad can be seen walking out even with a one-second polling interval.
+  const speed=departing?18:citySpeed(type);
+  return {key,pid,type,n,x,y,yaw:group.yaw||0,path,at:clock,speed,...(group.born!=null?{born:group.born}:{})};
 }
 
 // Simulation coordinates (x,y) are (x,z) in the renderer. Entries are on
@@ -3861,9 +3965,7 @@ function economyStep(dt){
   if(t.barracks){
    let r=t.barracks;r.remaining-=dt;
    if(r.remaining<=0){
-    let u=squad(sim.serial++,r.type,t.id,...spawnPoint(t));
-    sim.units.push(freshSoldier(u));if(t.battle)deploy(u,t);t.barracks=null;change=true;if(t.id===sim.id&&tab==='army'&&order==='recruit')selectID=u.id;
-    notify(t.name+' · новый отряд №'+u.id)
+    soloDrillReady(t,r);change=true
    }
   }
  }
@@ -4132,7 +4234,7 @@ function refresh(){if(net.active||net.lobby)return;if(order==='send'&&(!freeUnit
   }
  }else if(tab==='army'){
   if(order==='recruit'){
-   text=groupBox('<b>Найм · '+t.name+'</b><span id="hireInfo" class="desc"></span><div class="row">'+act('back','Назад')+'</div>');
+   text=groupBox('<b>Казармы · '+t.name+'</b><span id="hireInfo" class="desc"></span>'+(t.barracks?'<div class="track"><i id="trainingProgress"></i></div>':'')+'<div class="row">'+act('back','Назад')+'</div>');
    for(let k of Object.keys(forces))text+=card('hire-'+k,k);
   }else{
    text=soloSquads()+groupBox(armyList()+'<div class="desc" id="unitStatus"></div>');
@@ -4157,16 +4259,18 @@ function updateData(){warUpdate();
  [b.cash,b.steel,b.food].forEach((s,i)=>write('p'+i,'+'+s+' / 10 с'));
  write('p3','Энергия');write('p4','Гарнизон');write('unitStatus',unitStatus(u));
  if(a&&$('work')){write('work','Готовность '+Math.floor((1-a.remaining/a.time)*100)+'% · '+Math.ceil(a.remaining)+' с');$('fill').style.width=(1-a.remaining/a.time)*100+'%'}
- write('hireInfo',t.barracks?forces[t.barracks.type][0]+' · осталось '+Math.ceil(t.barracks.remaining)+' с':rank?'Найм за '+(10-2*rank)+' с · свободно '+(b.cap-b.used):'Требуются казармы')
+ const job=t.barracks;
+ write('hireInfo',job?forces[job.type][0]+' · '+Math.ceil(job.remaining)+' с · '+soloDrillCount(t)+'/3':rank?'Найм за '+(10-2*rank)+' с · свободно '+(b.cap-b.used):'Требуются казармы');
+ if(job&&$('trainingProgress'))$('trainingProgress').style.width=(1-job.remaining/job.time)*100+'%'
 }
 function gameHint(){let s=warHint();if(s)return s;
  if(!playing)return 'Пауза · нажмите ▶, чтобы продолжить';
  if(order==='found')return 'Нажмите на свободное место в Украине или выберите город со знаком +';
- if(order==='recruit')return 'Выберите новый отряд · казармы сокращают время найма при улучшении';
+ if(order==='recruit')return zone().barracks?'Подготовка в казармах · в очереди до трёх отрядов':'Выберите отряд. Он выйдет из казарм, когда закончится подготовка.';
  if(order==='send')return 'Выберите город назначения и подтвердите отправку';
  if(tracking)return 'Камера следует за отрядом №'+selectID+' · «Сверху» вернёт обзор города';
  if(tab==='army'&&selected()?.transfer)return 'Отряд переходит в другой город · «Найти» покажет его на карте';
- if(tab==='army'&&z>=5.1&&z<7.52)return (order==='patrol'?'Патруль · укажите вторую точку':'Выберите отряд и нажмите на дорогу для марша')+(W<700?'':' · ПКМ — камера');
+ if(tab==='army'&&z>=5.03)return ['patrol','move'].includes(order)?'Укажите точку на дороге':W<700?'Выберите отряд, затем коснитесь улицы':'ЛКМ или рамка — выделить · ПКМ по улице — марш · Shift — добавить к выбору';
  if(tab==='army')return '«Найти» покажет отряд · «В город» отправит его в другой гарнизон';
  if(tab==='towns')return 'Выберите город на карте или в списке · новые города можно называть';
  if(pickType){let a=types[pickType];return a[0]+' · '+a[6]+' · '+a[4]+' с · энергия '+(a[5]<0?'+':'')+(-a[5])+' · выберите участок с плюсом'}
@@ -4187,6 +4291,7 @@ function findUnit(u){if(!u.transfer&&sim.towns[u.city].battle&&!u.repair)return 
  if(u.transfer){go(2);return}
  if(u.city!==sim.id){sim.id=u.city;reloadCity()}
  setView(6.22);dragX=u.x-20;dragZ=u.y+20;
+ if(freeUnit(u))soloDrillFocus(u);
 }
 function setTab(key){
  if(key==='front')return showFront(urgentTown()?.id??sim.towns.find(t=>!own(t))?.id??sim.id);
@@ -4199,7 +4304,11 @@ function setTab(key){
  if(key==='towns')go(2);
  if(key==='army'){
  let local=sim.units.find(v=>v.city===sim.id&&available(v));if((selected().city!==sim.id||!available(selected()))&&local)selectID=local.id;
- if(selected().city===sim.id&&local)findUnit(selected());else if(!local)notify('В городе нет отрядов. Выберите «Найм» или «В город».')
+ if(selected().city===sim.id&&local)findUnit(selected());
+ else if(!local&&!zone().battle){
+  order='recruit';soloDrillShowGate(zone());
+  notify(budget().rank?'В гарнизоне нет отрядов. Выберите войска для найма.':'Постройте казармы в этом городе.')
+ }
  }
  if(key==='build'&&(z<5.25||z>6.4||routeOffset()))go(5.73);
  refresh()
@@ -4207,7 +4316,7 @@ function setTab(key){
 function routeOffset(){return Math.abs(dragX)>175||Math.abs(dragZ)>200||Math.abs(az)>.35}
 function sendOrder(u){
  if(friendly().length<2)return notify('Сначала основайте второй город во вкладке «Города»');
- order='send';go(2);refresh()
+ soloSentKeys=soloDrillKeys(u);order='send';go(2);refresh()
 }
 function handleAction(key){if(key.startsWith('portrait-')){selectID=+key.split('-')[1];order='';findUnit(selected());refresh();return}
  let [cmd,k]=key.split('-'),u=selected();
@@ -4232,10 +4341,21 @@ function handleAction(key){if(key.startsWith('portrait-')){selectID=+key.split('
    const was=tracking;
    order='';findUnit(u);followAngle=u.yaw;tracking=!was;break
  }
- case 'stop':return stopUnit(u);
+ case 'stop':{
+   const f=soloDrillField();
+   if(f&&freeUnit(u)&&soloDrillMove(f,{type:'stop'},soloDrillKeys(u)))return notify('Марш остановлен');
+   return stopUnit(u)
+  }
  case 'move':case 'patrol':order=cmd;if(tracking||u.city!==sim.id||z<5.2||z>6.75)findUnit(u);break;
  case 'send':return sendOrder(u);
- case 'dispatch':return transfer(u,+$('receiver').value);
+ case 'dispatch':{
+   const id=+$('receiver').value;
+   if(soloSentKeys?.length&&soloSentKeys.includes(String(u.id))){
+    if(!own(sim.towns[id])||!soloDrillDispatch(soloSentKeys,id))notify('Состав гарнизона изменился. Снова выделите отряды.');
+    soloSentKeys=null;return
+   }
+   return transfer(u,id)
+  }
  case 'hire':if(k)return hire(k);tracking=false;tab='army';lotIndex=-1;order='recruit';break
  }
  refresh()
@@ -4302,7 +4422,12 @@ function syncLots(){
 function drawActive(){if(net.active){drawNetActive();return}
  let t=zone();
  t.building.forEach((a,i)=>{if(a&&a.remaining)drawLot(mobile,a.type,...lots[i],1-a.remaining/a.time,a.level)});
- for(let u of lineup())if(u.city===sim.id&&available(u)&&soloFogVisible(t,u)&&!t.battle?.orders?.[u.id]?.inside){if(!t.battle)u.moving=!!u.road.length;drawWarUnit(mobile,u,t,sim.clock,!u.side&&tab==='army'&&selectID===u.id)}
+ for(let u of lineup())if(u.city===sim.id&&available(u)&&soloFogVisible(t,u)&&!t.battle?.orders?.[u.id]?.inside){
+  if(!t.battle)u.moving=!!u.road.length;
+  if(!t.battle&&!u.side&&tab==='army'&&!tracking){
+   nsFieldUnit(mobile,{...u,scale:soloDrillScale(u),pace:sim.clock*(u.type==='inf'?1.6:1)+u.id*.29},t)
+  }else drawWarUnit(mobile,u,t,sim.clock,!u.side&&tab==='army'&&selectID===u.id)
+ }
  drawWarEffects(mobile,t,sim.clock)
 }
 function cityPt(x,y,z0){
@@ -4372,7 +4497,9 @@ function paintGame(){
      }
     }
   }
-  if(tab==='army'){
+  const drill=soloDrillField();
+  if(tab==='army')soloDrillTraining(zone());
+  if(tab==='army'&&!drill){
    let u=selected();
    if(u.city===sim.id&&freeUnit(u)&&!['recruit','send'].includes(order)){
     if(order||!u.road.length)for(let segment of streets)line(segment.map(([x,b])=>cityPt(x,.3,b)),'#7cdbff60',3,[4,6]);
@@ -4382,7 +4509,8 @@ function paintGame(){
     }
    }
   }
-  for(let u of sim.units){
+  if(drill)soloDrillLabels(drill);
+  else for(let u of sim.units){
    if(u.city!==sim.id||!available(u)||zone().battle)continue;
    let sel=tab==='army'&&selectID===u.id;
    let p=cityPt(u.x,2,u.y);if(!p)continue;
@@ -4415,7 +4543,9 @@ function actionAt(x,y){if(net.lobby)return;if(net.active){let v=hitAt(x,y);if(v?
  if(key?.startsWith('fort'))return showFront(id);
  if(key?.startsWith('journey'))return showFront(id);
  if(key?.startsWith('unit')){
-  selectID=id;tab='army';order='';pickType='';lotIndex=-1;refresh();return
+  selectID=id;tab='army';order='';pickType='';lotIndex=-1;
+  const f=soloDrillField();if(f){rtsSync(f);rtsSelect(f.groups.filter(g=>+g.key===id))}
+  refresh();return
  }
  if(z<=4.1){
   if(key?.startsWith('town')){
@@ -4855,7 +4985,7 @@ function buildFort(t){
 }
 function trip(a,b,enemy=false){return Math.ceil((enemy?25:6)+Math.hypot(.65*(a.l-b.l),a.b-b.b)*(enemy?1.8:1.3))}
 function marchTo(u,t,time){
- u.transfer={time,remaining:time,to:t.id};u.road=[];u.loop=null;u.moving=false
+ u.transfer={departed:sim.clock,time,remaining:time,to:t.id};u.road=[];u.loop=null;u.moving=false
 }
 function marchGroup(t,ids){
  if(!t||sim.war.result==='loss')return;
@@ -5156,7 +5286,10 @@ function frontAction(key,k){
  case 'enterown':if(own(t))openTown(t.id);return;
  case 'strike':marchGroup(t,warSelection);return;
  case 'defence':showFront(zone().id);return;
- case 'war':showFront((sim.towns.find(v=>!own(v))||zone()).id);warSelection=[selectID];refresh();return;
+  case 'war':{
+   const chosen=soloDrillKeys(selected()).map(Number);
+   showFront((sim.towns.find(v=>!own(v))||zone()).id);warSelection=chosen;refresh();return
+  }
  case 'choose':{
   let n=+k;if(warSelection.includes(n))warSelection=warSelection.filter(i=>i!==n);
   else if(attackables(t).some(u=>u.id===n))warSelection.push(n);break
@@ -5331,13 +5464,26 @@ function warMap(){
  const map=tab==='front';
  for(let t of sim.towns){
   let arr=soloMarchContacts(t);
-  for(let source of new Set(arr.map(u=>u.city))){
-   const party=arr.filter(u=>u.city===source),u=party[0],m=sim.towns[source],k=1-u.transfer.remaining/u.transfer.time;
+  const waves=new Map();
+  for(const troop of arr){
+   const key=troop.city+'/'+(troop.transfer.departed??troop.transfer.remaining);
+   if(!waves.has(key))waves.set(key,[]);
+   waves.get(key).push(troop)
+  }
+  for(const party of waves.values()){
+   const u=party[0],m=sim.towns[u.city],k=1-u.transfer.remaining/u.transfer.time;
    let color=factionColor[u.side];
    const start=u.side?[mix(m.l,t.l,k),mix(m.b,t.b,k)]:[m.l,m.b];
    let pts=dense([start,[t.l,t.b]],50).map(p=>project(...p));line(pts,'#001524c2',6);line(pts,color,2.5,[7,6]);
    let p=project(mix(m.l,t.l,k),mix(m.b,t.b,k)),end=project(t.l,t.b);if(p&&end){
-    ctx.save();ctx.translate(...p);ctx.rotate(Math.atan2(end[1]-p[1],end[0]-p[0]));ctx.beginPath();ctx.moveTo(10,0);ctx.lineTo(-7,6);ctx.lineTo(-3,0);ctx.lineTo(-7,-6);ctx.closePath();ctx.fillStyle=color;ctx.strokeStyle='#020c18';ctx.lineWidth=2;ctx.stroke();ctx.fill();ctx.restore();
+    if(!u.side&&pts[0]){
+     const troops={inf:0,tank:0,scout:0};
+     for(const v of party)troops[v.type]++;
+     const pos=f=>project(mix(m.l,t.l,f),mix(m.b,t.b,f))||p;
+     drillColumn({player:0,n:party.length,troops},k,pos,Math.max(1,d2(pts[0],end)),color,W<780,[])
+    }else{
+     ctx.save();ctx.translate(...p);ctx.rotate(Math.atan2(end[1]-p[1],end[0]-p[0]));ctx.beginPath();ctx.moveTo(10,0);ctx.lineTo(-7,6);ctx.lineTo(-3,0);ctx.lineTo(-7,-6);ctx.closePath();ctx.fillStyle=color;ctx.strokeStyle='#020c18';ctx.lineWidth=2;ctx.stroke();ctx.fill();ctx.restore()
+    }
     if(z>1.38&&k>.12&&k<.86)marker([p[0],p[1]+17],'×'+party.length+' · '+Math.ceil(u.transfer.remaining)+' с',color,'journey'+t.id,10)
    }
   }
@@ -5367,7 +5513,7 @@ function focusTarget(id){
 
 function botSpace(s,id,t) {
   const incoming=s.marches.reduce((sum,m)=>m.player===id&&m.to===t.id?sum+m.n:sum,0);
-  return Math.max(0,40-(t.army[id]||0)-incoming);
+  return Math.max(0,40-(t.army[id]||0)-incoming-drillReserved(t,id));
 }
 function botDispatch(s,p,t) {
   const allied=id=>id===p.id || !!(id&&p.ally&&s.players.some(v=>v.id===id&&v.ally===p.ally));
@@ -5391,12 +5537,7 @@ function fogWarning(t,m,clock,ours) {
   return watch.length>0&&m.end-clock<=(scouts?10:5);
 }
 function formationCounts(holder,pid) {
-  const n=holder.army?(holder.army[pid]||0):holder.n;
-  const batch=holder.army?holder.troops?.[pid]:holder.troops;
-  if(batch&&batch.inf+batch.tank+batch.scout===n)return {...batch};
-  const rest=n%6, tank=2*Math.floor(n/6)+(rest>=2)+(rest>=5);
-  const scout=Math.floor(n/6)+(rest>=4);
-  return {inf:n-tank-scout,tank,scout};
+  return drillCounts(holder,pid);
 }
 function tacticalGroups(t,clock) {
   const b=t.battle;
@@ -5567,25 +5708,28 @@ function paintNetMap(){
   ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
   // A raised arc distinguishes marches from trade lines. A rally has no
   // moving icon before launch; only the dotted lines to its target are shown.
-  function trace(from,to,pid,n,phase,eta,planning){
+  function trace(from,to,pid,n,phase,eta,planning,march,lane=0){
     const a=towns[from]?.p,b=towns[to]?.p;if(!a||!b||z<1.15)return;
     const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);
     if(len<4||len>W*3)return;
-    const curve=Math.min(50,len*.22),color=netColor(pid),cx=a[0]+dx*.5+dy/len*curve,cy=a[1]+dy*.5-dx/len*curve;
+    const curve=Math.min(50,len*.22)+lane*Math.min(len*.3,53),color=netColor(pid),cx=a[0]+dx*.5+dy/len*curve,cy=a[1]+dy*.5-dx/len*curve;
     const pos=f=>[a[0]*(1-f)**2+2*f*(1-f)*cx+b[0]*f*f,a[1]*(1-f)**2+2*f*(1-f)*cy+b[1]*f*f];
     ctx.save();ctx.beginPath();ctx.moveTo(...a);ctx.quadraticCurveTo(cx,cy,...b);
     ctx.strokeStyle='#05162da6';ctx.lineWidth=planning?3:5;ctx.stroke();
     ctx.setLineDash(planning?[2,7]:[8,6]);ctx.lineDashOffset=-clock*13;
     ctx.strokeStyle=color;ctx.lineWidth=planning?1.6:2.5;ctx.stroke();ctx.restore();
     if(planning)return;
-    const p=pos(phase),q=pos(phase+.02);
-    ctx.save();ctx.translate(...p);ctx.rotate(Math.atan2(q[1]-p[1],q[0]-p[0]));
-    ctx.fillStyle=color;ctx.strokeStyle='#05162d';ctx.lineWidth=2;
-    ctx.beginPath();ctx.moveTo(10,0);ctx.lineTo(-7,6);ctx.lineTo(-4,0);ctx.lineTo(-7,-6);ctx.closePath();ctx.stroke();ctx.fill();ctx.restore();
+    const p=pos(phase);
+    drillColumn(march,phase,pos,len,color,compact,boxes);
     if(phase>.05&&phase<.96&&bubbles.length<10)bubbles.push({p,color,to,text:'×'+n+' · '+Math.max(0,Math.ceil(eta))+' с'})
   }
   for(let rally of s.rallies)for(let part of rally.parts)trace(part.from,rally.to,part.player,part.n,0,0,true);
-  for(let m of s.marches)trace(m.from,m.to,m.player,m.n,cl((clock-m.start)/Math.max(.1,m.end-m.start),0,1),m.end-clock,false);
+  const lanes=new Map();
+  for(let m of s.marches){
+    const route=m.from+'/'+m.to,row=lanes.get(route)||0;
+    lanes.set(route,row+1);
+    trace(m.from,m.to,m.player,m.n,cl((clock-m.start)/Math.max(.1,m.end-m.start),0,1),m.end-clock,false,m,row)
+  }
   for(let item of towns){
     const {p,t,rally}=item;
     if(!p||p[0]<0||p[0]>W||p[1]<0||p[1]>H)continue;
@@ -5767,22 +5911,18 @@ function drawNetActive(){
     nsLocal.span=56;nsLocal.focus=0;nsLocal.depth=[0,0];nsLocal.units=[]
   }
   const dt=fresh?1:Math.max(0,cityClock-nsLocal.tick),blend=1-Math.exp(-dt*12);
-  const units=b?tacticalGroups(t,clock):[],pos=[[],[]],shots=[];
+  const units=b?tacticalGroups(t,clock):nsDrillMotion(t,clock,dt),pos=[[],[]],shots=[];
   const groups=[],smoke=nsLocal.smoke.filter(e=>cityClock-e.start<2.6&&(!e.contact||units.some(u=>u.key===e.contact)));
-  nsOrderMotion(t,units,clock,dt);
+  if(b)nsOrderMotion(t,units,clock,dt);
   nsLocal.time=clock;nsLocal.tick=cityClock;
   for(const u of units){
     u.side=netSide(u.pid);
-    pos[+u.invading].push(u)
+    if(b)pos[+u.invading].push(u)
   }
   function flank(holder,lead,invading,partial){
     const members=Object.entries(holder.army||{}).filter(([,n])=>n>0).sort(([x],[y])=>+(+y===lead)-+(+x===lead));
     for(const [row,[key,n]] of members.entries()){
       const pid=+key,code=(invading?'a':'d')+key,side=netSide(pid),before=nsLocal.sizes.get(code);
-      if(!b)for(const [i,type] of nsColumns(holder,pid,n).entries()){
-        const lane=[0,1,-1][i];
-        units.push({type,x:8.45*lane,y:28-row*29,yaw:0,scale:1,moving:false,side,dir:-1,pid,lane,row})
-      }
       const own=units.filter(u=>u.pid===pid),unit=own.find(u=>!u.inside)||own[0];
       if(!unit)continue;
       const damage=b?.tactics?own.reduce((sum,u)=>sum+(u.wound||0),0):row===0?(partial||0):0;
@@ -5791,7 +5931,7 @@ function drawNetActive(){
       groups.push({pid,n,side,health,capacity,invading,unit})
     }
   }
-  flank(t,t.owner,false,b?.loss);
+  if(b)flank(t,t.owner,false,b.loss);
   if(b)flank(b,b.attack,true,b.hit);
   if(b){
     const previous=new Map(nsLocal.units.map(u=>[u.key,u]));
@@ -5832,6 +5972,7 @@ function drawNetActive(){
       u.scale=mix(previous.get(u.key)?.scale??size,size,blend)
     }
   }
+  if(!b&&t.owner===net.me)drillGround(mobile,t,clock);
   nsLocal.smoke=smoke;nsLocal.groups=groups;nsLocal.units=units;nsLocal.shots=shots;
   for(const u of units){
     if(u.inside)continue;
@@ -5870,12 +6011,14 @@ function nsFieldUnit(scene,unit,t){
     }
   };
   const u={type:unit.type,x:0,y:0,yaw:0,moving:unit.moving,side:unit.side};
-  if(u.type==='scout')return nsScoutPatrol(g,u,cityClock);
-  drawWarUnit(g,u,t,cityClock,false);
+  const time=unit.pace??cityClock;
+  if(!t.battle)drillUndercarriage(g,unit,time);
+  if(u.type==='scout')return nsScoutPatrol(g,u,time);
+  drawWarUnit(g,u,t,time,false);
   if(u.type==='inf'){
     for(let i=0;i<12;i++){
       const j=i%3,x=(j-1)*2.17,z=(Math.floor(i/3)*3.45-5.43+.37*j);
-      const h=u.moving?.052*Math.abs(S(cityClock*7+i*1.32)):0;
+      const h=u.moving?.052*Math.abs(S(time*7+i*1.32)):0;
       g.box(x+.16,1.5+h,z-.72,.13,.14,1.07,'#20262c');
       if(!u.side){
         g.box(x,2.13+h,z,.42,.11,.42,'#288ce9',0,8);
@@ -6048,8 +6191,12 @@ function nsFirefight(){
   ctx.restore()
 }
 function paintNetBattle(){
-  nsLocal.tagBoxes=[];targets=[];
-  const t=net.s?.towns?.[sim.id];if(!t||z<5||z>7.6)return;
+  nsLocal.tagBoxes=[];targets=[];drillPins.length=0;
+  const t=net.s?.towns?.[sim.id];if(!t||z<5||t.battle&&z>7.6)return;
+  if(!t.battle&&t.owner&&netSide(t.owner)===0&&z>=5.03){
+    if(!cityWide())paintDrill(t);
+    return
+  }
   const b=t.battle,compact=W<740,boxes=[],bounds=b?nsBattleFrame():[6,78,W-6,H-54];
   ctx.save();
   if(b){
@@ -6119,7 +6266,7 @@ function showLevels(){
  for(const b of $('botCount').children)b.setAttribute('aria-pressed',String(b.dataset.net==='count:'+botSetup.count));
  $('freeSeats').textContent=['','Ещё 2 места для друзей','Ещё 1 место для друга','Все места заняты'][botSetup.count];
  if(net.mode==='bots')$('joinNote').textContent=botHints[botSetup.level];
- if(net.mode==='pair')$('joinNote').textContent='Удерживайте вместе 3 города 45 секунд. Обзор общий. Разведка видит на 245 м, замечает засады и гарнизоны в домах за 110 м. В зоне обзора выстрел выдаёт позицию на 3 секунды.';
+ if(net.mode==='pair')$('joinNote').textContent='Удерживайте вместе 3 города 45 секунд. Обзор общий. Разведка видит на 245 м, замечает засады и гарнизоны в домах за 110 м. Нанимайте отряды в казармах и ведите их по улицам.';
  if($('addBotHint'))$('addBotHint').textContent=botHints[botSetup.level]
 }
 function modeNet(op){
@@ -6206,6 +6353,7 @@ function ingestNet(res){
  const old=net.s,prev=sim.towns[sim.id],state=res.state;
  if(!old||old.clock!==state.clock)net.stamp=performance.now();
  net.s=state;net.rev=res.rev;sim.towns=state.towns.map(netModel);sim.clock=state.clock;
+ drillObserve(old,state);
  const here=zone();
  if(!prev||prev.owner!==here.owner||prev.fort!==here.fort){drawnCity=-1;terrainBuild='';if(z>=4.2)reloadCity()}
  if(net.local&&here.battle&&!prev?.battle)setView(6.82);
@@ -6221,7 +6369,7 @@ async function netPoll(){
  catch(e){
   $('pingNet').hidden=false;$('pingNet').textContent=e.code===401||e.code===404?e.message:'Связь прервана · переподключение…';
  }
- netWait=setTimeout(netPoll,document.hidden?4200:(net.s?.rallies.length||net.s?.marches.length||net.s?.towns.some(t=>t.battle)?1200:2200))
+ netWait=setTimeout(netPoll,document.hidden?4200:(net.s?.towns.some(t=>t.training?.length)?830:net.s?.rallies.length||net.s?.marches.length||net.s?.towns.some(t=>t.battle)?1200:2200))
 }
 async function sendNet(cmd){
  if(net.busy)return;
@@ -6231,10 +6379,14 @@ async function sendNet(cmd){
   let res;
   try{res=await rpcNet(data)}catch(e){if(e.code&&e.code!==409)throw e;res=await rpcNet(data)}
   if(cmd.type==='addBot'&&net.modal==='bot')netDialog('');
-  ingestNet(res);if(cmd.type==='direct')directResult(cmd,res);else if(net.modal)tellNet(res.state.log[0]?.text||'Принято')
+  ingestNet(res);if(cmd.type==='direct')directResult(cmd,res);else if(net.modal)tellNet(res.state.log[0]?.text||'Принято');
+  if(cmd.type==='train'&&cmd.town===net.selected)drillShowTraining();
+  if(cmd.type==='march'&&cmd.units&&net.selected===cmd.from)drillDepart(cmd);
+  return true
  }catch(e){
   const msg=e.code?e.message:'Нет связи. Проверьте сводку после подключения.';
   tellNet(msg,true);
+  if(cmd.type==='drill'||cmd.type==='march'&&cmd.units)rtsFeedback(msg,true);
   if(cmd.type==='tactic'){if(cmd.action==='deploy')engineUI.pending=null;rtsFeedback(cmd.units?.[0]?.startsWith('eng')?msg:'Приказ не принят',true)}
  }finally{net.busy=false;rtsQueueNext()}
 }
@@ -6252,6 +6404,7 @@ function pickNet(id){
 }
 function netView(type){
  if(type==='map')net.fold=false;
+ if(type==='city'&&net.local&&!zone().battle)drillAim(0,17,120);
  if(type==='map'){setView(2)}else{if(drawnCity!==sim.id)reloadCity();setView(type==='near'?8:zone().battle?6.82:5.73)}
  renderNet(true)
 }
@@ -6280,6 +6433,7 @@ function drawOnline(){
  let m=sm(4.21,4.74,z);
  if(m>0){syncLots();city()}if(m<1)sphere(1-m);
  if(!isLocal)paintNetMap();else paintNetBattle();
+ drillProgress();
  if(performance.now()>(netRefresh||0)){netRefresh=performance.now()+160;
   for(let e of document.querySelectorAll('[data-deadline]'))e.textContent=minutes(+e.dataset.deadline-netClock())
  }
@@ -6362,6 +6516,7 @@ function netDialog(kind){
   else html='<p><b>1. Соберите команду.</b> Поделитесь с друзьями ссылкой на комнату. Создайте союз и пригласите игроков. Рядом со свободным ботом нажмите «Взять в союз». '+(hasBots()?goalHint:'')+'</p>';
   html+='<p><b>Туман войны.</b> Вы видите то же, что и ваши союзники. Знак «?» на карте означает, что численность врага неизвестна. «≥5» означает, что замечено как минимум пять бойцов. Гарнизон вашего или союзного города замечает вражескую колонну за 5 секунд до её прибытия, а с разведчиками — за 10 секунд. Пустой город не предупредит об атаке.</p>';
   html+='<p><b>Разведка.</b> Отправьте разведчиков вперёд по улице. Они видят отряды на расстоянии до 245 м, а пехоту в домах и засадах замечают с дистанции до 110 м. После выстрела позиция стрелка видна 3 секунды в пределах обзора. Когда враг исчезнет, прикажите разведчикам осмотреть район.</p>';
+  html+='<p><b>Казармы.</b> Выберите портрет и нажмите «Нанять». Через 5 секунд отряд выйдет на улицу. Можно поставить в очередь три заказа. Чтобы отправить конкретный отряд в другой город, выделите его и нажмите «В поход». Для движения внутри города укажите улицу правой кнопкой мыши или коснитесь её на телефоне.</p>';
   html+='<p><b>Выбор войск.</b> Нажмите на портрет в гарнизоне для найма или выберите цель на карте и укажите численность отряда. Пехота сильнее в обороне, танки быстрее разрушают стены, разведка быстрее добирается до цели. Кнопка «Смешанный» собирает отряд из разных родов войск.</p>';
   html+='<p><b>Бой в городе.</b> Нажмите «Смотреть бой», затем «Весь город». Левой кнопкой выделите свои отряды по одному или рамкой. Для изменения выбора удерживайте Shift. Ctrl+A выбирает всех, Esc снимает выделение.</p><p><b>Манёвр.</b> Правой кнопкой укажите улицу или противника. На телефоне коснитесь отряда, затем цели. Обычный приказ ведёт к ближайшей улице. Дома перекрывают огонь. Когда два отряда стреляют по общей цели с разных сторон, оба наносят на 25% больше урона. Для захвата нужно занять площадь у штаба.</p><p><b>Гарнизон.</b> Выберите пехоту, нажмите «Занять дом» и укажите бирюзовую метку. Один отряд займёт дом и откроет огонь из окон по врагам в пределах видимости. В укрытии урон снижается на 40%. Чтобы выйти, отдайте приказ идти на улицу.</p><p><b>Манёвры ботов.</b> Пехота может занять дом и затаиться. В засаде она подпустит цель на 70 м или откроет огонь с большей дистанции, если время ожидания истекло. Разведка и танки ищут боковую улицу для перекрёстного огня. При совместном штурме разведка бота может выйти к мосту с востока. Следите за переправами в режиме «Весь город».</p><p><b>Мосты.</b> Бот может обстрелять переправу перед наступающим врагом. Он сохраняет последнюю переправу и прекращает обстрел, если по мосту направляются свои.</p><p><b>Разрушения.</b> Выберите танки, нажмите «Разрушить» и укажите оранжевую метку дома или моста. Уцелевшие бойцы покинут руины. Без помощи инженеров мост восстановится через 36 игровых секунд. Разрушенные дома восстановятся после боя. Метки других районов доступны в режиме «Весь город».</p><p><b>Инженеры.</b> Нажмите на жёлтую каску. В каждом бою у вас одна бесплатная бригада. Она не участвует в захвате и может погибнуть под огнём рядом с боевыми частями.</p><p><b>Помощь ботов.</b> У каждого бота своя бригада. Она самостоятельно строит укрытия, ремонтирует технику своей команды и восстанавливает мосты, если успевает раньше автоматического ремонта. Занятую вами цель союзник оставит вашим инженерам. После ремонта танка боты делают перерыв в его обслуживании.</p><p><b>Танк.</b> Выберите свою или союзную машину. Бригада следует за ней и восстанавливает 18 очков прочности в секунду. Возле целой машины инженеры ждут первого попадания. Потерянную технику восстановить нельзя.</p><p><b>Мост.</b> Укажите разрушенную переправу. Инженеры доберутся до своего берега и откроют путь за 6 секунд работы.</p><p><b>Укрепить.</b> Нажмите на улицу. Через 4 секунды работы бригада построит укрытие. В радиусе 18 м свои и союзные войска получают на 35% меньше урона, пока держится защита. Можно иметь до трёх позиций. «Стоп» отменяет работу.</p><p><b>Камера.</b> Нажмите «К отряду», чтобы следить за ним. Ctrl+Пробел переключает обзор. Вращайте колёсико для масштаба, удерживайте правую кнопку для перемещения. Зажмите колёсико или Alt и левую кнопку для поворота. «Автобой» возвращает выбранные отряды под управление компьютера.</p>';
   html+='<p><b>2. Объявите сбор.</b> Выберите чужой город без боя. У союзников будет 15 секунд на присоединение. Если у союзного бота есть свободные отряды, он поддержит сбор. Колонны прибудут одновременно.</p><p><b>3. Удержите город.</b> При захвате каждый участник получает 100 очков и 160 монет. Городом управляет лидер штурма. Союзники получают дополнительный доход и могут присылать подкрепления.</p><p><b>4. Защищайтесь.</b> Столицы неприкосновенны. Пополняйте войска и улучшайте стены в захваченных городах. Бои проходят автоматически.</p><p>Когда все игроки отключены, партия приостанавливается. После 7 дней без входа комната станет недоступна. Ключ вашего места хранится в этом браузере.</p>'
@@ -6385,14 +6540,14 @@ function issuePanel(){
  let group=s.rallies.find(a=>a.to===t.id&&netSide(a.leader)===0),part=group?.parts.find(a=>a.player===p.id);
  let html='<div class="cityHead"><small class="netLabel">'+(t.capital?'СТОЛИЦА':t.battle?'ИДЁТ БОЙ':'ГОРОД')+'</small>'+netBtn('minimize',net.fold?'+':'−','tinyNet','aria-label="'+(net.fold?'Развернуть':'Свернуть')+' панель города"')+'</div>'+
  '<select id="targetNet" aria-label="Город">'+s.towns.map(a=>'<option value="'+a.id+'" '+(a.id===t.id?'selected':'')+'>'+a.name+'</option>').join('')+'</select>';
- if(net.fold)return html;
+ if(net.fold)return html+(own&&!t.battle?drillQueueHTML(t,'',true):'');
  let who=t.capital&&!t.owner?'Ожидание игрока':netOwner(t.owner);
  if(t.owner&&!own&&playerNet(t.owner)?.ally)who=badgeNet(t.owner,playerNet(t.owner).name+' · '+(friend?'союзник':teamOf(playerNet(t.owner))));
  html+='<div class="netSub">'+who+'</div><div class="garrisonNet">'+netScale('Гарнизон',nsIntel(t))+netScale('Стены',t.wall+' / '+(100*t.fort))+'</div>';
  if(t.battle){
   html+='<div class="conflictNet">'+netScale('Штурм',nsIntel(t.battle))+statusBar(t.battle.hold,'#ffc879')+netScale('Захват',Math.round(t.battle.hold*100)+'%')+'</div>'
  }
- if(!net.local)html+=netBtn('city',t.battle?'Смотреть бой':'Осмотреть город','viewTown');
+ if(!net.local)html+=netBtn('city',t.battle?'Смотреть бой':own?'Казармы и отряды':'Осмотреть город','viewTown');
  else html+=netBtn('map','К общей карте','viewTown');
  html+=commandLaunch();
  if(own&&!t.battle){
@@ -6400,10 +6555,12 @@ function issuePanel(){
   if(cap)html+='<div class="nbRow unitTabs">'+netBtn('reinforce:0','Мой город',!net.receive?'selected':'')+netBtn('reinforce:1','Подмога',net.receive?'selected':'')+'</div>';
   if(!net.receive){
    html+=formationPicker(t,p.id,net.unit,false,true);
-   const label=(net.unit?unitKinds[net.unit]:'Найм')+' +3';
-   html+='<div class="nbRow miniActions">'+netBtn('hire',label+' <b>◆ 120</b>','',p.cash<120||(t.army[p.id]||0)>37?'disabled':'')+netBtn('fort',t.fort===3?'Стены макс.':'Стены +1 <b>◆ '+(160+80*t.fort)+'</b>','',t.fort===3?'disabled':'')+'</div>';
+   const queued=t.training?.length||0;
+   const blocked=p.cash<120?'Недостаточно монет':queued>=3?'Очередь заполнена':botSpace(s,p.id,t)<3?'Гарнизон заполнен':'';
+   html+='<div class="nbRow miniActions">'+netBtn('hire','Нанять +3 <b>◆ 120 · 5 с</b>','hireTroops',blocked?'disabled title="'+blocked+'"':'')+netBtn('fort',t.fort===3?'Стены макс.':'Стены +1 <b>◆ '+(160+80*t.fort)+'</b>','',t.fort===3?'disabled':'')+'</div>';
+   html+=drillQueueHTML(t,blocked);
    if(isPair()&&t.capital&&t.army[p.id]&&!s.towns[4].owner&&!s.towns[4].battle&&!s.rallies.length&&!s.marches.some(m=>m.to===4))return html+netBtn('focus:4','Выбрать Рубеж для сбора','fullNet botInvite');
-   return html+'<p class="fine">Выберите на карте город для похода.</p>'
+   return html+'<p class="fine">Выделите отряды в городе и нажмите «В поход».</p>'
   }
  }
  if(t.capital&&!friend)return html+'<p class="fine">Столица защищена от нападения.</p>';
@@ -6440,7 +6597,8 @@ function renderNet(force=false){
  if(hasBots()){const content=goalPanel();if(net.modal==='goal')updateBody('netDialogBody',content)}
  updateBody('feedNet','<small class="netLabel">СОБЫТИЯ</small>'+netLog(4));
  const panel=$('netOrders');
- const compactFight=narrowBattle.matches&&net.local&&!!s.towns[net.selected].battle;
+ const selectedTown=s.towns[net.selected];
+ const compactFight=narrowBattle.matches&&net.local&&(!!selectedTown.battle||selectedTown.owner===net.me||!!selectedTown.army[net.me]);
  if(compactFight!==!!net.compactFight){
   net.fold=net.compactFight=compactFight;
   force=true
@@ -6513,7 +6671,10 @@ document.addEventListener('click',async e=>{
  if(['map','near','city'].includes(key))return netView(key);
  if(key==='minimize'){net.fold=!net.fold;return renderNet(true)}
  if(key==='focus'||key==='battle'){net.fold=false;pickNet(id);if(key==='battle')netView('city');return}
- if(['hire','fort'].includes(key))return sendNet({type:key,town:net.selected,...(key==='hire'&&net.unit?{unit:net.unit}:{})});
+ if(key==='hire')return drillEnlist(b);
+ if(key==='fort')return sendNet({type:key,town:net.selected});
+ if(key==='parade')return drillShowTraining();
+ if(key==='paradeOpen')return drillBarracks();
  if(['invite','accept','decline','leave'].includes(key)){
   if(key==='leave'&&!confirm('Покинуть союз? Ваши отряды у союзников вернутся в столицу.'))return;
   return sendNet({type:key,ally:id,player:id})
@@ -6528,7 +6689,7 @@ for(const key of troopIDs)document.documentElement.style.setProperty('--portrait
 function formationPicker(source,id,unit,forAlly,hire=false){
  const stock=source?formationCounts(source,id):{inf:0,tank:0,scout:0};
  const key=forAlly?'allyUnit:':'unit:';
- const name=hire?'Гарнизон':forAlly?'Войска союзника':'Состав отряда';
+ const name=hire?'Казармы':forAlly?'Войска союзника':'Состав отряда';
  let html='<div class="unitBook" role="group" aria-label="'+name+'"><div class="unitLine"><b>'+name+'</b>'+
    netBtn(key+'mixed','Смешанный','mixUnit','aria-pressed="'+(!unit)+'" title="Собрать отряд из разных родов войск"')+'</div><div class="unitStrip">';
  for(const k of troopIDs){
@@ -6536,7 +6697,7 @@ function formationPicker(source,id,unit,forAlly,hire=false){
   html+=netBtn(key+k,'<span class="engraving portrait-'+k+'"></span><span class="unitQty">'+n+'</span><span class="unitName">'+title+'</span>',
     'unitCard','title="'+label+'" aria-label="'+label+'" aria-pressed="'+(unit===k)+'"'+(!hire&&!n?' disabled':''))
  }
- const note=unit?troopPerks[unit]:hire?'Выберите войска для найма или похода':'Можно выбрать один род войск';
+ const note=hire?(unit?unitKinds[unit]+' ×3 · '+(unit==='scout'?'Обзор 245 м':unit==='inf'?'Защита города':'Снос стен'):'Пехота ×2 и танки ×1'):unit?troopPerks[unit]:'Можно выбрать один род войск';
  return html+'</div><div class="unitNote">'+note+'</div></div>'
 }
 function selectFormation(key,kind){
@@ -7233,7 +7394,7 @@ rtsBar.innerHTML='<div id="rtsRoster"></div><div id="rtsCopy"><strong id="rtsTit
  '<button id="rtsClear" title="Снять выделение · Esc" aria-label="Снять выделение">×</button>';
 document.body.append(rtsBar);
 function rtsField(){
- const f=combatField();
+ const f=combatField()||drillField();
  if(f){
   const b=currentSitesBattle();
   if(b?.engineers){
@@ -7263,9 +7424,14 @@ function rtsScreen(g){
 }
 function rtsSync(field){
  const id=field?.stamp||null;
+ rtsUI.drill=!!field?.drill;
  if(rtsUI.stamp!==id){
   engineerCancel();engineUI.pending=null;siegeCancel();rtsUI.stamp=id;rtsUI.keys.clear();rtsUI.gesture=null;rtsUI.pointer=null;
   rtsUI.bar='';rtsUI.feedback=null;
+  if(drillDialog.open)drillDialog.close();
+  if(!field?.drill)drillUI.stamp=null;
+  document.body.classList.toggle('drilling',!!field?.drill);
+  rtsBar.setAttribute('aria-label',field?.drill?'Управление гарнизоном':'Управление войсками в бою');
   if(!id)over.style.cursor='grab';
  }
  if(field)engineerSync(field);
@@ -7273,8 +7439,15 @@ function rtsSync(field){
 }
 function rtsPick(field,x,y){
  const pin=rtsCityHit(field,x,y);if(pin)return pin;
+ if(field.drill&&net.active&&!cityWide()){
+  const hit=drillLabelHit(x,y);
+  if(hit&&hit!=='barracks'){const v=field.groups.find(g=>g.key===hit);if(v)return v}
+ }
  if(!net.active){
   const label=hitAt(x,y);
+  if(field.drill&&label?.startsWith('unit')){
+   const v=field.groups.find(g=>g.key===label.slice(4));if(v)return v
+  }
   if(label?.startsWith('enemy')){
    const v=field.groups.find(g=>g.key===label.slice(5));
    if(v)return v
@@ -7307,6 +7480,7 @@ function rtsSelect(list,add=false,toggle=false){
   if(!g.mine)continue;
   if(toggle&&keys.has(g.key))keys.delete(g.key);else keys.add(g.key)
  }
+ if(rtsUI.drill&&!net.active)soloDrillSelection([...keys]);
  rtsUI.feedback=null
 }
 function rtsInBox(g,d){
@@ -7322,7 +7496,8 @@ function rtsSend(field,cmd,units=Array.from(rtsUI.keys)){
  if(!units.length)return;
  if(net.active){
   const {type:action,...params}=cmd;
-  const command={type:'tactic',action,town:field.town,start:field.start,units,...params};
+  const command=field.drill?{type:'drill',town:field.town,units,...params}:
+    {type:'tactic',action,town:field.town,start:field.start,units,...params};
   // A slow request must not silently swallow a subsequent order.
   if(net.busy||rtsUI.queue.length){
    if(rtsUI.queue.length>=6){rtsFeedback('Дождитесь ответа сервера',true);return}
@@ -7332,9 +7507,10 @@ function rtsSend(field,cmd,units=Array.from(rtsUI.keys)){
   sendNet(command)
  }else{
   try{
-   if(!soloTacticalOrder(field,units,cmd)){rtsFeedback(cmd.site?'Цель недоступна':'Отряд уже выбыл из боя',true);return}
+   if(field.drill?!soloDrillMove(field,cmd,units):!soloTacticalOrder(field,units,cmd)){rtsFeedback(cmd.site?'Цель недоступна':'Отряд уже выбыл из боя',true);return}
   }catch(e){engineUI.pending=null;rtsFeedback(e.message,true);return}
  }
+ if(field.drill)drillWatchMove(field,units,cmd);
  rtsConfirm(cmd.type)
 }
 function rtsConfirm(action){
@@ -7344,7 +7520,7 @@ function rtsQueueNext(){
  while(rtsUI.queue.length&&!net.busy){
   const {stamp,command}=rtsUI.queue.shift();
   if(stamp!==rtsField()?.stamp)continue;
-  rtsConfirm(command.action);sendNet(command)
+  rtsConfirm(command.type==='drill'?'move':command.action);sendNet(command)
  }
 }
 function rtsCommand(field,x,y,pick){
@@ -7364,14 +7540,16 @@ rtsBar.onclick=e=>{
  const field=rtsField();if(!field)return;
  rtsSync(field);
  const btn=e.target.closest('button');if(!btn)return;
+ if(btn.id==='drillMarch')return drillOpenMarch(field);
+ if(btn.id==='drillHire')return drillBarracks();
  if(btn.id==='rtsEngineers'||btn.dataset.engineer)return engineerButton(field,btn.dataset.engineer||'deploy');
  if(btn.dataset.siege)return siegeToggle(field,btn.dataset.siege);
  if(btn.id==='rtsClear')rtsSelect([]);
  if(btn.id==='rtsAll')rtsSelect(field.groups);
  if(btn.id==='rtsAuto')rtsSend(field,{type:'auto'});
- if(btn.dataset.kind)rtsSelect(field.groups.filter(g=>g.type===btn.dataset.kind),e.shiftKey,e.shiftKey)
+ if(btn.dataset.kind){rtsSelect(field.groups.filter(g=>g.type===btn.dataset.kind),e.shiftKey,e.shiftKey);if(field.drill)drillFrameSelection(field)}
 };
-function rtsBlocked(){return net.active?!!net.modal:!$('info').hidden}
+function rtsBlocked(){return drillDialog.open||(net.active?!!net.modal:!$('info').hidden)}
 function rtsDown(e){
  // A second finger hands the gesture to the existing pinch camera.
  const first=rtsUI.gesture;
@@ -7379,7 +7557,7 @@ function rtsDown(e){
   contacts.set(first.id,[first.mx,first.my,false]);rtsUI.gesture=null;return
  }
  if(rtsBlocked()||contacts.size||!e.isPrimary||rtsUI.gesture)return;
- const f=rtsField();if(!f||!f.groups.some(g=>g.mine))return;
+ const f=rtsField();if(!f||!f.drill&&!f.groups.some(g=>g.mine))return;
  rtsSync(f);
  e.stopImmediatePropagation();e.preventDefault();
  if(document.activeElement?.matches('input,select,button'))document.activeElement.blur();
@@ -7424,8 +7602,9 @@ function rtsUp(e){
  }
  if(engineUI.mode){engineerChoose(f,d.mx,d.my);return}
  if(siegeUI.mode){siegeChoose(f,d.mx,d.my);return}
+ if(!d.command&&f.drill&&net.active&&!cityWide()&&drillLabelHit(d.mx,d.my)==='barracks'){drillBarracks();return}
  const pick=rtsPick(f,d.mx,d.my);
- if(d.command||rtsUI.touch&&rtsUI.keys.size&&!pick?.mine){
+ if(d.command||(rtsUI.touch||f.drill&&!net.active&&['move','patrol'].includes(order))&&rtsUI.keys.size&&!pick?.mine){
   rtsCommand(f,d.mx,d.my,pick);return
  }
  if(pick?.mine){
@@ -7478,7 +7657,7 @@ function cityCamScale(){
  return Math.max((x1-x0+105)/Math.max(1,r-l),(y1-y0+105)/Math.max(1,b-t))
 }
 function cityCamShown(){
- return cityLens.active&&!flight&&z>=5.03&&cityLens.stamp===rtsUI.stamp&&!!zone()?.battle&&Math.abs(z-cityLens.level)<.24
+ return cityLens.active&&!flight&&z>=5.03&&cityLens.stamp===rtsUI.stamp&&(!!zone()?.battle||rtsUI.drill)&&Math.abs(z-cityLens.level)<.24
 }
 function cityWide(){
  return cityCamShown()&&(cityLens.all||cityLens.scale*Math.min(W,H)>330)
@@ -7487,7 +7666,8 @@ function cityCameraFit(z0){
  if(!cityCamShown()||z0<5.03)return null;
  const [l,t,r,b]=cityCameraFrame(),cam=cityLens;
  const s=cam.all?cityCamScale():cam.scale,f=F*H;
- const a=az-cam.az,p=cl(1.18+sm(.22,1.8,s)*.37+el-cam.el,.53,PI/2);
+ const pitch=rtsUI.drill&&cam.focus ? .98 :1.18;
+ const a=az-cam.az,p=cl(pitch+sm(.22,1.8,s)*.37+el-cam.el,.53,PI/2);
  const view=[C(a),0,S(a),S(a)*S(p),C(p),-C(a)*S(p),S(a)*C(p),-S(p),-C(a)*C(p)];
  const dx=(W-l-r)*.5*s,dy=(t+b-H)*.5*s;
  const eye=[cam.x,0,cam.y].map((v,i)=>v+dx*view[i]+dy*view[i+3]-f*s*view[i+6]);
@@ -7507,13 +7687,14 @@ function cityCamFollow(f,start=false){
  const own=f.groups.filter(g=>g.mine),sel=own.filter(g=>rtsUI.keys.has(g.key));
  const group=sel[0]||own[0];if(!group)return;
  const [l,t,r,b]=cityCameraFrame();
- if(start)cityCamAim(group.x,group.y,Math.max(.075,76/Math.max(80,Math.min(r-l,b-t))),false,true);
+ if(start)cityCamAim(group.x,group.y,Math.max(.075,(f.drill?54:76)/Math.max(80,Math.min(r-l,b-t))),false,true);
  else{cityLens.x=group.x;cityLens.y=group.y}
 }
 function cityCamToggle(){
  if(rtsBlocked()||!rtsUI.stamp)return;
  if(cityCamShown()&&cityLens.all){
   cityLens.active=false;
+  if(rtsUI.drill){const field=rtsField();if(field)drillFrameSelection(field,true);return}
   clearMove()
  }else{
   const [x0,y0,x1,y1]=cityBounds();
@@ -7626,7 +7807,7 @@ function cityDrawRadar(f){
  if(!cityLens.plan||cityLens.mask!==activeSitesMask(currentSitesBattle())||cityLens.town!==sim.id)cityRadarPlan();
  const c=cityRadar.getContext('2d');
  c.drawImage(cityLens.plan,0,0);
- fogOnRadar(c,f);
+ if(!f.drill)fogOnRadar(c,f);
  const [l,t,r,b]=cityCameraFrame();
  const corners=[[l,t],[r,t],[r,b],[l,b]].map(([u,v])=>localAt(u,v));
  if(corners.every(Boolean)){
@@ -7673,11 +7854,11 @@ function cityCameraDraw(f){
   if(u||v)cityCameraPan(-v*dt*H*.68,u*dt*H*.68)
  }
  if(cityDock.hidden)cityDock.hidden=false;
- fogUpdateStatus(f);
+ if(!f.drill)fogUpdateStatus(f);
  document.body.classList.toggle('cityFromAbove',cityWide());
- const btnState=full+'/'+following;
+ const btnState=full+'/'+following+'/'+!!f.drill;
  if(lens.last!==btnState){
-  cityOverviewBtn.querySelector('span').textContent=full?'К бою':'Весь город';
+  cityOverviewBtn.querySelector('span').textContent=full?(f.drill?'К отрядам':'К бою'):'Весь город';
   cityFocusBtn.querySelector('span').textContent=following?'Слежу':'К отряду';
   cityOverviewBtn.setAttribute('aria-pressed',String(full));
   cityFocusBtn.setAttribute('aria-pressed',String(following));
@@ -7895,6 +8076,7 @@ function rtsPaintField(f,selected){
  const hovered=!d&&pt&&!rtsUI.touch?rtsPick(f,pt.x,pt.y):null;
  const marked=new Set(selected.map(g=>g.target).filter(Boolean));
  ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
+ if(f.drill&&net.active&&!wide)drillClipLabels();
  if(wide){
   rtsStreetHints(!engineUI.mode&&!siegeUI.mode&&!hovered&&!d&&!rtsUI.touch&&selected.length?pt:null);
   for(const g of f.groups)if(g.mine&&!rtsUI.keys.has(g.key))rtsPaintRoute(g,false)
@@ -7917,8 +8099,7 @@ function rtsPaintField(f,selected){
   }else if(on||hovered===g&&g.mine)rtsRing(g,on?'#64ffdf':'#e1fffa',on)
  }
  if(wide&&!siegeUI.mode&&!(engineUI.mode==='repair'||engineUI.mode==='rebuild'))rtsPaintPins(f,d,box,hovered,marked);
- siegePaint(f,selected);
- paintEngineerHUD(f,selected);
+ if(!f.drill){siegePaint(f,selected);paintEngineerHUD(f,selected)}
  if(box){
   const w=d.mx-d.x,h=d.my-d.y;
   ctx.fillStyle='#39edd52b';ctx.fillRect(d.x,d.y,w,h);
@@ -7930,15 +8111,17 @@ function rtsPaintField(f,selected){
 function rtsDraw(){
  const f=rtsField();rtsSync(f);
  const mine=f?.groups.filter(g=>g.mine);
- const open=!!mine?.length&&!rtsBlocked();
+ const open=!!(f?.drill||mine?.length)&&!rtsBlocked();
  if(rtsBar.hidden===open){
   rtsBar.hidden=!open;document.body.classList.toggle('rtsActive',open)
  }
+ if(open&&f.drill)drillSync(f);
  cityCameraDraw(open?f:null);
  if(!open){rtsPins.clear();engineerCancel();siegeCancel();siegeSpectator();return}
  const selected=mine.filter(g=>rtsUI.keys.has(g.key));
- const normal=siegeControls(f,selected);
- const siege=engineerControls(f,selected)||normal;
+ const siege=f.drill?{}:drillCombatControls(f,selected);
+ $('drillMarch').hidden=!f.drill||!selected.length;
+ $('drillHire').hidden=!f.drill||!net.active||net.s.towns[f.town].owner!==net.me||!!selected.length;
  rtsPaintField(f,selected);
  const types=troopIDs.map(kind=>{
   const troops=mine.filter(g=>g.type===kind);
@@ -7954,16 +8137,16 @@ function rtsDraw(){
  rtsUI.bar=sig;
  updateBody('rtsRoster',types.map(([k,n,on])=>'<button data-kind="'+k+'" aria-label="Выбрать отряды · '+unitKinds[k]+'" aria-pressed="'+on+'" title="'+unitKinds[k]+' ×'+n+'"><i class="portrait-'+k+'"></i><b>'+n+'</b></button>').join(''));
  const engaged=selected.length>0;
- const title=selected[0]?.type==='eng'?'Инженеры':!engaged?'Выберите войска':selected.length===1?unitKinds[selected[0].type]+(net.active?' ×'+selected[0].n:' №'+selected[0].key):'Выбрано отрядов · '+selected.length;
+ const title=selected[0]?.type==='eng'?'Инженеры':!engaged?(mine.length?'Выберите войска':'Нет войск'):selected.length===1?unitKinds[selected[0].type]+(net.active?' ×'+selected[0].n:' №'+selected[0].key):'Выбрано отрядов · '+selected.length;
  const status=aim.length===selected.length&&aim.length&&aim.every(g=>g.key===aim[0].key)?'Цель · '+unitKinds[aim[0].type].toLowerCase():null;
  const marching=distance>1?'Марш · '+(selected.length>1?'до ':'')+distance+' м':'';
- const hint=engaged?(touch?'Коснитесь улицы или врага':'ПКМ по улице или противнику'):(touch?'Нажмите на отряд или портрет':'ЛКМ по отряду или рамка');
+ const hint=f.drill?(engaged?(touch?'Коснитесь улицы':'ПКМ по улице · Shift для выбора'):(touch?'Коснитесь отряда':'ЛКМ по отряду или рамка')):engaged?(touch?'Коснитесь улицы или врага':'ПКМ по улице или противнику'):(touch?'Нажмите на отряд или портрет':'ЛКМ по отряду или рамка');
  $('rtsTitle').textContent=fb?.text||siege.title||(flank?'Огонь с флангов':marching||status||title);
  $('rtsTitle').style.color=!fb&&flank?'#ffdc82':'';
  $('rtsTitle').classList.toggle('bad',!!fb?.bad);
  $('rtsHint').textContent=siege.hint||hint;
  $('rtsAll').hidden=engaged&&selected.length===mine.filter(g=>g.type!=='eng').length;
- $('rtsClear').hidden=$('rtsAuto').hidden=!engaged;
+ $('rtsClear').hidden=!engaged;$('rtsAuto').hidden=!engaged||f.drill;
  rtsBar.classList.toggle('hasTroops',engaged)
 }
 const rtsCoarse=matchMedia('(pointer:coarse)');
@@ -9173,6 +9356,569 @@ function fogUpdateStatus(f){
  fogStatus.querySelector('strong').textContent=active?'Засады 110 м':'Видно '+count;
  fogStatus.title='Светлые улицы видны вашим отрядам и союзникам. За зданиями обзор ограничен. Разведка замечает войска до 245 м и засады до 110 м. Выстрел выдаёт позицию на 3 секунды.'
 }
+
+
+// Peace-time control uses the campaign's actual units and clock. Positions,
+// patrols and remaining waypoints are already part of the campaign save.
+function soloDrillField(){
+ if(net.active||net.lobby||!sim||tab!=='army'||tracking||flight||z<5.03||sim.war.result==='loss')return null;
+ const t=zone();
+ if(!own(t)||t.battle)return null;
+ const groups=garrison(t).map(u=>{
+  const path=u.road.map(([x,y])=>({x,y}));
+  return {key:String(u.id),type:u.type,pid:0,side:0,n:1,x:u.x,y:u.y,yaw:u.yaw,
+   hp:u.hp,maxHp:maxLife(u),mine:true,enemy:false,scale:soloDrillScale(u),path,goal:path.at(-1),moving:path.length>0}
+ });
+ return {stamp:'solo-drill/'+t.id,drill:true,town:t.id,groups,bounds:cityBounds()}
+}
+function soloDrillSelection(keys){
+ if(net.active||!keys.length||!rtsUI.stamp?.startsWith('solo-drill/'))return;
+ const first=sim.units.find(u=>u.id===+keys[0]&&u.city===sim.id&&freeUnit(u));
+ if(!first)return;
+ selectID=first.id;
+ if(order!=='recruit'||soloAutoReady!==first.id)order='';
+ soloAutoReady=0;
+ refresh()
+}
+function soloDrillFocus(u,span=156){
+ const f=soloDrillField();if(!f)return;
+ const g=f.groups.find(v=>+v.key===u.id);if(!g)return;
+ const pending=order;
+ rtsSync(f);rtsSelect([g]);
+ if(pending==='move'||pending==='patrol')order=pending;
+ drillAim(u.x,u.y,span)
+}
+function soloDrillUnits(keys){
+ if(!keys.length||new Set(keys).size!==keys.length)return [];
+ const units=sim.units.filter(u=>keys.includes(String(u.id))&&u.city===sim.id&&freeUnit(u));
+ return units.length===keys.length?units:[]
+}
+function soloDrillKeys(u){
+ const keys=[...rtsUI.keys];
+ return rtsUI.stamp==='solo-drill/'+sim.id&&keys.includes(String(u.id))?keys:[String(u.id)]
+}
+function soloDrillMove(field,cmd,keys){
+ const f=soloDrillField();
+ if(!f||f.stamp!==field?.stamp)return false;
+ const units=soloDrillUnits(keys);if(!units.length)return false;
+ if(cmd.type==='stop'||cmd.type==='auto'){
+  for(const u of units){u.road=[];u.loop=null;u.moving=false}
+ }else{
+  if(cmd.type!=='move'||!Number.isFinite(cmd.x)||!Number.isFinite(cmd.y))return false;
+  const slots=citySlots(f.groups,keys,cmd.x,cmd.y);
+  for(const u of units){
+   const p=slots[u.id];
+   u.road=cityPath(u,p).map(q=>[q.x,q.y]);
+   u.loop=order==='patrol'&&u.road.length?[[u.x,u.y],u.road.at(-1)]:null;
+   u.moving=!!u.road.length
+  }
+ }
+ order='';refresh();return true
+}
+function soloDrillDispatch(keys,townId){
+ const t=sim.towns[townId],units=soloDrillUnits(keys);
+ if(net.active||!t||t.id===sim.id||!units.length||sim.war.result==='loss')return false;
+ marchGroup(t,units.map(u=>u.id));return true
+}
+// Prefer the best functioning barracks. Start at its street entrance and
+// use the same road solver as a mouse order, including for the first turn.
+function soloDrillGate(t){
+ let rank=0,index=-1;
+ t.building.forEach((a,i)=>{
+  if(a?.type!=='base')return;
+  const level=a.level-+(a.remaining>0);
+  if(level>rank){rank=level;index=i}
+ });
+ if(index===-1)return null;
+ const [x,y]=lots[index],p=citySnap({x,y});
+ const vertical=p.y===y,sign=vertical?(y>0?-1:1):(x>0?-1:1);
+ const along=d=>citySnap({x:p.x+(vertical?0:sign*d),y:p.y+(vertical?sign*d:0)});
+ return {x,y,p,along,rank,index}
+}
+function soloDrillShowGate(t){
+ const gate=soloDrillGate(t);
+ if(!gate||t.battle||t.id!==sim.id)return;
+ if(z<5.03||z>7.5||flight)setView(6.22);
+ const center=gate.along(30);
+ drillAim(center.x+(gate.x-gate.p.x)*.33,center.y+(gate.y-gate.p.y)*.33,118)
+}
+function soloDrillSpawn(t,u){
+ const gate=soloDrillGate(t);if(!gate)return;
+ const group=garrison(t).filter(v=>v!==u);
+ const free=p=>!group.some(v=>cityGap(v,p)<19||v.road.length&&d2(v.road.at(-1),[p.x,p.y])<19);
+ const entry=[0,-20,20,-40,40].map(gate.along).find(free)||gate.p;
+ const target=[78,56,34,-36,-58,-80,101,122,143].map(gate.along).find(p=>free(p)&&cityGap(entry,p)>=26)||
+  citySlots([...group.map(v=>({key:String(v.id),x:v.x,y:v.y})),{key:String(u.id),...entry}],[String(u.id)],gate.along(80).x,gate.along(80).y)[u.id];
+ u.x=entry.x;u.y=entry.y;
+ u.road=cityPath(entry,target).map(p=>[p.x,p.y]);u.moving=!!u.road.length;
+ if(u.moving)u.yaw=Math.atan2(u.road[0][0]-u.x,u.y-u.road[0][1])
+}
+function soloDrillCount(t){return t.barracks?1+(t.barracks.queue?.length||0):0}
+function soloDrillTrain(type){
+ const t=zone(),f=forces[type];
+ if(net.active||!own(t)||sim.war.result==='loss'||!Object.hasOwn(forces,type))return false;
+ const b=budget(),n=soloDrillCount(t);
+ const warn=msg=>{notify(msg);return false};
+ if(!b.rank)return warn('Сначала постройте казармы в этом городе');
+ if(n>=3)return warn('В казармах уже три заказа. Дождитесь выхода первого отряда.');
+ if(b.used+f[4]>b.cap)return warn('Недостаточно мест. Постройте жильё.');
+ if(sim.units.length+sim.towns.reduce((v,a)=>v+soloDrillCount(a),0)>=20)return warn('Лимит армии — 20 отрядов');
+ if(!pay(price(f)))return false;
+ const time=10-2*b.rank,job={type,time,remaining:time};
+ if(t.barracks)(t.barracks.queue??=[]).push(job);
+ else t.barracks=job;
+ if(!t.battle){
+  tracking=false;tab='army';order='recruit';lotIndex=-1;pickType='';
+  if(!n){rtsSelect([]);soloDrillShowGate(t)}
+ }
+ refresh();notify(f[0]+(n?' · в очереди №'+(n+1):' · подготовка '+time+' с')+(!playing?' · Пауза':''));return true
+}
+let soloAutoReady=0,soloSentKeys=null;
+function soloDrillReady(t,job){
+ const u=freshSoldier(squad(sim.serial++,job.type,t.id,...spawnPoint(t)));
+ sim.units.push(u);
+ if(t.battle)deploy(u,t);else soloDrillSpawn(t,u);
+ const [next,...tail]=job.queue||[];
+ t.barracks=next?{...next,queue:tail,remaining:next.time+job.remaining}:null;
+ if(t.id===sim.id&&tab==='army'&&order==='recruit'&&!t.battle&&!tracking&&!rtsUI.keys.size){
+  selectID=soloAutoReady=u.id;
+  drillAutoPick([String(u.id)])
+ }
+ notify(t.name+' · '+forces[u.type][0]+' №'+u.id+' в строю')
+}
+function soloDrillTraining(t){
+ const r=t.barracks;
+ if(!r||t.battle||cityWide())return;
+ const gate=soloDrillGate(t);if(!gate)return;
+ marker(cityPt(gate.x,30+gate.rank*4,gate.y),forces[r.type][0]+' · '+Math.ceil(r.remaining)+' с','#ffdc92',null,12,1-r.remaining/r.time)
+}
+function soloDrillScale(u){
+ return u.type==='inf'?1.24:1
+}
+function soloDrillLabels(field){
+ if(cityWide())return;
+ const bounds=cityCameraFrame(),[left,top,right,bottom]=bounds,boxes=[];
+ const visible=field.groups.map(g=>({g,p:rtsScreen(g)})).filter(({p})=>
+  p&&p[0]>left-12&&p[0]<right+12&&p[1]>top-12&&p[1]<bottom+12);
+ for(const {g,p} of visible){
+  const radius=cityCamShown()?Math.min(78,10/cityLens.scale):18;
+  boxes.push({x:p[0],y:p[1],w:radius*.71,h:radius})
+ }
+ for(const {g,p} of visible){
+  const on=rtsUI.keys.has(g.key),color=on?'#83ffde':'#a9dcff';
+  const name=on&&W>=700?unitKinds[g.type]+' №'+g.key:'№'+g.key;
+  const w=on&&W>=700?49:20;
+  const sign=p[0]>(left+right)*.5?-1:1;
+  const x=p[0]+sign*(w+Math.min(58,cityCamShown()?9/cityLens.scale+9:26));
+  const b=nsFit(x,p[1],w,12,boxes,bounds,[0,-27,27,-54,54]);
+  line([p,[b.x,b.y]],'#061532d0',2.6);line([p,[b.x,b.y]],color,1);
+  marker([b.x,b.y],name,color,'unit'+g.key,11);
+  targets.push({x:p[0],y:p[1],w:11,h:10,action:'unit'+g.key})
+ }
+}
+
+// Parade ground, street formations, and marching columns.
+// Positions are sampled along the same route as the server. When two ticks
+// arrive together, ease to the new time along the road, never across a block.
+function nsDrillMotion(t,clock,dt){
+ const previous=new Map(nsLocal.units.map(u=>[u.key,u]));
+ const units=drillGroups(t,clock);
+ const turn=dt>.5?1:1-Math.exp(-dt*12);
+ for(const u of units){
+  const old=previous.get(u.key);
+  let sample=clock;
+  const end=u.goal||u,prior=old?.goal||old;
+  if(dt<.5&&old&&(old.moving||u.moving)&&old.at===u.at&&prior.x===end.x&&prior.y===end.y){
+   // Net time is capped at one second while a poll is in flight. Continue
+   // along this confirmed allied path for at most one more tick, easing
+   // the pace towards the next sample. A changed order resets immediately.
+   const error=clock-old.sample-dt;
+   if(Math.abs(error)<2.1){
+    sample=Math.max(old.sample,Math.min(clock+.98,old.sample+dt*cl(1+error*.55,.65,1.5)));
+    const p=cityAlong(old,old.path,(sample-old.sample)*old.speed);
+    const moving=!!p.path.length;
+    Object.assign(u,p,{moving,goal:moving?prior:undefined,yaw:moving?nsBearing(p,p.path[0]):old.course})
+   }
+  }
+  u.sample=sample;
+  u.course=u.yaw;
+  if(old&&turn<1){
+   const delta=u.yaw-old.yaw;
+   u.yaw=old.yaw+Math.atan2(S(delta),C(delta))*turn
+  }
+  // Walk cycles are desynchronised per formation. The flag keeps waving
+  // while troops wait at a junction; boots stop as soon as they arrive.
+  u.pace=cityClock*(u.moving&&u.type==='inf'?1.64:1)+(u.born??u.pid)*.39;
+ }
+ for(const u of units){
+  const size=nsSpacing(u,units);
+  u.scale=mix(previous.get(u.key)?.scale??size,size,turn)
+ }
+ return units
+}
+
+// The rally point is permanently clear of the travel lanes. Light strips
+// on the curb and the mast signal that the training queue is in use.
+function drillGround(g,t,clock){
+ const x=15.9,z=50,blue='#0b6ae0',brass='#ffc957',ink='#1d3046',metal='#7a8c96';
+ const busy=!!t.training?.length;
+ g.box(x,.36,z,3.15,.47,8.3,ink);
+ g.box(x,.65,z,3,.14,8.05,metal);
+ g.box(x,.79,z,2.84,.2,7.86,ink);
+ for(let s of [-1,1]){
+  g.box(x,1.47,z+s*3.17,2.24,1.2,1.31,metal);
+  g.box(x,1.71,z+s*3.17,2.3,.39,1.37,blue,0,8);
+  g.box(x,1.45,z+s*3.17,2.3,.17,1.37,brass,0,8);
+  g.box(x,2.19,z+s*3.17,2.37,.23,1.41,ink);
+  g.box(x,2.39,z+s*3.17,1.68,.18,.27,busy?'#89ffe1':'#ffdb80',0,9);
+  for(let j=0;j<3;j++){
+   const a=x-3.2-j*2.34;
+   g.beam(a,.232,z+s*2.08,a-1.2,.232,z,.15,busy?'#8affde':'#ffe493',8)
+  }
+ }
+ g.cyl(x,1.43,z,1.26,.95,1.19,8,metal);
+ g.cyl(x,2.1,z,.92,.67,.43,8,brass,8);
+ g.cyl(x,7.46,z,.18,.11,10.7,8,ink);
+ g.cyl(x,12.93,z,.22,.12,.37,7,brass,9);
+ warPennant(g,0,x,12.7,z,6.95,-.25,cityClock)
+}
+
+// Ground contact, revolving hubs and animated track shoes. These share the
+// formation's local transform, so they turn with the hull at intersections.
+function drillUndercarriage(g,u,time){
+ if(u.type==='inf'){
+  for(let i=0;i<12;i++){
+   const j=i%3,z=Math.floor(i/3)*3.45-5.43+.37*j;
+   g.box((j-1)*2.17,.22,z,.68,.022,.86,'#313638')
+  }
+  return
+ }
+ const scout=u.type==='scout',pulse=u.moving?time*8:0;
+ for(let j=0;j<(scout?3:2);j++){
+  const x=scout?(j===1?1.34:-1.34):(j?.87:-.87),z=scout?(j-1)*6.28:(j?5.88:-4.48);
+  g.box(x,.22,z,scout?3.18:3.94,.025,scout?4.53:6.51,'#282e31');
+  if(!u.moving)continue;
+  for(let s of [-1,1]){
+   if(scout){
+    const a=x+s*1.729,h=.17*C(pulse),d=.17*S(pulse);
+    for(const b of [-1.63,1.63])g.beam(a,.77-h,z+b-d,a,.77+h,z+b+d,.06,'#a9ad90');
+   }else{
+    for(let i=0;i<8;i++){
+     const v=z-3.07+i*.8+.8*(pulse*.65%1);
+     g.box(x+s*1.911,.37,v,.075,.24,.29,'#555b55')
+    }
+   }
+  }
+ }
+}
+
+const drillPins=[];
+// The movement overlay is drawn after the city. Keep the labels legible
+// while a moving column crosses behind another squad's nameplate.
+function drillClipLabels(){
+ const path=new Path2D();
+ path.rect(0,0,W,H);
+ for(const p of drillPins)if(p.badge){
+  path.roundRect(p.x-p.w+1,p.y-p.h+2,2*p.w-2,2*p.h-4,6)
+ }
+ ctx.clip(path,'evenodd')
+}
+function drillLabelHit(x,y){
+ if(!net.active||!net.local||!sim||net.s?.towns[sim.id]?.battle||cityWide())return null;
+ for(const p of drillPins)if(p.town===sim.id&&Math.abs(x-p.x)<=p.w&&Math.abs(y-p.y)<=p.h)return p.key;
+ return null
+}
+function paintDrill(t){
+ const boxes=[],bounds=cityCameraFrame(),[l,top,r,bottom]=bounds;
+ const phone=W<740,clock=netClock();
+ const inFrame=p=>p&&p[0]>l-6&&p[0]<r+6&&p[1]>top-8&&p[1]<bottom+8;
+ const troops=nsLocal.units.map(g=>({g,p:rtsScreen(g)})).filter(v=>inFrame(v.p));
+ const seen=g=>rtsUI.keys.has(g.key);
+ troops.sort((a,b)=>+seen(b.g)-+seen(a.g)||a.p[0]-b.p[0]);
+ ctx.save();
+ // In a peaceful town there are no projectiles, only tyre dust.
+ if(troops.some(v=>v.g.moving))nsFirefight();
+ ctx.font='bold '+(W<640?11:12)+'px "Segoe UI"';
+ for(const {g,p} of troops){
+  boxes.push({x:p[0],y:p[1],w:phone?11:16,h:phone?21:30});
+  const age=clock-g.born;
+  if(age>=0&&age<1.7){
+   ctx.save();ctx.globalAlpha=1-age/1.7;
+   ctx.strokeStyle='#8cffe6';ctx.lineWidth=2;
+   ctx.beginPath();ctx.ellipse(...p,9+age*22,6+age*15,0,0,PI*2);ctx.stroke();
+   ctx.restore()
+  }
+ }
+ function badge(key,p,txt,c,progress=-1,side=0){
+  const barracks=key==='barracks',w=Math.ceil(ctx.measureText(txt).width*.5+9),h=phone?10:11;
+  const offset=phone?38:49,rows=[-offset,offset,-offset-28,offset+28,-offset-56,offset+56];
+  if(barracks)side=p[0]>(l+r)/2?1:-1;
+  if(side)rows.unshift(barracks?0:-6,-27,27);
+  const dx=side*(w+(barracks?12:phone?26:33));
+  const pin=nsFit(p[0]+dx,p[1],w,h+(progress>=0?5:1),boxes,bounds,rows);
+  const {x,y}=pin;
+  const dist=Math.hypot(x-p[0],y-p[1]),inset=barracks?0:Math.min(.5,(side?11:18)/Math.max(1,dist));
+  const origin=[mix(p[0],x,inset),mix(p[1],y,inset)];
+  line([origin,[x,y]],'#061629e0',2.6);line([origin,[x,y]],c,1);
+  point(...origin,2,c);
+  marker([x,y],txt,c,null,h,progress);
+  drillPins.push({key,town:t.id,x,y,w:w+2,h:h+3,badge:true})
+ }
+ const flag=cityPt(15.9,12.7,50);
+ if(t.owner===net.me&&inFrame(flag)){
+  const q=t.training?.[0],eta=q?Math.max(0,Math.ceil(q.end-clock)):0;
+  badge('barracks',flag,q?'Казармы · '+eta+' с':'Казармы','#ffd77c',q?cl((clock-q.start)/Math.max(1,q.end-q.start)):-1);
+  drillPins.push({key:'barracks',town:t.id,x:flag[0],y:flag[1],w:10,h:12})
+ }
+ const tight=phone||troops.length>5,short={scout:'Р',tank:'Т',inf:'П'};
+ for(const {g,p} of troops){
+  const mine=g.pid===net.me,focus=mine&&seen(g);
+  const txt=(tight?short[g.type]:unitKinds[g.type])+' ×'+g.n;
+  const near=troops.filter(v=>v.g!==g&&Math.abs(v.p[1]-p[1])<44&&Math.abs(v.p[0]-p[0])<90);
+  let side=0;
+  if(near.length){
+   if(near.every(v=>v.p[0]>p[0]))side=-1;
+   else if(near.every(v=>v.p[0]<p[0]))side=1
+  }
+  if(side<0&&p[0]-l<102||side>0&&r-p[0]<102)side=0;
+  badge(mine?g.key:null,p,txt,focus?'#79ffcf':mine?'#83daff':'#b1e5ad',-1,side)
+ }
+ nsLocal.tagBoxes=boxes;ctx.restore()
+}
+
+// Read a known march only. A formation follows the same projected arc as
+// its ETA badge. On a short route, draw just the lead sprite.
+function drillColumn(march,phase,pos,len,color,compact,boxes){
+ const types=nsColumns(march,march.player,march.n);
+ const k=cl(len/110,.58,compact?.87:1.12);
+ const space=k*24,step=space/len;
+ const count=Math.min(types.length,Math.max(1,Math.floor(len/82)));
+ for(let i=count-1;i>=0;i--){
+  const f=phase-i*step;
+  if(f<=0)continue;
+  const p=pos(f),next=pos(f+.01),angle=Math.atan2(next[1]-p[1],next[0]-p[0]);
+  ctx.save();ctx.translate(...p);ctx.rotate(angle);ctx.scale(k,k);
+  const ink='#061831',steel='#25445b',glass='#eefff7',sun='#ffe4a4',kind=types[i];
+  const rect=(x,y,w,h,t,r=1)=>{
+   ctx.fillStyle=t;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()
+  };
+  ctx.globalAlpha=.46;rect(-11,-6.5,21,15,ink,6);ctx.globalAlpha=1;
+  if(kind==='inf'){
+   for(const [j,x,y] of [[0,4,0],[1,-5,-4],[2,-5,4]]){
+    const foot=1.65*S(cityClock*8+j*2);
+    rect(x-4.2,y-3.86,8.4,7.72,ink,3);
+    for(const s of [-1,1])rect(x-2+s*foot,y+s*2.86-1.08,4.6,2.16,color);
+    rect(x-2.81,y-2.53,5.62,5.06,color,2);
+    rect(x+.5,y-1.6,1.9,3.2,glass);
+    rect(x+1.8,y+1.6,4.8,1.26,sun)
+   }
+  }else{
+   const tank=kind==='tank';
+   rect(-10,-7,18,14,ink,3);
+   for(const s of [-1,1]){
+    const y=s*5.2;
+    if(tank){
+     rect(-8.8,y-1.04,15.64,2.08,steel);
+     for(let j=0;j<5;j++)rect(-8+j*3-(cityClock*10%3)*.5,y-.82,1.6,1.64,color,.4)
+    }else for(const a of [-6.8,3.2])rect(a,y-1.05,3.68,2.1,color)
+   }
+   rect(-8,-4.1,15,8.2,color,1.7);rect(-6,-3.2,9,6.4,steel);
+   if(tank){
+    rect(-3,-1.95,16,3.9,ink);rect(-4.6,-3.52,8.6,7.04,ink,2);
+    rect(-3.6,-2.58,6.64,5.16,color,2);
+    rect(1,-.93,11,1.86,sun);rect(10,-1.52,2,3.04,glass)
+   }else{
+    rect(-5.8,-2.85,4.88,5.7,color);
+    rect(.45,-2.9,2.73,5.8,glass);
+    for(const side of [-1,1])rect(6.05,side*2-1.03,1.95,1.98,sun)
+   }
+  }
+  if(!i&&len*(1-phase)>30){
+   const x=kind==='tank'?14:11;
+   ctx.beginPath();ctx.moveTo(x,-4);ctx.lineTo(x+4.2,0);ctx.lineTo(x,4);
+   ctx.strokeStyle=ink;ctx.lineWidth=4.6;ctx.stroke();
+   ctx.strokeStyle=color;ctx.lineWidth=2.25;ctx.stroke()
+  }
+  ctx.restore();
+  boxes.push({x:p[0],y:p[1],w:11*k,h:8*k})
+ }
+}
+
+// Peacetime shares selection, screen projection, routes, camera and radar
+// with combat. No tactical battle or opponent is needed to issue a march.
+const drillUI={aim:null,ready:null,progress:0,stamp:null};
+const drillDialog=document.createElement('dialog');
+drillDialog.id='drillDialog';
+drillDialog.setAttribute('aria-labelledby','drillDestination');
+document.body.append(drillDialog);
+$('rtsClear').insertAdjacentHTML('beforebegin',
+ '<button hidden id="drillHire" title="Открыть казармы">Найм</button>'+
+ '<button hidden id="drillMarch" title="Отправить выделенные отряды в другой город">В поход</button>');
+function drillField(){
+ if(net.lobby||!sim||z<5.03||flight||zone()?.battle)return null;
+ if(!net.active)return soloDrillField();
+ if(net.closed||!net.local||net.selected!==sim.id)return null;
+ const t=net.s.towns[sim.id];
+ if(!t||t.battle||netSide(t.owner)!==0||t.owner!==net.me&&!t.army[net.me])return null;
+ const groups=nsLocal.units.filter(u=>u.key).map(g=>({...g,mine:g.pid===net.me,enemy:false}));
+ return {stamp:'drill/'+t.id,drill:true,town:t.id,groups,bounds:cityBounds()}
+}
+function drillCombatControls(f,selected){
+ const normal=siegeControls(f,selected);
+ return engineerControls(f,selected)||normal
+}
+function drillAim(x,y,meters=120){
+ if(!sim)return;
+ drillUI.aim={town:sim.id,x,y,meters,until:performance.now()+1400}
+}
+function drillSync(f){
+ const stamp=f.stamp;
+ const fresh=drillUI.stamp!==stamp;
+ drillUI.stamp=stamp;
+ const a=drillUI.aim;
+ const pending=a?.town===f.town&&a.until>=performance.now();
+ if(pending||net.active&&fresh&&z<7.6){
+  const [l,t,r,b]=cityCameraFrame();
+  const dest=pending?a:{x:0,y:17,meters:120};
+  cityCamAim(dest.x,dest.y,Math.max(.085,dest.meters/Math.max(120,Math.min(r-l,b-t))));
+  drillUI.aim=null
+ }
+ const q=drillUI.ready;
+ if(q&&(q.town!==f.town||performance.now()>q.until))drillUI.ready=null;
+ else if(q){
+  const batch=f.groups.filter(g=>g.mine&&q.keys.includes(g.key));
+  if(batch.length){
+   drillUI.ready=null;
+   if(!rtsUI.keys.size){rtsSelect(batch);rtsFeedback('Отряд готов')}
+  }
+ }
+}
+function drillAutoPick(keys){
+ drillUI.ready={town:sim.id,keys,until:performance.now()+2000}
+}
+function drillWatchMove(f,units,cmd){
+ if(cmd.type!=='move'||cityWide()||cityLens.focus||!units.length)return;
+ const [l,t,r,b]=cityCameraFrame(),dest=cityPt(cmd.x,0,cmd.y);
+ const outside=!dest||dest[0]<l+10||dest[0]>r-10||dest[1]<t+12||dest[1]>b-10;
+ if(outside&&cityCamShown())cityCamFollow(f,true)
+}
+function drillFrameSelection(f,force=false){
+ const mine=f.groups.filter(g=>g.mine);
+ const troops=mine.filter(g=>rtsUI.keys.has(g.key));
+ const group=troops.length?troops:mine;
+ if(!group.length){drillAim(0,17);return}
+ const [l,t,r,b]=cityCameraFrame();
+ if(!force&&group.every(g=>{
+  const p=rtsScreen(g);return p&&p[0]>l+12&&p[0]<r-12&&p[1]>t+12&&p[1]<b-12
+ }))return;
+ const xs=group.map(g=>g.x),ys=group.map(g=>g.y);
+ const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+ cityCamAim((x0+x1)/2,(y0+y1)/2,Math.max((x1-x0+94)/Math.max(100,r-l),(y1-y0+106)/Math.max(100,b-t)))
+}
+function drillObserve(old,state){
+ if(!old||!net.local)return;
+ const id=net.selected,t=state.towns[id],prior=old.towns[id];
+ if(!t||t.battle||!prior?.training?.length)return;
+ for(const job of prior.training)if(job.end<=state.clock&&job.pid===net.me&&t.drill?.some(g=>g.key===job.key)){
+  drillAutoPick([job.key,job.key+'b']);break
+ }
+}
+function drillShowTraining(){
+ const t=net.s.towns[net.selected];
+ if(t.battle||t.owner!==net.me)return;
+ net.receive=false;
+ drillAim(0,17);
+ if(!net.local||z<5.03||z>7.6)netView('city');
+ if(W<740)net.fold=true;
+ renderNet(true)
+}
+function drillBarracks(){
+ if(!net.active)return;
+ net.receive=net.fold=false;
+ drillAim(0,17);
+ renderNet(true);
+ const panel=$('netOrders'),card=panel.querySelector('[data-net="hire"]');
+ if(card)card.scrollIntoView({block:'nearest'});
+ const book=panel.querySelector('.unitBook');
+ if(book?.animate)book.animate([{filter:'brightness(1.65)'},{filter:'brightness(1)'}],{duration:500})
+}
+function drillQueueHTML(t,blocked='',folded=false){
+ const q=t.training;
+ if(!q?.length)return folded?netBtn('paradeOpen','Казармы','openBarracks'):
+   blocked?'<div class="drillReason">'+blocked+'</div>':'';
+ const label=k=>k?unitKinds[k]:'Смешанный';
+ const icons=q.map(v=>'<i title="'+label(v.unit)+'" class="portrait-'+(v.unit||'inf')+'"></i>').join('');
+ return netBtn('parade','<span class="drillJob">'+icons+'<span>'+label(q[0].unit)+'</span>'+
+ '<time data-deadline="'+q[0].end+'">'+minutes(q[0].end-netClock())+'</time></span>'+
+ '<span class="drillTrack"><span id="drillFill"></span></span>','drillQueue','title="К казармам · в очереди '+q.length+' из 3"')
+}
+async function drillEnlist(button){
+ if(net.busy){tellNet('Дождитесь ответа сервера');return}
+ const cmd={type:'train',town:net.selected,...(net.unit?{unit:net.unit}:{})};
+ button.disabled=true;
+ const text=button.innerHTML;
+ button.textContent='Нанимаем…';
+ try{await sendNet(cmd)}
+ finally{if(button.isConnected){button.disabled=false;button.innerHTML=text}}
+}
+function drillProgress(){
+ const now=performance.now();if(now-drillUI.progress<60)return;
+ drillUI.progress=now;
+ const fill=$('drillFill'),job=net.s?.towns[net.selected]?.training?.[0];
+ if(fill&&job)fill.style.transform='scaleX('+cl((netClock()-job.start)/(job.end-job.start),0,1)+')'
+}
+// Revalidate the selection and destination on confirmation. The server
+// resolves roster keys and checks the actual composition atomically.
+function drillOpenMarch(f){
+ const group=f.groups.filter(g=>g.mine&&rtsUI.keys.has(g.key));
+ if(!group.length)return;
+ const total=group.reduce((n,g)=>n+g.n,0);
+ if(net.active&&total>30)return rtsFeedback('Не больше 30 бойцов за поход',true);
+ const source=f.town,world=net.active?net.s:sim;
+ const towns=world.towns.filter(t=>t.id!==source&&(!net.active||netSide(t.owner)===0||!t.capital));
+ const title=document.createElement('h2');title.id='drillDestination';title.textContent='Куда отправить войска?';
+ const summary=document.createElement('p');summary.textContent=world.towns[source].name+' · '+unitSummary(group);
+ const close=document.createElement('button');close.textContent='×';close.className='drillClose';close.ariaLabel='Закрыть';
+ close.onclick=()=>drillDialog.close();
+ const list=document.createElement('div');list.className='drillChoices';
+ const data={stamp:f.stamp,from:source,units:group.map(g=>g.key)};
+ for(const city of towns){
+  const friendly=net.active?netSide(city.owner)===0:own(city);
+  const blocked=net.active&&!friendly&&city.battle&&netSide(city.battle.attack)!==0;
+  const btn=document.createElement('button'),label=document.createElement('span'),verb=document.createElement('b');
+  label.textContent=city.name;
+  verb.textContent=blocked?'Идёт чужой бой':friendly?'Подмога':city.battle?'Усилить штурм':'Атаковать';
+  btn.disabled=!!blocked;btn.dataset.targetCity=city.id;btn.className=friendly?'assist':'attack';
+  btn.append(label,verb);list.append(btn);
+  btn.onclick=()=>{
+   if(net.active&&net.busy){drillDialog.querySelector('p').textContent='Дождитесь ответа сервера';return}
+   const current=rtsField();
+   drillDialog.close();
+   if(data.stamp!==current?.stamp||data.units.some(key=>!current.groups.some(g=>g.mine&&g.key===key)))
+    return rtsFeedback('Состав гарнизона изменился',true);
+   if(net.active)sendNet({type:'march',from:data.from,to:city.id,units:data.units});
+   else soloDrillDispatch(data.units,city.id)
+  }
+ }
+ drillDialog.replaceChildren(title,close,summary,list);drillDialog.showModal()
+}
+function unitSummary(groups){
+ return troopIDs.map(k=>{
+  const n=groups.filter(g=>g.type===k).reduce((n,g)=>n+g.n,0);
+  return n?unitKinds[k]+' ×'+n:''
+ }).filter(Boolean).join(' · ')
+}
+function drillDepart(cmd){
+ netView('map');pickNet(cmd.to);
+ net.from=net.preferred=cmd.from;net.unit=null;net.fold=W<740;
+ renderNet(true);
+ const m=net.s.marches.filter(m=>m.player===net.me&&m.from===cmd.from&&m.to===cmd.to).at(-1);
+ if(m)tellNet(net.s.towns[m.from].name+' → '+net.s.towns[m.to].name+' · '+m.n+' в пути')
+}
+drillDialog.addEventListener('click',e=>{if(e.target===drillDialog){
+ const b=drillDialog.getBoundingClientRect();
+ if(e.clientX<b.x||e.clientX>b.right||e.clientY<b.y||e.clientY>b.bottom)drillDialog.close()
+}});
 
 
 sim=readCampaign();selectID=sim.units[0].id;init();</script></body></html>
