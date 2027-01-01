@@ -15544,6 +15544,7 @@ function atlasOverlay(a){
  }
  for(const m of a.tracks){
   const [x,y]=pt(m),color=atlasColors[m.side];
+  m.labelY=y-39;
   if(m.parked)continue;
   ctx.save();ctx.strokeStyle=color;ctx.globalAlpha=.9;ctx.lineWidth=2;
   ctx.setLineDash([9,7]);ctx.lineDashOffset=-a.now/65;
@@ -15552,7 +15553,13 @@ function atlasOverlay(a){
  }
  for(const u of a.models){
   if(u.hp<=0)continue;
-  if(u.track){a.pins.push({u,x:pt(u)[0],y:pt(u)[1],r:14});continue}
+  if(u.track){
+   const [x,y]=pt(u);
+   a.pins.push({u,x,y,r:14});
+   // Keep the marching timer clear of the rear guard, including on turns.
+   u.track.labelY=Math.min(u.track.labelY,y-22-cl(u.scale/a.s*3,3,40));
+   continue
+  }
   const [x,y]=pt(u),h=cl(u.scale/a.s*2.7,3,49);
   const color=atlasColors[u.side],radius=cl(u.scale*3.1/a.s,5,34);
   a.pins.push({u,x,y:y-h*.44,r:Math.max(11,radius)});
@@ -15598,8 +15605,8 @@ function atlasOverlay(a){
   atlasMark(a,x,y-cl(80/a.s,18,94),t.name+status,side,{town:t.id},t.id===sim.id&&!a.road)
  }
  for(const m of a.tracks){
-  const [x,y]=pt(m);
-  atlasMark(a,x,y-39,(m.relief?(m.auto?'Союзник +':'Помощь +'):'')+m.n+'  ·  '+(m.parked?'Позиция':m.eta+' с'),m.side,{track:m},a.column===m.key)
+  const [x]=pt(m);
+  atlasMark(a,x,m.labelY,(m.relief?(m.auto?'Союзник +':'Помощь +'):'')+m.n+'  ·  '+(m.parked?'Позиция':m.eta+' с'),m.side,{track:m},a.column===m.key)
  }
  for(const r of a.roads){
   const [x,y]=pt(r);
