@@ -795,6 +795,74 @@ body.cityFromAbove .inCombat #netInfo:not(.fail),body.cityFromAbove.battling #to
  #rtsBar.hasSiege #rtsRoster{gap:2px}
  #rtsBar.hasSiege button[data-siege]{font-size:10px;padding:0 3px}
 }
+
+#rtsBar #rtsEngineers{position:relative;display:flex;align-items:center;padding:0 7px 0 2px;gap:3px;color:#ffe8aa;height:38px;background:linear-gradient(150deg,#624d25,#292a2e);border-color:#efbe64ad;font-size:12px}
+#rtsEngineers svg{width:29px;height:29px}
+#rtsEngineers b{position:absolute;bottom:-1px;left:-1px;background:#10273a;color:#ffe299;font:700 10px/12px 'Segoe UI',sans-serif;border-radius:3px;padding:0 3px}
+#rtsBar #rtsEngineers[aria-pressed=true],#rtsBar #crewTools [aria-pressed=true]{box-shadow:0 0 0 1px #ffe59d,inset 0 0 10px #ffcf5544;background:#6b4d23;color:#fff3b7}
+#rtsBar .bridgeReady{border-color:#ffb35c;color:#ffe29a}
+#rtsBar #crewTools{display:flex;gap:4px}
+#crewTools svg{width:16px;height:16px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#rtsBar #crewTools button{display:flex;align-items:center;gap:4px;padding:0 7px}
+#rtsBar button:disabled{opacity:.48;cursor:default}
+#rtsBar.engineerActive #rtsAll,#rtsBar.engineerActive #rtsAuto,#rtsBar.engineerActive #rtsEngineers span,#rtsBar.hasTroops #rtsEngineers span{display:none}
+#rtsBar.engineerActive #rtsTitle{color:#ffe199}
+#rtsBar.hasTroops #rtsEngineers{padding:0 3px}
+#rtsBar.engineerActive #rtsCopy{white-space:normal;line-height:1.15;width:154px}
+@media(max-width:1300px){
+ #rtsBar.engineerActive #rtsRoster{display:none}
+ #rtsBar #rtsEngineers span{display:none}
+ #rtsBar #rtsEngineers{padding:0 3px}
+}
+@media(max-width:1190px){
+ #rtsBar #crewTools button{padding:0 6px;font-size:12px}
+ #crewTools svg{display:none}
+ #rtsBar.engineerActive #rtsCopy{width:120px}
+}
+@media(max-width:905px){
+ #rtsBar #rtsEngineers,#rtsBar.hasTroops #rtsEngineers{padding:0 1px;height:33px}
+ #rtsBar #rtsEngineers svg{width:26px}
+ #rtsBar.hasSiege #rtsCopy{max-width:76px}
+ #rtsBar.engineerActive #rtsCopy{width:90px}
+ #rtsBar.engineerActive #rtsHint{display:none}
+ #rtsBar #crewTools button{padding:0 5px}
+}
+@media (min-width:740px) and (max-width:970px),(min-width:1100px) and (max-width:1200px){
+ #rtsBar.hasSiege button[data-siege] svg{display:none}
+ #rtsBar.hasSiege:has([data-siege=occupy]:not([hidden])):has([data-siege=demolish]:not([hidden])) #rtsCopy{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 4px);border:1px solid #48768e;background:#071d33ef;pointer-events:none;border-radius:6px;padding:4px 10px;width:max-content;max-width:320px}
+ .networkMode #rtsBar.hasSiege:has([data-siege=occupy]:not([hidden])):has([data-siege=demolish]:not([hidden])) #rtsCopy{top:calc(100% + 4px);bottom:auto}
+ #rtsBar.hasSiege #rtsHint{display:none}
+ #rtsBar.hasSiege #rtsRoster button{width:30px}
+}
+@media(min-width:740px) and (max-width:970px){
+ .networkMode:has(#rtsBar.hasSiege [data-siege=occupy]:not([hidden])):has(#rtsBar [data-siege=demolish]:not([hidden])) #cityTacticalNav{top:196px}
+}
+@media(max-width:739px){
+ #rtsBar #rtsCopy{max-width:108px}
+ #rtsBar #crewTools button{font-size:11px;padding:0 6px;min-height:34px}
+ #rtsBar.engineerActive #rtsCopy{display:grid;position:absolute;bottom:calc(100% + 4px);background:#071d33ef;border-radius:6px;padding:4px 9px;border:1px solid #48768e;left:50%;transform:translateX(-50%);width:max-content;max-width:91vw;pointer-events:none;white-space:nowrap}
+ .networkMode #rtsBar.engineerActive #rtsCopy{top:calc(100% + 4px);bottom:auto}
+ body.rtsActive:has(#rtsBar.engineerActive) .inCombat #netInfo{top:173px!important}
+ #rtsBar.hasSiege #rtsCopy{max-width:92vw;white-space:nowrap}
+ #rtsBar.hasSiege:has([data-siege=occupy]:not([hidden])):has([data-siege=demolish]:not([hidden])) #rtsAll{display:none}
+}
+@media(min-width:451px) and (max-width:739px){
+ #rtsBar.hasSiege #rtsCopy{max-width:78px;white-space:normal}
+}
+@media(max-width:404px){
+ #rtsBar.hasSiege #rtsRoster button{width:26px}
+ #rtsBar.hasSiege #rtsRoster,#rtsBar.hasSiege{gap:3px}
+ #rtsBar #rtsCopy{max-width:79px}
+ #rtsBar #rtsHint{display:none}
+}
+@media(max-width:365px){
+ #rtsBar #crewTools button{padding:0 4px}
+ #rtsBar.hasSiege button[data-siege]{padding:0 2px}
+ #rtsBar.hasSiege #rtsRoster button{width:23px}
+ #rtsBar.hasSiege #rtsRoster,#rtsBar.hasSiege{gap:2px}
+ #rtsBar.hasSiege #rtsEngineers svg{width:22px}
+ #rtsBar.hasTroops #rtsCopy{max-width:92vw}
+}
 </style></head>
 <body><canvas id="screen"></canvas><canvas id="overlay" aria-label="Трёхмерная карта мира с переходом к Киеву"></canvas>
 <div id="wrap">
@@ -3090,6 +3158,201 @@ function siteCanShoot(site,target){
  return cityCanFire({...site.entry,type:'inf'},target)
 }
 
+
+// Field support is local to an encounter. It cannot add soldiers to an
+// army, hold a capture point, or restore a tank that has already been lost.
+const crewSpeed=42;
+function crewGap(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+function crewPoint(g){return {x:g.x,y:g.y}}
+function crewRequire(ok,msg){if(!ok)throw new Error(msg)}
+function crewStop(e,why=''){
+ e.task='idle';e.working=e.moving=false;e.path=[];e.progress=0;e.end=why;
+ for(const k of ['goal','target','site','workPoint','angle','waiting','started','mask','recheck'])delete e[k]
+}
+function crewTank(groups,invading,key){
+ return groups.find(g=>g.key===key&&g.invading===invading&&g.type==='tank'&&(g.hp??g.n)>0)
+}
+function crewInReach(e,t){return crewGap(e,t)<=17&&citySight(e,t)}
+function crewRoute(e,goal,b,strict=false){
+ const path=cityPath(e,goal,b);
+ const waiting=!path.length&&crewGap(e,goal)>.25;
+ // Work from the approach lane so the tracked generator stops short of
+ // the tank. Keep the real target as goal when it starts moving again.
+ if(e.task==='repair'&&path.length){
+  const prev=path.at(-2)||e,d=crewGap(prev,goal),k=Math.min(.85,11.8/Math.max(.01,d));
+  const p={x:goal.x+(prev.x-goal.x)*k,y:goal.y+(prev.y-goal.y)*k};
+  if(citySight(p,goal))path[path.length-1]=p
+ }
+ if(strict)crewRequire(!waiting,'Нет пути. Дождитесь открытия переправы');
+ Object.assign(e,{goal:crewPoint(goal),path,waiting,moving:!!path.length,mask:activeSitesMask(b)});
+ if(path.length)e.yaw=Math.atan2(path[0].x-e.x,e.y-path[0].y)
+}
+function crewCrossings(b,clock){
+ for(const e of Object.values(b.engineers||{})){
+  if(!e.hp)continue;
+  const bank=cityDisplaced(e,b);
+  if(bank)Object.assign(e,bank,{at:clock});
+  if(!e.goal||e.task==='idle'||e.working&&!bank)continue;
+  if(bank||activeSitesMask(b)!==e.mask||cityRouteBlocked(e,e.path,b)){
+   const end=citySnap(e.goal,b);
+   crewRoute(e,end,b);e.at=clock
+  }
+ }
+}
+function crewFortLocation(b,raw,pid){
+ const p=citySnap(raw,b);
+ crewRequire(crewGap(raw,p)<=40,'Выберите место у дороги');
+ crewRequire(p.x<80||p.x>407,'Укрепления строятся на суше');
+ crewRequire((b.cover||[]).filter(c=>c.pid===pid&&c.hp>0).length<3,'Уже построено три укрепления');
+ crewRequire(!(b.cover||[]).some(c=>c.hp>0&&crewGap(c,p)<25),'Отступите от укрепления на 25 м');
+ crewRequire(!Object.values(b.engineers||{}).some(e=>e.hp>0&&e.pid!==pid&&e.task==='fortify'&&crewGap(e.workPoint,p)<25),'Здесь уже идёт стройка');
+ const horizontal=Math.abs(p.x)>10.6&&cityRoads(b).some(([a,d])=>a.y===d.y&&Math.abs(p.y-a.y)<.01&&p.x>=a.x&&p.x<=d.x);
+ return {...p,angle:horizontal?Math.PI/2:0}
+}
+function crewWorkSpot(e,p,b,groups){
+ const busy=q=>groups.some(g=>!g.inside&&crewGap(g,q)<10);
+ if(!busy(p))return p;
+ const options=[];
+ for(const n of [-1,1]){
+  for(const a of [0,Math.PI/2]){
+   const q=citySnap({x:p.x+Math.sin(a)*n*11.5,y:p.y+Math.cos(a)*n*11.5},b);
+   if(!busy(q)&&crewGap(q,p)<15&&citySight(q,p)&&!(q.x>90&&q.x<398))options.push(q)
+  }
+ }
+ return options.sort((a,b)=>crewGap(e,a)-crewGap(e,b))[0]||p
+}
+function engineerOrder(b,town,clock,pid,invading,groups,cmd){
+ const current=b.engineers?.[pid];
+ crewRequire(groups.some(g=>g.pid===pid&&g.invading===invading),'Отряды покинули бой');
+ if(cmd.type==='deploy'){
+  crewRequire(!current,'Инженеров можно вызвать только один раз за бой');
+  (b.engineers??={})[pid]={key:'eng'+pid,type:'eng',pid,invading,hp:100,
+   x:-6,y:invading?35:-35,at:clock,yaw:invading?0:Math.PI,
+   task:'idle',path:[],moving:false,working:false,progress:0};
+  return true
+ }
+ crewRequire(current?.hp>0&&current.invading===invading,'Инженеры недоступны');
+ const e={...current,at:clock};
+ crewStop(e);
+ const task=cmd.type;
+ if(task==='auto'){b.engineers[pid]=e;return true}
+ e.task=task;
+ if(task==='repair'){
+  const t=crewTank(groups,invading,cmd.target);
+  crewRequire(t,'Выберите свой или союзный танк');
+  e.target=t.key;e.workPoint=crewPoint(t);
+  if(!crewInReach(e,t))crewRoute(e,t,b,true)
+ }else if(task==='rebuild'){
+  const site=citySite(town,cmd.site);
+  crewRequire(site?.kind==='bridge'&&!siteHealth(b,site),'Выберите разрушенный мост');
+  e.site=site.id;
+  const bank=siteApproach(e,site);
+  crewRoute(e,crewWorkSpot(e,bank,b,groups),b,true);e.workPoint={x:bank.x+(bank.x<site.x?15:-15),y:site.y}
+ }else if(task==='move'||task==='fortify'){
+  const [x0,y0,x1,y1]=cityBounds();
+  crewRequire(Number.isFinite(cmd.x)&&Number.isFinite(cmd.y)&&cmd.x>=x0&&cmd.x<=x1&&cmd.y>=y0&&cmd.y<=y1,'Укажите место в городе');
+  const spot=task==='fortify'?crewFortLocation(b,cmd,pid):citySnap(cmd,b);
+  if(task==='fortify'){e.angle=spot.angle;e.workPoint=crewPoint(spot)}
+  crewRoute(e,task==='fortify'?crewWorkSpot(e,spot,b,groups):spot,b,true)
+ }else throw new Error('Неизвестный приказ инженерам');
+ b.engineers[pid]=e;
+ return true
+}
+function crewTravel(e,dt){
+ if(!e.path.length)return e.waiting?0:dt;
+ let budget=dt*crewSpeed;
+ for(let i=0;i<e.path.length;i++){
+  const p=e.path[i],distance=crewGap(p,e);
+  e.yaw=Math.atan2(p.x-e.x,e.y-p.y);
+  if(budget<distance-.00001){
+   const a=budget/distance;
+   e.x+=a*(p.x-e.x);e.y+=a*(p.y-e.y);e.path=e.path.slice(i);
+   e.moving=true;return 0
+  }
+  e.x=p.x;e.y=p.y;budget-=distance
+ }
+ e.path=[];e.moving=false;return Math.max(0,budget/crewSpeed)
+}
+function crewTankDamage(v){
+ return Math.max(0,v.maxHp!=null?v.maxHp-v.hp:v.wound||0)
+}
+function stepEngineers(b,town,clock,dt,groups,heal){
+ let reopened=false;
+ if(!b.engineers)return false;
+ crewCrossings(b,clock);
+ for(const e of Object.values(b.engineers)){
+  e.at=clock;
+  if(!e.hp)continue;
+  if(!groups.some(g=>g.pid===e.pid&&g.invading===e.invading)){
+   crewStop(e,'gone');e.hp=0;continue
+  }
+  if(e.task==='idle')continue;
+  const tank=e.task==='repair'&&crewTank(groups,e.invading,e.target);
+  if(e.task==='repair'){
+   if(!tank){crewStop(e,'lost');continue}
+   e.workPoint=crewPoint(tank);
+   if(crewInReach(e,tank)){
+    e.moving=e.waiting=false;e.path=[];delete e.goal
+   }else if(!e.goal||!e.moving&&!e.waiting||crewGap(e.goal,tank)>6&&clock>=(e.recheck||0)){
+    crewRoute(e,tank,b);e.recheck=clock+.33
+   }
+  }else if(e.task==='rebuild'&&siteHealth(b,citySite(town,e.site))>0){
+   crewStop(e,'opened');continue
+  }
+  e.working=false;
+  const work=crewTravel(e,dt);
+  if(e.moving||e.waiting)continue;
+  if(e.task==='move'){crewStop(e);continue}
+  if(e.task==='repair'){
+   if(!crewInReach(e,tank))continue;
+   e.yaw=Math.atan2(tank.x-e.x,e.y-tank.y);
+   const damage=crewTankDamage(tank);
+   if(damage<=.00001){
+    if(e.started)crewStop(e,'repaired');
+    continue
+   }
+   const amount=Math.min(damage,18*work);
+   if(!amount)continue;
+   e.working=e.started=true;heal(tank,amount);
+   e.progress=Math.max(0,1-(damage-amount)/(tank.maxHp||100));
+   if(damage<=amount+.00001)crewStop(e,'repaired');
+   continue
+  }
+  e.working=true;
+  if(e.task==='fortify')e.yaw=e.angle;
+  else e.yaw=Math.atan2(e.workPoint.x-e.x,e.y-e.workPoint.y);
+  e.progress+=work/(e.task==='fortify'?4:6);
+  if(e.progress<1-.000001)continue;
+  if(e.task==='fortify'){
+   (b.cover??=[]).push({x:e.workPoint.x,y:e.workPoint.y,angle:e.angle,pid:e.pid,invading:e.invading,hp:240});
+   crewStop(e,'built')
+  }else if(e.task==='rebuild'){
+   delete b.structures[e.site];reopened=true;crewStop(e,'opened')
+  }
+ }
+ if(reopened)crewCrossings(b,clock);
+ return reopened
+}
+function crewCoverAt(b,g){
+ return b.cover?.find(c=>c.hp>0&&c.invading===g.invading&&crewGap(c,g)<=18&&citySight(c,g))
+}
+function engineerProtection(b,g,power){
+ if(!(power>0)||!b.engineers&&!b.cover)return 1;
+ const cover=crewCoverAt(b,g);
+ // Only nearby bursts can harm the unarmed support detail.
+ for(const e of Object.values(b.engineers||{})){
+  if(e.hp>0&&e.invading===g.invading&&crewGap(e,g)<12&&citySight(e,g)){
+   e.hp=Math.max(0,e.hp-power*(cover?.06:.1));
+   if(!e.hp)crewStop(e,'lost')
+  }
+ }
+ if(!cover)return 1;
+ const absorbed=Math.min(power*.35,cover.hp);
+ cover.hp-=absorbed;
+ if(cover.hp<=.00001)b.cover=b.cover.filter(c=>c.hp>.00001);
+ return 1-absorbed/power
+}
+
 // Street graph shared by patrols and in-battle manoeuvres.
 const streets=cityRoads().map(r=>r.map(v=>[v.x,v.y]));
 const d2=(p,q)=>Math.hypot(q[0]-p[0],q[1]-p[1]);
@@ -3777,7 +4040,7 @@ function startEffects(){
  }`)
 }
 function prepMotion(){
- mobile.clear();if(!zone().battle)trafficCity(mobile,cityClock,sim.id);drawActive();drawGarrisons();mobile.upload();
+ mobile.clear();if(!zone().battle)trafficCity(mobile,cityClock,sim.id);drawActive();drawGarrisons();paintEngineerModels();mobile.upload();
  gl.enable(gl.DEPTH_TEST);gl.bindFramebuffer(gl.FRAMEBUFFER,movingFB);gl.viewport(0,0,1536,1536);
  gl.clear(gl.DEPTH_BUFFER_BIT);bindShader(shadow);mobile.draw();gl.bindFramebuffer(gl.FRAMEBUFFER,null);
  gl.viewport(0,0,canvas.width,canvas.height)
@@ -4223,6 +4486,7 @@ function spark(t,from,to,type,side){
 function damage(t,u,n){
  if(!u||!healthy(u))return;
  if(t.battle.orders?.[u.id]?.inside)n*=.6;
+ else if(t.battle.engineers||t.battle.cover?.length)n*=engineerProtection(t.battle,{x:u.x,y:u.y,invading:u.side===t.battle.attack},n);
  if(!u.side&&t.battle.guard>0)n*=.4;
  u.hp=Math.max(0,u.hp-n);
  if(!u.hp){
@@ -4237,8 +4501,9 @@ function skirmish(t,dt){
  b.age+=dt;for(let key of ['guard','power'])b[key]=Math.max(0,b[key]-dt);
  let attackers=garrison(t,b.attack),defenders=garrison(t);
  if(!attackers.length){endFight(t,false);return}
- if((b.orders||b.structures)&&!b.routes)b.routes={}; // Upgrade a saved boulevard order on its first tick.
+ if((b.orders||b.structures||b.engineers)&&!b.routes)b.routes={}; // Upgrade a saved boulevard order on its first tick.
  if(b.structures){repairSites(b,b.age);soloRoadChange(t)}
+ if(b.engineers)soloEngineerStep(t,dt,[...attackers,...defenders]);
  const cleared=!defenders.length&&t.wall<=0;
  let occupation=cleared&&(!b.routes||attackers.some(u=>Math.hypot(u.x,u.y)<=40&&citySight(u,soloGate)));
  b.hold=occupation?Math.min(1,b.hold+dt/9):Math.max(0,b.hold-dt*.48);
@@ -5420,7 +5685,7 @@ async function sendNet(cmd){
  }catch(e){
   const msg=e.code?e.message:'Нет связи. Проверьте сводку после подключения.';
   tellNet(msg,true);
-  if(cmd.type==='tactic')rtsFeedback('Приказ не принят',true)
+  if(cmd.type==='tactic'){if(cmd.action==='deploy')engineUI.pending=null;rtsFeedback(cmd.units?.[0]?.startsWith('eng')?msg:'Приказ не принят',true)}
  }finally{net.busy=false;rtsQueueNext()}
 }
 function pickNet(id){
@@ -5546,7 +5811,7 @@ function netDialog(kind){
   if(isPair())html='<p><b>1. Действуйте вместе.</b> Вы и '+playerNet(2).name+' играете за «Легион». Напарник сам выбирает цели и помогает отражать атаки. Если для штурма не хватает сил, он может прислать бойцов без сбора. Ваши маршруты отмечены голубым, противники из «Шторма» — красным. '+goalHint+'</p>';
   else html='<p><b>1. Соберите команду.</b> Поделитесь с друзьями ссылкой на комнату. Создайте союз и пригласите игроков. Рядом со свободным ботом нажмите «Взять в союз». '+(hasBots()?goalHint:'')+'</p>';
   html+='<p><b>Выбор войск.</b> Нажмите на портрет в гарнизоне для найма или выберите цель на карте и укажите численность отряда. Пехота сильнее в обороне, танки быстрее разрушают стены, разведка быстрее добирается до цели. Кнопка «Смешанный» собирает отряд из разных родов войск.</p>';
-  html+='<p><b>Бой в городе.</b> Нажмите «Смотреть бой», затем «Весь город». Левой кнопкой выделите свои отряды по одному или рамкой. Для изменения выбора удерживайте Shift. Ctrl+A выбирает всех, Esc снимает выделение.</p><p><b>Манёвр.</b> Правой кнопкой укажите улицу или противника. На телефоне коснитесь отряда, затем цели. Обычный приказ ведёт к ближайшей улице. Дома перекрывают огонь. Когда два отряда стреляют по общей цели с разных сторон, оба наносят на 25% больше урона. Для захвата нужно занять площадь у штаба.</p><p><b>Гарнизон.</b> Выберите пехоту, нажмите «Занять дом» и укажите бирюзовую метку. Один отряд займёт дом и откроет огонь из окон по врагам в пределах видимости. В укрытии урон снижается на 40%. Чтобы выйти, отдайте приказ идти на улицу.</p><p><b>Разрушения.</b> Выберите танки, нажмите «Разрушить» и укажите оранжевую метку дома или моста. Уцелевшие бойцы покинут руины. Мост восстановится через 36 игровых секунд, дома — после боя. Метки других районов доступны в режиме «Весь город».</p><p><b>Камера.</b> Нажмите «К отряду», чтобы следить за ним. Ctrl+Пробел переключает обзор. Вращайте колёсико для масштаба, удерживайте правую кнопку для перемещения. Зажмите колёсико или Alt и левую кнопку для поворота. «Автобой» возвращает выбранные отряды под управление компьютера.</p>';
+  html+='<p><b>Бой в городе.</b> Нажмите «Смотреть бой», затем «Весь город». Левой кнопкой выделите свои отряды по одному или рамкой. Для изменения выбора удерживайте Shift. Ctrl+A выбирает всех, Esc снимает выделение.</p><p><b>Манёвр.</b> Правой кнопкой укажите улицу или противника. На телефоне коснитесь отряда, затем цели. Обычный приказ ведёт к ближайшей улице. Дома перекрывают огонь. Когда два отряда стреляют по общей цели с разных сторон, оба наносят на 25% больше урона. Для захвата нужно занять площадь у штаба.</p><p><b>Гарнизон.</b> Выберите пехоту, нажмите «Занять дом» и укажите бирюзовую метку. Один отряд займёт дом и откроет огонь из окон по врагам в пределах видимости. В укрытии урон снижается на 40%. Чтобы выйти, отдайте приказ идти на улицу.</p><p><b>Разрушения.</b> Выберите танки, нажмите «Разрушить» и укажите оранжевую метку дома или моста. Уцелевшие бойцы покинут руины. Мост восстановится через 36 игровых секунд, дома — после боя. Метки других районов доступны в режиме «Весь город».</p><p><b>Инженеры.</b> Нажмите на жёлтую каску. В каждом бою у вас одна бесплатная бригада. Она не участвует в захвате и может погибнуть под огнём рядом с боевыми частями.</p><p><b>Танк.</b> Выберите свою или союзную машину. Бригада следует за ней и восстанавливает 18 очков прочности в секунду. Возле целой машины инженеры ждут первого попадания. Потерянную технику восстановить нельзя.</p><p><b>Мост.</b> Укажите разрушенную переправу. Инженеры доберутся до своего берега и откроют путь за 6 секунд работы.</p><p><b>Укрепить.</b> Нажмите на улицу. Через 4 секунды работы бригада построит укрытие. В радиусе 18 м свои и союзные войска получают на 35% меньше урона, пока держится защита. Можно иметь до трёх позиций. «Стоп» отменяет работу.</p><p><b>Камера.</b> Нажмите «К отряду», чтобы следить за ним. Ctrl+Пробел переключает обзор. Вращайте колёсико для масштаба, удерживайте правую кнопку для перемещения. Зажмите колёсико или Alt и левую кнопку для поворота. «Автобой» возвращает выбранные отряды под управление компьютера.</p>';
   html+='<p><b>2. Объявите сбор.</b> Выберите чужой город без боя. У союзников будет 15 секунд на присоединение. Если у союзного бота есть свободные отряды, он поддержит сбор. Колонны прибудут одновременно.</p><p><b>3. Удержите город.</b> При захвате каждый участник получает 100 очков и 160 монет. Городом управляет лидер штурма. Союзники получают дополнительный доход и могут присылать подкрепления.</p><p><b>4. Защищайтесь.</b> Столицы неприкосновенны. Пополняйте войска и улучшайте стены в захваченных городах. Бои проходят автоматически.</p><p>Когда все игроки отключены, партия приостанавливается. После 7 дней без входа комната станет недоступна. Ключ вашего места хранится в этом браузере.</p>'
   if(hasBots())html+='<p><b>Приказ союзнику.</b> Выберите город и нажмите «Приказ союзнику». Укажите, откуда отправить бойцов и сколько их нужно. В одном отряде до 30 бойцов бота. Вне столицы в гарнизоне останутся хотя бы трое. Из города под угрозой отправлять войска нельзя.</p><p>Для обороны вручную бот оставит на позиции выбранный отряд. В режиме «Авто» бот сам выбирает отряд и пополняет оборону. Подкрепление удерживает позицию 30 секунд после прибытия. Нажмите «Снять приказ», чтобы бот снова действовал сам. Начатые походы продолжатся.</p>';
  }
@@ -6026,12 +6291,38 @@ function soloCanFire(b,u,target){
  const inside=b.orders?.[u.id]?.inside;
  return inside?siteCanShoot(citySite(u.city,inside),target):cityCanFire(u,target)
 }
+// Keep the support squad separate from the campaign roster. The simulation
+// must work even when the player watches another city or the strategic map.
+function soloEngineerGroups(t,troops){
+ const b=t.battle;
+ return troops.map(u=>({key:String(u.id),pid:u.side,type:u.type,invading:u.side===b.attack,
+  x:u.x,y:u.y,hp:u.hp,maxHp:maxLife(u),inside:b.orders?.[u.id]?.inside}))
+}
+function soloEngineerStep(t,dt,troops){
+ const b=t.battle,groups=soloEngineerGroups(t,troops);
+ const reopened=stepEngineers(b,t.id,b.age,dt,groups,(g,amount)=>{
+  const u=troops.find(v=>String(v.id)===g.key);
+  if(u&&u.side===0&&u.type==='tank'&&available(u))u.hp=Math.min(maxLife(u),u.hp+amount)
+ });
+ if(reopened)soloRoadChange(t)
+}
 function soloTacticalOrder(field,keys,cmd){
  const live=soloTacticalField();
  if(!live||field?.stamp!==live.stamp||!cmd)return false;
  const t=zone(),b=t.battle,ids=new Set(keys);
+ if(Array.isArray(keys)&&keys.length!==ids.size)return false;
+ if(ids.size===1&&ids.has('eng0')){
+  const troops=lineup().filter(u=>u.city===t.id&&available(u));
+  if(!troops.some(u=>u.side===0))return false;
+  if(!engineerOrder(b,t.id,b.age,0,b.attack===0,soloEngineerGroups(t,troops),cmd))return false;
+  // In campaign battles the player always enters on the positive-Z side,
+  // including when defending. The network layout instead flips by role.
+  if(cmd.type==='deploy')Object.assign(b.engineers[0],{y:35,yaw:0});
+  b.routes??={};
+  saveNow();return true
+ }
  const units=garrison(t,0).filter(u=>ids.has(String(u.id)));
- if(!units.length||units.length!==ids.size||Array.isArray(keys)&&keys.length!==ids.size)return false;
+ if(!units.length||units.length!==ids.size)return false;
  const orders={},routes={};
  if(cmd.type==='move'){
   if(!Number.isFinite(cmd.x)||!Number.isFinite(cmd.y))return false;
@@ -6119,6 +6410,7 @@ function soloRoadChange(t){
  const b=t.battle,mask=activeSitesMask(b);
  if(b.roadMask===mask)return;
  b.roadMask=mask;
+ if(b.engineers)crewCrossings(b,b.age);
  // Reconsider paused crossings when a span reopens, too. Preserve the
  // player's destinations even if both banks are temporarily disconnected.
  const troops=lineup().filter(u=>u.city===t.id&&available(u));
@@ -6225,6 +6517,20 @@ rtsBar.innerHTML='<div id="rtsRoster"></div><div id="rtsCopy"><strong id="rtsTit
  '<button id="rtsClear" title="Снять выделение · Esc" aria-label="Снять выделение">×</button>';
 document.body.append(rtsBar);
 function rtsField(){
+ const f=combatField();
+ if(f){
+  const b=currentSitesBattle();
+  if(b?.engineers){
+   const pid=net.active?net.me:0,invading=net.active?!!b.army[pid]:b.attack===0;
+   for(const e of crewModels(b)){
+    const {target,site,...g}=e;
+    f.groups.push({...g,supportTarget:target,bridge:site,n:1,scale:.68,mine:g.pid===pid,enemy:g.invading!==invading})
+   }
+  }
+ }
+ return f
+}
+function combatField(){
  if(net.lobby||z<5.03||!sim)return null;
  if(!net.active)return soloTacticalField();
  if(!net.local||net.closed)return null;
@@ -6242,10 +6548,11 @@ function rtsScreen(g){
 function rtsSync(field){
  const id=field?.stamp||null;
  if(rtsUI.stamp!==id){
-  siegeCancel();rtsUI.stamp=id;rtsUI.keys.clear();rtsUI.gesture=null;rtsUI.pointer=null;
+  engineerCancel();engineUI.pending=null;siegeCancel();rtsUI.stamp=id;rtsUI.keys.clear();rtsUI.gesture=null;rtsUI.pointer=null;
   rtsUI.bar='';rtsUI.feedback=null;
   if(!id)over.style.cursor='grab';
  }
+ if(field)engineerSync(field);
  if(field)for(const key of rtsUI.keys)if(!field.groups.some(v=>v.mine&&v.key===key))rtsUI.keys.delete(key);
 }
 function rtsPick(field,x,y){
@@ -6262,6 +6569,7 @@ function rtsPick(field,x,y){
  for(const g of field.groups){
   const p=rtsScreen(g);if(!p)continue;
   const pixel=Math.hypot(x-p[0],y-p[1]);
+  if(g.type==='eng'&&g.mine&&!cityWide()&&Math.abs(x-p[0])<35&&Math.abs(y-p[1]+27)<11)return g;
   if(g.inside&&!cityWide()&&Math.abs(x-p[0])<57&&Math.abs(y-p[1])<12)return g;
   let inside=false;
   if(ground&&!g.inside){
@@ -6275,8 +6583,10 @@ function rtsPick(field,x,y){
  return closest
 }
 function rtsSelect(list,add=false,toggle=false){
- siegeCancel();const keys=rtsUI.keys;
- if(!add)keys.clear();
+ engineerCancel();siegeCancel();const keys=rtsUI.keys;
+ const fighters=list.filter(g=>g.mine&&g.type!=='eng');
+ if(fighters.length)list=fighters;
+ if(!add||list.some(g=>g.mine&&g.type==='eng')||[...keys].some(k=>String(k).startsWith('eng')))keys.clear();
  for(const g of list){
   if(!g.mine)continue;
   if(toggle&&keys.has(g.key))keys.delete(g.key);else keys.add(g.key)
@@ -6292,7 +6602,7 @@ function rtsFeedback(text,bad=false){
  rtsUI.feedback={text,bad,until:performance.now()+1650}
 }
 function rtsSend(field,cmd,units=Array.from(rtsUI.keys)){
- siegeCancel();
+ engineerCancel();siegeCancel();
  if(!units.length)return;
  if(net.active){
   const {type:action,...params}=cmd;
@@ -6304,11 +6614,15 @@ function rtsSend(field,cmd,units=Array.from(rtsUI.keys)){
    rtsFeedback('Передача приказа…');return
   }
   sendNet(command)
- }else if(!soloTacticalOrder(field,units,cmd)){rtsFeedback(cmd.site?'Цель недоступна':'Отряд уже выбыл из боя',true);return}
+ }else{
+  try{
+   if(!soloTacticalOrder(field,units,cmd)){rtsFeedback(cmd.site?'Цель недоступна':'Отряд уже выбыл из боя',true);return}
+  }catch(e){engineUI.pending=null;rtsFeedback(e.message,true);return}
+ }
  rtsConfirm(cmd.type)
 }
 function rtsConfirm(action){
- rtsFeedback({move:'Приказ на марш',attack:'Огонь по цели',auto:'Автобой включён',occupy:'Пехота занимает дом',demolish:'Танки атакуют цель'}[action])
+ rtsFeedback({deploy:'Инженеры вызваны',repair:'К танку',rebuild:'К переправе',fortify:'К месту стройки',move:'Приказ на марш',attack:'Огонь по цели',auto:'Автобой включён',occupy:'Пехота занимает дом',demolish:'Танки атакуют цель'}[action])
 }
 function rtsQueueNext(){
  while(rtsUI.queue.length&&!net.busy){
@@ -6319,6 +6633,10 @@ function rtsQueueNext(){
 }
 function rtsCommand(field,x,y,pick){
  if(!rtsUI.keys.size){rtsFeedback('Сначала выберите свои войска',true);return}
+ if(engineerSelected()){
+  if(pick?.type==='tank'&&!pick.enemy){rtsSend(field,{type:'repair',target:pick.key});return}
+  if(pick?.enemy){rtsFeedback('Инженеры не атакуют',true);return}
+ }else if(pick?.type==='eng'&&pick.enemy){rtsFeedback('Выберите боевой отряд',true);return}
  if(pick?.enemy){rtsSend(field,{type:'attack',target:pick.key});return}
  if(pick&&!pick.mine){rtsFeedback('Это союзный отряд',true);return}
  const p=localAt(x,y);
@@ -6330,6 +6648,7 @@ rtsBar.onclick=e=>{
  const field=rtsField();if(!field)return;
  rtsSync(field);
  const btn=e.target.closest('button');if(!btn)return;
+ if(btn.id==='rtsEngineers'||btn.dataset.engineer)return engineerButton(field,btn.dataset.engineer||'deploy');
  if(btn.dataset.siege)return siegeToggle(field,btn.dataset.siege);
  if(btn.id==='rtsClear')rtsSelect([]);
  if(btn.id==='rtsAll')rtsSelect(field.groups);
@@ -6387,6 +6706,7 @@ function rtsUp(e){
   if(!d.command)rtsSelect(f.groups.filter(g=>rtsInBox(g,d)),d.add);
   return
  }
+ if(engineUI.mode){engineerChoose(f,d.mx,d.my);return}
  if(siegeUI.mode){siegeChoose(f,d.mx,d.my);return}
  const pick=rtsPick(f,d.mx,d.my);
  if(d.command||rtsUI.touch&&rtsUI.keys.size&&!pick?.mine){
@@ -6394,7 +6714,7 @@ function rtsUp(e){
  }
  if(pick?.mine){
   rtsSelect(d.all?f.groups.filter(g=>g.type===pick.type):[pick],d.add,d.add)
- }else if(!net.active&&pick?.enemy&&!rtsUI.keys.size&&!d.add)focusTarget(+pick.key);
+ }else if(!net.active&&pick?.enemy&&pick.type!=='eng'&&!rtsUI.keys.size&&!d.add)focusTarget(+pick.key);
  else if(!d.add)rtsSelect([])
 }
 over.addEventListener('pointerdown',rtsDown,true);
@@ -6407,7 +6727,7 @@ window.addEventListener('blur',()=>{rtsUI.gesture=null;rtsUI.pointer=null});
 window.addEventListener('keydown',e=>{
  if(!rtsUI.stamp||rtsBlocked()||e.target.closest('input,select,textarea'))return;
  const f=rtsField();if(!f)return;
- if(e.code==='Escape'){rtsUI.gesture=null;if(siegeUI.mode)siegeCancel();else rtsSelect([])}
+ if(e.code==='Escape'){rtsUI.gesture=null;if(engineUI.mode)engineerCancel();else if(siegeUI.mode)siegeCancel();else rtsSelect([])}
  else if(e.code==='KeyA'&&(e.ctrlKey||e.metaKey)){rtsSelect(f.groups)}
  else return;
  e.stopImmediatePropagation();e.preventDefault()
@@ -6768,7 +7088,7 @@ function rtsPaintPins(f,d,box,hovered,marked){
   ctx.lineWidth=5;ctx.strokeStyle='#031327db';ctx.stroke();
   ctx.save();ctx.clip();
   if(image?.naturalWidth)ctx.drawImage(image,-r,-r,2*r,2*r);
-  const label=net.active?String(g.n):g.enemy?String(Math.ceil(g.hp)):'№'+g.key;
+  const label=g.type==='eng'?Math.ceil(g.hp)+'':net.active?String(g.n):g.enemy?String(Math.ceil(g.hp)):'№'+g.key;
   ctx.font='bold 10px "Segoe UI"';ctx.textAlign='right';ctx.textBaseline='middle';
   const w=ctx.measureText(label).width+7;
   ctx.fillStyle=on||focus?tint:'#051423e8';ctx.fillRect(r-w,r-13,w,13);
@@ -6858,7 +7178,7 @@ function rtsPaintField(f,selected){
  const marked=new Set(selected.map(g=>g.target).filter(Boolean));
  ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
  if(wide){
-  rtsStreetHints(!siegeUI.mode&&!hovered&&!d&&!rtsUI.touch&&selected.length?pt:null);
+  rtsStreetHints(!engineUI.mode&&!siegeUI.mode&&!hovered&&!d&&!rtsUI.touch&&selected.length?pt:null);
   for(const g of f.groups)if(g.mine&&!rtsUI.keys.has(g.key))rtsPaintRoute(g,false)
  }
  for(const g of selected){
@@ -6878,8 +7198,9 @@ function rtsPaintField(f,selected){
    if(!wide)rtsCross(rtsScreen(g),'#ff825e',true)
   }else if(on||hovered===g&&g.mine)rtsRing(g,on?'#64ffdf':'#e1fffa',on)
  }
- if(wide&&!siegeUI.mode)rtsPaintPins(f,d,box,hovered,marked);
+ if(wide&&!siegeUI.mode&&!(engineUI.mode==='repair'||engineUI.mode==='rebuild'))rtsPaintPins(f,d,box,hovered,marked);
  siegePaint(f,selected);
+ paintEngineerHUD(f,selected);
  if(box){
   const w=d.mx-d.x,h=d.my-d.y;
   ctx.fillStyle='#39edd52b';ctx.fillRect(d.x,d.y,w,h);
@@ -6896,16 +7217,17 @@ function rtsDraw(){
   rtsBar.hidden=!open;document.body.classList.toggle('rtsActive',open)
  }
  cityCameraDraw(open?f:null);
- if(!open){rtsPins.clear();siegeCancel();siegeSpectator();return}
+ if(!open){rtsPins.clear();engineerCancel();siegeCancel();siegeSpectator();return}
  const selected=mine.filter(g=>rtsUI.keys.has(g.key));
- const siege=siegeControls(f,selected);
+ const normal=siegeControls(f,selected);
+ const siege=engineerControls(f,selected)||normal;
  rtsPaintField(f,selected);
  const types=troopIDs.map(kind=>{
   const troops=mine.filter(g=>g.type===kind);
   return [kind,troops.reduce((s,g)=>s+g.n,0),troops.some(g=>rtsUI.keys.has(g.key))]
  }).filter(([,n])=>n);
  const aim=selected.map(g=>g.target&&f.groups.find(v=>v.key===g.target)).filter(Boolean);
- const fb=rtsUI.feedback?.until>performance.now()?rtsUI.feedback:null;
+ const fb=rtsUI.feedback?.until>performance.now()&&(!selected[0]?.working||rtsUI.feedback.bad)?rtsUI.feedback:null;
  const touch=rtsUI.touch||rtsCoarse.matches;
  const flank=(selected.length?selected:mine).some(g=>g.flanking);
  const distance=Math.round(Math.max(0,...selected.map(rtsRouteLength)));
@@ -6914,7 +7236,7 @@ function rtsDraw(){
  rtsUI.bar=sig;
  updateBody('rtsRoster',types.map(([k,n,on])=>'<button data-kind="'+k+'" aria-label="Выбрать отряды · '+unitKinds[k]+'" aria-pressed="'+on+'" title="'+unitKinds[k]+' ×'+n+'"><i class="portrait-'+k+'"></i><b>'+n+'</b></button>').join(''));
  const engaged=selected.length>0;
- const title=!engaged?'Выберите войска':selected.length===1?unitKinds[selected[0].type]+(net.active?' ×'+selected[0].n:' №'+selected[0].key):'Выбрано отрядов · '+selected.length;
+ const title=selected[0]?.type==='eng'?'Инженеры':!engaged?'Выберите войска':selected.length===1?unitKinds[selected[0].type]+(net.active?' ×'+selected[0].n:' №'+selected[0].key):'Выбрано отрядов · '+selected.length;
  const status=aim.length===selected.length&&aim.length&&aim.every(g=>g.key===aim[0].key)?'Цель · '+unitKinds[aim[0].type].toLowerCase():null;
  const marching=distance>1?'Марш · '+(selected.length>1?'до ':'')+distance+' м':'';
  const hint=engaged?(touch?'Коснитесь улицы или врага':'ПКМ по улице или противнику'):(touch?'Нажмите на отряд или портрет':'ЛКМ по отряду или рамка');
@@ -6922,7 +7244,7 @@ function rtsDraw(){
  $('rtsTitle').style.color=!fb&&flank?'#ffdc82':'';
  $('rtsTitle').classList.toggle('bad',!!fb?.bad);
  $('rtsHint').textContent=siege.hint||hint;
- $('rtsAll').hidden=engaged&&selected.length===mine.length;
+ $('rtsAll').hidden=engaged&&selected.length===mine.filter(g=>g.type!=='eng').length;
  $('rtsClear').hidden=$('rtsAuto').hidden=!engaged;
  rtsBar.classList.toggle('hasTroops',engaged)
 }
@@ -7368,6 +7690,7 @@ function siegePaint(f,selected){
   }
   if(!pos||pos[0]<-25||pos[0]>W+25||pos[1]<-25||pos[1]>H+25||siegeUI.mode)continue;
   if(down){
+   if(bridge&&(engineUI.mode==='rebuild'||Object.values(b.engineers||{}).some(e=>e.site===id&&e.working)))continue;
    if(bridge)siegeBadge(pos[0],pos[1]-17,'Ремонт · '+Math.max(1,Math.ceil(36-age))+' с','#ffb28d',age/36);
    else if(age<2.7)siegeBadge(pos[0],pos[1]-15,'Руины','#ffc89e');
    continue
@@ -7388,5 +7711,425 @@ function siegeSpectator(){
  if(!net.active||net.lobby||net.modal||!net.local||z<5.03||!currentSitesBattle())return;
  siegePaint({groups:nsLocal.units.map(g=>({...g,enemy:g.side===1}))},[])
 }
+
+// Dynamic geometry only. The encounter owns durability, progress and routing.
+function drawEngineerMeshes(b,crews){
+ const g=mobile,t=cityClock,steel='#495766',rubber='#232a30',amber='#ffc52a',orange='#e77921';
+ const sand=['#b09a6a','#ccb486','#bda87e','#a7936f','#d2b787'];
+ function frame(x,z,a){
+  const c=C(a),s=S(a),X=(u,v)=>x+c*u-s*v,Z=(u,v)=>z+s*u+c*v;
+  return {
+   B:(u,y,v,w,h,d,col,m=0,rot=0)=>g.box(X(u,v),.21+y,Z(u,v),w,h,d,col,a+rot,m),
+   T:(u,y,v,r,rt,h,col,m=0)=>g.cyl(X(u,v),.21+y,Z(u,v),r,rt,h,7,col,m),
+   L:(u,y,v,i,j,k,d,col,m=0)=>g.beam(X(u,v),.21+y,Z(u,v),X(i,k),.21+j,Z(i,k),d,col,m),
+   X,Z
+  }
+ }
+ function weld(x,y,z,scale){
+  const pulse=.63+.27*S(t*49+x)+.1*C(t*91);
+  const r=scale*pulse;
+  g.box(x,y,z,r,.65*r,r,'#9feeff',t*5,4);
+  for(let i=0;i<7;i++){
+   const p=(t*3.6+i*.39)%1,a=i*2.4+Math.floor(t*3.6+i*.39);
+   const at=k=>[x+scale*k*C(a)*1.8,y+scale*(3*k-3.8*k*k),z+scale*k*S(a)*1.8];
+   g.beam(...at(p),...at(p+.11),scale*.094,i%2?amber:'#b9ffff',4)
+  }
+ }
+ function redoubt(x,z,yaw,side,progress,hp){
+  // Four diagonal parapets leave both intersecting traffic lanes clear.
+  const paint=warPaint[side]||warPaint[0];
+  for(let k=0;k<4;k++){
+   const a=yaw+(k+.5)*PI*.5;
+   const {B,L,X,Z}=frame(x+11*S(a),z-11*C(a),a);
+   B(0,.1,0,6.54,.2,1.63,'#655746');
+   for(const u of [-3.12,3.12]){
+    B(u,.97,.55,.22,1.94,.23,steel);
+    B(u,1.77,.55,.24,.18,.25,amber,8)
+   }
+   // Alternate the joints and finish lower courses first. With damage,
+   // entire sacks tumble outward instead of scaling down the barricade.
+   for(let row=0;row<3;row++)for(let i=0;i<4;i++){
+    const n=row*16+k*4+i,f=cl(progress*48-n);
+    if(!f)continue;
+    const u=(i-1.5)*1.48+(row%2?-.17:.17);
+    const fallen=row>0&&hp<240*((row-1)*.48+.04+.43*((i*7+k*3)%11)/11);
+    const y=fallen?.3:.435+row*.49;
+    const v=fallen?1.25+(row-1)*.85:row*.13-.2;
+    const width=1.43+.045*S(n*41),color=fallen?'#7c6a4e':sand[(n*7+k)%5];
+    B(u,y+(1-f)*.94,v,width,.49,1.14,color,0,(fallen?.27:.04)*C(n*2));
+    if(!fallen&&row===2)B(u,y+.244,v,1.26,.078,.89,sand[(n*7+k)%5])
+   }
+   if(progress>.68){
+    B(0,.89,.69,2.9,.58,.13,paint.field,8);
+    B(0,.7,.77,2.9,.15,.045,paint.trim,8);
+    for(const sign of [-1,1]){
+     const u=sign*2.28;
+     L(u,.18,1.33,u,1.33,.56,.15,steel);
+     B(u,.73,-.79,.28,1.46,.17,steel);
+     B(u,1.27,-.891,.29,.21,.07,amber,8);
+     B(u,.96,-.891,.29,.12,.07,paint.mark,8)
+    }
+   }
+   if(k===0&&progress>=1){
+    B(3.12,2.38,.55,.1,4.76,.1,steel);
+    warPennant(g,side,X(3.12,.55),4.85,Z(3.12,.55),3.1,a+PI,t)
+   }
+  }
+ }
+ function span(u){
+  const s=citySite(sim.id,u.site);if(!s||s.kind!=='bridge')return;
+  // Rebuild over the actual gap between the broken abutments. The truss
+  // stops short of the far bank until the simulation opens the bridge.
+  const dir=u.x<s.x?1:-1,start=s.x-dir*(s.w/2-42),size=(s.w-84)/12;
+  const p=cl(u.progress)*11.85;
+  for(let k=0;k<p;k++){
+   const len=size*Math.min(1,p-k);if(len<.06)continue;
+   const x=start+dir*k*size,mid=x+dir*len/2;
+   g.box(mid,-.58,s.y,len,1.08,13,'#777d7b');
+   for(const j of [-1,1]){
+    const z=s.y+j*6.4;
+    g.box(mid,1.92,z,len,.32,.34,amber);
+    g.box(mid,.15,z,len,.31,.54,steel);
+    g.beam(x,.14,z,mid,1.92,z,.24,orange);
+    g.beam(mid,1.92,z,x+dir*len,.14,z,.24,orange)
+   }
+  }
+  const head=start+dir*size*p;
+  g.box(head,.33,s.y,.8,.77,14,orange);
+  weld(head,.91,s.y+5*S(t*2.6),2)
+ }
+ function team(u){
+  const a=u.yaw||0,paint=warPaint[u.side]||warPaint[0],working=u.working&&!u.moving;
+  const {B,T,L,X,Z}=frame(u.x,u.y,a);
+  // Low tracked generator with twin cable reels, a beacon and a service boom.
+  B(0,.66,.4,2.17,.73,3.82,paint.shade);
+  B(0,1.23,.21,2.01,.78,2.76,orange,8);
+  B(0,1.73,-.52,2.08,.32,1.61,amber,8);
+  B(0,1.91,-.52,.29,.045,1.14,steel);
+  B(0,1.91,-.91,1.08,.05,.23,steel);
+  B(0,1.09,1.68,2.01,.53,.19,steel);
+  for(let i=-2;i<3;i++)L(i*.38-.11,.91,1.79,i*.38+.11,1.27,1.79,.143,amber,8);
+  B(0,.63,2.32,1.17,.37,.11,paint.field,8);
+  B(0,.52,2.4,1.17,.13,.07,paint.trim,8);
+  for(const sign of [-1,1]){
+   B(sign*1.12,.42,.4,.51,.85,3.9,rubber);
+   B(sign*1.13,.95,.4,.64,.22,4,paint.hull);
+   B(sign*1.035,1.3,.17,.08,.36,2.66,paint.field,8);
+   for(let k=0;k<4;k++)B(sign*1.4,.42,-.98+k*.91,.09,.48,.58,steel);
+   T(sign*.51,1.85,.98,.42,.42,.48,rubber);
+   T(sign*.51,2.12,.98,.48,.48,.09,steel);
+   B(sign*.76,1.25,-1.22,.34,.24,.13,'#fff3bb',4)
+  }
+  T(-.89,2.16,-.14,.117,.117,.51,steel);
+  T(-.89,2.51,-.14,.19,.15,.24,orange,S(t*12)>.26?4:0);
+  const reach=working?3.3+.35*S(t*3.9):1.4;
+  L(.88,1.72,.28,.88,2.87,-.91,.22,steel);
+  L(.88,2.87,-.91,.88,2.5,-reach,.19,amber);
+  L(.88,2.49,-reach,.88,1.71,-reach,.066,rubber);
+  B(.88,1.68,-reach,.31,.23,.31,steel);
+  // Animated boots, reflective vests, hard hats, goggles and hand tools.
+  for(let i=0;i<4;i++){
+   const x=i%2?2.29:-2.29,z=i<2?-2.28:2.32;
+   const phase=t*9+i*1.87,step=u.moving?S(phase):.075;
+   const h=working?-.15+.08*C(phase):.07*Math.abs(step);
+   for(const k of [-1,1]){
+    const v=x+k*.16,d=k*.34*step;
+    L(v,.89+h,z,v,.49,z+d*.63-.14,.205,paint.cloth);
+    L(v,.49,z+d*.63-.14,v,.15,z+d,.177,paint.shade);
+    B(v,.108,z+d-.055,.24,.216,.39,rubber);
+    const hand=1.19+h+(working?.26*S(phase):-.08*k*step);
+    L(x+k*.26,1.36+h,z,v+k*.16,hand,z-.4,.185,paint.cloth);
+    B(v+k*.16,hand,z-.4,.18,.18,.19,amber);
+    if(k===1){
+     L(v+.15,hand-.28,z-.37,v+.15,hand+.44,z-.59,.084,steel);
+     B(v+.15,hand+.44,z-.59,.23,.18,.48,amber,8)
+    }
+   }
+   B(x,1.15+h,z,.61,.7,.44,paint.hull);
+   B(x,1.3+h,z,.65,.31,.49,orange,8);
+   B(x,1.25+h,z,.67,.08,.51,'#fcf3ce',8);
+   B(x,1.22+h,z+.32,.49,.52,.2,paint.shade);
+   B(x,1.22+h,z+.43,.44,.25,.05,paint.field,8);
+   B(x,1.04+h,z+.43,.44,.11,.05,paint.trim,8);
+   B(x,1.66+h,z,.36,.39,.35,'#d39c72');
+   B(x,1.68+h,z-.178,.38,.15,.07,paint.glass);
+   T(x,1.843+h,z,.36,.34,.083,'#e6a529',8);
+   T(x,1.986+h,z,.306,.196,.23,amber,8);
+   B(x,2.086+h,z,.113,.082,.39,'#ffe791',8)
+  }
+  if(!working)return;
+  const p=u.workPoint||u.goal||u;
+  if(u.task==='fortify'){
+   redoubt(p.x,p.y,u.angle??a,u.side,cl(u.progress),240);
+  }else if(u.task==='rebuild'){
+   span(u)
+  }else if(u.task==='repair'){
+   const dx=p.x-u.x,dz=p.y-u.y,len=Math.hypot(dx,dz)||1;
+   const x=p.x-dx/len*1.63,z=p.y-dz/len*1.63;
+   const midX=(x+u.x)*.5,midZ=(z+u.y)*.5;
+   g.beam(X(.88,-reach),1.92,Z(.88,-reach),midX,.43,midZ,.116,rubber);
+   g.beam(midX,.43,midZ,x,1.52,z,.116,rubber);
+   weld(x,1.52,z,.86)
+  }
+ }
+ for(const c of b.cover||[])if(c.hp>0)redoubt(c.x,c.y,c.angle||0,net.active?netSide(c.pid):0,1,c.hp);
+ for(const u of crews)if(u.hp>0)team(u)
+}
+
+// Dedicated support slot. A drag or Ctrl+A never turns an attack order
+// into an accidental cancellation of repairs in progress.
+const engineUI={mode:null,pins:[],pending:null,signature:'',buttons:{}};
+const crewHelm='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><defs><linearGradient id="cap" x2=".32" y2="1"><stop stop-color="#fff398"/><stop offset=".48" stop-color="#ffca37"/><stop offset="1" stop-color="#c7650e"/></linearGradient></defs><path d="M5 24Q4 9 20 6Q35 9 35 24Z" fill="url(#cap)" stroke="#623816" stroke-width="1.7"/><path d="M16 19L15 6Q19 2 25 6L24 19" fill="#ffca3e" stroke="#a75413" stroke-width="1.8"/><path d="M10 19Q11 14 13 12M18 7V15" stroke="#fff7c8" stroke-width="2" fill="none"/><path d="M3 23Q20 20 37 23L38 27Q21 32 2 27Z" fill="url(#cap)" stroke="#623314" stroke-width="1.6"/><path d="M7 28Q8 35 20 35T33 28" fill="#274461" stroke="#ffce47" stroke-width="1.6"/><path d="M12 30L16 30L13 33L10 32M24 30H28L25 33H21" fill="#a4f2ff"/></svg>';
+const crewBadge=new Image();
+crewBadge.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(crewHelm);
+rtsBadgeImages.eng=crewBadge;
+const crewCard=document.createElement('button');
+crewCard.id='rtsEngineers';crewCard.innerHTML=crewHelm+'<span>Инженеры</span><b>+</b>';
+$('rtsRoster').after(crewCard);
+const crewTools=document.createElement('div');
+crewTools.id='crewTools';crewTools.hidden=true;$('rtsAll').before(crewTools);
+for(const [k,label,title,shape] of [
+ ['repair','Танк','Ремонт своего или союзного танка','M15 3A5 5 0 0 0 9 9L2 16L4 18L11 11A5 5 0 0 0 17 5L14 8L12 6Z'],
+ ['rebuild','Мост','Восстановить разрушенный мост','M2 13H18M5 16V4M15 16V4M2 10L5 5Q10 14 15 5L18 10'],
+ ['fortify','Укрепить','Построить укрепление на улице','M3 5L10 2L17 5V10Q17 15 10 18Q3 15 3 10ZM7 10H13M10 7V13'],
+ ['auto','Стоп','Отменить приказ инженерам','M4 4H16V16H4Z']
+]){
+ const btn=document.createElement('button');
+ btn.dataset.engineer=k;btn.title=title;btn.setAttribute('aria-label',title);
+ btn.innerHTML='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="'+shape+'"/></svg>'+label;
+ crewTools.append(btn);engineUI.buttons[k]=btn
+}
+function crewModels(b){
+ const list=[];
+ for(const e of Object.values(b?.engineers||{})){
+  if(!e.hp)continue;
+  const g={...e,side:net.active?netSide(e.pid):0};
+  if(net.active){
+   const since=cl(netClock()-e.at,0,.995);
+   if(e.moving&&e.path?.length){
+    Object.assign(g,cityAlong(e,e.path,crewSpeed*since));
+    g.moving=!!g.path.length;
+    if(g.moving)g.yaw=Math.atan2(g.path[0].x-g.x,g.y-g.path[0].y)
+   }else if(e.working&&e.task!=='repair')g.progress=Math.min(.99,g.progress+since/(e.task==='fortify'?4:6))
+  }
+  list.push(g)
+ }
+ return list
+}
+function paintEngineerModels(){
+ const b=currentSitesBattle();if(b?.engineers)drawEngineerMeshes(b,crewModels(b))
+}
+function engineerCancel(){engineUI.mode=null;engineUI.pins=[]}
+function engineerId(){return net.active?net.me:0}
+function engineerSelected(){return rtsUI.keys.has('eng'+engineerId())}
+function engineerSync(f){
+ const p=engineUI.pending;
+ if(p){
+  const g=f.groups.find(g=>g.mine&&g.type==='eng');
+  if(p.stamp!==f.stamp||performance.now()>p.until)engineUI.pending=null;
+  else if(g){
+   engineUI.pending=null;rtsSelect([g]);engineerFrame([g],88)
+  }
+ }
+}
+function engineerFrame(objects,pad,force=false){
+ if(!objects.length)return;
+ const [l,t,r,b]=cityCameraFrame();
+ if(!force&&objects.every(obj=>{
+  const pos=cityPt(obj.x,2,obj.y);
+  return pos&&pos[0]>l+38&&pos[1]>t+42&&pos[0]<r-38&&pos[1]<b-32
+ }))return;
+ const xs=objects.map(v=>v.x),ys=objects.map(v=>v.y);
+ const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys);
+ const scale=Math.max(.105,(right-left+pad)/(r-l),(bottom-top+pad)/(b-t));
+ cityCamAim((left+right)/2,(top+bottom)/2,scale)
+}
+function crewTargets(f,mode){
+ if(mode==='repair')return f.groups.filter(g=>g.type==='tank'&&!g.enemy);
+ if(mode==='rebuild')return citySites(sim.id).filter(s=>s.kind==='bridge'&&siteHealth(currentSitesBattle(),s)===0);
+ return []
+}
+function engineerButton(f,kind){
+ const key='eng'+engineerId(),g=f.groups.find(g=>g.key===key);
+ if(kind==='deploy'){
+  if(g){rtsSelect([g]);engineerFrame([g],90);return}
+  if(engineUI.pending||currentSitesBattle().engineers?.[engineerId()])return;
+  rtsSelect([]);engineUI.pending={stamp:f.stamp,until:performance.now()+9000};
+  rtsSend(f,{type:'deploy'},[key]);return
+ }
+ if(!g||!engineerSelected())return;
+ if(kind==='auto'){
+  rtsSend(f,{type:'auto'},[key]);rtsFeedback('Работа остановлена');return
+ }
+ if(engineUI.mode===kind){engineerCancel();return}
+ const targets=crewTargets(f,kind);
+ if(kind!=='fortify'&&!targets.length){
+  rtsFeedback(kind==='repair'?'Нет дружественных танков':'Все мосты целы',true);return
+ }
+ engineerCancel();engineUI.mode=kind;rtsUI.feedback=null;rtsUI.pointer=null;
+ if(kind==='rebuild')engineerFrame(targets,435,true);
+ if(kind==='repair')engineerFrame(targets,105,true);
+ if(kind==='fortify'&&!cityCamShown())engineerFrame([g,{x:0,y:0}],145,true)
+}
+function crewStrength(tank){
+ return Math.max(0,Math.ceil(net.active?100-(tank.wound||0):100*tank.hp/tank.maxHp))
+}
+function engineerChoose(f,x,y){
+ const mode=engineUI.mode,b=currentSitesBattle();
+ const unit=f.groups.find(g=>g.type==='eng'&&g.mine);if(!unit)return;
+ if(mode==='fortify'){
+  const p=localAt(x,y);
+  if(!p){rtsFeedback('Выберите улицу',true);return}
+  const [x0,y0,x1,y1]=cityBounds();
+  if(p[0]<x0-8||p[0]>x1+8||p[1]<y0-8||p[1]>y1+8){rtsFeedback('Выберите улицу',true);return}
+  let site;
+  try{site=crewFortLocation(b,{x:cl(p[0],x0,x1),y:cl(p[1],y0,y1)},unit.pid)}
+  catch(e){rtsFeedback(e.message,true);return}
+  rtsSend(f,{type:mode,x:site.x,y:site.y});
+  if(cityCamShown()&&(cityLens.all||cityLens.scale>.28)){
+   engineerFrame([site],85,true);cityLens.az-=.4;cityLens.el+=.28
+  }
+  return
+ }
+ const world=localAt(x,y);
+ let best=Infinity,pick;
+ for(const p of engineUI.pins){
+  const distance=Math.hypot(x-p.x,y-p.y);
+  if((distance<=(rtsUI.touch?31:24)||Math.abs(p.x-x)<p.w&&Math.abs(p.y-y)<15)&&distance<best){best=distance;pick=p.item}
+ }
+ const targets=crewTargets(f,mode);
+ if(!pick&&world&&mode==='rebuild')pick=targets.find(t=>Math.abs(t.y-world[1])<19&&Math.abs(t.x-world[0])<162);
+ if(!pick&&mode==='repair'){
+  const t=rtsPick(f,x,y);
+  if(t?.type==='tank'&&!t.enemy)pick=t
+ }
+ if(!pick){rtsFeedback('Нажмите на метку цели',true);return}
+ if(mode==='rebuild'){
+  rtsSend(f,{type:mode,site:pick.id});
+  engineerFrame([{x:80,y:pick.y},{x:405,y:pick.y}],65,true)
+ }else{
+  rtsSend(f,{type:mode,target:pick.key});
+  if(crewGap(unit,pick)<110){
+   engineerFrame([unit,pick],58,true);cityLens.az-=1.17;cityLens.el+=.41
+  }else engineerFrame([pick],90,true)
+ }
+}
+function engineerControls(f,selected){
+ const b=currentSitesBattle(),pid=engineerId(),own=b.engineers?.[pid];
+ const g=selected.find(g=>g.type==='eng');
+ if(!g&&engineUI.mode)engineerCancel();
+ const mode=engineUI.mode;
+ const broken=activeSitesMask(b).includes('1');
+ const health=own?Math.ceil(own.hp):null;
+ const sig=[!!g,mode,health,!!engineUI.pending,broken,own?.task].join('/');
+ if(engineUI.signature!==sig){
+  engineUI.signature=sig;
+  const title=!own?'Вызвать инженеров':own.hp?'Выбрать инженеров':'Бригада выбыла';
+  crewCard.title=title;crewCard.setAttribute('aria-label',title);
+  crewCard.setAttribute('aria-pressed',g?'true':'false');
+  crewCard.disabled=!!engineUI.pending||health===0;
+  crewCard.querySelector('b').textContent=own?health:engineUI.pending?'…':'+';
+  crewTools.hidden=!g;rtsBar.classList.toggle('engineerActive',!!g);
+  for(const [k,btn] of Object.entries(engineUI.buttons))btn.setAttribute('aria-pressed',mode===k?'true':'false');
+  engineUI.buttons.rebuild.classList.toggle('bridgeReady',broken);
+  engineUI.buttons.auto.disabled=own?.task==='idle'&&!mode
+ }
+ if(!g){
+  if(selected.length===1&&!selected[0].inside&&!selected[0].site&&!siegeUI.mode){
+   const inv=net.active?!!b.army[pid]:b.attack===0;
+   const cover=crewCoverAt(b,{...selected[0],invading:inv});
+   if(cover)return {title:'Защита · −35% урона',hint:'Укрытие · '+Math.ceil(cover.hp)+' / 240'}
+  }
+  return null
+ }
+ const hint='Бригада · '+health+' / 100';
+ if(mode)return {title:{repair:'Выберите танк',rebuild:'Укажите разрушенный мост',fortify:'Укажите место на улице'}[mode],
+  hint:{repair:'Ремонт · 18 ед./с',rebuild:'Работа на берегу · 6 с',fortify:'Стройка · 4 с · радиус 18 м'}[mode]};
+ if(g.waiting)return {title:'Путь перекрыт',hint:'Ожидание переправы'};
+ if(g.moving||g.task==='move')return {title:'Марш · '+Math.ceil(rtsRouteLength(g))+' м',hint};
+ const percent=Math.floor(g.progress*100);
+ if(g.task==='repair'){
+  const tank=f.groups.find(t=>t.key===g.supportTarget);
+  if(tank&&g.working)g.progress=crewStrength(tank)/100;
+  return {title:g.working?'Ремонт танка · '+Math.round(g.progress*100)+'%':'Дежурство у танка',hint}
+ }
+ if(g.task==='fortify'||g.task==='rebuild')return {title:(g.task==='rebuild'?'Мост':'Укрепление')+' · '+percent+'%',hint};
+ return {title:({repaired:'Танк отремонтирован',lost:'Танк потерян',built:'Укрепление готово',opened:'Мост открыт'})[g.end]||'Инженеры',hint}
+}
+function engineerRing(p,r,col,alpha='14'){
+ const pts=[];
+ for(let k=0;k<=40;k++)pts.push(cityPt(p.x+r*C(k*PI/20),.55,p.y+r*S(k*PI/20)));
+ rtsPath(pts,col,1.5,[5,4],col+alpha)
+}
+function paintEngineerHUD(f,selected){
+ const b=currentSitesBattle();if(!b?.engineers)return;
+ const mode=engineUI.mode,crew=selected.find(u=>u.type==='eng');
+ const wide=cityWide(),[l,top,r,bot]=cityCameraFrame();
+ const side=net.active?!!b.army[net.me]:b.attack===0;
+ for(const c of b.cover||[]){
+  const pos=cityPt(c.x,1,c.y);if(!pos)continue;
+  const good=c.invading===side,col=good?'#81ffc1':'#ff9784';
+  if(!wide||mode==='fortify')engineerRing(c,18,col);
+  if(!mode&&!siegeUI.mode&&(crew||selected.some(g=>!g.inside&&crewGap(g,c)<=18))){
+   const p=cityPt(c.x+19,3,c.y+4);
+   if(p)siegeBadge(p[0]+(p[0]>pos[0]?29:-29),p[1]+8,(good?'Укрытие':'Враг')+' · '+Math.ceil(c.hp),col,c.hp/240)
+  }else{ctx.fillStyle=col;ctx.fillRect(pos[0]-3,pos[1]-3,6,6)}
+ }
+ if(!mode&&!siegeUI.mode)for(const g of f.groups){
+  if(g.type!=='eng')continue;
+  const p=rtsScreen(g);if(!p)continue;
+  const color=g.enemy?'#ff9c8c':g.mine?'#ffda80':'#80e9ff';
+  if(g.working&&g.workPoint){
+   const w=cityPt(g.workPoint.x,1.7,g.workPoint.y);
+   if(w&&g.task==='repair'){
+    rtsPath([p,w],'#77f2de',1.6,[4,3]);siegeBurst(w,12,.6+.25*S(31*cityClock));
+   }else if(g.task==='fortify')engineerRing(g.workPoint,18,color)
+  }
+  if(g.task==='rebuild'&&g.working){
+   const site=citySite(sim.id,g.bridge),pt=cityPt(site.x,2,site.y);
+   if(pt)siegeBadge(pt[0],pt[1]-15,'Мост · '+Math.floor(g.progress*100)+'%',color,g.progress)
+  }
+  if(!wide&&p[0]>0&&p[0]<W&&p[1]>0&&p[1]<H){
+   const label=g.working?({repair:'Ремонт',fortify:'Стройка',rebuild:'Мост'})[g.task]+' · '+Math.floor(g.progress*100)+'%':'Инженеры';
+   const y=p[1]-27;
+   siegeBadge(p[0],y,label,color,g.working?g.progress:g.hp/100)
+  }
+ }
+ if(!crew||!mode)return;
+ engineUI.pins=[];
+ if(mode==='fortify'){
+  const ptr=rtsUI.pointer;
+  if(ptr&&!rtsUI.touch){
+   const ground=localAt(ptr.x,ptr.y);
+   if(ground){
+    const raw={x:ground[0],y:ground[1]},p=citySnap(raw,b);
+    let col='#8affce';try{crewFortLocation(b,raw,crew.pid)}catch{col='#ff856a'}
+    engineerRing(p,18,col,'28');
+    const pos=cityPt(p.x,1,p.y);rtsCross(pos,col,false);
+    if(pos)rtsPath([pos,[ptr.x,ptr.y]],col,1.45,[4,3])
+   }
+  }
+  return
+ }
+ const list=crewTargets(f,mode);
+ for(const item of list){
+  const bridge=mode==='rebuild',p=cityPt(item.x,bridge?1:3,item.y);if(!p)continue;
+  if(p[0]<l-10||p[0]>r+10||p[1]<top-18||p[1]>bot+15)continue;
+  const ink=bridge?'#ffe2a1':'#86ffce';
+  const message=bridge?'Восстановить · 6 с':'Танк · '+crewStrength(item)+'%';
+  const width=bridge?72:47;
+  const x=cl(p[0],l+width,r-width);let y=cl(p[1]-33,top+16,bot-16);
+  while(engineUI.pins.some(q=>Math.abs(q.x-x)<width+q.w&&Math.abs(q.y-y)<27))y+=28;
+  rtsPath([p,[x,y]],'#021931',3.4);rtsPath([p,[x,y]],ink,1.5);
+  if(bridge)rtsPath([cityPt(95,1,item.y),cityPt(395,1,item.y)],ink,2,[7,5]);
+  else rtsRing(item,ink,true);
+  rtsCross(p,ink,false);
+  siegeBadge(x,y,message,ink,bridge?-1:crewStrength(item)/100);
+  engineUI.pins.push({x,y,w:width,item},{x:p[0],y:p[1],w:16,item})
+ }
+ if(!list.length){engineerCancel();rtsFeedback(mode==='rebuild'?'Мост уже открыт':'Танки выбыли',true)}
+ else if(!engineUI.pins.length)siegeBadge((l+r)/2,top+28,'Цель за кадром · Весь город','#ffd490')
+}
+
 
 sim=readCampaign();selectID=sim.units[0].id;init();</script></body></html>
