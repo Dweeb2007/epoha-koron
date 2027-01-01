@@ -413,20 +413,75 @@ body.inLobby{background:#010918}
 .network .orderLaunch small,.network .taskChoice small,.network .currentDuty small{display:block;font-size:12px;letter-spacing:0;font-weight:500;color:#b7d3e6;margin-top:3px;line-height:1.35}
 .network .activeOrder small{color:#ffda93}
 .network button.orderLaunch:after,.network button.taskChoice:not(:disabled):after{content:'';width:7px;height:7px;transform:rotate(-45deg);border:solid currentColor;border-width:0 2px 2px 0;flex:none;margin-left:auto;opacity:.73}
-#dialogNet.directDialog{width:min(448px,94vw);background:linear-gradient(160deg,#102f48fa,#051629fa 70%);border-color:#5ba2c283}
+#dialogNet.directDialog{width:min(480px,95vw);background:linear-gradient(160deg,#102f48fa,#051629fa 70%);border-color:#5ba2c283}
 .allySelect,.allyRest,.currentDuty,#orderSituation{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.allySelect label{flex:1;min-width:0}
+.allySelect{align-items:end;gap:14px}
+.allySelect label,.orderRoute label{flex:1;min-width:0}
+.squadMode{font-size:14px;font-weight:600;color:#c2daed}
+.squadMode>div{display:flex;margin-top:7px;padding:3px;gap:2px;border-radius:8px;background:#031526;border:1px solid #7c9ab561}
+.network .squadMode button{background:none;border:1px solid transparent;color:#a9c6d9;min-height:33px;padding:5px 13px;border-radius:5px}
+.network .squadMode button[aria-pressed=true]{background:#135074;color:#dbf6ff;border-color:#51c3f3ad}
+.network .squadMode button[aria-pressed=true]:hover{background:#1c5a7b}
+.orderRoute{display:flex;gap:10px;align-items:flex-end;border-top:1px solid #85caea2b;padding-top:11px}
+.orderArrow{font-size:22px;font-weight:600;color:#77d7f2;line-height:42px}
+.autoRoute #originLabel,.autoRoute .orderArrow{display:none}
+.network #orderFrom{color:#a2eaff}
+#manualSquad{padding:11px 12px;margin:0 0 13px;background:#0b2033b3;border:1px solid #6fbeda48;border-radius:9px}
+.squadInfo,.squadControls{display:flex;align-items:center}
+.squadInfo{justify-content:space-between;margin:0 0 8px}
+#orderAvailable{font-size:13px;color:#a3dae9;white-space:pre}
+.squadControls{gap:5px}
+.network #orderSize{width:50px;padding:5px;height:36px;font-size:17px;font-weight:700;color:#ffde99;appearance:textfield;text-align:center;font-variant-numeric:tabular-nums}
+.network #orderSize[aria-invalid=true]{color:#ffb7a2;border-color:#e78d83}
+#orderSize::-webkit-inner-spin-button,#orderSize::-webkit-outer-spin-button{appearance:none;margin:0}
+.network #orderLess,.network #orderMore{min-width:36px;height:36px;font-size:21px;line-height:1;padding:0}
+.network #orderRange{margin:0 8px;accent-color:#f4c573;flex:1 1 70px;min-width:0;width:65px;height:32px;cursor:pointer}
+.network #orderRange:disabled{cursor:default}
+.network #orderMax{padding:5px 10px;color:#ffe5ac;border-color:#d8ac6859;background:#664d2b6e}
+.network #orderMax:enabled:hover{background:#705333}
+#orderLimit{font-size:13px;line-height:1.35;color:#b4cddf;margin-top:8px}
+#orderLimit.invalid{color:#ffbdac}
+#orderLimit:empty,#orderCaution:empty{display:none}
+#netDialogBody[aria-busy=true] input,#netDialogBody[aria-busy=true] select,#netDialogBody[aria-busy=true] button{pointer-events:none}
+@media(max-width:480px){
+ .allySelect,.orderRoute{gap:7px}
+ .network .squadMode button{font-size:13px;padding-inline:8px}
+ .network .directDialog select{padding-left:8px;font-size:14px}
+ #manualSquad{padding:9px}
+ .network #orderRange{margin:0 3px}
+ .network #orderSize{width:42px}
+ .network #orderMax{padding-inline:7px;font-size:13px}
+ #orderAvailable{font-size:12px}
+}
+@media(max-width:368px){
+ .directDialog .allySelect label,.squadMode,.directDialog .orderRoute label{font-size:12px}
+ .network .squadMode button{font-size:12px;padding-inline:5px;min-height:28px}
+ .squadControls{gap:3px}
+ .network #orderMore,.network #orderLess{min-width:29px}
+ .network #orderMax{font-size:12px;padding-inline:6px}
+ .network #orderSize{width:36px}
+ .network .directDialog select{font-size:13px;padding-right:18px;background-position:right 4px center}
+ #orderAvailable{font-size:11px}
+ .orderArrow{line-height:34px;font-size:15px}
+ .orderRoute{gap:4px}
+}
+@media(max-height:760px){
+ #dialogNet.directDialog{padding-block:13px;max-height:96dvh}
+ .directDialog #netDialogBody{margin-top:10px}
+ .directDialog .orderRoute{padding-top:8px}
+ .directDialog button.taskChoice{padding-block:6px;min-height:50px}
+ .currentDuty{margin:7px 0 9px;padding:6px 8px}
+ #manualSquad{margin-bottom:8px;padding-block:7px}
+ .squadInfo{margin-bottom:4px}
+}
 .allySelect select:disabled{color:#e2f7ff;opacity:1;background-image:none;-webkit-text-fill-color:#e2f7ff}
-.allySigil{display:grid;place-items:center;width:60px;height:64px;background:linear-gradient(145deg,#30719d77,#124b7855);border:1px solid #65c1f26b;border-radius:9px;color:#8ee6ff}
-.allySigil svg{width:30px;height:30px}
-.allyRest,#orderSituation{color:#adcde2;font-weight:500;font-size:13px;line-height:1.4;margin:8px 1px 14px}
+.allyRest,#orderSituation{color:#adcde2;font-weight:500;font-size:13px;line-height:1.4;margin:7px 1px 11px}
 .allyRest{color:#9ee6cd}.allyRest span{color:#adcde2}
 .currentDuty{border:1px solid #efbd693d;border-radius:8px;background:#b37a251a;margin:10px 0 14px;padding:9px 10px 9px 13px;color:#ffe0a6;font-size:14px}
 .network button.stopDuty{color:#ffe0a6;border-color:#ebbb6959;background:#ae752027;font-size:13px;padding:6px 10px;flex:none}
-.network .orderPick{border-top:1px solid #91c2e12b;padding-top:14px}
 #orderSituation span:last-child{white-space:nowrap}
 #orderChoices{display:grid;gap:7px}
-.network button.taskChoice{padding:11px 14px 11px 10px;min-height:64px;background-color:#1439578c;color:#ecf8ff;font-size:15px}
+.network button.taskChoice{padding:8px 14px 8px 10px;min-height:57px;background-color:#1439578c;color:#ecf8ff;font-size:15px}
 .network button.taskChoice:disabled{opacity:.65;background:#071c2e;border-color:#96bede3b}
 .taskChoice .commandIcon{box-sizing:content-box;padding:8px;border-radius:7px;background:#68d9f820;color:#82e2ff}
 .taskChoice.attack .commandIcon{color:#ffa391;background:#ff886c25}
@@ -449,10 +504,18 @@ body.inLobby{background:#010918}
  .network button.taskChoice{min-height:52px;padding:7px 10px}
  .taskChoice .commandIcon{padding:5px;width:20px;height:20px}
  .network button.stopDuty{padding:5px;font-size:12px}
- .network .orderPick{padding-top:9px}
  .allyRest,#orderSituation{margin:5px 0 8px;font-size:12px}
  .directDialog label select{padding-block:7px}
  #orderCaution{margin-top:7px;font-size:12px}
+}
+@media(max-height:610px){
+ .directDialog #orderChoices{gap:5px}
+ .network .directDialog button.taskChoice{min-height:39px;padding-block:4px}
+ .network .directDialog button.taskChoice small{display:none}
+ .directDialog .currentDuty{padding-block:4px;margin:6px 0}
+ .directDialog .orderRoute{padding-top:6px}
+ .directDialog .squadMode>div,.directDialog label select{margin-top:4px}
+ .directDialog #orderCaution{font-size:11px;line-height:1.3}
 }
 </style></head>
 <body><canvas id="screen"></canvas><canvas id="overlay" aria-label="Трёхмерная карта мира с переходом к Киеву"></canvas>
@@ -4365,7 +4428,7 @@ function netDialog(kind){
   if(isPair())html='<p><b>1. Действуйте вместе.</b> Вы и '+playerNet(2).name+' играете за «Легион». Ваши города и маршруты отмечены голубым, противники из «Шторма» — красным. '+goalHint+'</p>';
   else html='<p><b>1. Соберите команду.</b> Поделитесь с друзьями ссылкой на комнату. Создайте союз и пригласите игроков. Рядом со свободным ботом нажмите «Взять в союз». '+(hasBots()?goalHint:'')+'</p>';
   html+='<p><b>2. Объявите сбор.</b> Выберите чужой город без боя. У союзников будет 15 секунд на присоединение. Если у союзного бота есть свободные отряды, он поддержит сбор. Колонны прибудут одновременно.</p><p><b>3. Удержите город.</b> При захвате каждый участник получает 100 очков и 160 монет. Городом управляет лидер штурма. Союзники получают дополнительный доход и могут присылать подкрепления.</p><p><b>4. Защищайтесь.</b> Столицы неприкосновенны. Пополняйте войска и улучшайте стены в захваченных городах. Бои проходят автоматически.</p><p>Когда все игроки отключены, партия приостанавливается. После 7 дней без входа комната станет недоступна. Ключ вашего места хранится в этом браузере.</p>'
-  if(hasBots())html+='<p><b>Приказ союзнику.</b> Выберите город и нажмите «Приказ союзнику». Бот сам подберёт отряд для штурма или обороны. Защитник останется до потери города или смены приказа. Разовое подкрепление удерживает позицию 30 секунд после прибытия. Нажмите «Снять приказ», чтобы бот снова действовал сам. Начатые походы продолжатся.</p>';
+  if(hasBots())html+='<p><b>Приказ союзнику.</b> Выберите город и нажмите «Приказ союзнику». Укажите, откуда отправить бойцов и сколько их нужно. В одном отряде до 30 бойцов бота. Вне столицы в гарнизоне останутся хотя бы трое. Из города под угрозой отправлять войска нельзя.</p><p>Для обороны вручную бот оставит на позиции выбранный отряд. В режиме «Авто» бот сам выбирает отряд и пополняет оборону. Подкрепление удерживает позицию 30 секунд после прибытия. Нажмите «Снять приказ», чтобы бот снова действовал сам. Начатые походы продолжатся.</p>';
  }
  if(kind==='share'&&canAddBot())html+=netBtn('bot','Добавить бота','fullNet cpuInvite');
  if(kind==='share'&&s.players.length===4)html='<p>Все места заняты. Сохраните код, чтобы вернуться в партию из этого браузера.</p><div class="netKey">'+formatCode(net.code)+'</div>'+netBtn('close','К карте','goldBtn fullNet');
@@ -4460,6 +4523,7 @@ document.addEventListener('click',async e=>{
  const b=e.target.closest('[data-net]');if(!b)return;
  const [key,raw]=b.dataset.net.split(':'),id=Number(raw);
  if(key==='orders'||key==='teamOrders')return netDialog('orders');
+ if(key==='squad')return changeSquad(raw);
  if(key==='direct')return issueDirect(raw);
  if(key==='solo')return soloLink('solo');
  if(key==='exit'){net.closed=true;clearTimeout(netWait);soloLink('');return}
@@ -4486,8 +4550,27 @@ document.addEventListener('click',async e=>{
  if(['march','rally','support','cancel'].includes(key))return sendNet({type:key,from:net.from,to:net.selected,n:net.n,rally:id})
 })
 
+function botSpace(s,id,t) {
+  const incoming=s.marches.reduce((sum,m)=>m.player===id&&m.to===t.id?sum+m.n:sum,0);
+  return Math.max(0,40-(t.army[id]||0)-incoming);
+}
+function botDispatch(s,p,t) {
+  const allied=id=>id===p.id || !!(id&&p.ally&&s.players.some(v=>v.id===id&&v.ally===p.ally));
+  const room=allied(t.owner)?botSpace(s,p.id,t):40;
+  const sources=[];
+  for(const a of s.towns) {
+    const troops=a.army[p.id]||0;
+    if(a.id===t.id||!allied(a.owner)||!troops)continue;
+    const total=Object.values(a.army).reduce((sum,n)=>sum+n,0);
+    const spare=Math.min(troops,Math.max(0,total-(a.capital?0:3)));
+    const reason=a.battle?'идёт бой':s.marches.some(m=>m.to===a.id&&!allied(m.player))?
+      'враг на подходе':!spare?'нужен гарнизон':'';
+    sources.push({id:a.id,troops,spare,reason,limit:reason?0:Math.min(30,spare,room)});
+  }
+  return {room,sources};
+}
 // Order controls are views of server state. Only the server moves allied units.
-const allyOrders={bot:0,target:0};
+const allyOrders={bot:0,target:0,manual:true,from:null,n:null,limit:0};
 const dutyTitle={attack:'Атака',defend:'Оборона',aid:'Подкрепление'};
 const dutyArt={
  flag:'M5 21V3m0 1c6-5 8 5 15 0v10c-7 5-9-5-15 0',
@@ -4519,11 +4602,85 @@ function commandLaunch(){
 }
 function orderDialogBody(){
  const bot=readyAlly();if(!bot)return '';
- allyOrders.bot=bot.id;allyOrders.target=net.selected;
- return '<div class="allySelect"><div class="allySigil">'+commandIcon('flag')+'</div><label>Союзный бот<select id="orderMate"></select></label></div>'+
-  '<div id="allyReport"></div>'+
-  '<label class="orderPick">Город назначения<select id="orderCity"></select></label>'+
-  '<div id="orderSituation"></div><div id="orderChoices"></div><div id="orderCaution"></div>'
+ Object.assign(allyOrders,{bot:bot.id,target:net.selected,from:null,n:null,edited:false});
+ return '<div class="allySelect"><label>Союзный бот<select id="orderMate"></select></label>'+
+  '<div class="squadMode"><span>Выбор отряда</span><div role="group" aria-label="Выбор отряда">'+
+  netBtn('squad:manual','Вручную','','id="orderManual"')+netBtn('squad:auto','Авто','','id="orderAuto"')+'</div></div></div>'+
+  '<div id="allyReport"></div><div class="orderRoute" id="orderRoute">'+
+  '<label id="originLabel">Откуда<select id="orderFrom" aria-label="Город отправления"></select></label>'+
+  '<span class="orderArrow" aria-hidden="true">→</span>'+
+  '<label>Куда<select id="orderCity" aria-label="Город назначения"></select></label></div>'+
+  '<div id="orderSituation"></div>'+
+  '<div id="manualSquad"><div class="squadInfo"><label for="orderSize">Бойцы</label><span id="orderAvailable"></span></div>'+
+  '<div class="squadControls">'+netBtn('squad:less','−','','id="orderLess" aria-label="Уменьшить отряд"')+
+  '<input id="orderSize" type="number" min="1" max="30" step="1" inputmode="numeric" aria-label="Число бойцов союзника">'+
+  netBtn('squad:more','+','','id="orderMore" aria-label="Увеличить отряд"')+
+  '<input type="range" min="1" max="30" step="1" id="orderRange" aria-label="Размер отряда">'+
+  netBtn('squad:max','Макс.','','id="orderMax" aria-label="Отправить максимум"')+'</div>'+
+  '<div id="orderLimit" role="status"></div></div>'+
+  '<div id="orderChoices"></div><div id="orderCaution"></div>'
+}
+function changeSquad(action){
+ if(net.modal!=='orders'||net.busy)return;
+ const o=allyOrders;
+ if(action==='auto'||action==='manual')o.manual=action==='manual';
+ else if(o.manual&&o.limit>0){
+  const n=Number.isInteger(o.n)?o.n:0;
+  o.n=action==='max'?o.limit:Math.min(o.limit,Math.max(1,n+(action==='more'?1:-1)));
+  o.edited=true;
+ }
+ $('dialogNote').textContent='';syncAllyOrders()
+}
+document.addEventListener('input',e=>{
+ if(net.modal!=='orders'||!['orderRange','orderSize'].includes(e.target.id))return;
+ allyOrders.n=e.target.valueAsNumber;allyOrders.edited=true;
+ $('dialogNote').textContent='';syncAllyOrders()
+});
+function syncSquad(s,b,t){
+ const o=allyOrders,manual=o.manual;
+ $('orderManual').setAttribute('aria-pressed',String(manual));
+ $('orderAuto').setAttribute('aria-pressed',String(!manual));
+ $('orderRoute').classList.toggle('autoRoute',!manual);
+ $('manualSquad').hidden=!manual;
+ if(!manual)return '';
+ const {sources,room}=botDispatch(s,b,t);
+ if(o.from===null){
+  const best=sources.filter(a=>!a.reason).sort((x,y)=>y.limit-x.limit)[0];
+  if(best)o.from=best.id;
+ }
+ const chosen=sources.find(a=>a.id===o.from);
+ // Keep the chosen source and size across polls, even when stock drops.
+ // The player gets a chance to correct the order instead of silently rerouting it.
+ const missing=o.from!==null&&!chosen;
+ const rows=sources.map(a=>'<option value="'+a.id+'" '+(a.reason?'disabled':'')+'>'+s.towns[a.id].name+' · '+(a.reason||a.limit)+'</option>');
+ if(missing)rows.unshift('<option disabled value="'+o.from+'">'+s.towns[o.from].name+' · 0</option>');
+ if(o.from===null)rows.unshift('<option disabled value="">Нет войск</option>');
+ const picker=$('orderFrom');
+ updateBody('orderFrom',rows.join(''));
+ if(picker.value!==String(o.from??''))picker.value=String(o.from??'');
+ picker.disabled=!sources.length;
+ const cap=o.limit=chosen?.limit||0;
+ if(o.n===null&&cap)o.n=Math.min(6,cap);
+ const n=o.n,entry=$('orderSize'),slider=$('orderRange');
+ if(document.activeElement!==entry)entry.value=Number.isFinite(n)?String(n):'';
+ entry.max=slider.max=String(Math.max(1,cap));
+ entry.disabled=slider.disabled=$('orderMax').disabled=!cap;
+ slider.value=String(Number.isFinite(n)?n:1);
+ $('orderLess').disabled=!cap||n<=1;
+ $('orderMore').disabled=!cap||n>=cap;
+ let error='';
+ if(!room)error='В городе назначения нет мест для бойцов бота.';
+ else if(missing)error='В этом городе больше нет войск бота. Выберите другой.';
+ else if(chosen?.reason)error=s.towns[o.from].name+' · '+chosen.reason+'. Выберите другой город.';
+ else if(!chosen)error=sources.length?'Свободных отрядов нет. Гарнизоны заняты обороной.':'В других городах нет бойцов бота. Смените цель или выберите «Авто».';
+ else if(!Number.isInteger(n)||n<1||n>cap)error='Введите целое число от 1 до '+cap+'.';
+ entry.setAttribute('aria-invalid',String(!!error&&cap>0));
+ textTo('orderAvailable','Доступно · '+cap+(!error?'   /   Останется · '+(chosen.troops-n):''));
+ const hint=room<Math.min(30,chosen?.spare||0)?'Свободных мест в городе назначения · '+room:
+  chosen&&chosen.spare<chosen.troops?'В гарнизоне должны остаться хотя бы 3 бойца.':'';
+ textTo('orderLimit',error||hint);
+ $('orderLimit').classList.toggle('invalid',!!error);
+ return error
 }
 function taskOption(type,title,info,reason){
  return netBtn('direct:'+type,commandIcon(type)+'<span><b>'+title+'</b><small>'+ (reason||info)+'</small></span>',
@@ -4543,7 +4700,7 @@ function syncAllyOrders(){
  };
  selectOptions($('orderMate'),mates.map(p=>[p.id,p.name+' · '+s.towns[p.capital].name]),b.id);
  $('orderMate').disabled=mates.length===1;
- selectOptions($('orderCity'),s.towns.map(v=>[v.id,v.name+' · '+(v.owner===net.me?'ваш город':v.owner?playerNet(v.owner).name:v.capital?'свободная столица':'вольный город')]),t.id);
+ selectOptions($('orderCity'),s.towns.map(v=>[v.id,v.name+' · '+nsCount(v.army)]),t.id);
  let report='';
  if(d){
   const dest=s.towns[d.to],travel=s.marches.filter(m=>m.to===d.to&&m.player===b.id);
@@ -4553,7 +4710,8 @@ function syncAllyOrders(){
   else if(rally)detail='На сборе · '+netTimer(rally.launch);
   else if(d.task==='aid'&&d.until>s.clock)detail+=' · '+netTimer(d.until);
   else if(d.task==='attack'&&dest.battle)detail+=' · '+(dest.battle.army[b.id]||0);
-  report='<div class="currentDuty"><div><b>'+missionLabel(b)+'</b><small>'+detail+'</small></div>'+netBtn('direct:auto','Снять приказ','stopDuty')+'</div>'
+  const route=d.manual?s.towns[d.from].name+' → '+dest.name+' · '+d.n:missionLabel(b);
+  report='<div class="currentDuty"><div><b>'+route+'</b><small>'+(d.manual?dutyTitle[d.task]+' · ':'')+detail+'</small></div>'+netBtn('direct:auto','Снять приказ','stopDuty')+'</div>'
  } else {
   const still=s.towns.reduce((total,v)=>total+(v.army[b.id]||0),0);
   report='<div class="allyRest">Действует сам<span>В гарнизонах · '+still+'</span></div>'
@@ -4562,30 +4720,45 @@ function syncAllyOrders(){
  const ours=netSide(t.owner)===0,hostileFight=t.battle&&netSide(t.battle.attack)!==0;
  const held=ours?(t.owner===net.me?'Ваш город':'Союзный город'):t.capital?'Защищённая столица':t.owner?'Вражеский город':'Вольный город';
  updateBody('orderSituation','<span>'+held+(t.battle?' · бой':'')+'</span><span>Гарнизон · '+nsCount(t.army)+'</span>');
- const same=type=>d?.task===type&&d.to===t.id;
+ const manual=allyOrders.manual,invalid=syncSquad(s,b,t);
+ const same=type=>!manual&&d?.task===type&&d.to===t.id;
+ const gathering=s.rallies.find(r=>r.to===t.id&&netSide(r.leader)===0);
  const guardError=!ours?'Только для своих и союзных городов':'';
- const strikeError=t.capital?'Столицы защищены от нападений':ours?'Нужен вражеский или вольный город':hostileFight?'Город штурмует другой союз':same('attack')?'Штурм уже назначен':'';
+ const strikeError=t.capital?'Столицы защищены от нападений':ours?'Нужен вражеский или вольный город':hostileFight?'Город штурмует другой союз':gathering?.parts.some(u=>u.player===b.id)?'Бот уже участвует в сборе':same('attack')?'Штурм уже назначен':'';
  const defendError=guardError||(same('defend')?'Союзник уже защищает этот город':'');
  const aidError=guardError||(same('aid')?'Подкрепление уже направлено':'');
- const strike=taskOption('attack','Атаковать','Послать отряд на штурм города',strikeError);
- const guard=taskOption('defend','Защищать','Удерживать город до отмены приказа',defendError);
- const aid=taskOption('aid','Отправить подкрепление','Прислать до 8 бойцов на 30 секунд',aidError);
+ const blocked=invalid?'Проверьте состав отряда':'';
+ const strike=taskOption('attack','Атаковать',gathering?'Присоединиться к сбору':'Послать отряд на штурм города',strikeError||blocked);
+ const guard=taskOption('defend','Защищать',manual?'Удерживать город выбранным отрядом':'Удерживать город и пополнять оборону',defendError||blocked);
+ const aid=taskOption('aid','Отправить подкрепление',manual?'На 30 секунд после прибытия':'Прислать до 8 бойцов на 30 секунд',aidError||blocked);
  updateBody('orderChoices',ours?guard+aid+strike:strike+guard+aid);
- updateBody('orderCaution',d?'Новый приказ заменит текущий. Отряды в пути завершат поход.':'Бот сам выберет отряд из свободных бойцов.');
+ updateBody('orderCaution',d?'Новый приказ заменит текущий. Отряды в пути завершат поход.':manual?'':'Бот сам выберет отряд из свободных бойцов.');
 }
 function orderSelected(e){
  if(net.modal!=='orders')return;
- if(e.target.id==='orderMate')allyOrders.bot=+e.target.value;
- else if(e.target.id==='orderCity')allyOrders.target=+e.target.value;
+ if(e.target.id==='orderMate')Object.assign(allyOrders,{bot:+e.target.value,from:null,n:null,edited:false});
+ else if(e.target.id==='orderCity'){
+  allyOrders.target=+e.target.value;
+  if(allyOrders.target===allyOrders.from)allyOrders.from=null;
+  if(!allyOrders.edited)allyOrders.n=null
+ }
+ else if(e.target.id==='orderFrom'){
+  allyOrders.from=+e.target.value;
+  if(!allyOrders.edited||!Number.isFinite(allyOrders.n))allyOrders.n=null
+ }
  else return;
  $('dialogNote').textContent='';syncAllyOrders()
 }
 async function issueDirect(task){
  if(net.busy||net.modal!=='orders'||!['attack','defend','aid','auto'].includes(task))return;
- const bot=allyOrders.bot,to=allyOrders.target;
+ const {bot,target:to,manual,from,n}=allyOrders,cmd={type:'direct',bot,task,to};
+ if(manual&&task!=='auto'){
+  if(!Number.isInteger(n)||n<1||n>allyOrders.limit||from===null)return;
+  cmd.from=from;cmd.n=n
+ }
  const panel=$('netDialogBody');
  panel.setAttribute('aria-busy','true');
- try{await sendNet({type:'direct',bot,task,to})}
+ try{await sendNet(cmd)}
  finally{panel.removeAttribute('aria-busy')}
 }
 function directResult(cmd,res){
