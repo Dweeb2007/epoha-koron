@@ -291,6 +291,6 @@ export class RegionRenderer{
   if(placement){const {x,y,ok,label}=placement;ctx.fillStyle=ok?'#70d9b341':'#f16d634d';ctx.strokeStyle=ok?'#91f1ce':'#ff9a8d';ctx.lineWidth=2;ctx.beginPath();for(const [i,[dx,dy]] of [[0,0],[1,0],[1,1],[0,1]].entries()){const X=x+dx,Y=y+dy,p=this.project(X,Y,terrainHeight(s,X,Y)+.06);i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)}ctx.closePath();ctx.fill();ctx.stroke();const p=this.project(x+.5,y+.5,terrainHeight(s,x+.5,y+.5)+1.50);ctx.font='600 12px Segoe UI';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#132529';const text=ok?label+' · ЛКМ': 'Нельзя строить здесь';ctx.strokeText(text,p.x,p.y-5);ctx.fillStyle=ok?'#bcffcf':'#ffb6a9';ctx.fillText(text,p.x,p.y-5)}
   if(drag){ctx.fillStyle='#e1d9a326';ctx.strokeStyle='#ffe4a2';ctx.lineWidth=1.3;ctx.fillRect(drag.x,drag.y,drag.X-drag.x,drag.Y-drag.y);ctx.strokeRect(drag.x,drag.y,drag.X-drag.x,drag.Y-drag.y)}
  }
- hit(x,y){return this.picks.filter(p=>Math.hypot(p.x-x,p.y-y)<p.r||(p.p&&Math.hypot(p.p.x-x,p.p.y-y)<p.r)).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0]?.obj}
+ hit(x,y,accept=null){const dist=p=>Math.min(Math.hypot(p.x-x,p.y-y),p.p?Math.hypot(p.p.x-x,p.p.y-y):Infinity);return this.picks.filter(p=>(!accept||accept(p.obj))&&dist(p)<p.r).sort((a,b)=>accept?dist(a)-dist(b):Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0]?.obj}
 }
 

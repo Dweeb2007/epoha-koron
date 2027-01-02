@@ -1,5 +1,5 @@
 import {R_COUNTRIES,R_MAPS,R_RES,R_UNIT,R_BUILD,R_BUILD_QUEUE_LIMIT,rtFresh,rtAddPlayer,rtAdvance,rtCommand,rtSnapshot,rtCanBuild,rtAllied,rtPop} from './core.mjs?v=29';
-import {RegionRenderer,terrainHeight,palette} from './render.mjs?v=29';
+import {RegionRenderer,terrainHeight,palette} from './render.mjs?v=30';
 const $=id=>document.getElementById(id),canvas=$('overlay'),mini=$('minimap');
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icons={food:'✚',wood:'♠',metal:'◆',fuel:'◉',cash:'¤',pop:'♟',worker:'⛏',inf:'♟',scout:'▰',tank:'▣',eng:'⚒',trader:'▤',boat:'⛴',transport:'▱',hq:'⌂',house:'⌂',depot:'▤',barracks:'▥',factory:'⚙',farm:'♠',refinery:'◉',market:'¤',port:'⚓',tower:'♜',wall:'▦',bridge:'═'};
@@ -105,7 +105,7 @@ function panel(){
   details.textContent=units.length?'Нажмите карточку одного отряда. Shift — выбрать несколько.':'Нет доступных отрядов.';
  }
  if(!actions)actions+=action('Рабочие','⛏','roster:worker')+action('Армия','⚔','roster:army')+action('Штаб','⌂','hq');
- $('selection').classList.toggle('roster-panel',!!roster&&!b);$('selectiontitle').textContent=title;setPanelHtml($('unitcards'),cards);$('actiontitle').textContent=subtitle;setPanelHtml($('actiongrid'),actions);renderBuildQueue();$('hint').textContent=placement?'ЛКМ — построить · Shift+ЛКМ — добавить в очередь · ПКМ — закончить размещение':'ЛКМ — выбор · ПКМ — приказ · Shift — очередь · Колесо — масштаб';
+ $('selection').classList.toggle('roster-panel',!!roster&&!b);$('selectiontitle').textContent=title;setPanelHtml($('unitcards'),cards);$('actiontitle').textContent=subtitle;setPanelHtml($('actiongrid'),actions);renderBuildQueue();$('hint').textContent=placement?'ЛКМ — построить · Shift+ЛКМ — очередь · Shift+ПКМ — следующая стройка':builders().length?'ПКМ — начать стройку · Shift+ПКМ по стройке — после текущей':'ЛКМ — выбор · ПКМ — приказ · Колесо — масштаб';
 }
 function updateUI(force=false){
  if(!state)return;const p=player(),pop=stats();$('mycountry').innerHTML='<strong>'+esc(p.country)+'</strong>'+esc(p.name);
@@ -130,16 +130,41 @@ function select(o,shift=false){
  if(o){if(o.id.startsWith('b')){selectedBuilding=o.id;selection.clear()}else{selectedBuilding=null;if(shift&&selection.has(o.id))selection.delete(o.id);else selection.add(o.id)}}
  placement=null;commandMode=null;canvas.style.cursor='default';panel()
 }
+// Resolve the construction site independently of soldiers, workers and resource
+// icons standing in front of it. Shift is an append command, not a move order.
+function constructionAt(x,y){
+ const pick=renderer.hit(x,y,o=>o.pid===me&&o.progress!=null&&o.progress<1&&o.hp>0);
+ const b=pick&&getObj(pick.id);return b?.pid===me&&b.progress<1&&b.hp>0?b:null
+}
+function assignConstruction(b,enqueue){
+ const selected=builders();if(!selected.length||!b)return false;
+ const chosen=enqueue?selected.filter(u=>u.order?.id!==b.id&&!(u.buildQueue||[]).includes(b.id)):selected;
+ commandMode=null;placement=null;placementEpoch++;canvas.style.cursor='default';panel();
+ if(!chosen.length){toast(R_BUILD[b.type].name+' уже в очереди');return true}
+ const continuing=chosen.some(u=>u.order?.type==='build');
+ send({type:'buildwork',ids:chosen.map(u=>u.id),id:b.id,enqueue}).then(ok=>{
+  if(!ok)return;
+  const current=getObj(b.id);
+  if(!current||current.hp<=0){toast('Стройка больше недоступна');return}
+  if(current.progress>=1){toast(R_BUILD[b.type].name+' уже готово');return}
+  toast((enqueue&&continuing?'Следующая стройка в очереди: ':'Строители направлены: ')+R_BUILD[b.type].name);
+  panel()
+ });return true
+}
+function queueExistingAt(x,y){return builders().length?assignConstruction(constructionAt(x,y),true):false}
 function executePoint(x,y,append=false){
  if(!state)return;const pt=renderer.ground(x,y,state);if(pt.x<0||pt.y<0||pt.x>=state.size||pt.y>=state.size)return;
  const hit=renderer.hit(x,y),ids=unitsIds();
  if(placement){const selected=builders(),chosen=selected.map(u=>u.id),enqueue=append||queueMode;if(!chosen.length){toast('Выберите конкретного рабочего или инженера');return}if(!enqueue&&singlePending)return;if(enqueue&&selected.some(u=>(u.buildQueue?.length||0)>=R_BUILD_QUEUE_LIMIT)){toast('Очередь заполнена');return}const kind=placement,epoch=placementEpoch;const pretend={...state,seen:{[me]:state.seen}};if(!canPay(R_BUILD[kind].cost)||!rtCanBuild(pretend,me,kind,Math.floor(pt.x)+.5,Math.floor(pt.y)+.5)){toast('Здесь нельзя строить или не хватает ресурсов');return}if(!enqueue)singlePending=true;send({type:'build',kind,ids:chosen,enqueue,...pt}).then(ok=>{if(!enqueue)singlePending=false;if(ok&&epoch===placementEpoch&&kind===placement){if(enqueue){toast('Добавлено в очередь: '+R_BUILD[kind].name)}else{placement=null;placementEpoch++;canvas.style.cursor='default'}panel()}});return}
  if(selectedBuilding){const b=getObj(selectedBuilding);if(b?.pid===me&&R_BUILD[b.type].train){send({type:'rally',id:b.id,...pt});toast('Точка сбора назначена');commandMode=null;panel()}return}
  if(!ids.length){toast('Сначала выберите свои войска или рабочих');return}
+ if(!commandMode&&(append||queueMode)&&queueExistingAt(x,y))return;
+ if(!commandMode&&append&&builders().length===ids.length&&builders().some(u=>u.order?.type==='build')){toast('Shift+ПКМ — укажите незавершённую стройку; ПКМ — новый приказ');return}
  let type=commandMode;
  if(type==='rally')type=null;
  if(!type&&hit){if(hit.amount!=null)type='gather';else if(hit.pid&&!friendly(hit.pid))type='attack';else if(hit.progress!=null&&hit.progress<1&&hit.pid===me)type='buildwork';else if(hit.type==='market'&&hit.pid!==me&&friendly(hit.pid)&&ownUnits().some(u=>u.type==='trader'))type='trade';else if(hit.type==='transport'&&hit.pid===me)type='board';else if(hit.pid&&friendly(hit.pid)&&ownUnits().some(u=>u.type==='eng'))type='repair'}
- if(['gather','repair','attack','trade','board','buildwork'].includes(type)){if(!hit){toast('Укажите объект');return}send({type,ids,id:hit.id,...(type==='buildwork'?{enqueue:append||queueMode}:{})})}
+ if(type==='buildwork'){if(!assignConstruction(hit,append||queueMode))toast('Выберите рабочего или инженера');return}
+ if(['gather','repair','attack','trade','board'].includes(type)){if(!hit){toast('Укажите объект');return}send({type,ids,id:hit.id})}
  else send({type:type==='attackmove'?'attackmove':type==='unload'?'unload':'move',ids,...pt});
  commandMode=null;canvas.style.cursor='default';panel()
 }
@@ -165,7 +190,7 @@ function initUI(){
  $('commandbar').onclick=e=>{const b=e.target.closest('[data-act]');if(!b)return;const [a,k]=b.dataset.act.split(':');
   if(a==='train')send({type:'train',id:selectedBuilding,kind:k});else if(a==='exchange')send({type:'exchange',id:selectedBuilding,kind:k});
   else if(a==='build'){if(!builders().length){toast('Сначала выберите рабочего');return}placement=k;placementEpoch++;commandMode=null;canvas.style.cursor='crosshair';toast('Выберите место: '+R_BUILD[k].name+' · Shift — очередь');panel()}
-  else if(a==='queue'){queueMode=!queueMode;toast(queueMode?'Очередь включена — ставьте здания одно за другим':'Очередь выключена · Shift добавляет задание');panel()}
+  else if(a==='queue'){queueMode=!queueMode;toast(queueMode?'Очередь включена — размещайте здания или указывайте стройки':'Очередь выключена · Shift+ПКМ добавляет стройку');panel()}
   else if(a==='clearbuildqueue'){send({type:'clearbuildqueue',ids:builders().map(u=>u.id)}).then(ok=>{if(ok)toast('Очередь очищена; площадки остались')});panel()}
   else if(a==='stop'){send({type:'stop',ids:unitsIds()});commandMode=null;placement=null;queueMode=false;placementEpoch++;panel()}
   else if(a==='pick'){const u=getObj(k);if(!u||u.pid!==me||u.aboard||!R_UNIT[u.type])return;const multi=e.shiftKey||e.ctrlKey||e.metaKey;if(!multi)selection.clear();if(multi&&selection.has(k))selection.delete(k);else selection.add(k);selectedBuilding=null;placement=null;queueMode=false;placementEpoch++;commandMode=null;canvas.style.cursor='default';if(!multi){const p=renderer.project(u.x,u.y,terrainHeight(state,u.x,u.y));if(p.x<20||p.x>innerWidth-20||p.y<65||p.y>$('commandbar').getBoundingClientRect().top-12){renderer.camera.x=u.x;renderer.camera.y=u.y}}panel()}
@@ -175,12 +200,12 @@ function initUI(){
  };
  mini.onpointerdown=e=>{const r=mini.getBoundingClientRect();renderer.camera.x=clamp((e.clientX-r.left)/r.width*state.size,0,state.size);renderer.camera.y=clamp((e.clientY-r.top)/r.height*state.size,0,state.size)};
  canvas.oncontextmenu=e=>{e.preventDefault()};
- canvas.onpointerdown=e=>{if(!state)return;canvas.setPointerCapture(e.pointerId);pointer={x:e.clientX,y:e.clientY};if(e.button===1){pan={x:e.clientX,y:e.clientY};return}if(e.button===2){if(placement){placement=null;placementEpoch++;canvas.style.cursor='default';panel()}else executePoint(e.clientX,e.clientY,e.shiftKey);return}if(e.button===0)drag={x:e.clientX,y:e.clientY,X:e.clientX,Y:e.clientY,shift:e.shiftKey}};
+ canvas.onpointerdown=e=>{if(!state)return;canvas.setPointerCapture(e.pointerId);pointer={x:e.clientX,y:e.clientY};if(e.button===1){pan={x:e.clientX,y:e.clientY};return}if(e.button===2){if(e.shiftKey&&queueExistingAt(e.clientX,e.clientY))return;if(placement){placement=null;placementEpoch++;canvas.style.cursor='default';panel()}else executePoint(e.clientX,e.clientY,e.shiftKey);return}if(e.button===0)drag={x:e.clientX,y:e.clientY,X:e.clientX,Y:e.clientY,shift:e.shiftKey}};
  canvas.onpointermove=e=>{pointer={x:e.clientX,y:e.clientY};if(pan){const c=renderer.camera,dx=(e.clientX-pan.x)/c.zoom,dy=(e.clientY-pan.y)/(c.zoom*c.tilt),cos=Math.cos(c.yaw),sin=Math.sin(c.yaw);c.x=clamp(c.x-dx*cos+dy*sin,0,view.size);c.y=clamp(c.y-dy*cos-dx*sin,0,view.size);pan={x:e.clientX,y:e.clientY}}else if(drag){drag.X=e.clientX;drag.Y=e.clientY}};
  canvas.onpointerup=e=>{if(e.button===1){pan=null;return}if(e.button!==0||!drag)return;const d=drag;drag=null;const dx=e.clientX-d.x,dy=e.clientY-d.y;
   if(Math.hypot(dx,dy)>7&&!placement&&!commandMode){roster=null;queueMode=false;placementEpoch++;if(!d.shift)selection.clear();selectedBuilding=null;for(const p of renderer.picks){if(p.obj.pid===me&&p.obj.id.startsWith('u')&&p.x>=Math.min(d.x,d.X)&&p.x<=Math.max(d.x,d.X)&&p.y>=Math.min(d.y,d.Y)&&p.y<=Math.max(d.y,d.Y))selection.add(p.obj.id)}panel()}
   else if(placement||commandMode)executePoint(e.clientX,e.clientY,d.shift||e.shiftKey);
-  else{const o=renderer.hit(e.clientX,e.clientY);if(e.pointerType==='touch'&&selection.size&&!o)executePoint(e.clientX,e.clientY);else select(o,e.shiftKey)}
+  else{const o=renderer.hit(e.clientX,e.clientY);if((d.shift||e.shiftKey||queueMode)&&(!o||o.id.startsWith('b'))&&queueExistingAt(e.clientX,e.clientY))return;if(e.pointerType==='touch'&&selection.size&&!o)executePoint(e.clientX,e.clientY);else select(o,e.shiftKey)}
  };
  canvas.onpointercancel=()=>{drag=null;pan=null};canvas.onwheel=e=>{if(!state)return;e.preventDefault();zoom(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)};
  window.addEventListener('keydown',e=>{if(!state||['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();keys.add(e.code);if(e.code==='Escape'){placementEpoch++;if(placement||commandMode){placement=null;commandMode=null}else{selection.clear();selectedBuilding=null;roster=null;queueMode=false}canvas.style.cursor='default';panel()}if(e.code==='Space')home();if(e.code==='KeyA'&&e.ctrlKey){e.preventDefault();roster=null;selectedBuilding=null;placement=null;commandMode=null;queueMode=false;placementEpoch++;selection=new Set(state.units.filter(u=>u.pid===me&&!u.aboard&&R_UNIT[u.type].damage).map(u=>u.id));panel()}});
