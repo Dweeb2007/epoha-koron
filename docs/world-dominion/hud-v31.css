@@ -325,3 +325,26 @@ footer span:last-child{font-size:9px;color:#a8a17f;letter-spacing:.5px}
  .resource .art{width:17px}
  #actiongrid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+
+/* Only saved groups occupy space; the strip doesn't change the command layout. */
+#controlgroups{
+ position:absolute;left:9px;bottom:calc(100% + 5px);max-width:calc(100% - 18px);
+ display:flex;gap:4px;padding:2px;overflow-x:auto;scrollbar-width:thin;
+ pointer-events:auto;
+}
+#controlgroups .group-slot{
+ flex:0 0 auto;display:flex;gap:5px;align-items:center;min-height:30px;padding:3px 6px;
+ background:linear-gradient(#34484b,#172831);border:1px solid #738681;
+ box-shadow:0 2px 5px #081314b0;
+}
+#controlgroups .group-slot>strong{font-size:14px;line-height:1;color:#e6c991;min-width:9px}
+#controlgroups .group-slot>.art{width:23px;border-radius:2px}
+#controlgroups .group-count{font-size:11px;font-weight:600;color:#e9efea;font-variant-numeric:tabular-nums}
+#controlgroups .group-slot.active{background:linear-gradient(#4a625f,#253d3f);border-color:#b5ded0;box-shadow:0 0 0 1px #a6d4ca6b,0 2px 6px #051214b8}
+@media(max-width:650px){
+ #controlgroups{left:4px;max-width:calc(100% - 8px);gap:3px;bottom:calc(100% + 3px)}
+ #controlgroups .group-slot{gap:3px;min-height:25px;padding:2px 4px}
+ #controlgroups .group-slot>strong{font-size:12px}
+ #controlgroups .group-slot>.art{width:17px}
+ #controlgroups .group-count{font-size:10px}
+}

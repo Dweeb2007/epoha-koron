@@ -7,6 +7,8 @@ const terrainColor={grass:'#80965f',road:'#9ca39a',forest:'#446e43',rock:'#b0b2a
 let renderer,mode='solo',preset='valley',me=1,local=null,state=null,view=null,room=null,token='',rev=0,session=0,paused=false,busy=false,stopPoll=false,last=performance.now(),acc=0,uiTime=0,selection=new Set(),roster=null,selectedBuilding=null,placement=null,commandMode=null,drag=null,pan=null,pointer=null,keys=new Set(),toastTimer=0,saveTimer=0,mapFrame=0;
 let queueMode=false,placementEpoch=0,singlePending=false;
 let edgePointer=null,edgeKey='',edgeSince=0,miniDrag=null,touchPoints=new Map(),touchGesture=null,touchConsumed=false;
+const groupDigits=[1,2,3,4,5,6,7,8,9,0],emptyGroups=()=>Array.from({length:10},()=>[]);
+let controlGroups=emptyGroups(),groupStoreKey='',groupMatch='',lastGroupRecall=null;
 const store={get:k=>{try{return localStorage.getItem('wd.region.'+k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem('wd.region.'+k,v)}catch{}}};
 const key=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),v=>v.toString(16).padStart(2,'0')).join('');
 const player=()=>state?.players.find(p=>p.id===me),friendly=id=>state&&rtAllied(state,me,id),getObj=id=>state?.units.find(u=>u.id===id)||state?.buildings.find(b=>b.id===id)||state?.nodes.find(n=>n.id===id);
@@ -18,6 +20,61 @@ const stats=()=>({used:state.units.filter(u=>u.pid===me).length+state.buildings.
 const canPay=c=>Object.entries(c||{}).every(([k,n])=>(player()?.stock?.[k]||0)>=n);
 const toGame=s=>{for(const u of s.units)u._max=R_UNIT[u.type].hp;for(const b of s.buildings)b._max=R_BUILD[b.type].hp;return s};
 function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),3000)}
+// Groups belong to the player and match. They're a local selection shortcut,
+// not a game command; saving or recalling them never changes unit orders.
+function saveGroups(){if(groupStoreKey)store.set(groupStoreKey,JSON.stringify({match:groupMatch,groups:controlGroups}))}
+function initGroups(s,resume){
+ groupStoreKey=room?'groups.room.'+room+'.'+me:'groups.solo';
+ groupMatch=[s.seed,s.preset,s.size,s.mode,me].join(':');controlGroups=emptyGroups();lastGroupRecall=null;
+ if(resume){try{
+  const saved=JSON.parse(store.get(groupStoreKey));
+  if(saved?.match===groupMatch&&Array.isArray(saved.groups))
+   controlGroups=groupDigits.reduce((groups,n)=>{const ids=saved.groups[n];if(Array.isArray(ids))groups[n]=[...new Set(ids.filter(id=>typeof id==='string'&&/^u\d+$/.test(id)))].slice(0,90);return groups},emptyGroups());
+ }catch{}}
+ saveGroups()
+}
+function pruneLocalGroups(){
+ // The offline simulation knows embarked units as well as destroyed units.
+ // Online snapshots hide passengers, so keep their IDs and filter at recall.
+ if(!local)return;const live=new Set(local.units.filter(u=>u.pid===me&&u.hp>0).map(u=>u.id));let changed=false;
+ for(const n of groupDigits){const prev=controlGroups[n],next=prev.filter(id=>live.has(id));if(next.length!==prev.length){controlGroups[n]=next;changed=true}}
+ if(changed)saveGroups()
+}
+function groupMembers(n){
+ const ids=new Set(controlGroups[n]||[]);return state?.units.filter(u=>ids.has(u.id)&&u.pid===me&&u.hp>0&&!u.aboard)||[]
+}
+function matchesGroup(members,own=ownUnits()){
+ return members.length>0&&members.length===own.length&&!selectedBuilding&&members.every(u=>selection.has(u.id))
+}
+function assignGroup(n,append=false){
+ if(!state||!groupDigits.includes(n))return;
+ const ids=ownUnits().filter(u=>u.hp>0).map(u=>u.id);
+ if(!ids.length){toast('Сначала выделите свои войска или рабочих');return}
+ controlGroups[n]=[...new Set([...(append?controlGroups[n]:[]),...ids])].slice(0,90);
+ lastGroupRecall=null;saveGroups();panel();
+ toast('Группа '+n+' · '+groupMembers(n).length+' отрядов')
+}
+function focusGroup(members){
+ if(!members.length)return;const c=renderer.camera,cs=Math.cos(c.yaw),sn=Math.sin(c.yaw);
+ const xs=members.map(u=>u.x*cs+u.y*sn),ys=members.map(u=>u.y*cs-u.x*sn);
+ const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+ const top=$('topbar').getBoundingClientRect().bottom,bottom=$('commandbar').getBoundingClientRect().top;
+ // Keep zoom for a compact formation, zoom out only when the group wouldn't fit.
+ const usableW=Math.max(120,innerWidth-130),usableH=Math.max(100,bottom-top-68);
+ c.zoom=clamp(Math.min(c.zoom,usableW/(x1-x0+1.4),usableH/((y1-y0+1.4)*c.tilt)),Math.min(5,fitZoom()),105);
+ const x=(x0+x1)/2,y=(y0+y1)/2-((top+bottom)/2-renderer.oy)/(c.zoom*c.tilt);
+ c.x=clamp(x*cs-y*sn,0,state.size);c.y=clamp(x*sn+y*cs,0,state.size);clearEdge()
+}
+function recallGroup(n,append=false){
+ if(!state||!groupDigits.includes(n))return;
+ const members=groupMembers(n);if(!members.length){lastGroupRecall=null;toast('Группа '+n+' пуста');return}
+ const now=performance.now(),focus=!append&&matchesGroup(members)&&lastGroupRecall?.n===n&&now-lastGroupRecall.time<460;
+ const ids=members.map(u=>u.id),previous=append?ownUnits().filter(u=>u.hp>0).map(u=>u.id):[];
+ roster=null;selectedBuilding=null;placement=null;commandMode=null;queueMode=false;placementEpoch++;
+ selection=new Set([...previous,...ids]);canvas.style.cursor='default';
+ if(focus)focusGroup(members);
+ lastGroupRecall=append?null:{n,time:now};panel()
+}
 function setMap(which){preset=which;document.querySelectorAll('[data-map]').forEach(b=>b.classList.toggle('on',b.dataset.map===which));if(!state)previewMap()}
 function modePick(v){mode=v;document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===v));$('codefield').hidden=v!=='join';$('mapsettings').hidden=v==='join';$('code').required=v==='join';$('onlinepairs').hidden=v!=='online';$('bots').disabled=v==='pairs'||v==='online'&&$('teamMode').value==='2v2';if(v==='pairs')$('bots').value=3;if(v==='solo'&&$('bots').value==='0')$('bots').value=3;
  $('launch').textContent=v==='join'?'Войти в комнату':v==='online'?'Создать комнату':v==='pairs'?'Начать 2 на 2':'Начать сражение';$('setupmsg').textContent='';
@@ -33,11 +90,11 @@ function fit(){if(!state)return;renderer.camera.x=renderer.camera.y=state.size/2
 function clearEdge(){edgePointer=null;edgeKey='';edgeSince=0}
 function resetCameraInput(){clearEdge();pointer=null;drag=null;pan=null;miniDrag=null;touchPoints.clear();touchGesture=null;touchConsumed=false;keys.clear()}
 function save(){if(local)store.set('solo',JSON.stringify(local))}
-function snap(s){state=toGame(s);view=state;renderer.map(state,false);for(const id of selection)if(!getObj(id))selection.delete(id);if(selectedBuilding&&!getObj(selectedBuilding))selectedBuilding=null}
-function start(s,{id=1,code=null}={}){me=id;room=code;selection.clear();roster=null;selectedBuilding=null;placement=null;queueMode=false;placementEpoch++;singlePending=false;commandMode=null;paused=false;stopPoll=false;resetCameraInput();
+function snap(s){state=toGame(s);view=state;renderer.map(state,false);for(const id of selection)if(!getObj(id))selection.delete(id);if(selectedBuilding&&!getObj(selectedBuilding))selectedBuilding=null;pruneLocalGroups()}
+function start(s,{id=1,code=null,resumeGroups=false}={}){me=id;room=code;selection.clear();roster=null;selectedBuilding=null;placement=null;queueMode=false;placementEpoch++;singlePending=false;commandMode=null;paused=false;stopPoll=false;resetCameraInput();initGroups(s,resumeGroups);
  $('lobby').hidden=true;$('game').hidden=false;$('room').hidden=!room;$('room').textContent=room?'Комната '+room:'';$('pause').hidden=!!room;$('pause').textContent='Ⅱ';$('victory').textContent='';
  snap(s);home();updateUI(true);toast('Выберите рабочего и отправьте его за ресурсами');}
-function offline(s){local=s;session++;start(rtSnapshot(local,1));save()}
+function offline(s,resumeGroups=false){local=s;session++;start(rtSnapshot(local,1),{resumeGroups});save()}
 const API=location.hostname.endsWith('github.io')?'https://qbmgppgibffqimfaqcrf.supabase.co/functions/v1/wd-region':'/api';
 async function rpc(d){const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(d),signal:AbortSignal.timeout(12000),cache:'no-store'});let data;try{data=await r.json()}catch{throw Error('Нет ответа сервера')}if(!r.ok||!data.state)throw Error(data.error||'Нет связи с сервером');return data}
 function ingest(r){if(r.rev<rev)return;rev=r.rev;snap(r.state);updateUI()}
@@ -47,7 +104,7 @@ async function onlineStart(op,resume=false){
  token=op==='create'?key(32):store.get('key.'+code)||key(32);
  const teamMode=$('teamMode').value,bots=teamMode==='2v2'?3:Number($('bots').value),data=op==='create'?{op,token,country,name,bots,mode:teamMode,preset,size:Number($('mapsize').value),level:$('level').value}:{op,token,code,country,name};
  const r=await rpc(data);local=null;rev=r.rev;session++;store.set('key.'+r.code,token);store.set('lastRoom',r.code);store.set('nick',name);
- history.replaceState(null,'',location.pathname+'#region='+r.code);start(r.state,{id:r.me,code:r.code});poll(session)
+ history.replaceState(null,'',location.pathname+'#region='+r.code);start(r.state,{id:r.me,code:r.code,resumeGroups:op!=='create'});poll(session)
 }
 async function poll(id){if(id!==session||stopPoll||!room)return;if(!busy){busy=true;try{const r=await rpc({op:'sync',code:room,token});if(id===session)ingest(r)}catch(e){if(id===session)toast('Сеть: '+e.message)}finally{busy=false}}
  setTimeout(()=>poll(id),document.hidden?4200:950)
@@ -81,6 +138,16 @@ function baseCard(b){
  return '<button class="action art-action base-card" data-act="building:'+b.id+'" title="'+esc(name+' · '+status)+'" aria-label="'+esc(name+' · '+status)+'">'+art(b.type,icons[b.type])+'<strong>'+esc(name)+'</strong><small>'+esc(status)+'</small></button>'
 }
 function setPanelHtml(el,html){if(el._rendered===html)return;const sc=el.scrollTop,left=el.scrollLeft;el.innerHTML=html;el._rendered=html;el.scrollTop=sc;el.scrollLeft=left;}
+function renderControlGroups(own){
+ const el=$('controlgroups'),html=groupDigits.map(n=>{
+  const members=groupMembers(n);if(!members.length)return '';
+  const counts={};for(const u of members)counts[u.type]=(counts[u.type]||0)+1;
+  const kind=Object.keys(counts).sort((a,b)=>counts[b]-counts[a])[0],active=matchesGroup(members,own);
+  const label='Группа '+n+' · '+members.length+' отрядов';
+  return '<button type="button" class="group-slot'+(active?' active':'')+'" data-act="group:'+n+'" data-group="'+n+'" aria-pressed="'+active+'" aria-label="'+esc(label)+'" title="'+esc(label+' · '+n+' — выбрать · Ctrl+'+n+' — изменить · два нажатия — камера')+'"><strong>'+n+'</strong>'+art(kind,icons[kind])+'<span class="group-count">'+members.length+'</span></button>'
+ }).join('');
+ setPanelHtml(el,html);el.hidden=!html
+}
 function unitCard(u,{selected=false,list=false,index=0}={}){
  const spec=R_UNIT[u.type],status={build:'Строит',gather:'Добывает',move:'В пути',attackmove:'В пути',repair:'Ремонт',attack:'В бою',trade:'Торгует',board:'В пути'}[u.order?.type]||'Свободен';
  const label=spec.name+' '+(index+1);return '<button class="unitcard has-art individual'+(selected?' chosen':'')+(list?' roster-card':'')+'" data-act="pick:'+u.id+'" aria-pressed="'+selected+'" title="'+esc(label+' · '+status+' · '+Math.ceil(u.hp)+' HP')+'">'+art(u.type,icons[u.type],'ico')+'<strong>'+esc(label)+'</strong><span class="unitstatus">'+status+'</span><span class="life"><i style="width:'+clamp(u.hp/spec.hp*100,0,100)+'%"></i></span></button>';
@@ -129,7 +196,7 @@ function panel(){
  for(const btn of $('quicknav').querySelectorAll('[data-act]')){const active=btn.dataset.act==='hq'?b?.type==='hq'&&b.pid===me:btn.dataset.act==='roster:'+roster;btn.setAttribute('aria-pressed',String(!!active));btn.classList.toggle('active',!!active)}
  $('actiontitle').textContent=subtitle;setPanelHtml($('orderstrip'),orders);$('orderstrip').hidden=!orders;setPanelHtml($('actiongrid'),actions);$('actiongrid').hidden=!actions;actionsPanel.classList.toggle('orders-only',!actions&&!!orders);
  $('actionempty').hidden=!!(orders||actions);$('actionempty').textContent=own.length||b||n?'Нет доступных приказов':'Выберите отряд или здание на карте';
- renderBuildQueue();$('hint').textContent=placement?'ЛКМ — построить · Shift+ЛКМ — очередь · Shift+ПКМ — следующая стройка':builders().length?'ПКМ — начать стройку · Shift+ПКМ по стройке — после текущей':'ЛКМ — выбор · ПКМ — приказ · Колесо — масштаб · Края экрана / WASD — камера';
+ renderBuildQueue();renderControlGroups(own);$('hint').textContent=placement?'ЛКМ — построить · Shift+ЛКМ — очередь · Shift+ПКМ — следующая стройка':builders().length?'ПКМ — начать стройку · Shift+ПКМ по стройке — после текущей':own.length?'ПКМ — приказ · Ctrl+цифра — сохранить группу · Цифра — выбрать':'ЛКМ — выбор · ПКМ — приказ · Колесо — масштаб · Края экрана / WASD — камера';
 }
 function updateUI(force=false){
  if(!state)return;const p=player(),pop=stats();$('mycountry').innerHTML='<strong>'+esc(p.country)+'</strong>'+esc(p.name);
@@ -244,7 +311,7 @@ function initUI(){
    rtAddPlayer(s,$('nickname').value,{country});const choices=R_COUNTRIES.filter(c=>c!==country);for(let i=0;i<(mode==='pairs'?3:+$('bots').value);i++)rtAddPlayer(s,'Бот '+choices[i],{bot:true,country:choices[i],level:$('level').value});offline(s)}
   $('setupmsg').textContent=''
  }catch(e){$('setupmsg').textContent=e.message}finally{$('launch').disabled=false}};
- $('resume').onclick=async()=>{try{if(mode==='online'||mode==='join')await onlineStart('sync',true);else{const s=JSON.parse(store.get('solo'));if(!s?.region)throw Error('Нет сохранения');offline(s)}}catch(e){$('setupmsg').textContent=e.message}};
+ $('resume').onclick=async()=>{try{if(mode==='online'||mode==='join')await onlineStart('sync',true);else{const s=JSON.parse(store.get('solo'));if(!s?.region)throw Error('Нет сохранения');offline(s,true)}}catch(e){$('setupmsg').textContent=e.message}};
  $('exit').onclick=()=>{if(local)save();session++;stopPoll=true;local=null;state=null;room=null;selection.clear();roster=null;resetCameraInput();$('game').hidden=true;$('lobby').hidden=false;history.replaceState(null,'',location.pathname);modePick('solo');previewMap()};
  $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'▶':'Ⅱ';toast(paused?'Пауза':'Игра продолжается')};
  $('room').onclick=async()=>{const link=location.origin+location.pathname+'#region='+room;try{await navigator.clipboard.writeText(link);toast('Ссылка скопирована: '+room)}catch{toast('Код комнаты: '+room)}};
@@ -253,6 +320,7 @@ function initUI(){
  showTeams(innerWidth>650);$('teamstoggle').onclick=()=>showTeams($('teams').hidden);
  $('teams').onclick=e=>{const b=e.target.closest('[data-ally]');if(b)send({type:'ally',pid:+b.dataset.ally});if(e.target.id==='addbot')send({type:'bot',level:'normal'})};
  $('commandbar').onclick=e=>{const b=e.target.closest('[data-act]');if(!b)return;const [a,k]=b.dataset.act.split(':');
+  if(a==='group'){if(e.ctrlKey||e.metaKey||e.altKey)assignGroup(+k,e.shiftKey);else recallGroup(+k,e.shiftKey);return}
   if(a==='train')send({type:'train',id:selectedBuilding,kind:k});else if(a==='exchange')send({type:'exchange',id:selectedBuilding,kind:k});
   else if(a==='build'){if(!builders().length){toast('Сначала выберите рабочего');return}placement=k;placementEpoch++;commandMode=null;canvas.style.cursor='crosshair';toast('Выберите место: '+R_BUILD[k].name+' · Shift — очередь');panel()}
   else if(a==='queue'){queueMode=!queueMode;toast(queueMode?'Очередь включена — размещайте здания или указывайте стройки':'Очередь выключена · Shift+ПКМ добавляет стройку');panel()}
@@ -301,6 +369,11 @@ function initUI(){
  window.addEventListener('keydown',e=>{
   if(!state||['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;
   if(!$('help').hidden){if(e.code==='Escape')$('help').hidden=true;return}
+  const digit=/^(?:Digit|Numpad)([0-9])$/.exec(e.code);
+  if(digit){e.preventDefault();e.stopPropagation();if(e.repeat)return;const n=+digit[1];
+   if(e.ctrlKey||e.metaKey||e.altKey)assignGroup(n,e.shiftKey);else recallGroup(n,e.shiftKey);
+   return
+  }
   if(e.code==='KeyA'&&e.ctrlKey){e.preventDefault();roster=null;selectedBuilding=null;placement=null;commandMode=null;queueMode=false;placementEpoch++;selection=new Set(state.units.filter(u=>u.pid===me&&!u.aboard&&R_UNIT[u.type].damage).map(u=>u.id));panel();return}
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','Home','End','KeyQ','KeyE'].includes(e.code))e.preventDefault();
@@ -309,7 +382,7 @@ function initUI(){
   if(e.code==='Space'||e.code==='Home'){clearEdge();home()}
   if(e.code==='End'){clearEdge();fit()}
   if(!e.repeat&&(e.code==='KeyQ'||e.code==='KeyE')){clearEdge();renderer.camera.yaw+=(e.code==='KeyQ'?-1:1)*Math.PI/4}
- });
+ },true);
  window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',resetCameraInput);window.addEventListener('resize',()=>{resetCameraInput();renderer.resize()});document.addEventListener('visibilitychange',()=>{if(document.hidden)resetCameraInput()});window.addEventListener('beforeunload',save);
  setMap('valley');const match=location.hash.match(/^#region=(R[A-Z2-9]{9})$/i);if(match){$('code').value=match[1];modePick('join')}else modePick('solo')
 }
