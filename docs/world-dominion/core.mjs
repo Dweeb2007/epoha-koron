@@ -82,7 +82,7 @@ function rtNewBuilding(s,pid,type,x,y,progress=1){
  const b={id:'b'+s.next++,pid,type,x,y,hp:Math.max(1,R_BUILD[type].hp*progress),progress,queue:[],rally:null};s.buildings.push(b);return b
 }
 function rtSpawn(s,pid,type,x,y){
- const u={id:'u'+s.next++,pid,type,x,y,hp:R_UNIT[type].hp,path:[],goal:null,order:null,cargo:0,kind:null,cd:0,yaw:0};s.units.push(u);return u
+ const u={id:'u'+s.next++,pid,type,x,y,hp:R_UNIT[type].hp,path:[],goal:null,order:null,buildQueue:[],cargo:0,kind:null,cd:0,yaw:0};s.units.push(u);return u
 }
 export function rtAddPlayer(s,name,{bot=false,country,level='normal'}={}){
  if(s.players.length>=4||s.winner)throw Error('Нет свободных мест');
@@ -150,6 +150,20 @@ export function rtCanBuild(s,pid,type,x,y){
 }
 function rtIds(s,pid,ids){if(!Array.isArray(ids)||!ids.length||ids.length>90)throw Error('Выберите отряды');const picked=s.units.filter(u=>ids.includes(u.id)&&u.hp>0&&!u.aboard&&u.pid===pid);if(!picked.length)throw Error('Выберите свои подразделения');return picked}
 function rtPoint(s,c){if(!Number.isFinite(c.x)||!Number.isFinite(c.y)||!rtInside(s,c.x,c.y))throw Error('Точка вне карты');return {x:c.x,y:c.y}}
+// Build orders are stored on each worker, not on the client. Old saves without
+// buildQueue are migrated lazily. The sites are reserved and paid for at placement.
+export const R_BUILD_QUEUE_LIMIT=16;
+function rtPendingBuild(s,u,id){return s.buildings.find(b=>b.id===id&&b.pid===u.pid&&b.hp>0&&b.progress<1)}
+function rtBuildQueue(s,u){const old=Array.isArray(u.buildQueue)?u.buildQueue:[];u.buildQueue=[...new Set(old)].filter(id=>id!==u.order?.id&&rtPendingBuild(s,u,id));return u.buildQueue}
+function rtClearBuild(u){u.buildQueue=[]}
+function rtNextBuild(s,u){const queue=rtBuildQueue(s,u);let b;while(queue.length&&!b)b=rtPendingBuild(s,u,queue.shift());u.order=null;u.path=[];u.goal=null;if(b){u.order={type:'build',id:b.id};rtTarget(s,u,b)}return b}
+function rtAssignBuild(s,u,b,enqueue=false){
+ if(!enqueue){rtClearBuild(u);u.order={type:'build',id:b.id};rtTarget(s,u,b);return}
+ let current=u.order?.type==='build'&&rtPendingBuild(s,u,u.order.id);
+ if(!current){if(u.order?.type==='build')current=rtNextBuild(s,u);else rtClearBuild(u)}
+ if(current){if(current.id!==b.id&&!rtBuildQueue(s,u).includes(b.id))u.buildQueue.push(b.id)}
+ else{u.order={type:'build',id:b.id};rtTarget(s,u,b)}
+}
 export function rtCommand(s,pid,c){
  const p=rtPlayer(s,pid);if(!p||s.winner)throw Error('Матч завершён');
  if(!c||typeof c.type!=='string')throw Error('Нет команды');
@@ -158,8 +172,9 @@ export function rtCommand(s,pid,c){
   const u=rtIds(s,pid,c.ids).filter(u=>u.type==='worker'||u.type==='eng');
   if(!u.length)throw Error('Нужен рабочий или инженер');
   if(!rtCanBuild(s,pid,c.kind,x,y))throw Error('Здесь нельзя строить');
+  if(c.enqueue===true&&u.some(a=>rtBuildQueue(s,a).length>=R_BUILD_QUEUE_LIMIT))throw Error('Очередь строительства заполнена');
   rtPay(p,R_BUILD[c.kind].cost);const b=rtNewBuilding(s,pid,c.kind,x,y,0);
-  for(const a of u){a.order={type:'build',id:b.id};rtTarget(s,a,b)}return
+  for(const a of u)rtAssignBuild(s,a,b,c.enqueue===true);return
  }
  if(c.type==='train'||c.type==='rally'){
   const b=s.buildings.find(b=>b.id===c.id&&b.pid===pid&&rtReady(b));if(!b||!R_BUILD[b.type].train)throw Error('Выберите производственное здание');
@@ -178,24 +193,26 @@ export function rtCommand(s,pid,c){
  }
  if(c.type==='exchange'){const b=s.buildings.find(b=>b.id===c.id&&b.pid===pid&&rtReady(b)&&b.type==='market');if(!b||!['food','wood','metal','fuel'].includes(c.kind))throw Error('Выберите собственный терминал');rtPay(p,{cash:40});p.stock[c.kind]+=70;return}
  if(c.type==='bot'){if(pid!==1)throw Error('Только хозяин комнаты');return rtAddPlayer(s,'Бот '+(s.players.length+1),{bot:true,level:c.level})}
- if(c.type==='stop'){for(const u of rtIds(s,pid,c.ids)){u.order=null;u.path=[];u.goal=null}return}
+ if(c.type==='stop'){for(const u of rtIds(s,pid,c.ids)){rtClearBuild(u);u.order=null;u.path=[];u.goal=null}return}
+ if(c.type==='clearbuildqueue'){for(const u of rtIds(s,pid,c.ids))rtClearBuild(u);return}
  const units=rtIds(s,pid,c.ids);
  if(c.type==='move'||c.type==='attackmove'||c.type==='unload'){
   const pt=rtPoint(s,c);
   for(const [i,u] of units.entries()){const dx=(i%5-2)*.42,dy=(Math.floor(i/5)-Math.floor(units.length/10))*.42;
    const dest=units.length===1?pt:{x:rtClamp(pt.x+dx,.15,s.size-.15),y:rtClamp(pt.y+dy,.15,s.size-.15)};
    if(c.type==='unload'&&u.type!=='transport')continue;
-   u.order={type:c.type,...dest};rtTarget(s,u,dest)}return
+   rtClearBuild(u);u.order={type:c.type,...dest};rtTarget(s,u,dest)}return
  }
  const target=s.units.find(u=>u.id===c.id&&u.hp>0&&!u.aboard)||s.buildings.find(b=>b.id===c.id&&b.hp>0)||s.nodes.find(n=>n.id===c.id&&n.amount>0);
  if(!target||!rtVisible(s,pid,target))throw Error('Цель не обнаружена');
+ if(c.type==='buildwork'&&c.enqueue===true&&units.some(u=>['worker','eng'].includes(u.type)&&u.order?.id!==target.id&&!rtBuildQueue(s,u).includes(target.id)&&u.buildQueue.length>=R_BUILD_QUEUE_LIMIT))throw Error('Очередь строительства заполнена');
  for(const u of units){
-  if(c.type==='gather'&&u.type==='worker'&&target.id.startsWith('r')){u.order={type:'gather',id:target.id};rtTarget(s,u,target)}
-  else if(c.type==='repair'&&u.type==='eng'&&target.pid&&rtAllied(s,pid,target.pid)&&target.id!==u.id){u.order={type:'repair',id:target.id};rtTarget(s,u,target)}
-  else if(c.type==='attack'&&R_UNIT[u.type].damage&&target.pid&&!rtAllied(s,pid,target.pid)){u.order={type:'attack',id:target.id};rtTarget(s,u,target)}
-  else if(c.type==='trade'&&u.type==='trader'&&target.type==='market'&&rtAllied(s,pid,target.pid)&&target.pid!==pid){u.order={type:'trade',id:target.id,back:false};rtTarget(s,u,target)}
-  else if(c.type==='board'&&target.type==='transport'&&target.pid===pid&&!R_UNIT[u.type].water){u.order={type:'board',id:target.id};rtTarget(s,u,target)}
-  else if(c.type==='buildwork'&&(u.type==='worker'||u.type==='eng')&&target.pid===pid&&target.progress<1){u.order={type:'build',id:target.id};rtTarget(s,u,target)}
+  if(c.type==='gather'&&u.type==='worker'&&target.id.startsWith('r')){rtClearBuild(u);u.order={type:'gather',id:target.id};rtTarget(s,u,target)}
+  else if(c.type==='repair'&&u.type==='eng'&&target.pid&&rtAllied(s,pid,target.pid)&&target.id!==u.id){rtClearBuild(u);u.order={type:'repair',id:target.id};rtTarget(s,u,target)}
+  else if(c.type==='attack'&&R_UNIT[u.type].damage&&target.pid&&!rtAllied(s,pid,target.pid)){rtClearBuild(u);u.order={type:'attack',id:target.id};rtTarget(s,u,target)}
+  else if(c.type==='trade'&&u.type==='trader'&&target.type==='market'&&rtAllied(s,pid,target.pid)&&target.pid!==pid){rtClearBuild(u);u.order={type:'trade',id:target.id,back:false};rtTarget(s,u,target)}
+  else if(c.type==='board'&&target.type==='transport'&&target.pid===pid&&!R_UNIT[u.type].water){rtClearBuild(u);u.order={type:'board',id:target.id};rtTarget(s,u,target)}
+  else if(c.type==='buildwork'&&(u.type==='worker'||u.type==='eng')&&target.pid===pid&&target.progress<1)rtAssignBuild(s,u,target,c.enqueue===true)
  }
 }
 function rtStrike(s,u,target,damage,range,dt){
@@ -275,8 +292,8 @@ function rtStep(s,dt){
    else if(u.cargo>=20||node.amount<=0){const drop=rtDrop(s,u);if(drop&&rtMoveNear(s,u,drop,1.5)){if(u.kind)p.stock[u.kind]+=u.cargo;u.cargo=0;u.kind=null;u.repath=0;rtTarget(s,u,node)}}
    else if(rtMoveNear(s,u,node,1.6)){const earned=Math.min(node.amount,dt*5,20-u.cargo);if(u.kind&&u.kind!==node.type){u.cargo=0}u.kind=node.type;u.cargo+=earned;node.amount-=earned}
   }else if(order?.type==='build'){
-   if(!t||t.hp<=0||t.progress>=1){u.order=null;u.path=[]}
-   else if(rtMoveNear(s,u,t,1.65)){const d=Math.min(1-t.progress,dt/R_BUILD[t.type].time*(u.type==='eng'?1.3:1));t.progress+=d;t.hp=Math.min(R_BUILD[t.type].hp,t.hp+d*R_BUILD[t.type].hp);if(t.progress>=.99999){t.progress=1;u.order=null;rtLog(s,p.name+': '+R_BUILD[t.type].name+' готово')}}
+   if(!t||t.hp<=0||t.progress>=1){rtNextBuild(s,u)}
+   else if(rtMoveNear(s,u,t,1.65)){const d=Math.min(1-t.progress,dt/R_BUILD[t.type].time*(u.type==='eng'?1.3:1));t.progress+=d;t.hp=Math.min(R_BUILD[t.type].hp,t.hp+d*R_BUILD[t.type].hp);if(t.progress>=.99999){t.progress=1;rtLog(s,p.name+': '+R_BUILD[t.type].name+' готово');rtNextBuild(s,u)}}
   }else if(order?.type==='repair'){
    const max=R_UNIT[t?.type]?.hp||R_BUILD[t?.type]?.hp||0;
    if(!t||t.hp<=0||t.hp>=max){u.order=null;u.path=[]}
@@ -318,7 +335,7 @@ export function rtAdvance(s,dt){let d=Math.min(15,Math.max(0,dt));while(d>1e-6){
 export function rtTick(s,now=Date.now()){const delta=Math.max(0,(now-s.last)/1000);if(delta<.25)return false;rtAdvance(s,delta);s.last=now;return true}
 export function rtSnapshot(s,pid){
  rtVision(s,true);const seen=new Set(s.seen[pid]),known=new Set(s.explored[pid]),vis=o=>seen.has(rtIdx(s,Math.floor(o.x),Math.floor(o.y)))||o.pid&&rtAllied(s,pid,o.pid);
- const clean=o=>{const {path,repath,cd,...rest}=o;return rest};
+ const clean=o=>{const {path,repath,cd,buildQueue,...rest}=o;return o.pid===pid&&Array.isArray(buildQueue)?{...rest,buildQueue:buildQueue.filter(id=>rtPendingBuild(s,o,id))}:rest};
  return {region:1,preset:s.preset,seed:s.seed,size:s.size,mode:s.mode,clock:s.clock,winner:s.winner,hold:s.hold,
  terrain:s.terrain,points:s.points,nodes:s.nodes.filter(n=>known.has(rtIdx(s,Math.floor(n.x),Math.floor(n.y)))),
  players:s.players.map(p=>({...p,stock:rtAllied(s,pid,p.id)?p.stock:null})),units:s.units.filter(o=>!o.aboard&&vis(o)).map(clean),
