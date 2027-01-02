@@ -1,5 +1,5 @@
 import {R_COUNTRIES,R_MAPS,R_RES,R_UNIT,R_BUILD,rtFresh,rtAddPlayer,rtAdvance,rtCommand,rtSnapshot,rtCanBuild,rtAllied,rtPop} from './core.mjs?v=25';
-import {RegionRenderer,terrainHeight,palette} from './render.mjs?v=25';
+import {RegionRenderer,terrainHeight,palette} from './render.mjs?v=26';
 const $=id=>document.getElementById(id),canvas=$('overlay'),mini=$('minimap');
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icons={food:'✚',wood:'♠',metal:'◆',fuel:'◉',cash:'¤',pop:'♟',worker:'⛏',inf:'♟',scout:'▰',tank:'▣',eng:'⚒',trader:'▤',boat:'⛴',transport:'▱',hq:'⌂',house:'⌂',depot:'▤',barracks:'▥',factory:'⚙',farm:'♠',refinery:'◉',market:'¤',port:'⚓',tower:'♜',wall:'▦',bridge:'═'};
@@ -22,9 +22,9 @@ function modePick(v){mode=v;document.querySelectorAll('[data-mode]').forEach(b=>
 function previewMap(){
  const s=rtFresh({seed:59247,preset,size:Number($('mapsize').value)},1);
  rtAddPlayer(s,'Украина',{country:'Украина'});rtAddPlayer(s,'Союз',{country:'Европейский союз'});rtAddPlayer(s,'США',{country:'США'});
- view=toGame({...s,seen:[],explored:[]});renderer.camera.x=s.size*.34;renderer.camera.y=s.size*.38;renderer.camera.zoom=clamp(Math.min(innerWidth,innerHeight)/25,20,45);renderer.camera.yaw=-.45;renderer.map(view,true)
+ view=toGame({...s,seen:[],explored:[]});renderer.camera.x=s.size*.34;renderer.camera.y=s.size*.38;renderer.camera.zoom=clamp(Math.min(innerWidth,innerHeight)/25,24,48);renderer.camera.yaw=-.45;renderer.map(view,true)
 }
-function home(){const hq=state?.buildings.find(b=>b.pid===me&&b.type==='hq')||state?.units.find(u=>u.pid===me);if(hq){renderer.camera.x=hq.x;renderer.camera.y=hq.y;renderer.camera.zoom=clamp(innerHeight/16,25,52)}}
+function home(){const hq=state?.buildings.find(b=>b.pid===me&&b.type==='hq')||state?.units.find(u=>u.pid===me);if(hq){renderer.camera.x=hq.x;renderer.camera.y=hq.y;renderer.camera.zoom=clamp(innerHeight/13.5,32,66)}}
 function fit(){if(!state)return;renderer.camera.x=renderer.camera.y=state.size/2;renderer.camera.zoom=Math.min(innerWidth/(state.size*1.5),(innerHeight-200)/(state.size*.94))}
 function save(){if(local)store.set('solo',JSON.stringify(local))}
 function snap(s){state=toGame(s);view=state;renderer.map(state,false);for(const id of selection)if(!getObj(id))selection.delete(id);if(selectedBuilding&&!getObj(selectedBuilding))selectedBuilding=null}
