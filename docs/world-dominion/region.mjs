@@ -25,7 +25,7 @@ function previewMap(){
  view=toGame({...s,seen:[],explored:[]});renderer.camera.x=s.size*.34;renderer.camera.y=s.size*.38;renderer.camera.zoom=clamp(Math.min(innerWidth,innerHeight)/25,24,48);renderer.camera.yaw=-.45;renderer.map(view,true)
 }
 function home(){const hq=state?.buildings.find(b=>b.pid===me&&b.type==='hq')||state?.units.find(u=>u.pid===me);if(hq){renderer.camera.x=hq.x;renderer.camera.y=hq.y;renderer.camera.zoom=clamp(innerHeight/13.5,32,66)}}
-function fit(){if(!state)return;renderer.camera.x=renderer.camera.y=state.size/2;renderer.camera.zoom=Math.min(innerWidth/(state.size*1.5),(innerHeight-200)/(state.size*.94))}
+function fit(){if(!state)return;renderer.camera.x=renderer.camera.y=state.size/2;renderer.camera.zoom=Math.min(innerWidth/(state.size*1.5),(innerHeight-235)/(state.size*.94))}
 function save(){if(local)store.set('solo',JSON.stringify(local))}
 function snap(s){state=toGame(s);view=state;renderer.map(state,false);for(const id of selection)if(!getObj(id))selection.delete(id);if(selectedBuilding&&!getObj(selectedBuilding))selectedBuilding=null}
 function start(s,{id=1,code=null}={}){me=id;room=code;selection.clear();selectedBuilding=null;placement=null;commandMode=null;paused=false;stopPoll=false;
@@ -54,15 +54,30 @@ function send(c){
   try{const data={op:'act',token,code:room,cmd:c,requestId:key(16)};let result;try{result=await rpc(data)}catch(e){if(e.message.includes('Одновременные'))result=await rpc(data);else throw e}if(id===session)ingest(result);return true}catch(e){toast(e.message);return false}finally{busy=false}};
  queue=queue.then(work,work);return queue
 }
-function action(label,sym,act,cost='',disabled=false,active=false){return '<button class="action'+(active?' active':'')+'" data-act="'+act+'" '+(disabled?'disabled':'')+'><span class="sym">'+sym+'</span><strong>'+esc(label)+'</strong>'+(cost?'<small>'+esc(cost)+'</small>':'')+'</button>'}
+// Original illustrated unit and structure portraits. Rendering is purely presentational.
+const unitArt=['worker','inf','scout','tank','eng','trader','boat','transport'];
+const buildArt=['hq','house','depot','barracks','factory','farm','refinery','market','port','tower','wall','bridge'];
+const resourceArt=['food','wood','metal','fuel','cash','pop'];
+const hasArt=k=>unitArt.includes(k)||buildArt.includes(k)||resourceArt.includes(k);
+function art(k,sym,cls='sym'){
+ if(!hasArt(k))return '<span class="'+cls+'" aria-hidden="true">'+(sym||'◆')+'</span>';
+ return '<span class="art '+(unitArt.includes(k)?'unit-art':buildArt.includes(k)?'build-art':'resource-art')+'" data-art="'+k+'" aria-hidden="true"></span>';
+}
+function action(label,sym,act,cost='',disabled=false,active=false){
+ const [verb,id]=act.split(':'),kind=['train','build','exchange'].includes(verb)?id:verb==='all'?(id==='army'?'inf':id):verb==='hq'?'hq':null;
+ const short=verb==='build'?({house:'Жил. модуль',factory:'Танк. завод',refinery:'НПЗ',market:'Терминал',tower:'Вышка'}[id]||label):verb==='train'?({boat:'Катер',transport:'Транспорт'}[id]||label):label;
+ return '<button class="action'+(hasArt(kind)?' art-action':'')+(active?' active':'')+'" data-act="'+act+'" title="'+esc(label+(cost?' · '+cost:''))+'" aria-label="'+esc(label+(cost?' · '+cost:''))+'" '+(disabled?'disabled':'')+'>'+art(kind,sym)+'<strong>'+esc(short)+'</strong>'+(cost?'<small>'+esc(cost)+'</small>':'')+'</button>';
+}
+function setPanelHtml(el,html){if(el._rendered===html)return;const sc=el.scrollTop,left=el.scrollLeft;el.innerHTML=html;el._rendered=html;el.scrollTop=sc;el.scrollLeft=left;}
+
 function panel(){
  const own=ownUnits(),b=selectedBuilding&&getObj(selectedBuilding),n=selection.size===1&&getObj([...selection][0]),obj=b||n,details=$('detail');let title='',cards='',actions='',subtitle='Приказы';
- if(b){const spec=R_BUILD[b.type];title=spec.name+(b.pid===me?'':' · '+state.players.find(p=>p.id===b.pid)?.name);cards='<button class="unitcard"><span class="ico">'+icons[b.type]+'</span><strong>'+Math.ceil(b.hp)+' / '+spec.hp+'</strong><span class="life"><i style="width:'+b.hp/spec.hp*100+'%"></i></span></button>';
+ if(b){const spec=R_BUILD[b.type];title=spec.name+(b.pid===me?'':' · '+state.players.find(p=>p.id===b.pid)?.name);cards='<button class="unitcard has-art" title="'+esc(spec.name)+'">'+art(b.type,icons[b.type],'ico')+'<strong>'+Math.ceil(b.hp)+' / '+spec.hp+'</strong><span class="life"><i style="width:'+b.hp/spec.hp*100+'%"></i></span></button>';
   let text=b.progress<1?'Строится: '+Math.round(b.progress*100)+'%':b.queue.length?'Очередь: '+b.queue.map(q=>R_UNIT[q.kind].name+' '+Math.ceil(q.left)+'с').join(', '):'Готово';details.textContent=text;
   if(b.pid===me&&b.progress===1&&spec.train){subtitle='Производство · ПКМ задаёт точку сбора';for(const type of spec.train){const t=R_UNIT[type];actions+=action(t.name,icons[type],'train:'+type,costtext(t.cost),!canPay(t.cost)||b.queue.length>=5||stats().used>=stats().cap)}actions+=action('Точка сбора','⚑','rally','','',commandMode==='rally');if(b.type==='market')for(const kind of ['food','wood','metal','fuel'])actions+=action('+70 '+R_RES[kind],icons[kind],'exchange:'+kind,'¤40',player()?.stock?.cash<40)}
  }else if(own.length){
   const counts={};for(const u of own)(counts[u.type]??=[]).push(u);title=own.length===1?R_UNIT[own[0].type].name:'Выбрано: '+own.length;
-  cards=Object.entries(counts).map(([type,list])=>'<button class="unitcard" data-act="filter:'+type+'" title="'+R_UNIT[type].name+'"><span class="ico">'+icons[type]+'</span><strong>'+list.length+' × '+R_UNIT[type].name+'</strong><span class="life"><i style="width:'+Math.round(list.reduce((a,u)=>a+u.hp/R_UNIT[u.type].hp,0)/list.length*100)+'%"></i></span></button>').join('');
+  cards=Object.entries(counts).map(([type,list])=>'<button class="unitcard has-art" data-act="filter:'+type+'" title="'+esc(R_UNIT[type].name)+'">'+art(type,icons[type],'ico')+'<strong>'+list.length+' × '+R_UNIT[type].name+'</strong><span class="life"><i style="width:'+Math.round(list.reduce((a,u)=>a+u.hp/R_UNIT[u.type].hp,0)/list.length*100)+'%"></i></span></button>').join('');
   details.textContent=own.length===1?(Math.ceil(own[0].hp)+' / '+R_UNIT[own[0].type].hp+' HP'+(own[0].cargo?' · Груз '+Math.floor(own[0].cargo):'')+(own[0].order?' · Выполняет приказ':'')):'ПКМ — общий приказ. Щёлкните тип, чтобы оставить только его.';
   actions+=action('Движение','➤','move','','',commandMode==='move')+action('Стоп','■','stop');if(own.some(u=>R_UNIT[u.type].damage))actions+=action('Атака по пути','⚔','attackmove','','',commandMode==='attackmove');
   if(own.some(u=>u.type==='worker'||u.type==='eng')){
@@ -72,14 +87,14 @@ function panel(){
   }
   if(own.some(u=>u.type==='trader'))actions+=action('Торговый рейс','¤','trade','','',commandMode==='trade');
   if(own.some(u=>u.type==='transport'))actions+=action('Высадка','⚓','unload','','',commandMode==='unload');
- }else if(n){const spec=R_UNIT[n.type],name=spec?.name||R_RES[n.type]||n.type;title=name;if(n.amount!=null){cards='<div class="unitcard"><span class="ico">'+icons[n.type]+'</span><strong>'+Math.ceil(n.amount)+'</strong></div>';details.textContent='Рабочие добывают ресурс и относят его на склад.'}else{details.textContent='Обнаруженный юнит';cards='<div class="unitcard"><span class="ico">'+(icons[n.type]||'◆')+'</span><strong>'+Math.ceil(n.hp)+' HP</strong></div>'}}
+ }else if(n){const spec=R_UNIT[n.type],name=spec?.name||R_RES[n.type]||n.type;title=name;if(n.amount!=null){cards='<div class="unitcard has-art">'+art(n.type,icons[n.type],'ico')+'<strong>'+Math.ceil(n.amount)+'</strong></div>';details.textContent='Рабочие добывают ресурс и относят его на склад.'}else{details.textContent='Обнаруженный юнит';cards='<div class="unitcard'+(hasArt(n.type)?' has-art':'')+'">'+art(n.type,icons[n.type],'ico')+'<strong>'+Math.ceil(n.hp)+' HP</strong></div>'}}
  else{title='Командование';details.textContent='Выберите рабочих, войска или здания на карте.';cards=''}
  if(!actions)actions+=action('Рабочие','⛏','all:worker')+action('Армия','⚔','all:army')+action('Штаб','⌂','hq');
- $('selectiontitle').textContent=title;$('unitcards').innerHTML=cards;$('actiontitle').textContent=subtitle;$('actiongrid').innerHTML=actions;
+ $('selectiontitle').textContent=title;setPanelHtml($('unitcards'),cards);$('actiontitle').textContent=subtitle;setPanelHtml($('actiongrid'),actions);
 }
 function updateUI(force=false){
  if(!state)return;const p=player(),pop=stats();$('mycountry').innerHTML='<strong>'+esc(p.country)+'</strong>'+esc(p.name);
- $('resources').innerHTML=Object.entries(R_RES).map(([k,n])=>'<div class="resource '+k+'" title="'+esc(n)+'"><span class="symbol">'+icons[k]+'</span><div><b>'+Math.floor(p.stock[k])+'</b><small>'+esc(n)+'</small></div></div>').join('')+'<div class="resource pop" title="Население"><span class="symbol">♟</span><div><b>'+pop.used+'/'+pop.cap+'</b><small>Лимит</small></div></div>';
+ const resourceHtml=Object.entries(R_RES).map(([k,n])=>'<div class="resource '+k+'" title="'+esc(n)+'">'+art(k,icons[k],'symbol')+'<div><b>'+Math.floor(p.stock[k])+'</b><small>'+esc(n)+'</small></div></div>').join('')+'<div class="resource pop" title="Население">'+art('pop','♟','symbol')+'<div><b>'+pop.used+'/'+pop.cap+'</b><small>Лимит</small></div></div>';setPanelHtml($('resources'),resourceHtml);
  const minutes=Math.floor(state.clock/60),seconds=Math.floor(state.clock%60);$('clock').textContent=minutes+':'+String(seconds).padStart(2,'0');
  $('teams').innerHTML=state.players.map(q=>'<div class="player"><i style="background:'+palette[q.id]+'"></i><span title="'+esc(q.name)+'">'+esc(q.country)+'<small>'+esc(q.id===me?'Вы':friendly(q.id)?'Союзник':q.bot?'Бот':q.name)+'</small></span>'+(q.id!==me&&!friendly(q.id)&&state.mode!=='2v2'?'<button data-ally="'+q.id+'">'+(state.requests.some(r=>r.to===me&&r.from===q.id)?'Принять':state.requests.some(r=>r.from===me&&r.to===q.id)?'…':'Союз')+'</button>':'')+'</div>').join('')+(room&&me===1&&state.players.length<4?'<button id="addbot">+ Бот</button>':'');
  const owned=state.points.filter(o=>o.owner&&friendly(o.owner)).length,held=Math.floor(state.hold[p.team]||0);
@@ -92,7 +107,7 @@ function minimap(){
  ctx.clearRect(0,0,w,h);for(let i=0;i<n*n;i++){ctx.fillStyle=known.has(i)?terrainColor[state.terrain[i].type]:'#10202a';ctx.fillRect(i%n*cw,Math.floor(i/n)*ch,cw+1,ch+1);if(known.has(i)&&!seen.has(i)){ctx.fillStyle='#091a2866';ctx.fillRect(i%n*cw,Math.floor(i/n)*ch,cw+1,ch+1)}}
  for(const b of state.buildings){ctx.fillStyle=palette[b.pid];ctx.fillRect(b.x*cw-2,b.y*ch-2,4,4)}for(const u of state.units){ctx.fillStyle=palette[u.pid];ctx.fillRect(u.x*cw-1,u.y*ch-1,2,2)}
  for(const p of state.points){ctx.strokeStyle=p.owner?palette[p.owner]:'#e3c57b';ctx.lineWidth=1.6;ctx.strokeRect(p.x*cw-3,p.y*ch-3,6,6)}
- const c=renderer.camera,points=[[0,55],[innerWidth,55],[innerWidth,innerHeight-190],[0,innerHeight-190]].map(([x,y])=>renderer.ground(x,y,state));ctx.strokeStyle='#f8e6b0';ctx.lineWidth=1;ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x*cw,p.y*ch):ctx.moveTo(p.x*cw,p.y*ch));ctx.closePath();ctx.stroke();
+ const c=renderer.camera,points=[[0,55],[innerWidth,55],[innerWidth,$('commandbar').getBoundingClientRect().top],[0,$('commandbar').getBoundingClientRect().top]].map(([x,y])=>renderer.ground(x,y,state));ctx.strokeStyle='#f8e6b0';ctx.lineWidth=1;ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x*cw,p.y*ch):ctx.moveTo(p.x*cw,p.y*ch));ctx.closePath();ctx.stroke();
 }
 function select(o,shift=false){
  if(!shift){selection.clear();selectedBuilding=null}
