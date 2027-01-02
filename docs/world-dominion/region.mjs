@@ -15,6 +15,7 @@ const player=()=>state?.players.find(p=>p.id===me),friendly=id=>state&&rtAllied(
 const ownUnits=()=>state?.units.filter(u=>u.pid===me&&selection.has(u.id)&&!u.aboard)||[];
 const unitsIds=()=>ownUnits().map(u=>u.id);
 const builders=()=>ownUnits().filter(u=>['worker','eng'].includes(u.type));
+const idleBuilders=()=>state?.units.filter(u=>u.pid===me&&u.hp>0&&!u.aboard&&['worker','eng'].includes(u.type)&&!u.order)||[];
 const pendingJobs=u=>[...(u.order?.type==='build'?[u.order.id]:[]),...(u.buildQueue||[])].map(getObj).filter(b=>b&&b.progress<1&&b.pid===me);
 const stats=()=>({used:state.units.filter(u=>u.pid===me).length+state.buildings.filter(b=>b.pid===me).reduce((a,b)=>a+b.queue.length,0),cap:Math.min(90,state.buildings.filter(b=>b.pid===me&&b.progress===1).reduce((a,b)=>a+(R_BUILD[b.type].cap||0),0))});
 const canPay=c=>Object.entries(c||{}).every(([k,n])=>(player()?.stock?.[k]||0)>=n);
@@ -75,6 +76,15 @@ function recallGroup(n,append=false){
  if(focus)focusGroup(members);
  lastGroupRecall=append?null:{n,time:now};panel()
 }
+function selectIdleBuilder(){
+ const idle=idleBuilders();if(!idle.length){toast('Все рабочие и инженеры заняты');return}
+ const current=idle.findIndex(u=>selection.has(u.id)),next=idle[(current+1)%idle.length];
+ select(next);lastGroupRecall=null;focusGroup([next]);
+}
+function filterSelectedType(kind){
+ const chosen=ownUnits().filter(u=>u.type===kind&&u.hp>0);if(!chosen.length)return;
+ selection=new Set(chosen.map(u=>u.id));selectedBuilding=null;roster=null;placement=null;commandMode=null;queueMode=false;placementEpoch++;lastGroupRecall=null;canvas.style.cursor='default';panel();
+}
 function setMap(which){preset=which;document.querySelectorAll('[data-map]').forEach(b=>b.classList.toggle('on',b.dataset.map===which));if(!state)previewMap()}
 function modePick(v){mode=v;document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===v));$('codefield').hidden=v!=='join';$('mapsettings').hidden=v==='join';$('code').required=v==='join';$('onlinepairs').hidden=v!=='online';$('bots').disabled=v==='pairs'||v==='online'&&$('teamMode').value==='2v2';if(v==='pairs')$('bots').value=3;if(v==='solo'&&$('bots').value==='0')$('bots').value=3;
  $('launch').textContent=v==='join'?'Войти в комнату':v==='online'?'Создать комнату':v==='pairs'?'Начать 2 на 2':'Начать сражение';$('setupmsg').textContent='';
@@ -130,8 +140,9 @@ function action(label,sym,act,cost='',disabled=false,active=false){
  const [verb,id]=act.split(':'),kind=['train','build','exchange'].includes(verb)?id:verb==='roster'?(id==='army'?'inf':id):verb==='hq'?'hq':null;
  const short=verb==='build'?({house:'Жил. модуль',factory:'Танк. завод',refinery:'НПЗ',market:'Терминал',tower:'Вышка',wall:'Укрепл.'}[id]||label):verb==='train'?({boat:'Катер',transport:'Транспорт'}[id]||label):label;
  const price=cost&&typeof cost==='object'?Object.entries(cost):null,priceLabel=price?price.map(([k,n])=>R_RES[k]+': '+n).join(', '):cost;
- const priceMarkup=price?'<small class="action-price">'+price.map(([k,n])=>'<span class="price-part">'+art(k,icons[k])+'<span>'+n+'</span></span>').join('')+'</small>':cost?'<small>'+esc(cost)+'</small>':'';
- return '<button class="action'+(hasArt(kind)?' art-action':'')+(active?' active':'')+'" data-act="'+act+'" title="'+esc(label+(priceLabel?' · '+priceLabel:''))+'" aria-label="'+esc(label+(priceLabel?' · '+priceLabel:''))+'" '+(disabled?'disabled':'')+'>'+art(kind,sym)+'<strong>'+esc(short)+'</strong>'+priceMarkup+'</button>';
+ const missing=price?.filter(([k,n])=>(player()?.stock?.[k]||0)<n)||[],tooltip=label+(priceLabel?' · '+priceLabel:'')+(missing.length?' · Не хватает: '+missing.map(([k,n])=>R_RES[k]+' '+Math.ceil(n-(player()?.stock?.[k]||0))).join(', '):'');
+ const priceMarkup=price?'<small class="action-price">'+price.map(([k,n])=>'<span class="price-part'+(missing.some(([m])=>m===k)?' shortage':'')+'">'+art(k,icons[k])+'<span>'+n+'</span></span>').join('')+'</small>':cost?'<small>'+esc(cost)+'</small>':'';
+ return '<button class="action'+(hasArt(kind)?' art-action':'')+(active?' active':'')+'" data-act="'+act+'" title="'+esc(tooltip)+'" aria-label="'+esc(tooltip)+'" '+(disabled?'disabled':'')+'>'+art(kind,sym)+'<strong>'+esc(short)+'</strong>'+priceMarkup+'</button>';
 }
 function baseCard(b){
  const name=R_BUILD[b.type].name,status=b.progress<1?'Стройка '+Math.round(b.progress*100)+'%':b.queue?.length?'Обучение · '+b.queue.length:'Готово';
@@ -148,9 +159,15 @@ function renderControlGroups(own){
  }).join('');
  setPanelHtml(el,html);el.hidden=!html
 }
+function renderSelectionTools(own){
+ const idle=idleBuilders().length,button=$('idleworkers');$('idlecount').textContent=idle;button.disabled=!idle;button.classList.toggle('available',idle>0);button.setAttribute('aria-label','Свободные рабочие и инженеры: '+idle+'. Найти следующего (F)');
+ const counts=Object.create(null);if(!selectedBuilding)for(const u of own)counts[u.type]=(counts[u.type]||0)+1;
+ const entries=Object.entries(counts),html=entries.length>1?entries.map(([kind,count])=>'<button type="button" class="type-filter" data-act="selecttype:'+kind+'" title="'+esc('Оставить в выделении: '+R_UNIT[kind].name+' · '+count)+'" aria-label="'+esc('Выбрать выделенные '+R_UNIT[kind].name+' '+count)+'">'+art(kind,icons[kind])+'<strong>'+count+'</strong></button>').join(''):'';
+ const row=$('selectedtypes');setPanelHtml(row,html);row.hidden=!html;
+}
 function unitCard(u,{selected=false,list=false,index=0}={}){
  const spec=R_UNIT[u.type],status={build:'Строит',gather:'Добывает',move:'В пути',attackmove:'В пути',repair:'Ремонт',attack:'В бою',trade:'Торгует',board:'В пути'}[u.order?.type]||'Свободен';
- const label=spec.name+' '+(index+1);return '<button class="unitcard has-art individual'+(selected?' chosen':'')+(list?' roster-card':'')+'" data-act="pick:'+u.id+'" aria-pressed="'+selected+'" title="'+esc(label+' · '+status+' · '+Math.ceil(u.hp)+' HP')+'">'+art(u.type,icons[u.type],'ico')+'<strong>'+esc(label)+'</strong><span class="unitstatus">'+status+'</span><span class="life"><i style="width:'+clamp(u.hp/spec.hp*100,0,100)+'%"></i></span></button>';
+ const label=spec.name+' '+(index+1),short=({inf:'Пехота',scout:'Развед.',eng:'Инженер',trader:'Грузовик',transport:'Транс.'}[u.type]||spec.name)+' '+(index+1);return '<button class="unitcard has-art individual'+(selected?' chosen':'')+(list?' roster-card':'')+'" data-act="pick:'+u.id+'" aria-pressed="'+selected+'" title="'+esc(label+' · '+status+' · '+Math.ceil(u.hp)+' HP')+'">'+art(u.type,icons[u.type],'ico')+'<strong>'+esc(short)+'</strong><span class="unitstatus">'+status+'</span><span class="life"><i style="width:'+clamp(u.hp/spec.hp*100,0,100)+'%"></i></span></button>';
 }
 function renderBuildQueue(){
  const el=$('buildqueue'),chosen=builders(),b=selectedBuilding&&getObj(selectedBuilding);let html='';
@@ -196,14 +213,15 @@ function panel(){
  for(const btn of $('quicknav').querySelectorAll('[data-act]')){const active=btn.dataset.act==='hq'?b?.type==='hq'&&b.pid===me:btn.dataset.act==='roster:'+roster;btn.setAttribute('aria-pressed',String(!!active));btn.classList.toggle('active',!!active)}
  $('actiontitle').textContent=subtitle;setPanelHtml($('orderstrip'),orders);$('orderstrip').hidden=!orders;setPanelHtml($('actiongrid'),actions);$('actiongrid').hidden=!actions;actionsPanel.classList.toggle('orders-only',!actions&&!!orders);
  $('actionempty').hidden=!!(orders||actions);$('actionempty').textContent=own.length||b||n?'Нет доступных приказов':'Выберите отряд или здание на карте';
- renderBuildQueue();renderControlGroups(own);$('hint').textContent=placement?'ЛКМ — построить · Shift+ЛКМ — очередь · Shift+ПКМ — следующая стройка':builders().length?'ПКМ — начать стройку · Shift+ПКМ по стройке — после текущей':own.length?'ПКМ — приказ · Ctrl+цифра — сохранить группу · Цифра — выбрать':'ЛКМ — выбор · ПКМ — приказ · Колесо — масштаб · Края экрана / WASD — камера';
+ renderBuildQueue();renderControlGroups(own);renderSelectionTools(own);$('hint').textContent=placement?'ЛКМ — построить · Shift+ЛКМ — очередь · Shift+ПКМ — следующая стройка':builders().length?'ПКМ — начать стройку · Shift+ПКМ по стройке — после текущей':own.length?'ПКМ — приказ · Ctrl+цифра — сохранить группу · Цифра — выбрать':'ЛКМ — выбор · ПКМ — приказ · F — свободный рабочий · WASD — камера';
 }
 function updateUI(force=false){
  if(!state)return;const p=player(),pop=stats();$('mycountry').innerHTML='<strong>'+esc(p.country)+'</strong>'+esc(p.name);
- const resourceHtml=Object.entries(R_RES).map(([k,n])=>'<div class="resource '+k+'" title="'+esc(n)+'">'+art(k,icons[k],'symbol')+'<div><b>'+Math.floor(p.stock[k])+'</b><small>'+esc(n)+'</small></div></div>').join('')+'<div class="resource pop" title="Население">'+art('pop','♟','symbol')+'<div><b>'+pop.used+'/'+pop.cap+'</b><small>Лимит</small></div></div>';setPanelHtml($('resources'),resourceHtml);
+ const gatherers={};for(const u of state.units){if(u.pid!==me||u.aboard||u.type!=='worker'||u.order?.type!=='gather')continue;const k=state.nodes.find(n=>n.id===u.order.id)?.type;if(k)gatherers[k]=(gatherers[k]||0)+1}
+ const resourceHtml=Object.entries(R_RES).map(([k,n])=>'<div class="resource '+k+'" title="'+esc(n+(gatherers[k]?' · Рабочих на добыче: '+gatherers[k]:''))+'">'+art(k,icons[k],'symbol')+'<div><b>'+Math.floor(p.stock[k])+'</b><small>'+esc(n)+'</small></div>'+(gatherers[k]?'<span class="gather-count" aria-label="Рабочих на добыче: '+gatherers[k]+'">'+gatherers[k]+'</span>':'')+'</div>').join('')+'<div class="resource pop'+(pop.used>=pop.cap?' cap-full':pop.cap-pop.used<=2?' cap-near':'')+'" title="'+esc('Население: '+pop.used+' из '+pop.cap+(pop.used>=pop.cap?' · Постройте жилой модуль':''))+'">'+art('pop','♟','symbol')+'<div><b>'+pop.used+'/'+pop.cap+'</b><small>Население</small><span class="pop-meter"><i style="width:'+clamp(pop.cap?pop.used/pop.cap*100:100,0,100)+'%"></i></span></div></div>';setPanelHtml($('resources'),resourceHtml);
  const minutes=Math.floor(state.clock/60),seconds=Math.floor(state.clock%60);$('clock').textContent=minutes+':'+String(seconds).padStart(2,'0');
  setPanelHtml($('teams'),state.players.map(q=>'<div class="player"><i style="background:'+palette[q.id]+'"></i><span title="'+esc(q.name)+'">'+esc(q.country)+'<small>'+esc(q.id===me?'Вы':friendly(q.id)?'Союзник':q.bot?'Бот':q.name)+'</small></span>'+(q.id!==me&&!friendly(q.id)&&state.mode!=='2v2'?'<button data-ally="'+q.id+'">'+(state.requests.some(r=>r.to===me&&r.from===q.id)?'Принять':state.requests.some(r=>r.from===me&&r.to===q.id)?'…':'Союз')+'</button>':'')+'</div>').join('')+(room&&me===1&&state.players.length<4?'<button id="addbot">+ Бот</button>':''));
- $('teamcount').textContent=state.players.length;$('workercount').textContent=state.units.filter(u=>u.pid===me&&!u.aboard&&['worker','eng'].includes(u.type)).length;$('armycount').textContent=state.units.filter(u=>u.pid===me&&!u.aboard&&R_UNIT[u.type].damage).length;
+ const invites=state.requests.filter(r=>r.to===me).length;setPanelHtml($('teamcount'),String(state.players.length)+(invites?'<span class="invite-count" title="Входящие приглашения в союз">'+invites+'</span>':''));$('teamstoggle').classList.toggle('incoming',invites>0);$('teamstoggle').setAttribute('aria-label','Дипломатия · '+state.players.length+' игроков'+(invites?' · Приглашений в союз: '+invites:''));$('workercount').textContent=state.units.filter(u=>u.pid===me&&!u.aboard&&['worker','eng'].includes(u.type)).length;$('armycount').textContent=state.units.filter(u=>u.pid===me&&!u.aboard&&R_UNIT[u.type].damage).length;
  const owned=state.points.filter(o=>o.owner&&friendly(o.owner)).length,held=Math.floor(state.hold[p.team]||0);
  $('objectives').innerHTML='Объекты: <strong>'+owned+' / '+state.points.length+'</strong><br>Удержите 2 объекта · '+held+' / 45 с<div class="objectivebar"><i style="width:'+clamp(held/45*100,0,100)+'%"></i></div>';
  $('victory').textContent=state.winner?(state.winner===p.team?'ПОБЕДА':'ПОРАЖЕНИЕ'):'';
@@ -317,10 +335,12 @@ function initUI(){
  $('room').onclick=async()=>{const link=location.origin+location.pathname+'#region='+room;try{await navigator.clipboard.writeText(link);toast('Ссылка скопирована: '+room)}catch{toast('Код комнаты: '+room)}};
  $('helpbtn').onclick=()=>{resetCameraInput();$('help').hidden=false};$('closehelp').onclick=()=>{$('help').hidden=true};
  const showTeams=open=>{$('teams').hidden=!open;$('teamstoggle').setAttribute('aria-expanded',String(open))};
- showTeams(innerWidth>650);$('teamstoggle').onclick=()=>showTeams($('teams').hidden);
+ showTeams(false);$('teamstoggle').onclick=()=>showTeams($('teams').hidden);
  $('teams').onclick=e=>{const b=e.target.closest('[data-ally]');if(b)send({type:'ally',pid:+b.dataset.ally});if(e.target.id==='addbot')send({type:'bot',level:'normal'})};
  $('commandbar').onclick=e=>{const b=e.target.closest('[data-act]');if(!b)return;const [a,k]=b.dataset.act.split(':');
   if(a==='group'){if(e.ctrlKey||e.metaKey||e.altKey)assignGroup(+k,e.shiftKey);else recallGroup(+k,e.shiftKey);return}
+  if(a==='idle'){selectIdleBuilder();return}
+  if(a==='selecttype'){filterSelectedType(k);return}
   if(a==='train')send({type:'train',id:selectedBuilding,kind:k});else if(a==='exchange')send({type:'exchange',id:selectedBuilding,kind:k});
   else if(a==='build'){if(!builders().length){toast('Сначала выберите рабочего');return}placement=k;placementEpoch++;commandMode=null;canvas.style.cursor='crosshair';toast('Выберите место: '+R_BUILD[k].name+' · Shift — очередь');panel()}
   else if(a==='queue'){queueMode=!queueMode;toast(queueMode?'Очередь включена — размещайте здания или указывайте стройки':'Очередь выключена · Shift+ПКМ добавляет стройку');panel()}
@@ -376,6 +396,7 @@ function initUI(){
   }
   if(e.code==='KeyA'&&e.ctrlKey){e.preventDefault();roster=null;selectedBuilding=null;placement=null;commandMode=null;queueMode=false;placementEpoch++;selection=new Set(state.units.filter(u=>u.pid===me&&!u.aboard&&R_UNIT[u.type].damage).map(u=>u.id));panel();return}
   if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.code==='KeyF'){e.preventDefault();if(!e.repeat)selectIdleBuilder();return}
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','Home','End','KeyQ','KeyE'].includes(e.code))e.preventDefault();
   keys.add(e.code);
   if(e.code==='Escape'){placementEpoch++;if(placement||commandMode){placement=null;commandMode=null}else{selection.clear();selectedBuilding=null;roster=null;queueMode=false}canvas.style.cursor='default';panel()}
