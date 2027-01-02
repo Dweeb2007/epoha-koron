@@ -6,6 +6,7 @@ const icons={food:'✚',wood:'♠',metal:'◆',fuel:'◉',cash:'¤',pop:'♟',wo
 const terrainColor={grass:'#80965f',road:'#9ca39a',forest:'#446e43',rock:'#b0b2a5',water:'#448a9b',ford:'#a1b7a0'};
 let renderer,mode='solo',preset='valley',me=1,local=null,state=null,view=null,room=null,token='',rev=0,session=0,paused=false,busy=false,stopPoll=false,last=performance.now(),acc=0,uiTime=0,selection=new Set(),roster=null,selectedBuilding=null,placement=null,commandMode=null,drag=null,pan=null,pointer=null,keys=new Set(),toastTimer=0,saveTimer=0,mapFrame=0;
 let queueMode=false,placementEpoch=0,singlePending=false;
+let edgePointer=null,edgeKey='',edgeSince=0,miniDrag=null,touchPoints=new Map(),touchGesture=null,touchConsumed=false;
 const store={get:k=>{try{return localStorage.getItem('wd.region.'+k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem('wd.region.'+k,v)}catch{}}};
 const key=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),v=>v.toString(16).padStart(2,'0')).join('');
 const player=()=>state?.players.find(p=>p.id===me),friendly=id=>state&&rtAllied(state,me,id),getObj=id=>state?.units.find(u=>u.id===id)||state?.buildings.find(b=>b.id===id)||state?.nodes.find(n=>n.id===id);
@@ -27,10 +28,13 @@ function previewMap(){
  view=toGame({...s,seen:[],explored:[]});renderer.camera.x=s.size*.34;renderer.camera.y=s.size*.38;renderer.camera.zoom=clamp(Math.min(innerWidth,innerHeight)/25,24,48);renderer.camera.yaw=-.45;renderer.map(view,true)
 }
 function home(){const hq=state?.buildings.find(b=>b.pid===me&&b.type==='hq')||state?.units.find(u=>u.pid===me);if(hq){renderer.camera.x=hq.x;renderer.camera.y=hq.y;renderer.camera.zoom=clamp(innerHeight/13.5,32,66)}}
-function fit(){if(!state)return;renderer.camera.x=renderer.camera.y=state.size/2;renderer.camera.zoom=Math.min(innerWidth/(state.size*1.5),(innerHeight-235)/(state.size*.94))}
+function fitZoom(){const usable=$('commandbar').getBoundingClientRect().top-$('topbar').getBoundingClientRect().bottom;return Math.max(2,Math.min(innerWidth/(state.size*1.5),usable/(state.size*1.05)))}
+function fit(){if(!state)return;renderer.camera.x=renderer.camera.y=state.size/2;renderer.camera.zoom=fitZoom()}
+function clearEdge(){edgePointer=null;edgeKey='';edgeSince=0}
+function resetCameraInput(){clearEdge();pointer=null;drag=null;pan=null;miniDrag=null;touchPoints.clear();touchGesture=null;touchConsumed=false;keys.clear()}
 function save(){if(local)store.set('solo',JSON.stringify(local))}
 function snap(s){state=toGame(s);view=state;renderer.map(state,false);for(const id of selection)if(!getObj(id))selection.delete(id);if(selectedBuilding&&!getObj(selectedBuilding))selectedBuilding=null}
-function start(s,{id=1,code=null}={}){me=id;room=code;selection.clear();roster=null;selectedBuilding=null;placement=null;queueMode=false;placementEpoch++;singlePending=false;commandMode=null;paused=false;stopPoll=false;
+function start(s,{id=1,code=null}={}){me=id;room=code;selection.clear();roster=null;selectedBuilding=null;placement=null;queueMode=false;placementEpoch++;singlePending=false;commandMode=null;paused=false;stopPoll=false;resetCameraInput();
  $('lobby').hidden=true;$('game').hidden=false;$('room').hidden=!room;$('room').textContent=room?'Комната '+room:'';$('pause').hidden=!!room;$('pause').textContent='Ⅱ';$('victory').textContent='';
  snap(s);home();updateUI(true);toast('Выберите рабочего и отправьте его за ресурсами');}
 function offline(s){local=s;session++;start(rtSnapshot(local,1));save()}
@@ -125,7 +129,7 @@ function panel(){
  for(const btn of $('quicknav').querySelectorAll('[data-act]')){const active=btn.dataset.act==='hq'?b?.type==='hq'&&b.pid===me:btn.dataset.act==='roster:'+roster;btn.setAttribute('aria-pressed',String(!!active));btn.classList.toggle('active',!!active)}
  $('actiontitle').textContent=subtitle;setPanelHtml($('orderstrip'),orders);$('orderstrip').hidden=!orders;setPanelHtml($('actiongrid'),actions);$('actiongrid').hidden=!actions;actionsPanel.classList.toggle('orders-only',!actions&&!!orders);
  $('actionempty').hidden=!!(orders||actions);$('actionempty').textContent=own.length||b||n?'Нет доступных приказов':'Выберите отряд или здание на карте';
- renderBuildQueue();$('hint').textContent=placement?'ЛКМ — построить · Shift+ЛКМ — очередь · Shift+ПКМ — следующая стройка':builders().length?'ПКМ — начать стройку · Shift+ПКМ по стройке — после текущей':'ЛКМ — выбор · ПКМ — приказ · Колесо — масштаб';
+ renderBuildQueue();$('hint').textContent=placement?'ЛКМ — построить · Shift+ЛКМ — очередь · Shift+ПКМ — следующая стройка':builders().length?'ПКМ — начать стройку · Shift+ПКМ по стройке — после текущей':'ЛКМ — выбор · ПКМ — приказ · Колесо — масштаб · Края экрана / WASD — камера';
 }
 function updateUI(force=false){
  if(!state)return;const p=player(),pop=stats();$('mycountry').innerHTML='<strong>'+esc(p.country)+'</strong>'+esc(p.name);
@@ -189,7 +193,46 @@ function executePoint(x,y,append=false){
  else send({type:type==='attackmove'?'attackmove':type==='unload'?'unload':'move',ids,...pt});
  commandMode=null;canvas.style.cursor='default';panel()
 }
-function zoom(f,x=renderer.W/2,y=renderer.oy){const c=renderer.camera,old=renderer.ground(x,y,view);c.zoom=clamp(c.zoom*f,5,105);const p=renderer.ground(x,y,view);c.x=clamp(c.x+old.x-p.x,0,view.size);c.y=clamp(c.y+old.y-p.y,0,view.size)}
+function zoom(f,x=renderer.W/2,y=renderer.oy){const c=renderer.camera,old=renderer.ground(x,y,view);c.zoom=clamp(c.zoom*f,Math.min(5,fitZoom()),105);const p=renderer.ground(x,y,view);c.x=clamp(c.x+old.x-p.x,0,view.size);c.y=clamp(c.y+old.y-p.y,0,view.size)}
+function panScreen(dx,dy){
+ const c=renderer.camera,x=dx/c.zoom,y=dy/(c.zoom*c.tilt),cs=Math.cos(c.yaw),sn=Math.sin(c.yaw);
+ c.x=clamp(c.x-x*cs+y*sn,0,view.size);c.y=clamp(c.y-y*cs-x*sn,0,view.size)
+}
+function edgeMotion(now){
+ if(!edgePointer||drag||pan||miniDrag!==null||touchPoints.size||!$('help').hidden){edgeKey='';return [0,0]}
+ const {x,y}=edgePointer,top=$('topbar').getBoundingClientRect().bottom,bottom=$('commandbar').getBoundingClientRect().top;
+ if(x<0||x>=innerWidth||y<top||y>=bottom){edgeKey='';return [0,0]}
+ const margin=22,axis=(v,lo,hi)=>v-lo<margin?-clamp((margin-v+lo)/margin,.22,1):hi-v<margin?clamp((margin-hi+v)/margin,.22,1):0;
+ const dx=axis(x,0,innerWidth),dy=axis(y,top,bottom),tag=Math.sign(dx)+','+Math.sign(dy);
+ if(!dx&&!dy||document.elementFromPoint(x,y)!==canvas){edgeKey='';return [0,0]}
+ if(tag!==edgeKey){edgeKey=tag;edgeSince=now}
+ if(now-edgeSince<130)return [0,0];
+ return [dx,dy]
+}
+function miniPoint(e){
+ const r=mini.getBoundingClientRect();
+ return {x:clamp((e.clientX-r.left)/r.width*state.size,.15,state.size-.15),y:clamp((e.clientY-r.top)/r.height*state.size,.15,state.size-.15)}
+}
+function miniCamera(e){const pt=miniPoint(e);renderer.camera.x=pt.x;renderer.camera.y=pt.y;clearEdge();pointer=null}
+function miniOrder(e){
+ if(placement){placement=null;placementEpoch++;canvas.style.cursor='default';panel();return}
+ if(e.shiftKey){toast('Shift — очередь строительства на основной карте');return}
+ const pt=miniPoint(e),ids=unitsIds();
+ if(ids.length){
+  if(commandMode&&!['move','attackmove'].includes(commandMode)){toast('Укажите цель на основной карте');return}
+  send({type:commandMode==='attackmove'?'attackmove':'move',ids,...pt});commandMode=null;canvas.style.cursor='default';panel();return
+ }
+ if(selectedBuilding){const b=getObj(selectedBuilding);if(b?.pid===me&&R_BUILD[b.type]?.train){send({type:'rally',id:b.id,...pt});commandMode=null;panel()}}
+}
+function touchMetrics(){const [a,b]=[...touchPoints.values()];return b?{x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(8,Math.hypot(a.x-b.x,a.y-b.y))}:null}
+function touchEnd(e){
+ if(e.pointerType!=='touch')return false;
+ touchPoints.delete(e.pointerId);
+ if(!touchConsumed)return false;
+ if(touchPoints.size<2)touchGesture=null;else touchGesture=touchMetrics();
+ if(!touchPoints.size)touchConsumed=false;
+ return true
+}
 function initUI(){
  $('country').innerHTML=R_COUNTRIES.map(c=>'<option>'+esc(c)+'</option>').join('');$('nickname').value=store.get('nick')||'Командир';
  $('mapcards').innerHTML=Object.entries(R_MAPS).map(([id,name])=>'<button type="button" data-map="'+id+'"><i class="preview '+id+'"></i>'+name+'</button>').join('');
@@ -202,11 +245,10 @@ function initUI(){
   $('setupmsg').textContent=''
  }catch(e){$('setupmsg').textContent=e.message}finally{$('launch').disabled=false}};
  $('resume').onclick=async()=>{try{if(mode==='online'||mode==='join')await onlineStart('sync',true);else{const s=JSON.parse(store.get('solo'));if(!s?.region)throw Error('Нет сохранения');offline(s)}}catch(e){$('setupmsg').textContent=e.message}};
- $('exit').onclick=()=>{if(local)save();session++;stopPoll=true;local=null;state=null;room=null;selection.clear();roster=null;$('game').hidden=true;$('lobby').hidden=false;history.replaceState(null,'',location.pathname);modePick('solo');previewMap()};
- $('home').onclick=home;$('overview').onclick=fit;$('zoomout').onclick=()=>zoom(.8);$('zoomin').onclick=()=>zoom(1.25);$('rotate').onclick=()=>{renderer.camera.yaw+=Math.PI/4};
+ $('exit').onclick=()=>{if(local)save();session++;stopPoll=true;local=null;state=null;room=null;selection.clear();roster=null;resetCameraInput();$('game').hidden=true;$('lobby').hidden=false;history.replaceState(null,'',location.pathname);modePick('solo');previewMap()};
  $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'▶':'Ⅱ';toast(paused?'Пауза':'Игра продолжается')};
  $('room').onclick=async()=>{const link=location.origin+location.pathname+'#region='+room;try{await navigator.clipboard.writeText(link);toast('Ссылка скопирована: '+room)}catch{toast('Код комнаты: '+room)}};
- $('helpbtn').onclick=()=>{$('help').hidden=false};$('closehelp').onclick=()=>{$('help').hidden=true};
+ $('helpbtn').onclick=()=>{resetCameraInput();$('help').hidden=false};$('closehelp').onclick=()=>{$('help').hidden=true};
  const showTeams=open=>{$('teams').hidden=!open;$('teamstoggle').setAttribute('aria-expanded',String(open))};
  showTeams(innerWidth>650);$('teamstoggle').onclick=()=>showTeams($('teams').hidden);
  $('teams').onclick=e=>{const b=e.target.closest('[data-ally]');if(b)send({type:'ally',pid:+b.dataset.ally});if(e.target.id==='addbot')send({type:'bot',level:'normal'})};
@@ -222,25 +264,60 @@ function initUI(){
   else if(a==='building'){const building=getObj(k);if(building?.pid===me&&R_BUILD[building.type]){select(building);renderer.camera.x=building.x;renderer.camera.y=building.y}}
   else{commandMode=a;placement=null;canvas.style.cursor='crosshair';toast('Укажите цель на карте');panel()}
  };
- mini.onpointerdown=e=>{const r=mini.getBoundingClientRect();renderer.camera.x=clamp((e.clientX-r.left)/r.width*state.size,0,state.size);renderer.camera.y=clamp((e.clientY-r.top)/r.height*state.size,0,state.size)};
+ mini.oncontextmenu=e=>e.preventDefault();
+ mini.onpointerdown=e=>{if(!state)return;e.preventDefault();clearEdge();if(e.button===2){miniOrder(e);return}if(e.button!==0||miniDrag!==null)return;miniDrag=e.pointerId;mini.setPointerCapture(e.pointerId);miniCamera(e)};
+ mini.onpointermove=e=>{if(state&&miniDrag===e.pointerId)miniCamera(e)};
+ mini.onpointerup=e=>{if(miniDrag===e.pointerId){if(state)miniCamera(e);miniDrag=null}};
+ mini.onpointercancel=mini.onlostpointercapture=e=>{if(miniDrag===e.pointerId)miniDrag=null};
  canvas.oncontextmenu=e=>{e.preventDefault()};
- canvas.onpointerdown=e=>{if(!state)return;canvas.setPointerCapture(e.pointerId);pointer={x:e.clientX,y:e.clientY};if(e.button===1){pan={x:e.clientX,y:e.clientY};return}if(e.button===2){if(e.shiftKey&&queueExistingAt(e.clientX,e.clientY))return;if(placement){placement=null;placementEpoch++;canvas.style.cursor='default';panel()}else executePoint(e.clientX,e.clientY,e.shiftKey);return}if(e.button===0)drag={x:e.clientX,y:e.clientY,X:e.clientX,Y:e.clientY,shift:e.shiftKey}};
- canvas.onpointermove=e=>{pointer={x:e.clientX,y:e.clientY};if(pan){const c=renderer.camera,dx=(e.clientX-pan.x)/c.zoom,dy=(e.clientY-pan.y)/(c.zoom*c.tilt),cos=Math.cos(c.yaw),sin=Math.sin(c.yaw);c.x=clamp(c.x-dx*cos+dy*sin,0,view.size);c.y=clamp(c.y-dy*cos-dx*sin,0,view.size);pan={x:e.clientX,y:e.clientY}}else if(drag){drag.X=e.clientX;drag.Y=e.clientY}};
- canvas.onpointerup=e=>{if(e.button===1){pan=null;return}if(e.button!==0||!drag)return;const d=drag;drag=null;const dx=e.clientX-d.x,dy=e.clientY-d.y;
+ canvas.onpointerleave=()=>{clearEdge();if(!drag&&!pan)pointer=null};
+ canvas.onpointerdown=e=>{
+  if(!state)return;canvas.setPointerCapture(e.pointerId);clearEdge();pointer={x:e.clientX,y:e.clientY};
+  if(e.pointerType==='touch'){
+   touchPoints.set(e.pointerId,{x:e.clientX,y:e.clientY});
+   if(touchPoints.size>=2||touchConsumed){touchConsumed=true;touchGesture=touchMetrics();drag=null;pan=null;pointer=null;return}
+  }
+  if(e.button===1){e.preventDefault();pan={x:e.clientX,y:e.clientY};return}
+  if(e.button===2){if(e.shiftKey&&queueExistingAt(e.clientX,e.clientY))return;if(placement){placement=null;placementEpoch++;canvas.style.cursor='default';panel()}else executePoint(e.clientX,e.clientY,e.shiftKey);return}
+  if(e.button===0)drag={x:e.clientX,y:e.clientY,X:e.clientX,Y:e.clientY,shift:e.shiftKey}
+ };
+ canvas.onpointermove=e=>{
+  if(!state)return;
+  if(e.pointerType==='touch'&&touchPoints.has(e.pointerId)){
+   touchPoints.set(e.pointerId,{x:e.clientX,y:e.clientY});
+   if(touchConsumed){const next=touchMetrics();if(next&&touchGesture){zoom(next.d/touchGesture.d,touchGesture.x,touchGesture.y);panScreen(next.x-touchGesture.x,next.y-touchGesture.y)}touchGesture=next;pointer=null;return}
+  }
+  pointer={x:e.clientX,y:e.clientY};
+  if(e.pointerType==='mouse'&&!e.buttons&&!drag&&!pan)edgePointer=pointer;else clearEdge();
+  if(pan){panScreen(e.clientX-pan.x,e.clientY-pan.y);pan={x:e.clientX,y:e.clientY}}else if(drag){drag.X=e.clientX;drag.Y=e.clientY}
+ };
+ canvas.onpointerup=e=>{if(touchEnd(e))return;if(e.button===1){pan=null;return}if(e.button!==0||!drag)return;const d=drag;drag=null;const dx=e.clientX-d.x,dy=e.clientY-d.y;
   if(Math.hypot(dx,dy)>7&&!placement&&!commandMode){roster=null;queueMode=false;placementEpoch++;if(!d.shift)selection.clear();selectedBuilding=null;for(const p of renderer.picks){if(p.obj.pid===me&&p.obj.id.startsWith('u')&&p.x>=Math.min(d.x,d.X)&&p.x<=Math.max(d.x,d.X)&&p.y>=Math.min(d.y,d.Y)&&p.y<=Math.max(d.y,d.Y))selection.add(p.obj.id)}panel()}
   else if(placement||commandMode)executePoint(e.clientX,e.clientY,d.shift||e.shiftKey);
   else{const o=renderer.hit(e.clientX,e.clientY);if((d.shift||e.shiftKey||queueMode)&&(!o||o.id.startsWith('b'))&&queueExistingAt(e.clientX,e.clientY))return;if(e.pointerType==='touch'&&selection.size&&!o)executePoint(e.clientX,e.clientY);else select(o,e.shiftKey)}
  };
- canvas.onpointercancel=()=>{drag=null;pan=null};canvas.onwheel=e=>{if(!state)return;e.preventDefault();zoom(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)};
- window.addEventListener('keydown',e=>{if(!state||['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();keys.add(e.code);if(e.code==='Escape'){placementEpoch++;if(placement||commandMode){placement=null;commandMode=null}else{selection.clear();selectedBuilding=null;roster=null;queueMode=false}canvas.style.cursor='default';panel()}if(e.code==='Space')home();if(e.code==='KeyA'&&e.ctrlKey){e.preventDefault();roster=null;selectedBuilding=null;placement=null;commandMode=null;queueMode=false;placementEpoch++;selection=new Set(state.units.filter(u=>u.pid===me&&!u.aboard&&R_UNIT[u.type].damage).map(u=>u.id));panel()}});
- window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>keys.clear());window.addEventListener('resize',()=>renderer.resize());window.addEventListener('beforeunload',save);
+ canvas.onpointercancel=e=>{touchEnd(e);drag=null;pan=null;clearEdge();pointer=null};
+ canvas.onwheel=e=>{if(!state)return;e.preventDefault();clearEdge();zoom(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)};
+ window.addEventListener('keydown',e=>{
+  if(!state||['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;
+  if(!$('help').hidden){if(e.code==='Escape')$('help').hidden=true;return}
+  if(e.code==='KeyA'&&e.ctrlKey){e.preventDefault();roster=null;selectedBuilding=null;placement=null;commandMode=null;queueMode=false;placementEpoch++;selection=new Set(state.units.filter(u=>u.pid===me&&!u.aboard&&R_UNIT[u.type].damage).map(u=>u.id));panel();return}
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','Home','End','KeyQ','KeyE'].includes(e.code))e.preventDefault();
+  keys.add(e.code);
+  if(e.code==='Escape'){placementEpoch++;if(placement||commandMode){placement=null;commandMode=null}else{selection.clear();selectedBuilding=null;roster=null;queueMode=false}canvas.style.cursor='default';panel()}
+  if(e.code==='Space'||e.code==='Home'){clearEdge();home()}
+  if(e.code==='End'){clearEdge();fit()}
+  if(!e.repeat&&(e.code==='KeyQ'||e.code==='KeyE')){clearEdge();renderer.camera.yaw+=(e.code==='KeyQ'?-1:1)*Math.PI/4}
+ });
+ window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',resetCameraInput);window.addEventListener('resize',()=>{resetCameraInput();renderer.resize()});document.addEventListener('visibilitychange',()=>{if(document.hidden)resetCameraInput()});window.addEventListener('beforeunload',save);
  setMap('valley');const match=location.hash.match(/^#region=(R[A-Z2-9]{9})$/i);if(match){$('code').value=match[1];modePick('join')}else modePick('solo')
 }
 function frame(now){
  const dt=Math.min(.15,(now-last)/1000);last=now;
  if(local&&!paused&&!local.winner){acc+=dt;if(acc>=.25){rtAdvance(local,acc);acc=0;snap(rtSnapshot(local,me));if(now-saveTimer>5000){saveTimer=now;save()}}}
- if(state){const c=renderer.camera,cs=Math.cos(c.yaw),sn=Math.sin(c.yaw),k=dt*410/c.zoom;let dx=0,dy=0;if(keys.has('KeyW')||keys.has('ArrowUp'))dy--;if(keys.has('KeyS')||keys.has('ArrowDown'))dy++;if(keys.has('KeyA')||keys.has('ArrowLeft'))dx--;if(keys.has('KeyD')||keys.has('ArrowRight'))dx++;
-  c.x=clamp(c.x+(dx*cs-dy*sn)*k,0,state.size);c.y=clamp(c.y+(dy*cs+dx*sn)*k,0,state.size);
+ if(state){let dx=0,dy=0;if($('help').hidden){if(keys.has('KeyW')||keys.has('ArrowUp'))dy--;if(keys.has('KeyS')||keys.has('ArrowDown'))dy++;if(keys.has('KeyA')||keys.has('ArrowLeft'))dx--;if(keys.has('KeyD')||keys.has('ArrowRight'))dx++;const [ex,ey]=edgeMotion(now);dx=clamp(dx+ex,-1,1);dy=clamp(dy+ey,-1,1)}
+  const magnitude=Math.max(1,Math.hypot(dx,dy));if(dx||dy)panScreen(-dx*dt*430/magnitude,-dy*dt*430/magnitude);
   if(now-uiTime>500){uiTime=now;updateUI()}if(now-mapFrame>125){mapFrame=now;minimap()}
  }
  let ghost=null;if(state&&placement&&pointer){const pt=renderer.ground(pointer.x,pointer.y,state),x=Math.floor(pt.x),y=Math.floor(pt.y);if(x>=0&&y>=0&&x<state.size&&y<state.size){const pretend={...state,seen:{[me]:state.seen}};ghost={x,y,kind:placement,pid:me,label:R_BUILD[placement].name,ok:builders().length>0&&canPay(R_BUILD[placement].cost)&&rtCanBuild(pretend,me,placement,x+.5,y+.5)}}}
