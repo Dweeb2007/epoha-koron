@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>World Dominion — Регионы</title><script>if(new URLSearchParams(location.search).has("classic")||/^#(?:room=|solo$)/.test(location.hash))location.replace("./classic.html"+location.search+location.hash);</script><link rel="stylesheet" href="./region.css?v=27"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>World Dominion — Регионы</title><script>if(new URLSearchParams(location.search).has("classic")||/^#(?:room=|solo$)/.test(location.hash))location.replace("./classic.html"+location.search+location.hash);</script><link rel="stylesheet" href="./region.css?v=28"></head>
 <body>
 <canvas id="world" aria-label="Трёхмерная карта"></canvas><canvas id="overlay" aria-label="Выделение и приказы войскам"></canvas>
 <section id="lobby">
@@ -22,9 +22,9 @@
  <div id="viewbuttons"><button id="home" title="К штабу">⌂</button><button id="zoomout" title="Отдалить">−</button><button id="zoomin" title="Приблизить">+</button><button id="rotate" title="Повернуть карту">↻</button><button id="overview" title="Вся карта">▣</button></div>
  <div id="toast" role="status"></div>
  <div id="commandbar"><section id="selection"><div id="selectiontitle">Управление</div><div id="unitcards"></div><div id="detail"></div></section><section id="actions"><div id="actiontitle">Приказы</div><div id="actiongrid"></div></section><section id="mapbox"><div><b>МИНИ-КАРТА</b><span id="mapname"></span></div><canvas id="minimap" width="240" height="160" aria-label="Мини-карта"></canvas></section></div>
- <footer><span id="hint">ЛКМ — выбор · ПКМ — приказ · Колесо — масштаб · WASD — камера</span><span>WORLD DOMINION / 27</span></footer>
+ <footer><span id="hint">ЛКМ — выбор · ПКМ — приказ · Колесо — масштаб · WASD — камера</span><span>WORLD DOMINION / 28</span></footer>
 </div>
-<div id="help" hidden><div class="helpbox"><button id="closehelp">×</button><h2>Управление регионом</h2><p>Выберите рабочего и нажмите ПКМ на месторождении: он будет добывать и привозить сырьё на склад. Для строительства выберите рабочего, здание и свободную клетку. Нажмите ПКМ ещё раз, чтобы отменить размещение.</p><p>Выделяйте отряды рамкой, удерживайте Shift для добавления. ПКМ по местности — движение, по противнику — атака, по союзной повреждённой технике с инженером — ремонт. Кнопка «Атака по пути» включает ответный огонь при движении.</p><p>Щёлкните по казармам, штабу, заводу или порту для обучения. ПКМ по карте — точка сбора. Для торговли направьте грузовик к терминалу союзника; для перевозки войск — к транспортному судну. Удерживайте две стратегические точки 45 секунд.</p><p>WASD или стрелки — перемещение камеры, колесо — масштаб, средняя кнопка мыши — перетаскивание. Клик по мини-карте переносит камеру.</p></div></div>
-<script type="module" src="./region.mjs?v=27"></script>
+<div id="help" hidden><div class="helpbox"><button id="closehelp">×</button><h2>Управление регионом</h2><p>Щёлкните одного рабочего на карте или откройте список «Рабочие» и нажмите его карточку. Shift — добавить или убрать рабочего. ПКМ по месторождению запускает добычу выбранным рабочим. Для строительства выберите конкретных рабочих, затем изображение здания и нажмите ЛКМ на зелёном макете. Только выбранные работники отправятся строить. Нажмите ПКМ ещё раз, чтобы отменить размещение.</p><p>Выделяйте отряды рамкой, удерживайте Shift для добавления. ПКМ по местности — движение, по противнику — атака, по союзной повреждённой технике с инженером — ремонт. Кнопка «Атака по пути» включает ответный огонь при движении.</p><p>Щёлкните по казармам, штабу, заводу или порту для обучения. ПКМ по карте — точка сбора. Для торговли направьте грузовик к терминалу союзника; для перевозки войск — к транспортному судну. Удерживайте две стратегические точки 45 секунд.</p><p>WASD или стрелки — перемещение камеры, колесо — масштаб, средняя кнопка мыши — перетаскивание. Клик по мини-карте переносит камеру.</p></div></div>
+<script type="module" src="./region.mjs?v=28"></script>
 </body></html>
 

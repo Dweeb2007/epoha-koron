@@ -1,15 +1,16 @@
 import {R_COUNTRIES,R_MAPS,R_RES,R_UNIT,R_BUILD,rtFresh,rtAddPlayer,rtAdvance,rtCommand,rtSnapshot,rtCanBuild,rtAllied,rtPop} from './core.mjs?v=25';
-import {RegionRenderer,terrainHeight,palette} from './render.mjs?v=26';
+import {RegionRenderer,terrainHeight,palette} from './render.mjs?v=28';
 const $=id=>document.getElementById(id),canvas=$('overlay'),mini=$('minimap');
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icons={food:'✚',wood:'♠',metal:'◆',fuel:'◉',cash:'¤',pop:'♟',worker:'⛏',inf:'♟',scout:'▰',tank:'▣',eng:'⚒',trader:'▤',boat:'⛴',transport:'▱',hq:'⌂',house:'⌂',depot:'▤',barracks:'▥',factory:'⚙',farm:'♠',refinery:'◉',market:'¤',port:'⚓',tower:'♜',wall:'▦',bridge:'═'};
 const terrainColor={grass:'#80965f',road:'#9ca39a',forest:'#446e43',rock:'#b0b2a5',water:'#448a9b',ford:'#a1b7a0'};
-let renderer,mode='solo',preset='valley',me=1,local=null,state=null,view=null,room=null,token='',rev=0,session=0,paused=false,busy=false,stopPoll=false,last=performance.now(),acc=0,uiTime=0,selection=new Set(),selectedBuilding=null,placement=null,commandMode=null,drag=null,pan=null,pointer=null,keys=new Set(),toastTimer=0,saveTimer=0,mapFrame=0;
+let renderer,mode='solo',preset='valley',me=1,local=null,state=null,view=null,room=null,token='',rev=0,session=0,paused=false,busy=false,stopPoll=false,last=performance.now(),acc=0,uiTime=0,selection=new Set(),roster=null,selectedBuilding=null,placement=null,commandMode=null,drag=null,pan=null,pointer=null,keys=new Set(),toastTimer=0,saveTimer=0,mapFrame=0;
 const store={get:k=>{try{return localStorage.getItem('wd.region.'+k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem('wd.region.'+k,v)}catch{}}};
 const key=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),v=>v.toString(16).padStart(2,'0')).join('');
 const player=()=>state?.players.find(p=>p.id===me),friendly=id=>state&&rtAllied(state,me,id),getObj=id=>state?.units.find(u=>u.id===id)||state?.buildings.find(b=>b.id===id)||state?.nodes.find(n=>n.id===id);
-const ownUnits=()=>state?.units.filter(u=>u.pid===me&&selection.has(u.id))||[];
+const ownUnits=()=>state?.units.filter(u=>u.pid===me&&selection.has(u.id)&&!u.aboard)||[];
 const unitsIds=()=>ownUnits().map(u=>u.id);
+const builders=()=>ownUnits().filter(u=>['worker','eng'].includes(u.type));
 const stats=()=>({used:state.units.filter(u=>u.pid===me).length+state.buildings.filter(b=>b.pid===me).reduce((a,b)=>a+b.queue.length,0),cap:Math.min(90,state.buildings.filter(b=>b.pid===me&&b.progress===1).reduce((a,b)=>a+(R_BUILD[b.type].cap||0),0))});
 const costtext=c=>Object.entries(c||{}).map(([k,n])=>icons[k]+n).join('  ');
 const canPay=c=>Object.entries(c||{}).every(([k,n])=>(player()?.stock?.[k]||0)>=n);
@@ -28,7 +29,7 @@ function home(){const hq=state?.buildings.find(b=>b.pid===me&&b.type==='hq')||st
 function fit(){if(!state)return;renderer.camera.x=renderer.camera.y=state.size/2;renderer.camera.zoom=Math.min(innerWidth/(state.size*1.5),(innerHeight-235)/(state.size*.94))}
 function save(){if(local)store.set('solo',JSON.stringify(local))}
 function snap(s){state=toGame(s);view=state;renderer.map(state,false);for(const id of selection)if(!getObj(id))selection.delete(id);if(selectedBuilding&&!getObj(selectedBuilding))selectedBuilding=null}
-function start(s,{id=1,code=null}={}){me=id;room=code;selection.clear();selectedBuilding=null;placement=null;commandMode=null;paused=false;stopPoll=false;
+function start(s,{id=1,code=null}={}){me=id;room=code;selection.clear();roster=null;selectedBuilding=null;placement=null;commandMode=null;paused=false;stopPoll=false;
  $('lobby').hidden=true;$('game').hidden=false;$('room').hidden=!room;$('room').textContent=room?'Комната '+room:'';$('pause').hidden=!!room;$('pause').textContent='Ⅱ';$('victory').textContent='';
  snap(s);home();updateUI(true);toast('Выберите рабочего и отправьте его за ресурсами');}
 function offline(s){local=s;session++;start(rtSnapshot(local,1));save()}
@@ -64,11 +65,15 @@ function art(k,sym,cls='sym'){
  return '<span class="art '+(unitArt.includes(k)?'unit-art':buildArt.includes(k)?'build-art':'resource-art')+'" data-art="'+k+'" aria-hidden="true"></span>';
 }
 function action(label,sym,act,cost='',disabled=false,active=false){
- const [verb,id]=act.split(':'),kind=['train','build','exchange'].includes(verb)?id:verb==='all'?(id==='army'?'inf':id):verb==='hq'?'hq':null;
+ const [verb,id]=act.split(':'),kind=['train','build','exchange'].includes(verb)?id:verb==='roster'?(id==='army'?'inf':id):verb==='hq'?'hq':null;
  const short=verb==='build'?({house:'Жил. модуль',factory:'Танк. завод',refinery:'НПЗ',market:'Терминал',tower:'Вышка'}[id]||label):verb==='train'?({boat:'Катер',transport:'Транспорт'}[id]||label):label;
  return '<button class="action'+(hasArt(kind)?' art-action':'')+(active?' active':'')+'" data-act="'+act+'" title="'+esc(label+(cost?' · '+cost:''))+'" aria-label="'+esc(label+(cost?' · '+cost:''))+'" '+(disabled?'disabled':'')+'>'+art(kind,sym)+'<strong>'+esc(short)+'</strong>'+(cost?'<small>'+esc(cost)+'</small>':'')+'</button>';
 }
 function setPanelHtml(el,html){if(el._rendered===html)return;const sc=el.scrollTop,left=el.scrollLeft;el.innerHTML=html;el._rendered=html;el.scrollTop=sc;el.scrollLeft=left;}
+function unitCard(u,{selected=false,list=false,index=0}={}){
+ const spec=R_UNIT[u.type],status={build:'Строит',gather:'Добывает',move:'В пути',attackmove:'В пути',repair:'Ремонт',attack:'В бою',trade:'Торгует',board:'В пути'}[u.order?.type]||'Свободен';
+ const label=spec.name+' '+(index+1);return '<button class="unitcard has-art individual'+(selected?' chosen':'')+(list?' roster-card':'')+'" data-act="pick:'+u.id+'" aria-pressed="'+selected+'" title="'+esc(label+' · '+status+' · '+Math.ceil(u.hp)+' HP')+'">'+art(u.type,icons[u.type],'ico')+'<strong>'+esc(label)+'</strong><span class="unitstatus">'+status+'</span><span class="life"><i style="width:'+clamp(u.hp/spec.hp*100,0,100)+'%"></i></span></button>';
+}
 
 function panel(){
  const own=ownUnits(),b=selectedBuilding&&getObj(selectedBuilding),n=selection.size===1&&getObj([...selection][0]),obj=b||n,details=$('detail');let title='',cards='',actions='',subtitle='Приказы';
@@ -76,9 +81,9 @@ function panel(){
   let text=b.progress<1?'Строится: '+Math.round(b.progress*100)+'%':b.queue.length?'Очередь: '+b.queue.map(q=>R_UNIT[q.kind].name+' '+Math.ceil(q.left)+'с').join(', '):'Готово';details.textContent=text;
   if(b.pid===me&&b.progress===1&&spec.train){subtitle='Производство · ПКМ задаёт точку сбора';for(const type of spec.train){const t=R_UNIT[type];actions+=action(t.name,icons[type],'train:'+type,costtext(t.cost),!canPay(t.cost)||b.queue.length>=5||stats().used>=stats().cap)}actions+=action('Точка сбора','⚑','rally','','',commandMode==='rally');if(b.type==='market')for(const kind of ['food','wood','metal','fuel'])actions+=action('+70 '+R_RES[kind],icons[kind],'exchange:'+kind,'¤40',player()?.stock?.cash<40)}
  }else if(own.length){
-  const counts={};for(const u of own)(counts[u.type]??=[]).push(u);title=own.length===1?R_UNIT[own[0].type].name:'Выбрано: '+own.length;
-  cards=Object.entries(counts).map(([type,list])=>'<button class="unitcard has-art" data-act="filter:'+type+'" title="'+esc(R_UNIT[type].name)+'">'+art(type,icons[type],'ico')+'<strong>'+list.length+' × '+R_UNIT[type].name+'</strong><span class="life"><i style="width:'+Math.round(list.reduce((a,u)=>a+u.hp/R_UNIT[u.type].hp,0)/list.length*100)+'%"></i></span></button>').join('');
-  details.textContent=own.length===1?(Math.ceil(own[0].hp)+' / '+R_UNIT[own[0].type].hp+' HP'+(own[0].cargo?' · Груз '+Math.floor(own[0].cargo):'')+(own[0].order?' · Выполняет приказ':'')):'ПКМ — общий приказ. Щёлкните тип, чтобы оставить только его.';
+  title=own.length===1?R_UNIT[own[0].type].name:'Выбрано: '+own.length;
+  cards=own.map(u=>unitCard(u,{selected:true,index:state.units.filter(v=>v.pid===me&&v.type===u.type&&!v.aboard).findIndex(v=>v.id===u.id)})).join('');
+  details.textContent=own.length===1?(Math.ceil(own[0].hp)+' / '+R_UNIT[own[0].type].hp+' HP'+(own[0].cargo?' · Груз '+Math.floor(own[0].cargo):'')+(own[0].order?' · Выполняет приказ':'')):'Щёлкните карточку — один отряд. Shift — добавить или убрать.';
   actions+=action('Движение','➤','move','','',commandMode==='move')+action('Стоп','■','stop');if(own.some(u=>R_UNIT[u.type].damage))actions+=action('Атака по пути','⚔','attackmove','','',commandMode==='attackmove');
   if(own.some(u=>u.type==='worker'||u.type==='eng')){
    if(own.some(u=>u.type==='worker'))actions+=action('Добыча','⛏','gather','','',commandMode==='gather');
@@ -89,8 +94,14 @@ function panel(){
   if(own.some(u=>u.type==='transport'))actions+=action('Высадка','⚓','unload','','',commandMode==='unload');
  }else if(n){const spec=R_UNIT[n.type],name=spec?.name||R_RES[n.type]||n.type;title=name;if(n.amount!=null){cards='<div class="unitcard has-art">'+art(n.type,icons[n.type],'ico')+'<strong>'+Math.ceil(n.amount)+'</strong></div>';details.textContent='Рабочие добывают ресурс и относят его на склад.'}else{details.textContent='Обнаруженный юнит';cards='<div class="unitcard'+(hasArt(n.type)?' has-art':'')+'">'+art(n.type,icons[n.type],'ico')+'<strong>'+Math.ceil(n.hp)+' HP</strong></div>'}}
  else{title='Командование';details.textContent='Выберите рабочих, войска или здания на карте.';cards=''}
- if(!actions)actions+=action('Рабочие','⛏','all:worker')+action('Армия','⚔','all:army')+action('Штаб','⌂','hq');
- $('selectiontitle').textContent=title;setPanelHtml($('unitcards'),cards);$('actiontitle').textContent=subtitle;setPanelHtml($('actiongrid'),actions);
+ if(roster&&!b){
+  const units=state.units.filter(u=>u.pid===me&&!u.aboard&&(roster==='worker'?['worker','eng'].includes(u.type):R_UNIT[u.type].damage));
+  title=(roster==='worker'?'Строители':'Армия')+' · выбрано '+own.length;
+  cards=units.map(u=>unitCard(u,{selected:selection.has(u.id),list:true,index:state.units.filter(v=>v.pid===me&&v.type===u.type&&!v.aboard).findIndex(v=>v.id===u.id)})).join('');
+  details.textContent=units.length?'Нажмите карточку одного отряда. Shift — выбрать несколько.':'Нет доступных отрядов.';
+ }
+ if(!actions)actions+=action('Рабочие','⛏','roster:worker')+action('Армия','⚔','roster:army')+action('Штаб','⌂','hq');
+ $('selection').classList.toggle('roster-panel',!!roster&&!b);$('selectiontitle').textContent=title;setPanelHtml($('unitcards'),cards);$('actiontitle').textContent=subtitle;setPanelHtml($('actiongrid'),actions);
 }
 function updateUI(force=false){
  if(!state)return;const p=player(),pop=stats();$('mycountry').innerHTML='<strong>'+esc(p.country)+'</strong>'+esc(p.name);
@@ -110,6 +121,7 @@ function minimap(){
  const c=renderer.camera,points=[[0,55],[innerWidth,55],[innerWidth,$('commandbar').getBoundingClientRect().top],[0,$('commandbar').getBoundingClientRect().top]].map(([x,y])=>renderer.ground(x,y,state));ctx.strokeStyle='#f8e6b0';ctx.lineWidth=1;ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x*cw,p.y*ch):ctx.moveTo(p.x*cw,p.y*ch));ctx.closePath();ctx.stroke();
 }
 function select(o,shift=false){
+ roster=null;
  if(!shift){selection.clear();selectedBuilding=null}
  if(o){if(o.id.startsWith('b')){selectedBuilding=o.id;selection.clear()}else{selectedBuilding=null;if(shift&&selection.has(o.id))selection.delete(o.id);else selection.add(o.id)}}
  placement=null;commandMode=null;canvas.style.cursor='default';panel()
@@ -117,7 +129,7 @@ function select(o,shift=false){
 function executePoint(x,y){
  if(!state)return;const pt=renderer.ground(x,y,state);if(pt.x<0||pt.y<0||pt.x>=state.size||pt.y>=state.size)return;
  const hit=renderer.hit(x,y),ids=unitsIds();
- if(placement){if(!ids.length)return;const kind=placement;send({type:'build',kind,ids,...pt}).then(ok=>{if(ok&&placement===kind){placement=null;canvas.style.cursor='default';panel()}});return}
+ if(placement){const chosen=builders().map(u=>u.id);if(!chosen.length){toast('Выберите конкретного рабочего или инженера');return}const kind=placement;send({type:'build',kind,ids:chosen,...pt}).then(ok=>{if(ok&&placement===kind){placement=null;canvas.style.cursor='default';panel()}});return}
  if(selectedBuilding){const b=getObj(selectedBuilding);if(b?.pid===me&&R_BUILD[b.type].train){send({type:'rally',id:b.id,...pt});toast('Точка сбора назначена');commandMode=null;panel()}return}
  if(!ids.length){toast('Сначала выберите свои войска или рабочих');return}
  let type=commandMode;
@@ -140,7 +152,7 @@ function initUI(){
   $('setupmsg').textContent=''
  }catch(e){$('setupmsg').textContent=e.message}finally{$('launch').disabled=false}};
  $('resume').onclick=async()=>{try{if(mode==='online'||mode==='join')await onlineStart('sync',true);else{const s=JSON.parse(store.get('solo'));if(!s?.region)throw Error('Нет сохранения');offline(s)}}catch(e){$('setupmsg').textContent=e.message}};
- $('exit').onclick=()=>{if(local)save();session++;stopPoll=true;local=null;state=null;room=null;selection.clear();$('game').hidden=true;$('lobby').hidden=false;history.replaceState(null,'',location.pathname);modePick('solo');previewMap()};
+ $('exit').onclick=()=>{if(local)save();session++;stopPoll=true;local=null;state=null;room=null;selection.clear();roster=null;$('game').hidden=true;$('lobby').hidden=false;history.replaceState(null,'',location.pathname);modePick('solo');previewMap()};
  $('home').onclick=home;$('overview').onclick=fit;$('zoomout').onclick=()=>zoom(.8);$('zoomin').onclick=()=>zoom(1.25);$('rotate').onclick=()=>{renderer.camera.yaw+=Math.PI/4};
  $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'▶':'Ⅱ';toast(paused?'Пауза':'Игра продолжается')};
  $('room').onclick=async()=>{const link=location.origin+location.pathname+'#region='+room;try{await navigator.clipboard.writeText(link);toast('Ссылка скопирована: '+room)}catch{toast('Код комнаты: '+room)}};
@@ -148,10 +160,10 @@ function initUI(){
  $('teams').onclick=e=>{const b=e.target.closest('[data-ally]');if(b)send({type:'ally',pid:+b.dataset.ally});if(e.target.id==='addbot')send({type:'bot',level:'normal'})};
  $('commandbar').onclick=e=>{const b=e.target.closest('[data-act]');if(!b)return;const [a,k]=b.dataset.act.split(':');
   if(a==='train')send({type:'train',id:selectedBuilding,kind:k});else if(a==='exchange')send({type:'exchange',id:selectedBuilding,kind:k});
-  else if(a==='build'){placement=k;commandMode=null;canvas.style.cursor='crosshair';toast('Выберите свободную клетку: '+R_BUILD[k].name);panel()}
+  else if(a==='build'){if(!builders().length){toast('Сначала выберите рабочего');return}placement=k;commandMode=null;canvas.style.cursor='crosshair';toast('Выберите место: '+R_BUILD[k].name+' · строителей: '+builders().length);panel()}
   else if(a==='stop'){send({type:'stop',ids:unitsIds()});commandMode=null;placement=null;panel()}
-  else if(a==='filter'){selection=new Set(ownUnits().filter(u=>u.type===k).map(u=>u.id));panel()}
-  else if(a==='all'){selection=new Set(state.units.filter(u=>u.pid===me&&(k==='army'?R_UNIT[u.type].damage:u.type===k)).map(u=>u.id));selectedBuilding=null;placement=null;panel()}
+  else if(a==='pick'){const u=getObj(k);if(!u||u.pid!==me||u.aboard||!R_UNIT[u.type])return;const multi=e.shiftKey||e.ctrlKey||e.metaKey;if(!multi)selection.clear();if(multi&&selection.has(k))selection.delete(k);else selection.add(k);selectedBuilding=null;placement=null;commandMode=null;canvas.style.cursor='default';if(!multi){const p=renderer.project(u.x,u.y,terrainHeight(state,u.x,u.y));if(p.x<20||p.x>innerWidth-20||p.y<65||p.y>$('commandbar').getBoundingClientRect().top-12){renderer.camera.x=u.x;renderer.camera.y=u.y}}panel()}
+  else if(a==='roster'){selection.clear();selectedBuilding=null;placement=null;commandMode=null;roster=k;canvas.style.cursor='default';panel()}
   else if(a==='hq'){const hq=state.buildings.find(b=>b.pid===me&&b.type==='hq');if(hq){select(hq);home()}}
   else{commandMode=a;placement=null;canvas.style.cursor='crosshair';toast('Укажите цель на карте');panel()}
  };
@@ -160,12 +172,12 @@ function initUI(){
  canvas.onpointerdown=e=>{if(!state)return;canvas.setPointerCapture(e.pointerId);pointer={x:e.clientX,y:e.clientY};if(e.button===1){pan={x:e.clientX,y:e.clientY};return}if(e.button===2){if(placement){placement=null;canvas.style.cursor='default';panel()}else executePoint(e.clientX,e.clientY);return}if(e.button===0)drag={x:e.clientX,y:e.clientY,X:e.clientX,Y:e.clientY,shift:e.shiftKey}};
  canvas.onpointermove=e=>{pointer={x:e.clientX,y:e.clientY};if(pan){const c=renderer.camera,dx=(e.clientX-pan.x)/c.zoom,dy=(e.clientY-pan.y)/(c.zoom*c.tilt),cos=Math.cos(c.yaw),sin=Math.sin(c.yaw);c.x=clamp(c.x-dx*cos+dy*sin,0,view.size);c.y=clamp(c.y-dy*cos-dx*sin,0,view.size);pan={x:e.clientX,y:e.clientY}}else if(drag){drag.X=e.clientX;drag.Y=e.clientY}};
  canvas.onpointerup=e=>{if(e.button===1){pan=null;return}if(e.button!==0||!drag)return;const d=drag;drag=null;const dx=e.clientX-d.x,dy=e.clientY-d.y;
-  if(Math.hypot(dx,dy)>7&&!placement&&!commandMode){if(!d.shift)selection.clear();selectedBuilding=null;for(const p of renderer.picks){if(p.obj.pid===me&&p.obj.id.startsWith('u')&&p.x>=Math.min(d.x,d.X)&&p.x<=Math.max(d.x,d.X)&&p.y>=Math.min(d.y,d.Y)&&p.y<=Math.max(d.y,d.Y))selection.add(p.obj.id)}panel()}
+  if(Math.hypot(dx,dy)>7&&!placement&&!commandMode){roster=null;if(!d.shift)selection.clear();selectedBuilding=null;for(const p of renderer.picks){if(p.obj.pid===me&&p.obj.id.startsWith('u')&&p.x>=Math.min(d.x,d.X)&&p.x<=Math.max(d.x,d.X)&&p.y>=Math.min(d.y,d.Y)&&p.y<=Math.max(d.y,d.Y))selection.add(p.obj.id)}panel()}
   else if(placement||commandMode)executePoint(e.clientX,e.clientY);
   else{const o=renderer.hit(e.clientX,e.clientY);if(e.pointerType==='touch'&&selection.size&&!o)executePoint(e.clientX,e.clientY);else select(o,e.shiftKey)}
  };
  canvas.onpointercancel=()=>{drag=null;pan=null};canvas.onwheel=e=>{if(!state)return;e.preventDefault();zoom(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)};
- window.addEventListener('keydown',e=>{if(!state||['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();keys.add(e.code);if(e.code==='Escape'){placement=null;commandMode=null;selection.clear();selectedBuilding=null;canvas.style.cursor='default';panel()}if(e.code==='Space')home();if(e.code==='KeyA'&&e.ctrlKey){e.preventDefault();selection=new Set(state.units.filter(u=>u.pid===me&&R_UNIT[u.type].damage).map(u=>u.id));panel()}});
+ window.addEventListener('keydown',e=>{if(!state||['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();keys.add(e.code);if(e.code==='Escape'){if(placement||commandMode){placement=null;commandMode=null}else{selection.clear();selectedBuilding=null;roster=null}canvas.style.cursor='default';panel()}if(e.code==='Space')home();if(e.code==='KeyA'&&e.ctrlKey){e.preventDefault();roster=null;selectedBuilding=null;placement=null;commandMode=null;selection=new Set(state.units.filter(u=>u.pid===me&&!u.aboard&&R_UNIT[u.type].damage).map(u=>u.id));panel()}});
  window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>keys.clear());window.addEventListener('resize',()=>renderer.resize());window.addEventListener('beforeunload',save);
  setMap('valley');const match=location.hash.match(/^#region=(R[A-Z2-9]{9})$/i);if(match){$('code').value=match[1];modePick('join')}else modePick('solo')
 }
@@ -176,8 +188,8 @@ function frame(now){
   c.x=clamp(c.x+(dx*cs-dy*sn)*k,0,state.size);c.y=clamp(c.y+(dy*cs+dx*sn)*k,0,state.size);
   if(now-uiTime>500){uiTime=now;updateUI()}if(now-mapFrame>125){mapFrame=now;minimap()}
  }
- let ghost=null;if(state&&placement&&pointer){const pt=renderer.ground(pointer.x,pointer.y,state),x=Math.floor(pt.x),y=Math.floor(pt.y);if(x>=0&&y>=0&&x<state.size&&y<state.size){const pretend={...state,seen:{[me]:state.seen}};ghost={x,y,ok:rtCanBuild(pretend,me,placement,x+.5,y+.5)}}}
- if(view)renderer.render(view,now/1000,selection,!state,ghost,drag&&Math.hypot(drag.X-drag.x,drag.Y-drag.y)>7?drag:null);requestAnimationFrame(frame)
+ let ghost=null;if(state&&placement&&pointer){const pt=renderer.ground(pointer.x,pointer.y,state),x=Math.floor(pt.x),y=Math.floor(pt.y);if(x>=0&&y>=0&&x<state.size&&y<state.size){const pretend={...state,seen:{[me]:state.seen}};ghost={x,y,kind:placement,pid:me,label:R_BUILD[placement].name,ok:builders().length>0&&canPay(R_BUILD[placement].cost)&&rtCanBuild(pretend,me,placement,x+.5,y+.5)}}}
+ if(view)renderer.render(view,now/1000,selectedBuilding?new Set([selectedBuilding]):selection,!state,ghost,drag&&Math.hypot(drag.X-drag.x,drag.Y-drag.y)>7?drag:null);requestAnimationFrame(frame)
 }
 try{renderer=new RegionRenderer($('world'),canvas);initUI();requestAnimationFrame(frame)}catch(e){$('setupmsg').textContent=e.message;$('launch').disabled=true;console.error(e)}
 

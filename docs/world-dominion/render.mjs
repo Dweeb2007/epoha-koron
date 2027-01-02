@@ -31,7 +31,7 @@ const FS=`#version 300 es
  in vec3 color;in vec3 world;in vec3 norm;in vec3 shadowPos;flat in float mat;
  uniform sampler2D fog;uniform sampler2D mask;uniform sampler2D grass;uniform sampler2D shadowTex;
  uniform vec3 sunDir;uniform float shadowOn;uniform float shadowPx;uniform float size;uniform float clock;uniform float zoom;
- uniform vec3 eye;
+ uniform vec3 eye;uniform vec4 ghostTint;
  out vec4 outColor;
  float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
  float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+1.),f.x),f.y);}
@@ -128,7 +128,7 @@ const FS=`#version 300 es
   float examined=smoothstep(.015,.43,f);
   vec3 dusk=mix(vec3(.025,.045,.057),mix(vec3(dot(rgb,vec3(.28,.57,.15)))*vec3(.42,.54,.58),rgb*.44,.27),examined);
   rgb=mix(dusk,rgb,reveal);
-  outColor=vec4(rgb,1.);
+  if(ghostTint.a>0.){rgb=mix(rgb,ghostTint.rgb,.64);outColor=vec4(rgb,ghostTint.a);}else outColor=vec4(rgb,1.);
  }`;
 const SHVS=`#version 300 es
  layout(location=0) in vec3 pos;
@@ -150,9 +150,9 @@ export class RegionRenderer{
  constructor(canvas,overlay){
   this.canvas=canvas;this.overlay=overlay;this.ctx=overlay.getContext('2d');const gl=this.gl=canvas.getContext('webgl2',{antialias:true,alpha:false});
   if(!gl)throw Error('Для игры требуется WebGL 2. Включите аппаратное ускорение.');
-  this.main=buildProgram(gl,VS,FS,['cam','view','rot','fog','mask','grass','shadowTex','shadowOn','shadowPx','sunCenter','sunDir','sunRight','sunUp','sunHalf','size','clock','zoom','eye']);
+  this.main=buildProgram(gl,VS,FS,['cam','view','rot','fog','mask','grass','shadowTex','shadowOn','shadowPx','sunCenter','sunDir','sunRight','sunUp','sunHalf','size','clock','zoom','eye','ghostTint']);
   this.shadow=buildProgram(gl,SHVS,SHFS,['sunCenter','sunDir','sunRight','sunUp','sunHalf']);
-  this.dynamic=this.buffer();this.chunks=[];this.fog=gl.createTexture();this.mask=gl.createTexture();this.grass=gl.createTexture();
+  this.dynamic=this.buffer();this.ghostBuffer=this.buffer();this.chunks=[];this.fog=gl.createTexture();this.mask=gl.createTexture();this.grass=gl.createTexture();
   this.lastMap='';this.lastFog='';this.camera={x:10,y:10,zoom:50,yaw:-.42,tilt:.68,co:Math.sqrt(1-.68*.68)};this.smooth=new Map();this.picks=[];this.particles=[];this.lastShots=new Set();this.shownPreview=false;
   this.shadowSize=Math.min(2048,gl.getParameter(gl.MAX_TEXTURE_SIZE));this.shadowDepth=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,this.shadowDepth);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH_COMPONENT24,this.shadowSize,this.shadowSize,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null);
@@ -261,7 +261,9 @@ export class RegionRenderer{
   for(const [i,t,k] of [[0,this.fog,'fog'],[1,this.mask,'mask'],[2,this.grass,'grass'],[3,this.shadowDepth,'shadowTex']]){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(uni[k],i)}
   gl.uniform1f(uni.shadowOn,useShadow?1:0);gl.uniform1f(uni.shadowPx,1/this.shadowSize);
   gl.uniform1f(uni.size,s.size);gl.uniform1f(uni.clock,now);gl.uniform1f(uni.zoom,c.zoom);gl.uniform4f(uni.cam,c.x,c.y,c.zoom,c.tilt);gl.uniform4f(uni.view,this.W,this.H,1-2*this.oy/this.H,c.co);gl.uniform2f(uni.rot,Math.cos(c.yaw),Math.sin(c.yaw));gl.uniform3f(uni.eye,-Math.sin(c.yaw)*c.co,c.tilt,Math.cos(c.yaw)*c.co);
-  for(const b of chunks)this.drawBuffer(b);this.drawBuffer(this.dynamic);gl.bindVertexArray(null);gl.disable(gl.DEPTH_TEST);
+  gl.uniform4f(uni.ghostTint,0,0,0,0);for(const b of chunks)this.drawBuffer(b);this.drawBuffer(this.dynamic);
+  if(placement?.kind){const x=placement.x+.5,y=placement.y+.5,ghost=new Geometry();buildingModel(ghost,{x,y,type:placement.kind,pid:placement.pid,progress:1},terrainHeight(s,x,y)+.04,now,c.zoom>25);this.upload(this.ghostBuffer,ghost,true);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.uniform4f(uni.ghostTint,placement.ok?.30:.95,placement.ok?.92:.30,placement.ok?.65:.25,.57);this.drawBuffer(this.ghostBuffer);gl.disable(gl.BLEND);gl.uniform4f(uni.ghostTint,0,0,0,0)}
+  gl.bindVertexArray(null);gl.disable(gl.DEPTH_TEST);
   ctx.clearRect(0,0,this.W,this.H);this.picks=[];
   if(preview)return;
   ctx.lineWidth=1.2;
@@ -283,7 +285,7 @@ export class RegionRenderer{
    if(t<.25){const f=Math.min(1,t/.16),a=Math.max(0,f-(shot.heavy?.27:.15));ctx.strokeStyle=shot.heavy?'#ffe3a3':'#fff6c8';ctx.globalAlpha=Math.max(0,1-t/.25);ctx.lineWidth=shot.heavy?2.2*v:1.15;ctx.beginPath();ctx.moveTo(p.x+(q.x-p.x)*a,p.y+(q.y-p.y)*a);ctx.lineTo(p.x+(q.x-p.x)*f,p.y+(q.y-p.y)*f);ctx.stroke();ctx.globalAlpha=1;glow(p,(shot.heavy?16:8)*v,'#fff5bf',Math.max(0,1-t/.14))}
    if(t>.13){let a=(t-.13)/(shot.life-.13);glow(q,(shot.heavy?23:10)*v,'#ffcf70',Math.max(0,1-a*5));for(let k=0;k<(shot.heavy?5:2);k++){let ang=k*2.4+shot.at*.6,sp=(shot.heavy?16:6)*v*a,pp={x:q.x+Math.cos(ang)*sp,y:q.y+Math.sin(ang)*sp-a*12*v};glow(pp,(3+a*(shot.heavy?18:7))*v,'#adada1',(1-a)*.23)}}
   }
-  if(placement){const {x,y,ok}=placement;ctx.fillStyle=ok?'#70d9b341':'#f16d634d';ctx.strokeStyle=ok?'#91f1ce':'#ff9a8d';ctx.lineWidth=2;ctx.beginPath();for(const [i,[dx,dy]] of [[0,0],[1,0],[1,1],[0,1]].entries()){const X=x+dx,Y=y+dy,p=this.project(X,Y,terrainHeight(s,X,Y)+.06);i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)}ctx.closePath();ctx.fill();ctx.stroke()}
+  if(placement){const {x,y,ok,label}=placement;ctx.fillStyle=ok?'#70d9b341':'#f16d634d';ctx.strokeStyle=ok?'#91f1ce':'#ff9a8d';ctx.lineWidth=2;ctx.beginPath();for(const [i,[dx,dy]] of [[0,0],[1,0],[1,1],[0,1]].entries()){const X=x+dx,Y=y+dy,p=this.project(X,Y,terrainHeight(s,X,Y)+.06);i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)}ctx.closePath();ctx.fill();ctx.stroke();const p=this.project(x+.5,y+.5,terrainHeight(s,x+.5,y+.5)+1.50);ctx.font='600 12px Segoe UI';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#132529';const text=ok?label+' · ЛКМ': 'Нельзя строить здесь';ctx.strokeText(text,p.x,p.y-5);ctx.fillStyle=ok?'#bcffcf':'#ffb6a9';ctx.fillText(text,p.x,p.y-5)}
   if(drag){ctx.fillStyle='#e1d9a326';ctx.strokeStyle='#ffe4a2';ctx.lineWidth=1.3;ctx.fillRect(drag.x,drag.y,drag.X-drag.x,drag.Y-drag.y);ctx.strokeRect(drag.x,drag.y,drag.X-drag.x,drag.Y-drag.y)}
  }
  hit(x,y){return this.picks.filter(p=>Math.hypot(p.x-x,p.y-y)<p.r||(p.p&&Math.hypot(p.p.x-x,p.p.y-y)<p.r)).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0]?.obj}
